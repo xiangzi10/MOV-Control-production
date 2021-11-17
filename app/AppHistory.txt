@@ -1,0 +1,2139 @@
+========================================================================================================
+
+                 M O V ,   K V E ,   G V E   --   A p p H i s t o r y . t x t 
+
+This file documents the development of the MOV/KVE/GVE software.  It is a simple text file and 
+does not require comment markers.  
+
+The upper part of the file helps to describe the equipment, software features, software implementation,
+or other information a programmer may find of interest.  There is no particular order for this 
+information, and older information should always be updated and revised as appropriate. 
+
+The rest of the file is essentially a change log in chronological order.
+
+Avoid using double-spaced characters below, except for the main banner texts.  This keeps the text 
+easily searchable.  
+
+Use ALL CAPS and maybe an underline if you want to visually highlight section or topic headings.  
+
+========================================================================================================
+
+
+
+
+
+NOTE: Development comments prior to 2020.08.28 are retained in the Version.c file.
+
+
+========================================================================================================
+                                    S Y S T E M   N O T E S 
+
+Include here any concepts or "learnings" about how the system or software work.  Order is not important.
+Use this area to pass along notes to future programmers about how a feature works or how certain
+functions or sections of code work.
+
+
+FEATURE CHANGES/ADDITIONS RICK HANSEN MADE TO MOV  (~2017 to 2019)
+------------------------------------------------------------------
+* Changed number of alarms from 2 (orig McD spec) to 3 (probably asked for by KFC China).  
+	Currently this is hardcoded to 3 for all, but should be a conditional compile.
+
+* Added a feature for alarms to self-cancel.  Orig McD alarms always went until user pressed a button.
+	Option for self cancel is global and applies to all alarms. 
+
+* Added a User Polish feature (probably asked for by KFC China).  If enabled in Sp Prog mode,
+	pressing and releasing the Filter button starts a 15:00 Polish countdown timer and toggles
+	the vat to OFF mode.
+
+* Reduced the number of available products in MOV from 40 down to 30.
+
+
+HOW MOV CONTROLS OPERATE
+------------------------
+MOV fryers are the less expensive siblings to the LOV fryers.  The automated filtering features of 
+the LOV fryer are replaced with control guided, manually operated filter operations.
+
+* MOV fryers use completely manual filtering components: manual valve handle (red) for the drain valve, 
+	manual valve handle (yellow) for the return valve -- which also turns the filter pump on and off. 
+
+* MOV fryers do not have an AIF board to coordinate filtering among the vats, and to assure that only 
+	one vat at a time is given permission to filter.
+
+* Consequently, the unused AIF board inputs and outputs on each control are used to create a 
+	communications loop so that the controls can coordinate filtering.
+
+* The communication connections are in the form of a one-way loop.  For example, on a 3-well fryer 
+	the comm. (communications) output of control 1 goes to the comm. input of control 2; the comm. 
+	output of control 2 goes to the comm. input of control 3; the comm. output of control 3 goes to 
+	the comm. input of control 1.  (Similar arrangements are made for 1-well, 2-well, and 4-well fryers.)
+
+* At any given time, only a single packet should be circulating in the entire communication system, 
+	hopping from one control to the next, to the next, etc., in a loop. 
+
+* This “Master Control Packet” has a specific byte reserved for each control, where each control 
+	reports its current status: which vats exist on this control, and whether either one is filtering.  
+
+* The circulation of information works like this:
+	- Control 1 updates its status byte in the packet – leaving other bytes unchanged -- and sends 
+		the packet to control 2.  
+	- Control 2 updates only its status byte and sends the packet to control 3.  
+	- Control 3 updates only its status byte and sends the packet to control 1.
+	- Each “hop” of the packet from one control to the next takes about 1.2 seconds.
+	- This process repeats indefinitely
+
+* In this manner, each control knows what all the other controls are doing with the filter system.
+
+* If a control needs to filter, it checks the circulating packet to see if any other vats are 
+	already filtering:
+	
+	- If any other vat is already filtering, this control must wait.  The control displays 
+		“Filter In Use” and exits from the Filter Menu without starting a filter.
+	
+	- Otherwise, if no other vat is filtering, this vat can seize control, start the requested filter 
+		operation, and update the packet to show that it is now filtering.
+	
+	- As other vats receive the circulating packet, they now understand that the filter system is 
+		in use by this vat.
+	
+	- When this vat is done filtering, it updates its status byte in the circulating packet to indicate 
+		that it is now is not filtering.  This frees up the system for the next vat that needs to filter.
+
+Exception Handling:
+* There are automatic recovery strategies in place in case the circulating packet somehow gets lost 
+	or corrupted and needs to be regenerated.
+
+* If there is a break in the communications loop – for example, if a control is unplugged or is 
+	nonfunctional -- the controls will not be fully aware of what other controls are doing regarding 
+	filtering.  In this case, the controls do allow filtering – because they don’t know that anyone 
+	else is filtering – but this situation might also allow more than one vat at a time to begin a filter.
+
+
+PURGE VALVES
+------------
+1. The Purge Valve (blank handle, one per fryer, near the filter pump) is used to allow oil to drain 
+	from the plumbing back into the filter pan.  It must be closed in order to pump oil anywhere, but 
+	when filtering/pumping is complete the	purge valve should be opened to allow oil to drain back to 
+	the pan.
+
+2. The Purge Valve is needed only for fryers using solid shortening.
+
+3. In LOV, there are "warming return line" features that help to melt solidified shortening in the
+	plumbing by waiting idly for a time so that the heat from the hot oil in the filter pan might
+	be conducted into the plumbing and might melt slugs of shortening there, so that pumping will be
+	successful. 
+
+4. In the HC11 MOV, the “warming return line” features are commented out, seemingly replaced by the 
+	purge valve stuff.  MOV uses all manually controlled valves anyway, so adding a user-controlled
+	valve to let the oil drain back into the filter pan was a reasonable step.
+
+5. In HC11 MOV, the “Close Purge Valve” and “Open Purge Valve” prompts are coordinated among vats, 
+	via the MovCom packets.
+
+	* At the start of a filter, if the valve is known to be closed already (because another vat just 
+		filtered), the “Close Purge Valve” prompt is skipped.
+	
+	* At the end of a filter, a 45 second timer is started.
+	
+	* If no other filters are started by the time that timer expires, the expiration of that timer 
+		activates an “Open Purge Valve” pop-up message on the vat that just filtered.
+	
+	* Otherwise, if another filter is started before the timer expires, the “Open Purge Valve” message 
+		never appears on the original vat, and the “Close Purge Valve” prompt is skipped for the new 
+		filter because the valve is still closed from the previous filter.
+
+6. In ARM MOV, as of 2020.08.28, the purge valve coordination seems to still be in place in the 
+	MovCom messaging, but the oilMgmt functions are not taking advantage of it.
+	
+	* Auto Filter (i.e. Quick Filter) always prompts “Close Purge Valve” at the start and prompts 
+		“Open Purge Valve” at the end.
+		
+	* Daily Filter always prompts “Close Purge Valve” at start, but there is no provision for 
+		“Open Purge Valve” at the end.  And no pop-up “Open Purge Valve” appears afterwards.
+
+	* Deep Clean does not do either prompt, but it doesn’t pump anything so Close Purge Valve not 
+		really needed.
+
+	* Likewise for Drain to Pan: no pumping, so no need to close purge valve.
+	
+	* Fill from Pan always prompts “Close Purge Valve” at the start, but no provision for “Open Purge 
+		Valve” at end.
+
+>>> NOTE As of 2020.09.10 the delayed-but-coordinated Purge Valve prompts have been disabled.
+>>> If set for Solid shortening, the control always does "Close Purge Valve" at start of any filter 
+>>> that uses the filter pump (Quick Filter, Maintenance Filter, and Fill from Pan), and always does
+>>> an "Open Purge Valve" at the end of those filters.  This is different from how HC11 did it,
+>>> but matches what we've been shipping for ARM MOV, except that disabling the prompts for Liquid Oil
+>>> is a new feature that was just added.
+
+
+USER POLISH (POLISH TIMER)
+--------------------------
+Rick Hansen had added a "User Polish" function to the ARM version of MOV.  This function was added
+as requested by KFC China.  It does not exist at all in the HC11 version of MOV.
+
+If enabled in Special Program mode, pressing and releasing an [F] Filter button lets the user 
+activate a Polish Timer.  This timer simply counts down from the programmed polish time, and when 
+done signals "Polish Done".  While the timer is counting down the user can cancel the timer at any 
+time by pressing the 'X' button.
+
+The polish function does not wait on obtaining official control of the filter system.  There is no 
+"checking" state.  The activation function (pressing and releasing the [F] button) does check to see
+that this vat is not cooking and is not already filtering, and if this is a split vat fryer it checks
+that the other vat isn't already filtering or currently offering the polish timer.
+
+However, the "offer polish timer" activation does not appear to check if the filter system is 
+already in use by another vat.  It looks like other vats could be filtering and this vat would
+still offer the polish timer if the user pressed and released the [F] button.
+
+>> This should be improved to block each vat from offering the polish timer if the filter
+>> system is already in use.  Could simply not offer the timer when [F] button is pressed.
+
+>>> NOTE: As of 2020.09.10 the activation of the User Polish function now checks the filter user
+>>> and does not allow activation of the Polish Timer if the filter system is already in use.
+
+Once the polish timer is activated, it is an official omm_oil_mgmt_mode and the underlying code
+in Filter.c will automatically try to obtain control of the filter system, as it does for any
+oil mgmt mode other than Idle.  This should block other vats from doing filter operations while
+this vat is running the polish timer.  However, it looks like other vats would not be prevented
+from starting their own polish timers when this vat is already polishing.
+
+This User Polish operation does not prompt the user to open or close drain valves, return valves,
+or purge valves.  All of those valves are under the user's manual control, and presumably the user
+knows how to do this.  The User Polish operation does not include a "Filling" step.  Presumably the
+user knows to close the drain valve fully and keep the return valve open and pump on until the vat 
+refills.
+
+There is no "Is Pot Filled?" confirmation at the end of the user polish timer, but the operation
+does turn the vat off, so at the end of the polish the user must turn the vat on, and then will
+be presented with the normal "Is Pot Filled?" prompt -- activated anytime the drain valve has
+been opened -- even if just for a fraction of a second.
+
+
+WORLD ZONE
+----------
+There is a setting called "World Zone": USA, EUROPE, CHINA, or OTHER.  It can be programmed in
+Mfg. Panel Test, Mfg. Fryer Test, and in Fryer Setup mode.  The China world zone was added
+someone along the line during the development of this MOV software.  It does not exist in LOV.
+
+The World Zone setting installs a group of default settings all in one shot: temperature units
+(F or C), time format (AM/PM or 24-HR), date format (MM-DD-YY or DD-MM-YY), second language, etc.
+
+When products are initialized, the initialization function examines the current value of the
+World Zone setting and selects the initialization parameters matching the World Zone and the
+Gas or Electric fryer type.
+
+Changing the World Zone setting in Mfg. Panel Test, Mfg. Fryer Test, or Fryer Setup Mode causes
+all the product settings to be re-initialized based on the new Zone setting.
+
+*NOTE* See details below about product initialization!
+
+
+PRODUCT INITIALIZATION
+----------------------
+The product initialization scheme comes from the original McDonalds LOV design.  McDonalds has
+some relatively standard products all around the world, so those products are built into the
+software in the same product number for all controls.  The actual settings, however, might be
+slightly different from one world zone to the next.
+
+The product initializers in the Def12345.c files have settings for each combination of
+World Zone and Gas/Electric.  For example, there are cook settings for USA Elec, USA Gas,
+Europe Elec, Europe Gas, China Elec, China Gas, and Other Elec, Other gas.
+
+The core names of the products and their basic alarm settings, etc., are common for all world zones,
+but the specific time, temperature, load comp, full heat, and pc factor settings can be different
+between gas and electric fryers and can be different depending on world zone.
+
+For example, Product #4 might be "NUGGETS" in all fryers, but the actual time and temperature settings
+might be different between USA Elec and USA Gas, and also might be different from the USA settings
+if the world zone is set for something else.
+
+When products are initialized, the initialization function examines the current value of the
+World Zone setting and selects the initialization parameters matching the World Zone and the
+Gas or Electric fryer type.
+
+Changing the World Zone setting in Mfg. Panel Test, Mfg. Fryer Test, or Fryere Setup Mode causes
+the above mentioned settings (Temp. units, date/time formats, etc.) to be set appropriately, and
+also results in re-initializing all the product settings, to set them to match the new Zone setting.
+
+HOWEVER... for Fryer Setup mode, products which do not have a product initializer are left intact.
+For example, if we have default values for products 1..5, and 6..30 are "empty", then changing
+the World Zone in Fryer Setup mode will initialize only products 1..5, and 6..30 are left alone.
+If the user has manually programmed settings into 6..30, these settings will not be lost when
+changing the world zone in Fryer Setup mode.  In Mfg Modes, however, all products are initialized 
+and products without initializers will be reset as empty products.
+
+
+
+========================================================================================================
+                                      C H A N G E   L O G
+
+
+
+FIXING "FILTER IN USE" AND OTHER BUGS			(Landwehr)
+-------------------------------------
+
+The ARM version of MOV -- up until this point -- was worked on by contractor Rick Hansen, starting 
+with an ARM LOV project adapted by Greg Smith in Feb 2017 to run under the Atollic development system.  
+(LOV project was still set up for Archimedes.)
+
+Rick's development was primarily in the Feb 2017 to Jan 2019 time frame. 
+
+We had complaints (from distributor Jestic and others) about Full Vat fryers that would never allow
+a filter operation -- would always reject with "Filter in Use".  Split Vat fryers worked fine.
+
+In August 2020 I investigated the source code in great detail and found multiple "Filter in Use" bugs 
+and other bugs.  The biggest source of these bugs is that the code Rick produced should have been 
+constructed by referencing and trying to match the HC11 version of the MOV code, especially for filter 
+related features.  Instead, Rick's code is primarily LOV code that does MOV type things in its own
+way, without really trying to match how the HC11 MOV did things.  
+
+Four specific versions of a "Filter in Use" bug were found:
+
+1. Full vat mistakenly looks at left_vat.WantsFilterSysCtrl and can award control to non-existent
+	left vat, in turn starving the right vat from ever getting control of the filter system.
+	Affects full vat only.  Does not affect any other vats in the fryer.  Only a problem if
+	the random "junk" value in left_vat.WantsFilterSysCtrl is != 0.
+	
+2. If any control is set as Control Position = 5, no vats will be able to filter.  Mov Comm function
+	mistakenly puts an uninitialized status into the #5 slot, which makes it look like Device 5 --
+	i.e. the "Device X" device -- is using the filter system.  Filter user = 9.
+	
+3. If the global filter cycles (FLTR AFTR) setting is set to 0, this control will never be able
+	to activate a filter function.  Affects only this control.  Does not affect other controls.
+	
+4. The Fill from Pan function will never be able to activate due to the "prepare_to_fill" function
+	watching an aif_permissions bit rather than watching vat.HasFilterSysCtrl.
+	
+Numerous other bugs have been found and documented as well. 
+
+....................
+
+2020.08.28 Friday 
+AppHistory.txt: Created this new AppHistory.txt file.  Began changes to fix the numerous bugs.
+
+Filter.c & .h: Used StarTeam Compare/Merge to update source code to be very similar to the HC11 version, 
+while retaining some of the minor improvements (byte --> uint8_t, word --> uint16_t, etc.) that had
+been made in the ARM version.  Had to pseudo-merge HC11 MyDefs.h (lots of changes) to get Filter.c 
+to compile.
+
+MyDefs.h: Used StarTeam Compare/Merge to update to be similar to HC11.  Had to change 
+byte --> uint8_t, etc.  Quite a few changes here, copied from HC11.
+
+BobsMyDefs.h: Copied this file over from HC11, then changed byte and word to uint8_t, uint16_t.
+ARM MyDefs.h had eliminated the include of BobsMyDefs.t by pasting the BobsMyDefs code right 
+into MyDefs.h itself.  I deleted that previous work and copied over the old BobsMyDefs from HC11
+simply to move the project forward with assurance the the new ARM MOV will be very similar to the
+original ARM MOV.
+
+sysParms.h: Used StarTeam Compare/Merge to update to more closely match HC11 version.  Eliminated
+a lot of leftover oil mgmt variables that are no longer needed in an MOV fryer.
+
+sysParms.c: Used StarTeam Compar/Merge to update *parts* of this -- in particular the
+init_sys_settings_and_save() function -- to match the HC11 version.  Eliminated inits
+for a lot of oil mgmt parameters that were still lingering in the ARM MOV.
+
+mvcMovCom.c & .h: Used StarTeam Compare/Merge to update both files to nearly exact copies of the HC11
+versions, aside from some spelling corrections, added braces, slightly different include files, etc.
+
+....................
+
+2020.09.01 Tuesday
+om_OilMgmt.c: Kept the include files from this project, but removed everything from "Songs" on down
+to "end of file" and pasted in the code from HC11 MOV.  Replaced "byte" and "word" with uint8_t and
+uint16_t.  Replaced "PRIVATE" with "static".  Fixed a few "temp_byte" and "temp_word" declarations.
+
+om_OilMgmt.h: Replaced most of file with copy-paste from the HC11 source code.  
+
+Status.h: renamed "rt_left_vat_disposed_event_yna" to "rt_left_vat_disposed_event_yn" (yna --> yn)
+like it is in the HC11 versions.  Likewise for the "rt_right_vat_disposed_event_yn".  The code
+in ARM MOV was not really taking any advantage of an "ACKD" state -- nothing tested for it.
+Changed code elsewhere to handle the same as in HC11.  Made a note to look into this further
+once the code is compiled and running.
+
+ProgMenu.c & .h: Added "blink_yes_no_btn_leds()", copied from HC11.  I think Rick's ARM code had 
+this declared in om_oil_mgmt.c.  I'm trying to make the ARM version more closely match HC11.
+
+sv_splitVatUserIo.c & .h:  Added "do_filter_prompt_user_io()", "prompt_user_to_open_manual_drain()",
+and "prompt_user_to_close_manual_drain()" functions, copied from HC11 version.  I think Rick's ARM code 
+had these in Oil Mgmt.  I'm trying to make the ARM version more closely match the HC11 version.
+Eliminated display of "hours on filter pad".  The MOV has no AIF board and therefore has no idea
+when the drain pan is inserted or removed.
+
+Converted "om_aif_blocked_by_time_period" to "fl_DoNotDisturbPeriod", as it is in the HC11 version.
+
+Updated communications failure to match HC11 version, using E61 instead of E60.
+
+Updated invocation of "do_oil_mgmt_user_io()" to match HC11 version, based directly on the current
+vat.oil_mgmt_mode being != FILTER_IDLE.  Filter prompt and filter menu displays also handled directly
+in the sv_SplitVatUserio functions.  Rick's ARM code was handling using vat.filter_disp_active flag
+as we do in AIF versions of software.  His was probably working okay, but I am trying to make the
+ARM version much more similar to the original HC11 version.
+
+Errors.c & .h: Replaced "err_ring_comm_failed_yna" flag with "err_comm_failed_yna" to match HC11.
+Replaced E60_AIF_COMM_FAILED, detection, and handling, with E61_COMM_FAILED from HC11 version.
+ 
+Msgs.c: Brought over the E61 message from HC11 to replace the E60 message, but updated it to say
+"E-61", "MOV COMM", "FAILED" rather than just "E-61", "COMM", "FAILED" as it does in HC11.
+The E-60 message in Rick's ARM MOV was displaying "E-60", "MOV", "COMM", "FAILED".
+
+
+Miscellaneous other updates throughout to get software to compile.
+
+....................
+
+2020.09.02 Wednesday
+HEAT CONTROL DURING FILTER OPERATIONS
+The HC11 MOV software simply keeps the heat off (but enabled)
+anytime the Filter Menu is active and anytime we are actually filtering.  It does not use the
+traditional "vat.filter_heat_override" variable -- the vat.filter_menu_code and vat.oil_mgmt_mode
+variables are tested directly in OutpCtrl.c where we decide what heat mode to use.
+
+Rick's ARM MOV was allowing the heat to come on during the early stages of filtering, was keeping
+the heat off once the drain was opened (due to vat.is_pot_filled_code), but then allowing the heat
+to come on about 10 seconds after the drain closed -- not based on any test of a temperature rise
+on the main probe or anything.
+
+HeatCtrl.c & .h, OutpCtrl.c & .h: Eliminated (commented out) hcm_VERY_LOW_MAIN_HEAT_ENABLED heat 
+control mode option and do_very_low_main_heat_enabled_heat_ctrl().  Still existed but was not being
+used in HC11 MOV.  Commented out code should be removed when cleaning up this code.
+
+OutpCtrl.c: Refactored to eliminate the vat.filter_heat_override variable.   This variable still
+exists in HC11 MOV, but is not used effectively.  Instead, HC11 always keeps the heat off the entire
+time while we are filtering.  In LOV, the filter_heat_override is used to keep the heat off during
+certain stages of filtering, but filter heat override can be set to "normal heat okay" so that the
+fryer is allowed to resume heating during the fill stage once we have seen the temperature rise
+at the main probe, indicating that the oil has been pumped up above the heating elements.
+
+Totally removed section in "perform_outp_ctrl()" that had to do with AIF Permissions, as that
+no longer applies to MOV.  (HC11 does not have any of the AIF stuff.)
+
+Errors.c: Modified the "elements up" error code to test vat.oil_mgmt_mode directly to see if we
+are filtering, rather than testing the just-eliminated "vat.filter_heat_override".  We know that
+being in a filter mode will keep the heat off, so even if the vat is logically "on", if we are
+filtering it is okay for the user to lift the elements up.
+
+It appears that the HC11 code would give an E-31 Elements Up error any time the elements are raised
+while the virtual power switch status is ON, but I'm not sure HC11 gets this right.  It should be
+okay to raise the elements while filtering.
+
+om_OilMgmt.c etc: Eliminated vat.omm_slow_filter, as it is not used for MOV and was commented out in
+most places anyway.
+
+BobsMyDefs.h: Moved the #defines for Dispose, Drain to Pan, Boil Out, etc. from BobsMyDefs.h to
+om_OilMgmt.c.  Some of these definitions (Quick Filter, Maintenance Filter, Fill from Pan) had already
+been converted to enums (instead of #defines) in the HC11 MOV project and moved into om_OilMgmt.c, 
+but others remained as #defines in the BobsMyDefs.h file.
+  
+Deleted a lot of ghosts of LOV code and commented out definitions, then copied what was left of 
+BobsMyDefs.h directly into the MyDefs.h file and erased the BobsMyDefs.h file.
+
+ProgMenu.c: Converted old "vat.aif_blocked_xxx" references to "vat.DoNotDisturbXxx" references.
+
+(Lot's of undocumented changes to handle removed or renamed variables, etc.)
+
+om_OilMgmt.h: Moved filter state enums and #defines into the .h file to give visibility to other 
+modules in the program, like Activity Log or OutpCtrl.
+ 
+TechMfg.c: Removed LOV filter items and AIF board items no longer needed or supported in MOV. 
+
+om_OilMgmt.c & .h: Removed "om_filter_pan_is_shuttle".  Was not really being used.  Mainly used
+if doing full LOV with AIF -- we keep track of whether detected "pan" is filter pan or shuttle.
+
+TaskParse.c & .h: Deleted these files.  These were part of Harold's built-in debugging features
+but have not been used for a long time and are no longer needed. 
+
+Gen Mkt Configuration: Changed config to include Def173904.c and exclude others, at least for now.  
+173904 is the "official" Gen Mkt software based on PCN and structure, though Suzhou has been using
+171886 for their Gen Mkt fryers.  We will need to resolve this at some point, but for now I am
+using 173904 for development and test. 
+
+
+AT THIS POINT I AM ABLE TO BUILD GEN MKT 173904 AND CREATE AN HPF FILE TO LOAD INTO DEMO BOX
+
+BUG FIX: "REMOVE USB" IS NOT AVAILABLE
+HPInfoMode.c: Fixed Info Mode to offer the "Remove USB" step.  It was missing because
+LAST_INFO_STEP was set at 13 when it should have been 14.  (Remove USB is step 14)  Also removed
+some leftover, commented out code.
+
+(checked into StarTeam)
+
+....................
+
+2020.09.03 Thursday
+
+BUG FIX: MAIN "FILTER IN USE" BUG -- JUNK DATA IN LEFT VAT "HAS CTRL" FOR A FULL VAT FRYER
+This fixes the primary "Filter in Use" bug, though in reality the bug was almost totally fixed
+just by returning to HC11 code, which managed the left_vat.WantFilterSysCtrl flag all the time.
+The proper fix is to assure that on a full vat fryer, the left vat can never request or gain control 
+of the filter system.  That is handled explicity by the revised code implemented below.
+
+Previously, in Rick's ARM MOV software, the vat.WantFilterSysCtrl variable was updated by the
+om_OilMgmt.c state machine, and we didn't call the state machine (and therefore stopped updating
+the left_vat.WantFilterSysCtrl variable) if running a full vat fryer.  Therefore a full vat fryer
+could have a junk value for left_vat.WantFilterSysCtrl which would never be fixed, and the 
+mvcMovComm.c functions would (mistakenly) look at the left vat variables even if running on 
+a full vat fryer, and would award control to the non-existent left vat.
+
+MyDefs.h: Renamed vat.TriggerFilterPrompt to vat.WantFilterPrompt.  Old name might have been slightly
+confusing because we have another variable called vat.filter_prompt_trigger (i.e. the cook cycle count 
+threshold where we will next activate the filter prompt).  Also, when this variable becomes TRUE
+we *want* to display the "Filter Now?" prompt, but we can't actually activate that prompt until we
+are awarded control of the filter system.
+
+Filter.c:  Refactored the duplicated left/right code in fl_monitor_filtering_status_1hz() to create
+single, shared functions.  Specifically keep left vat WantFilterSysCtrl, WantFilterPrompt, and
+filter_prompt_code all FALSE/disabled for full vat fryers.
+
+(checked into StarTeam)
+
+..........
+
+2020.09.04 Friday
+
+BUG FIX: #2 "FILTER IN USE" BUG -- DUE TO INVALID POSN (I.E. CONTROL POSN = 5)
+A second "Filter in Use" bug existed which caused ALL controls to be blocked from filtering if
+any of the control had its Control Position set = 5.  In Rick's Code controls were reset to 5
+each time any kind of Init was performed.  In the reverted HC11 code the reset to position 5
+occurrs only for an Init in Mfg Elec Assy test mode. However, the position could be manually
+set to 5, and it is possible for a control initialized in EA (set to 5) to never be set correctly,
+due to inattention during setup mode. 
+
+If set for position 5, the packet handling code previously would end up inserting a random, junk value
+into the Device X Status in the packet.  In all of my tests, this "random" code was "0xF4", which 
+caused other controls to interpret this to indicate that the filter system was in use, and therefore 
+was unavailable for them to use.  It is not clear if 0xF4 would be consistent for every build of
+the software, or if it was somewhat random as to what the uninitialized value would be, and
+consequently whether that value would cause problems or not.
+
+Note: This bug of Position = 5 locking out filtering for all controls existed also in HC11.
+
+mvcMovCom.c & .h: *Extensive* refactoring and reorganization of the packet handling code.  Broke down
+the original code (from HC11) into function calls, much better organization, etc., but consequently
+hard to do a source code compare to the previous version.
+ 
+New code will use the Posn 5 status in the packet (i.e. "Device X" status) for *any* control with an 
+invalid Control Position ID.  Only positions 1..4 are valid for a fryer control.  All other control 
+position values (0, 5..255) will use status position 5 in the packet.  Position 5 will be properly 
+handled and analyzed just like any other fryer control status. 
+
+Also added specific checks for Split Vat in several places to assure that a full vat fryer cannot
+be messed up by looking at values and statuses for the non-existent left vat.
+
+(checked into StarTeam)
+
+..........
+
+2020.09.08 Tuesday
+
+Refactoring: Tweaked a few comments and formatting items  Renamed vat.WantFilterSysCtrl,
+vat.HasFilterSysCtrl, and vat.WantFilterPrompt to lowerCamelCase.
+
+(checked into StarTeam)  -- Last check-in with "Delayed Purge Valve Prompts".
+
+..........
+
+DISABLING DELAYED "OPEN PURGE VALVE" PROMPT AND RESTORING RICK'S PURGE VALVE PROMPTS
+The original HC11 MOV had a system where you could filter multiple vats, one after another, and
+you would get an "Open Purge Valve" prompt pop-up about 45 seconds after filtering the last vat.
+If you filtered vat 1, you would be prompted to "Close Purge Valve".  If you finished vat 1 and
+then started filtering vat 2 within 45 seconds, the control assumed the purge valve was still
+closed (because it never told you to open it) so it didn't prompt you to "close purge valve" when
+you started filtering the second vat.  Only after finishing a filter and not starting another
+within 45 seconds would the "Open Purge Valve" prompt appeared.
+
+This original system was replaced in the ARM version of the code because the users had generally
+walked away from the fryer by the time the "Close Purge Valve" prompt appeared (45 seconds after
+done filtering).  Rick's ARM code simply had unconditional prompts to close the valve at the start
+of filtering and to open it at the end.  However, the prompts were not consistent. 
+
+om_OilMgmt.c: Updated various filter modes to remove the "maybe do Close Purge Valve" operation and 
+changed to always call for Close Purge Valve prompt at start, and "Open Purge Valve" prompt at end.
+
+QUICK FILTER was using "omm_substate" to count the number of "NO" answers to "Is Vat Filled?".
+I have removed that and restored "substate" to its normal use.  I have added a dedicated counter
+"vat.numberOfFillAttempts" to count the number of times we did the "Filling" step.
+
+I am changing the "FILLING" step to go for a long time (60 seconds) before giving up and asking
+"Is Pot Filled?".  The HC11 code asked every 10 seconds.  The ARM code was going 75 seconds (?)
+with no option option to finish filling before that.  The user could close the return valve and
+shut the pump off, but still had to wait out the long filling time.  
+
+I am also changing the FILLING step to allow the user to press the YES button before the timeout 
+(but after some minimum filling time) to indicate that the vat is full, so he can advance to the
+"Is Pot Filled?" step when he wants, rather than having to wait out the full time-out period.
+
+In the FILLING state, 30 seconds after the drain has been closed, the YES button and Checkmark LED
+start a slow blink.  Any time after this, the user can press the button to advance to the 
+"Is Pot Filled?" step.
+
+We still have a timeout to go to the "Is Pot Filled?" after 60 seconds, because the user might
+walk away from the fryer, and we want to remind him to see if the vat is filled, and turn the
+pump off if it is.
+
+In the "Is Pot Filled?" step, if the user responds "NO", we return to the FILLING step, up to a
+total of six filling attempts.  After that a NO response causes the vat to be toggled -OFF-,
+and the normal exit from Quick Filter: Close Return Valve, Open Purge Valve, -OFF-.  This is 
+unlikely to happen (6 "NO" responses) but that 6 attempts was in the HC11 version, so I'll keep it
+in case it is specified in a user manual somewhere.
+
+NOTE: HC11 uses programmable time (SP-10) for Draining time, but uses a hardcoded 60 seconds for wash,
+and hardcoded (not programmable) value for expected Fill time.
+
+
+MAINTENANCE FILTER (Daily Filter) was also changed similarly.  The FILLING state offers the YES button
+after 30 seconds, the "vat.numberOfFillAttempts" is used to count the number of filling attempts,
+and after the 6th attempt we bail out of filtering.
+
+Note: The existing Maintenance Filter from the HC11 code *always* turns the vat off at the conclusion
+of the filter.  Not sure why.
+
+
+FILL FROM PAN was also changed similarly.  However, fill from pan allows unlimited number of fill 
+attempts -- it doesn't have logic to bail out after 6 times. 
+
+(checked into StarTeam)
+
+..........
+
+2020.09.09 Wednesday
+
+BUG (in my recent code).  Cooked 6+ cycles on split vat demo box right vat and "filter now?" prompt
+appeared in left vat display.  Decline didn't work.  "Yes" started filter in left vat, which could
+not progress (Checking... Filter in Use).  I had a bug in filter.c, in the update_filterNow_prompt()
+function, which was always calling "activate_filter_now_yes_no_prompt(&left_vat)" instead of calling
+for "this_vat".  FIXED IT.
+
+..........
+
+ActivityLog.c, dlDataLogContent.c: Updated so that filterUserVatId was logged and printed correctly.
+
+Msgs.c: Tweaked a few messages (open/close purge valve, open/close return valve, etc.) to add a brief
+blank period before the message repeats, and to tweak timing a little bit.
+
+..........
+
+SHARED PURGE VALVE MGMT -- DISABLED THROUGHOUT
+The original HC11 control -- and this control until now -- had a feature where the Open and Close
+Purge Valve prompts were managed among all the controls in the fryer, with a status communicated by 
+the MovCom packet. 
+
+At the start of a filter, the control prompted the user to "Close the Purge Valve".  At the end of the 
+filter, the corresponding "Open the Purge Valve" prompt was delayed by 45 seconds.  If a second vat 
+started filtering before that 45 second delay timer expired, then the second vat could skip the 
+"Close Purge Valve" prompt at the start of filtering because the valve was still closed from the 
+first filter.  Likewise, once the second filter started, the first vat could terminate its 
+responsbility to prompt the user to "Open the Purge Valve" because that responsibility now belonged 
+to the second vat -- the one that was now filtering. 
+
+While this scheme would save a few prompts and a few user actions if multiple filters occurred in 
+quick succession, the problem with the design is that the delayed-45-seconds prompt to open the
+purge valve would often pop up after the user had walked away from the fryer -- and even if he had 
+actually opened the valve already. The control has no way of knowing whether the purge valve is 
+opened or closed.  So the delayed prompt became a nuisance in some situations.
+
+In Rick's ARM code, the delayed prompt had been disabled, and instead each individual filter 
+operation that uses the filter pump always prompts to close the valve at the start and to open
+the valve at the end.
+
+I have done essentially the same here -- implementing code that always does both prompts for the 
+filter operations, and disabling the delayed purge prompt.  I have left in much (but not all) of the 
+source code related to managing and messaging the delayed purge valve prompt, but have disabled that 
+code via "#if 0" throughout the program.  Eventually the code should probably be removed.
+
+mvcMovComc: Moved the code that udpates the Purge Valve byte in the Master Control Packet into its
+own function.  Then disabled (via #if 0) the entire function as well as the call to it, and simply
+force the packet.data[purge] byte = 0.  Did similarly for the "create a new MCP packet".
+
+Throughout the various files I have disabled the "shared purge valve prompts" source code with #if 0.
+This is not truly a conditional compile option to enable or disable the feature, because the user I/O
+functions have already been altered to always give the "close purge valve" prompt at the start and
+to always give the "close purge valve" prompt at the end.  So we can't just flip a switch and return
+to the original "coordinated" purge valve prompting sytem.  But much of the complicated source code
+remains in the program for reference.
+
+(checked into StarTeam)
+
+..........
+
+IMPROVEMENTS TO INFO MODE "MOV COM" DISPLAYS
+HPInfoMode.c, mvcMovCom.c & .h: Various improvements to the MOV COM Info Display in Info Mode.
+Updated packet timers from 1 Hz to 16 Hz for more consistent timing, and renamed them as "clk"s
+since they count up rather than count down (as a "tmr" would).
+
+FIRST DISPLAY: 
+Right hand display now shows "RX  /  TX" packet rcv & packet transmit indicators.
+
+- "RX" at left while currently rcving a packet
+
+-  A brief Checkmark or X in the middle if the rcvd packet is sent to the packet processor and 
+	is good (Checkmark = good checksum) or bad (X = bad checksum).  No mark for defective
+	packets which aren't even passed along to the packet processor.
+
+- "TX" at right while currently transmitting a packet
+
+
+COMMTIME DISPLAY: 
+Flashes a Checkmark or X (same as above) and sounds a chirp each time a packet is processed.
+
+- Displays the time from one rcvd packet to the next if valid packet rcvd less than 8 seconds ago.
+
+- Displays time since last valid packet rcvd, counting up, if more than 8 seconds ago.
+	Steady 'X' at left changes to blinking 'X' if more than 60 seconds since good packet.
+
+
+SNT and RCV PACKET DATA DISPLAYS:
+Now flash a "*" each time a packet (good or bad) is received.
+Otherwise, the sent and rcvd packets tend to be the same time after time, and it is not
+clear that new packets are being received and the packet display is being updated, it's just
+that the same info is sent or received over and over.
+
+
+FIXED THE BACKWARDS NAVIGATION BUG IN FRYER SETUP MODE
+Previously, navigating backwards (using the UP button) in Setup Mode would mess up on the
+"Set Control Position" step.  Pressing the UP button (vertical navigation) would end up stepping
+*forward* to the following step (Daylight Saving Time).  Stepping backwards repeatedly would then 
+end up simply toggling endlessly between the Control Position and Daylight Saving items.
+
+Stepping DOWN (forward) worked fine:
+  Split/Full [down] --> Control Posn [down] --> Daylight Saving [down] --> Serial Num [down]
+
+Stepping UP (backward) did not:
+  Daylight Saving  <-- [up] Control Posn <-- [up] Daylight Saving <-- [up] Serial Num
+
+The problem was actually in the prog_sys_ctrl_position_id() function in Prog.c.  It was originally
+written for Up/Down navigation, but the key handler had been changed to look for the Left Arrow button
+to step backwards rather than the Up Arrow button (as is correct for Up/Down navigation).
+
+My guess is that this was done so that stepping left and right in Mfg Mode would work correctly, 
+without noticing that it messed up backward navigation in the normal Fryer Setup mode.
+
+The proper way to do this is to leave the original function designed for Up/Down navigation, then
+to put in the special "Kludge" where the function is called in Mfg Mode to convert Left and Right
+buttons into Up and Down buttons.  This is done for a few other functions in Mfg Mode that need to
+call programming functions designed for Up/Down navigation, but which need to be adapted to work
+with the Left/Right navigation that we use in Mfg Modes. 
+
+The LOV/MOV control uses Up/Down navigation almost everywhere, as specified by McDonalds, but our 
+Henny Penny Mfg modes still use Left/Right navigation because all of our personnel as used to that.  
+This normally works well because almost all functions called in Mfg Mode are purpose built for Mfg 
+and implement Left/Right navigation directly.  However, when we have to call a normal data entry 
+routine or a programming routine that is part of the normal fryer operation like the World Zone or 
+Quick Config functions, we have to do the key conversion trick.  Not pretty, but it works.
+
+In HC11, the problem was avoided by using a purpose built mfg_do_control_pos_id_step() function
+to set the control position in Mfg Mode.  This function used the UP and DOWN buttons to adjust
+the current position, and used Left and Right buttons for navigation.
+
+The solution used here -- swapping the left/right/up/down buttons in Mfg Mode just before calling
+the "prog_sys_ctrl_position_id()" function (normal Up/Down navigation) -- works fine.
+	
+(checked into StarTeam)
+
+..........
+
+2020.09.10 Thursday
+
+IMPLEMENTING THE "USER_POLISH" FUNCTION (POLISH TIMER) THAT RICK HAD ADDED TO ARM MOV
+The ARM MOV had a new "USR_POLISH" function added.  If enabled in Special Program mode, pressing 
+and releasing an [F] Filter button lets the user activate a Polish Timer.  This timer simply
+counts down from the programmed polish time, and when done signals "Polish Done".  While the 
+timer is counting down the user can cancel the timer at any time by pressing the 'X' button.
+
+See the description of USER_POLISH above in the System Notes section above for details about the 
+user polish timer function and how it was implemented in Rick's code.
+ 
+om_OilMgmt.c: I copied and pasted the USR_POLISH source code from Rick's ARM MOV (Integration branch).
+I renamed to USER_POLISH, and combined the separate oil management user I/O and state machine functions 
+from Rick's code into a single, unified user I/O function in this code.  I refactored the code a bit 
+to replace "(*vat).thing" references to "vat->thing", and performed some other minor formatting 
+improvements, but left the code pretty much the same as it was in Rick's ARM MOV.
+
+The user I/O functions that activate the offering of the Polish Timer function were still in the
+sv_splitVatUserIo.c source code that this project started with (i.e. Integration branch).  In the
+course of restoring much of the oil mgmt features back to the original HC11 source code, the
+om_oilMgmt.c and filter.c files here were modified substantially.  However, the most other files,
+including sv_spliVatUserIo.c, were pretty much as they were in Rick's ARM MOV integration branch,
+so that activation code was already present.
+
+
+IMPROVEMENTS TO "USER_POLISH" ACTIVATION
+om_OilMgmt.c: I coordinated the double-beep that occurs during the User Polish "Done" display to
+sync with the message display.
+
+sv_SplitVatUserIo.c: Refactored the Filter Button handlers.  If User Polish feature is enabled,
+first press of [F] button should offer the Polish Timer, and second press should begin stepping
+through Filter Info options like the [F] button normally does.  
+
+Previously, second press of left [F] button on split vat was starting on second Filter Info item
+(last filter time) instead of Cooks Rem.  In full vat mode, left Filter button was activating the 
+Filter Info "Cooks Remain" display, then when that display auto-canceled the right vat User Polish 
+option appeared in the right display.  Occasionally pressing the [F] button seemed to do nothing at all.  
+There may have been activation paths that were not setting up_substate, and therefore the confirmation 
+timer was not being loaded.  Perhaps the function then was immediately deactivating itself?  (not sure)
+
+The rewritten Filter Button key handler is more logical and consistent.  
+
+ALSO: The rewritten handler won't activate User Polish feature if the filter system is already in use.
+
+
+USER POLISH CONFIRMATION DISPLAY
+If either the leftPromptUserPolish or rightPromptUserPolish flag was TRUE, the main User IO 
+handler would call "do_userPolishMode(LEFT_SIDE)" or "do_userPolishMode(RIGHT_SIDE)".
+
+doUserPolishMode() would in turn call "prompt_user_polish()" for the LEFT_SIDE or RIGHT_SIDE to 
+update the displays, and subsequently call "do_confirm_user_wants_polish()" for the LEFT_SIDE or
+the RIGHT_SIDE to handle key presses.
+
+I updated the functions so that the display and key handler both are in do_confirm_user_wants_polish(),
+and eliminated the separate "prompt_user_polish()" display function.  
+
+I modified the do_confirm_user_wants_polish() function to accept a vat pointer directly (&left_vat or 
+&right_vat) rather than passing LEFT_SIDE or RIGHT_SIDE and choosing a vat internally
+
+I then modified the main User IO handler to call "do_confirm_user_wants_polish()" directly, as needed,
+and eliminated the intermediate doUserPolishMode() function. 
+     
+I updated the key handler that actually activates USER_POLISH mode to call "om_set_oil_mgmt_mode()"
+to do this properly rather than simply setting vat.oil_mgmt_mode = USER_POLISH and vat.omm_state = 0
+directly as it was before.  For reliability when resuming an oil mgmt mode through a power loss, we 
+actually keep a second copy and a bit complement copy of the vat.oil_mgmt_mode, and resume filtering
+through a power loss only if all three items agree.  (At least that is what it should be doing -- I 
+haven't checked.)
+
+I updated the code that activates the Filter Menu after press and hold of Filter Button to specifically
+cancel any leftPromptUserPolish or rightPromptUserPolish that might be in progress.  Otherwise, the
+Filter Menu would activate but would be hidden behind the User Polish display for a second or two
+until the User Polish display expired.  I had changed the filter polish confirmation timeout from
+3 seconds to 4 seconds, which made this even more noticeable.
+
+
+"FILTER IN USE" FILTER PROMPT CODE
+This filter prompt is used to display "Filter In Use" if you attempt to press and hold an [F] button
+to activate the filter menu, but a filter menu is already active on the other half of a split vat.
+This message seemed to sometimes cut off short or be totally missing at times.
+
+This prompt code was not testing for "vat.filter_prompt_subcode == 0", so it was not resetting the
+message display at the start.  Also, the test to exit "if msg_displayed_cnt >= 1" was outside
+the "if (need_disp_update)" block, and so it could exit first time through -- even before we ever
+updated displays -- if some previous message had been displayed 1 or more times.  The "displayed count" 
+test should always closely follow the actual call to display_msg().
+
+Note: This is not the same way that "Filter In Use" is displayed when doing a filter that cannot 
+get control of the system.  It probably affects only denying activation of the Filter Menu when the 
+other vat in a split is already filtering.  Probably doesn't happen very often. 
+
+
+POWER UP DISPLAY SEQUENCE -- DISPLAY GLITCHES
+When operating as a Split Vat I occasionally noticed extra data briefly displayed in the right side 
+displays while the left vat was executing its power up display sequence.  The extra data is seen only
+briefly, and only on displays where the right side is not taking over all 8 digits.  For example,
+while running cook timers on the right side, the 1st and 5th digits on the right are not specifically
+blanked out when the 3-character abbreviations are displayed there.  But all 8 digits are updated
+when displaying the cook timers.  (leading blanks specifically written if timer < 9:59)
+
+I discovered that the software_id_text8[8] in Def173904.c was set up only for 8 characters.  
+We want 8 printable characters plus a NUL, so we really need to set up the array for 9 characters:
+	const char software_id_text8[9] = "GEN MKT ";
+This assures we get the NUL character and can use "display_text()" to display the string.
+ 
+
+SOFTWARE_ID_TEXT8[] WAS TOO SHORT -- NO ROOM FOR NUL IF ALL 8 TEXT CHARS USED.	
+I checked all of the Def12345.c files and found that all had the software_id_text8[8] definition
+set up with only 8 characters in the array.  We have probably been lucky that up until now the 
+specified strings have only been 7 characters: "McD MOV", "KFC MOV", and "       " (7 blanks).  
+I had temporarily changed 173904 to "GEN MKT ", which uses all 8 characters and thus had no room
+for the NUL.
+
+When put_text() was displaying this in the left side during its power up display sequence, it kept 
+writing characters past the end of this string, with extra text spilling over into the right side
+displays, until it happened to encounter a NUL character in memory from some other string.  Following
+that the right vat would update the right side displays as it wanted, most of the time hiding the 
+overrun from the left side.
+
+In the right vat power up display sequence, this buffer overrun (i.e. overwriting past the end of 
+the display buffer) was causing some number button LEDs to turn on during the software ID part of
+the power up display sequence.  Hard to tell what other variables might be overwritten during the 
+power up display.
+
+This bug was probably not a problem that showed up in the older software because they were all 
+using ID strings that were only 7 characters of text and therefore had room for the NUL.
+
+I have fixed the software_id_text8[] definitions in all files to allocate 9 characters for the array.
+
+The definition was correct in HC11, which in fact had: const char software_id_text8[9] = "McD  MOV";
+and therefore, with two blanks in the middle, was actually using all 8 characters.
+
+The definition was also correct in ARM Production LOV, and also in the ARM Atollic LOV project that 
+Greg gave to Rick to start out with for development of the ARM MOV. 
+
+(checked into StarTeam)
+
+..........
+
+SORT PRODUCT COOK ALARMS -- PRODUCT PROGRAMMING DOES NOT SORT ALARMS PROPERLY
+When programming products we now have three programmable alarms, which should be automatically 
+sorted into correct order whenever the product is programmed and saved.
+
+One quirk about McD LOV (MOV) alarms is that they are programmed as ELAPSED time from the start
+of the cook cycle, so the alarms must be sorted into ascending order:  1:00, 2:00, 3:00.
+
+The original LOV/MOV code only had 2 alarms, so the sort routine was very simple -- just a 
+comparison of the two alarm settings and swapping them if needed.  Rick added a third alarm -- 
+probably at KFC's request? -- but not certain what customer requested it.
+
+Rick brought in or wrote another sort routine, but it doesn't work correctly.  It is a traditional
+bubble sort function, with and outer loop and an inner loop, and at first glance looks like it
+should work, but I think the problem is that the outer loop should count backwards from the end
+of the array toward the beginning.  The second problem is that the alarms in this case should
+be sorted in ascending order, but with 0:00 (unused) alarms moved to the end.
+
+In my tests, programming in alarms 0:10, 0:20, 0:30, it sorted them as 0:20, 0:30, 0:10 -- so
+not in proper order regardless of ascending or descending.
+
+However, it turns out that the out-of-order alarms work properly anyway, because while cooking
+scan through *all* alarms in the array anyway, looking for a match.  So the alarms would 
+activate in the correct order even if no sorting was performed at all.  However, the alarms
+should be presented to the user in proper order.  Most of our other controls look for
+cook timer matches only in the programmed order, and would not properly handle out of order alarms.  
+
+My original code had a commented out version of a bubble sort that should workd correctly, so
+I am removing Rick's version "sort99()" and replacing it with my original version (from LOV).
+However, since the McD version of this control should still have only two alarms, I will use a
+conditional compile to select either the 2-alarm sort (simple swap) or the legitimate bubble
+sort version, which should work for 3 or more alarms.
+
+I renamed the sort_alarms() functions to sort_alarms_ascending(), just to make it more obvious to
+future developers that MOV/LOV software handles alarms as elapsed time from the start of the
+cook cycle, as McDonalds specified for the LOV design.  All of our other controls handle alarms
+as countdown times, where the alarm activates when the cook timer matches the alarm time, so 
+alarms in that case get sorted in descending order.
+
+>>> I tested the new code (with 3 alarms) and it seems to work correctly.
+
+
+NUMBER OF ALARMS
+MyDefs.h: Re-instated the commented out conditional compile that establishes only 2 alarms in the
+product record for McDONALDS_MOV and 3 alarms for all other software.  I will need to check
+throughout the program to make sure the software respects PROD_REC_NUM_ALARMS and won't try to
+access the third alarm for a McDonalds software.
+
+
+PRODUCT PROGRAMMING MODE: ACCESS TO ALL SETTINGS
+ProdProg.c: Reformatting and some refactoring of the code that decides what settings to loop through.
+It is now a little more clear what's going on.
+
+For McD software, in Level 1 ProdProg we only go through the "normal" cook and alarm settings but we 
+don't go through the last four settings: LoadComp, LdCompRef, FullHeat, and Cooking PC factor.
+
+For McD software, in Level 2 ProdComp we go through only the last four settings mentioned above.
+
+(I tried to convince McD back in 2007 that this was a bad idea, but to no avail.)
+
+We have had a secret, hidden way in LOV/MOV to get "all access" to all the parameters in the same
+programming mode: hold a Checkmark button in while turning on a vat.  This enables advanced 
+features mode, and gives all access in ProdProg or ProdComp, and adds other items to Setup mode.
+But probably nobody but me knows about that.
+
+For all Non-McD software, we will now automatically enable "all access" mode.  For KFC, GenMkt,
+Dico's, etc., the first level programming mode will always give you access to all product settings.
+Likewise if you happened to go to level 2 and activate Prod Comp mode, you would enter programming
+mode and have access to all product settings there.
+
+**NOTE** This was later changed to provide "All Access" only for Gen Mkt -- all access or not is
+now specified by a constant defined in the Def12345.c files.  KFC and Dicos specifically want
+the four advanced settings to be hidden from the user.]
+  
+
+PURGE VALVE PROMPTS NOW TIED TO SOLID SHORTENING
+Purge valves are used only on fryers where solid shortening is in use.  We have prompts to close and
+open purge valves in Quick Filter, Maintenance Filter, and Fill from Pan.  I have just updated those
+functions so that the Purge Prompts are used only if the fryer is set for Solid Shortening.  If set
+for Liquid Shortening, the purge prompts are skipped.
+
+
+(checked into StarTeam)
+
+..........
+
+
+2020.09.11 Friday
+
+Msgs.c: Changed the Control Position message from a quick little scrolling "CTRL POSN" to a two-step
+sequence "CONTROL", "POSITION".
+
+
+CHANGING CONTROL POSITIONS -- AUTOMATICALLY WIPE OUT OLD STATUS BYTE IN PACKET
+mvcMovCom.c: Added code to the MOV Comm messaging to keep track of what control position we use 
+each time we send a packet, and if our programmed position has changed since the last packet we sent, 
+we will automatically wipe out our "old" status byte the first time we send a packet using our new 
+position.
+
+Without special handling, when we change our control position from X to Y, the last status value
+we put into the packet for position X will live on forever -- i.e. until the next hard power down 
+of the fryer -- because now there is no control updating Status byte X, so that byte keeps getting
+passed on, as is, from control to control.
+
+For example, if we were set for Posn = 5, and we were sending out Status info that there is a split
+vat fryer in Posn 5, then we run setup mode and change to Posn = 2, the info in Posn 5 would continue 
+to circulate forever (until a power down), claiming that there is a split vat fryer in position 5.
+
+With the new addition to the MOV Comm code, the first time we send a message packet for position 2, 
+we will zero out the status byte for our old position, 5.
+
+This is a one-time event, so in the very rare circumstance that another vat has just changed *to*
+position 5 at the same time we changed *from* position 5 to position 2, our zeroing out of the old
+status byte -- possibly erasing data the other control had just put there -- would happen just once.
+But this would be an extraordinarily rare event.  Even on a four well fryer, you have only about 
+4.8 seconds from the time you receive one packet until the time you receive the next.  Two people
+changing control position settings on two controls at the same time could produce the above scenario,
+but the scenario is nearly impossible outside of intentional actions like that.
+
+If two controls had previously been both using the same control position, then one of them is
+reprogrammed to a new position, that control that just changed would wipe out one status message
+that contained the other control's legitimate status information.  For example, assume two controls
+are both set for Position = 3.  When one of the controls is changed to Position 2, its first message
+using position 2 will zero out the status byte for position 3 -- i.e. its previous position.  This
+would wipe out the status information that control 3 had just put into the packet a few seconds 
+earlier.  However, this is a one-time event.  After that, control 3 will be able to report its 
+status like normal.  But keep in mind that in this situation, with two controls using the same 
+control position number, both controls have been wiping out each other's status bytes continually, 
+message after message.
+
+>>> Tested and verified by Info Mode packet display.  Works properly.
+
+
+DATA LOGGING / USB REPORTS IMPROVEMENTS 
+Copied some data logging improvements from the C8000 ARM code.  (Took probably 20 minutes or so.)
+
+datLog.c & .h:
+
+- Got rid of the "don't log for 30 seconds after pwr up or after USB insertion" etc. feature.
+This feature was originally intended to avoid writing Activity Log files to USB drives used in
+the factory for flashing controls.  Otherwise, these drives can get littered with hundreds of
+little log files, written automatically when the USB is inserted into the control to reflash it.
+
+- Added in (copied from C8000) the feature that avoids writing automatic data log files to any
+USB drive that is found to have a "DoNotLog.txt" file on it.  The contents of the file do not
+matter -- the file itself can be totally empty.  It is just the existence of the file that matters.
+
+USB drives used in the factory for reflashing controls, or even USB drives used by technicians
+in the field, can have a DoNotLog.txt file on them to inform the control that *automatic* datalog
+files should not be written to them.  Activity Log and Lab Mode data logging files will not be
+written to these drives.
+
+Note, however, that *manually requested* files like reports activated from the Info Mode menu
+*will* be written as requested.  DoNotLog.txt does not affect manually requested activity.
+
+- Implemented the 10x speed-up for Activity Logging, Summary Reports, and Activity Log Reports.
+We call the data logging function 10 times per second, so previously we would write only 10 lines
+per second when printing a report or when automatically dumping internal Activity Log data to the
+extern USB file.  An improvement we made long ago and have implemented on many other controls
+creates a loop -- up to 10 times -- where we previously wrote only one line.  So for the three
+items mentioned above (but not including Lab mode data logging) we can now write up to 100 lines
+per second.
+
+>>> Testing:
+	- Before improvement:  Insert USB --> DLOG OFF for 30 seconds --> Ready to Print Report	
+	- Before improvement:  "Print Report" with 2237 lines took about 3:38 (218 seconds).
+	- After improvement:	  Insert USB --> Ready to Print Report immediately
+	- After improvement:   "Print Report" with 2237 lines took about 23 seconds.
+
+
+ACTIVITY LOG IMPROVEMENTS
+Made some easy improvements to the Activity Log data, as it may be useful when field testing
+all of these changes.  Then made some more complicated improvements -- which took all day.
+
+ActivityLog.c & .h:
+
+- Increased the size of the Activity Log from 2000 to 10000 events.  With the 10x speed-up in
+reporting above, we can still print a report and all 10,000 log events in less than 2 minutes.
+
+- Expanded the record written to the event log Activity.dat to include all the data that used to
+be in the real-time cache.  Every log record now is complete with all the data we want.  
+
+In the old days, the activity log record itself was kept pretty small and with compressed data -- 
+only 8 bytes -- because we only had 8 KB of storage available in the top half of a 16 KB serial EEPROM.
+We supplemented the data with a small array of additional real-time data kept in RAM, matching up
+to the last 8 records we wrote to the file.  If we dumped the info to USB and we still had the
+matching cache data in RAM, those records would get all the temps and all the other info.  So if
+you had a USB plugged in all the time, we would dump data to the USB as soon as we wrote it to the
+internal Activity Log file, and the USB data would get all the extras on every line.  However, if
+no USB was in place and you later inserted one and printed a report, the first 1992 events from
+the log had only the minimal information, and the last 8 events from the log would have everything.
+
+Now that we are writing to a much bigger memory card (i.e. the micro-SD card on the CPU board) we
+can afford to write more events (10,000) to the Activity.dat file and we can afford for each 
+record to be much bigger than before.
+
+Various refactoring and improving throughout, mostly related to the expanded event records.
+   
+- Added "Prog Mode" as a dedicated data column and dedicated field in the activity log record.
+
+- Added Filter Mode as dedicated columns (left vat, right vat) in the activity log printout.
+
+
+REPORT TO USB
+- Updated to always include all 10,000 events.
+- Fixed the code that prints product settings to add 3rd alarm for non-McD software.
+- Moved the "button assigned to" to the end of the line so that multiple buttons don't mess up spacing. 
+
+
+E-31 "HEATING ELEMENTS ARE UP" WAS NOT BEING TRIGGERED (MY RECENT MISTAKE)
+The control could see -- and logged -- whether the elements were up or down.  It should give an
+error if the elements are up and the vat is on and we are not in filtering mode.  In Rick's code
+the "check for errors" function was correct in that it was an error if the elements were up and
+the vat was on and "filter_heat_override == NORMAL_HEAT_OK".  The error was prevented if we
+had any other filter_heat_override -- like if we were in Quick Filter and had override = keep heat off
+because we were draining the oil.
+
+In my overhaul of the filtering system I removed the old "filter_heat_override" (because the HC11
+version doesn't have it) and my replacement of checking to see if we were filtering was put in as 
+just the *opposite* of what we want.  If we are ON and Filtering, should be no error to raise the 
+heating elements because we keep the heat off all the time while filtering.  However, if we are ON 
+and we are NOT filtering, then raising the elements should generate the error code.  So if 
+vat.oil_mgmt_mode == FILTER_IDLE, we are not filtering and we *should* generate the error code.
+[FIXED IT]
+  
+
+USB REPORT
+Updated the Special Program settings to match actual order and numbering of SP prog settings.
+Previously, only some of the settings printed out because commented out blocks in the code
+made those case numbers unhandled, and the bottom of the switch figures we are done when we
+hit an unhandled number.
+
+Fixed items in Unit ID also.  Some items not printing because commented out blocks would result
+in unhandled step at bottom of switch, and default case moves on to the next section.
+
+
+(checked into StarTeam)
+
+..........
+
+
+2020.09.14 Monday
+
+FRYER SETUP MODE -- ADDING "MELT SELECT" AND NON-McD GETS ALL SETTINGS
+For McD versions of software, left Fryer Setup mode unchanged.
+
+For non-McD versions, added step to select the Melt Mode option.  This is useful because now it
+lets you avoid the Purge Valve prompts if you are using liquid oil.  Originally, the LOV fryer was
+designed to operate *only* with liquid oil.  We still had the Melt Mode select option available,
+but it was buried in Level 3 Special Program mode because nobody should have been using solid 
+shortening with an LOV fryer, because solid shortening would solidify in the plumbing and would
+cause problems.
+
+Eventually we made a version of the fryer with the Purge Valve so that the hot oil could be drained
+back out of the plumbing after a filter was finished.  If you are good about opening the purge valve,
+you can now operate the fryer with solid shortening.
+
+The Solid/Liquid setting now determines whether or not we get the Purge Valve prompts.  If you are
+going to use Solid shortening, hopefully you order a fryer with a Purge Valve.
+
+By making this setting Solid/Liquid setting easy to get to, hopefully it will be set correctly.   
+
+For non-McD versions of software, updated Fryer Setup mode to include some extra settings that 
+I've always felt were useful but which were not in the McD spec.  These are settings that were already
+available
+
+Got rid of previous "advance settings" 2nd Language and 2nd Speaker Volume as those were really McD
+specific features but were never officially part of Setup Mode.  Previously those settings were 
+available as part of "advanced features" in Setup Mode, but that was available only by a hidden 
+function if you held in a Checkmark button when you turned on the fryer.  Probably nobody but me 
+knows that mode exists.
+
+
+FRYER SETUP MODE:
+Original Settings.  McD fryer still gets only these settings:
+	LANGUAGE (ENGLISH, FRANCAIS, CAN FREN, ESPANOL, PORTUG., DEUTSCHE, SVENSKA, PYCCKENN, 
+	ZONE (USA, EUROPE, CHINA, OTHER)
+	TEMP UNITS (F OR C)
+	TIME FORMAT (12-HR, 24-HR)
+	TIME (10:31 AM)
+	DATE FORMAT (US, INTERNTL)
+	DATE (09-14-20)
+	FRYER TYPE (ELEC, GAS)
+	VAT TYPE (SPLIT, FULL)
+	CONTROL POSITION (1, 2, 3, 4, 5)
+	DAYLIGHT SAVING TIME (1.OFF, 2.US, 3.EURO, 4.FSA)
+	S/N *000000000*	<-- For McD, Ser Num shows up only if it starts with '0' (has never been set).
+--------
+Non-McD: I just added this setting:
+	MELT MODE (1.SOLID, 2.LIQUID)
+--------
+Non-McD: These additional settings should be useful.  
+(Available previously only by secret 'advanced' mode: hold Checkmark button in while turning on)
+	POLISH (15:00 M:SS)
+	QUICK CONFIG? (FF/WNG1, EMPTY, FF/WNG)
+	
+
+..........
+
+JUMP TO BOOTLOADER CODE (For "Flash Software from USB" Feature)
+The "Reflash Software" option from Level 3 was previously leaving junk values frozen in the display
+digits for several seconds when jumping to the bootloader.  Looked bad, and also seemed to take a
+little longer than it should.
+
+I updated the application code to blank the displays and wait until we knew that the display driver
+chips had been updated with the "blank" info before we called the low level function to jump to
+the bootloader.
+
+sys/System.c: The "ExitToBootLoader()" code previously was doing a series of instructions that look 
+like they would reset the vector table pointer and then jump to the bootloader starting code, but it 
+was taking about 4+ seconds to do this and it appears we were getting to the bootloader due to a 
+watchdog timeout rather than through the intended "jump to the bootloader start-up address" code.
+
+I checked CFA Hybrid source code and saw there that much of the old Jump to Bootloader code had been 
+replaced with a simple "NVIC_SystemReset()" call.  I tried this here with MOV and it worked better.
+Discussed with Greg and decided NVIC_SystemReset() is definitely a better way to do this -- even if
+the other code was working correctly (which it wasn't).  We talked a fair amoung on Slack and 
+looked at code, but we don't really know why the old code failed. 
+
+..........
+
+WATCHDOG TIMEOUT
+The MOV watchdog timeout code was using a relatively short watchdog timeout period of about 2.4
+seconds at the nominal internal RC oscillator of 40 KHz.  This results in a minimum timeout period
+of 1.5 seconds if the oscillator is running at 60 KHz, and a maximum watchdog timeout period of
+3.0 seconds if running at 32 KHz.
+
+We know that sometimes plugging in and enumerating a USB drive and then opening a file on it (for
+data logging, etc.) can sometimes take longer than this, resulting in watchdog timeouts -- maybe 
+repeatedly -- when inserting a drive with a lot of files on it.
+
+In CFA Hybrid and Velocity, we have increased the watchdog timeout to a max of 8 seconds and a
+min of 4.3 seconds.  I modified the MOV watchdog timeout to match what we use on CFA Hybrid and
+on Velocity.
+
+Old Watchdog Values:
+
+	#define WDOG_PRESCALAR	(0x0003)		//  Prescalar bits = '011' ==> each count = 1 ms @32 KHz
+	
+	#define WDOG_TIMEOUT_COUNT (3000)	//  Timeout count = 4000 ==> watchdog period = 3 sec @32 KHz
+													//							 	 ==> watchdog period = 1.5 sec @60 KHz
+ 
+New Watchdog Values (Copied from CFA & Velocity)
+
+	#define WDOG_PRESCALAR	(0x0004)		//  Prescalar bits = '100' ==> each count = 2 ms @32 KHz
+													//  Prescalar bits = '011' ==> each count = 1 ms @32 KHz
+	
+	#define WDOG_TIMEOUT_COUNT (4000)	//  Timeout count = 4000 ==> watchdog period = 8.0 sec @32 KHz
+													//							 	 ==> watchdog period = 4.3 sec @60 KHz
+..........
+
+JUMP TO BOOTLOADER
+sys/System.c:  Saw that the "HardwareShutdown()" function had a 1 second delay after turning off
+the VBUS power supply to the USB.  Greg had confirmed with HCC a long time ago that this delay was
+not necessary, so I removed it.
+
+Currently, with "NVIC_SystemReset()" in place and with the "Delay(1 SECONDS)", the blank time 
+between "Please Wait" and "Main Flash" is just over a second -- less than 1.5 seconds.  This
+looks nice and clean now, and I feel we have more confidence that this is being handled correctly.
+
+NOTE: Greg found the bug with the original block of code that attempts to jump to the boot loader.
+The instruction "__set_CONTROL(*(__IO uint32_t *) 0x00000000);" is essentially (unintentionally)
+creating a null pointer (uint32_t*) and then de-referencing it.  ARM generates a fault when
+trying to read memory address 0 (which doesn't exist) and the default fault handler is a simple
+infinite loop to itself -- which in turn results in a watchdog timer reset.
+
+The correct code would simply be "__SET_CONTROL(0x00000000)" with no pointers and no typecasting.
+
+The "NVIC_SystemReset()" call is a much simpler and more correct way to jump to the boot loader.
+
+..........
+
+SPECIAL PROGRAM MODE
+SpProg.c: Refactored/rewrote the navigation code to make it easier to understand.  One difference
+is that for Non-McD we always offer the Polish time setting.  That's okay even if "user polish"
+feature is turned off because it still applies to polish offered during Maint. Filter.
+
+..........
+
+ALARM AUTO-CANCEL FEATURE
+SysParms.h: Renamed misc_options "misc_ALARM_AUTO_OR_MANUAL" bit flag to "misc_ALARM_AUTO_AUTOCANCEL" 
+so that it is clear what a '1' value means and a '0' value means.  "auto_or_manual" is not self-evident. 
+
+Previously, additional flags "ALARM_AUTO_OFF" and "ALARM_MANUAL_OFF" were defined in sysParms.h
+right near the misc_options bit flags.  ALARM_AUTO_OFF was defined as bit masks with 
+"#define ALARM_AUTO_OFF 0x0080", which matched the misc_ALARM_AUTO_CANCEL bit mask.  
+However, ALARM_MANUAL_OFF was defined with "#define ALARM_MANUAL_OFF ~ALARM_AUTO_OFF", which would 
+define a mask with all bits on but with a 0 in the 0x0080 position.  Not sure how that was intended 
+to be used.
+
+The alarms are activated in CookMode.c, but are self-canceled (if appropriate) in the
+sv_splitvatUserio.c function -- probably so you cancel them only if you are seeing them.
+(i.e don't cancel them if some higher priority display is blocking alarms display.)
+I think this matches designs in other fryer software.  Anyway, the code in split vat user IO
+was checking the "ALARM_AUTO_OFF" flag, and I have modified to check misc_ALARM_AUTO_CANCEL directly.
+
+Prog.c, SysParms.c: 
+Rick had the following statements in the "do_sys_or_total_init_step()" function, but they were
+*probably* ineffective because they were done somewhat after the init_sys_settings_and_save() call,
+which updates all three sys records and immediately writes them to the eeprom.dat file.
+Therefore, the statements below would alter the sys2 record but not update the checksum,
+so I would expect the bad checksum would be detected within a second or so and the sys2 record
+would be reverted to what had just been initialized and written to the file.  
+
+		sys2.alarm_max_active_secs = DEFAULT_ALARM_ACTIVE_SECONDS;
+		sys2.misc_options |= ALARM_AUTO_OFF;	// Default to ALARM AUTO OFF after default 5 seconds
+
+		sys2.my_ctrl_posn_id  = 5;    // <-- USE 5 for default posn ID
+		sys2.my_alt_device_id = 5;    // <-- USE 5 for default device ID
+
+I have deleted the code that sets posn_id and alt_device_id to 5.  That code inside the
+init_sys_settings_and_save() was updated last week.  Only Mfg Elec Assy init mode will set
+control position to 5.  Other inits will validate range is 1..5 and will set to 5 only if
+out of range.
+
+The "ALARM_AUTO_OFF" setting would set the alarm feature to "Auto Off" (self cancel) mode.
+Again, though, I think this code would have been ineffective.  
+
+I have gone to each of the four Def12345.c files and have added the misc_ALARM_AUTO_CANCEL and
+misc_USER_POLISH_ENABLED options.  Each option should be left uncommented if we want that setting
+to default to on, or should be commmented out if we want that setting to default to off.
+
+I will need to see if I can pin down what the default settings should be for some of these new options
+options that were added by Rick.  McD self-cancel should be Off, and KFC China User Polish mode should 
+be On.  Other than that, it is not clear what Dicos, Kfc, Gen Mkt should have for many settings.
+
+(checked into StarTeam)
+
+..........
+
+
+2020.09.15 Tuesday
+
+SPECIAL PROGRAM MODE
+Updated the "program Max Duty" step to use a message for the parameter ID instead of text, and to
+use the normal "disp_prog_step_id()" function, so it alternates "SP-18" with "DUTY AUTO CANCEL TIME".
+
+SYSPARMS.H
+Removed "sys1.DisposeType" because it wasn't being initialized or used anywhere.  The only thing that
+referenced the sys1.DisposeType was the modbus code, which reported the value of the setting.
+I have removed DisposeType from the sys1 declaration, and have hardcoded ModBus to always report
+'U' (undefined) for that value.
+
+Removed sys1.fryer_type "ft_HAS_BULK_OIL_SUPPLY" option bit.  Not used.
+
+POWER UP DISPLAY -- SHOW "HENNY PENNY" OPTION
+sv_SplitVatUserio.c, PuIntro.c: Updated power up displays (split vat, full vat) to honor the 
+"show_henny_penny_into" flag defined in the Def12345.c files, and to display a quick "HENNY", "PENNY"
+message when that flag is set true.  We do this on most other fryers to indicate that the fryer
+is operating with general market (not customer-specific) software, rather than display something
+like "GEN MKT" for the software ID.
+
+Full Vat and Split Vat fryers have the same number of items to display in their "fake" power up
+displays, but full vat gets to use both sides of the display while split vat gets to use only
+its side of the display.  Consequently, the split vat items must flash by much more quickly,
+or the soft power up display would be annoyingly long.  Therefore I defined two separate Henny Penny
+intro messages, so that we could have a really quick one for the Split Vat operation.
+
+MFG MODE -- MOV COMMUNICATION STATUS
+Mfg Mode did not have any steps that indicated whether or not the board-to-board communication was
+working, so I added the existing "show_mov_comm_info()" to Mfg EA Test, Panel Test, and Fryer Test
+modes.  The EA Test and Panel Test test fixtures will need to be equipped with a loopback connector 
+so that the control board or panel being tested is receiving its own outgoing messages -- like a 
+single well MOV fryer.  The Fryer Test display will be testing the actual board-to-board 
+communications in the fryer -- assuring that the cable is connected and functioning properly.
+
+McDONALDS -- "DISABLE USER POLISH FEATURE" IN LEGACY MAIN HARD POWER UP
+Rick had the code below in Legacy Main executing at every hard power up.  This means we unconditionally
+would generate a write to the memory card at each hard power up.
+
+	// If McDonalds_MOV, disable the User Polish menu!
+	#ifdef McDONALDS_MOV
+	   sys2.misc_options &= ~misc_USER_POLISH_ENABLED;
+		finish_sys2_edit_and_save( PROG_SYS_SAVE_DELAY_16THS );   //  new checkvalue; ee save; etc
+	#endif
+	
+I have modified that code so that it executes only if misc_USER_POLISH_ENABLED is set.
+If the polish enabled bit is already clear, no update occurs and no write to memory card occurs.
+
+	#ifdef McDONALDS_MOV
+		if (sys2.misc_options & misc_USER_POLISH_ENABLED)
+		{
+			sys2.misc_options &= ~misc_USER_POLISH_ENABLED;
+			finish_sys2_edit_and_save( PROG_SYS_SAVE_DELAY_16THS );   //  new checkvalue; ee save; etc
+		}
+	#endif
+
+STATS MODE -- MISSING A FEW ITEMS
+Right Vat Idle Hours and Filter Hours were missing from Stats Mode.  I added them back in.
+
+
+SYS PARMS
+Got rid of "sys2.lc_timer_update_secs".  Feature no longer used.  Was originally part of LonWorks
+and McD LOV, but was even dropped by McD before they dropped LonWorks altogether.  I think this
+value indicated "if actual, load compensated time gets this far away from last reported time
+remaining counting down as straight time, send LonWorks an updated time remaining value."
+
+Got rid of sys2.misc_options "misc_DEV_INFO_ENABLED" (developer info -- i.e. R&D display) and the
+option to program it in Sp Prog.  In early LOV development this was a way to display state machine 
+info on the control panel displays -- filter state, timers, temp rise, etc. -- to help develop the 
+automated filtering features.  It is probably no longer useful even on LOV, but on MOV -- which 
+doesn't do any automated filtering -- it really was not useful at all.
+
+
+ADDED PROGRAMMABLE WASH SECONDS AND FILL SECONDS
+Previously had a programmable value for sys2.oil_drain_secs, but not programmable values for
+wash time or fill time.  I added sys2.oil_wash_secs and sys2.oil_fill_secs, added steps to
+program the values in Special Program mode, and updated code in oilMgmt.c to use the new values.
+
+"oil_wash_secs" is how long wash step executes before it tells user to close drain and begin filling.
+
+"oil_fill_secs" is how long to display "filling" after the drain is actually closed before the
+display switches to asking user "Is Pot Filled?".  This value should be set a bit longer than
+the actual time it takes to fill.  When the pot has filled, the user can press the checkmark button
+to manually advance early to the "Is Pot Filled?" step -- he doesn't have to wait out this delay.  
+The automatic transition after X seconds is there in case the user walks away and isn't really 
+watching the pot refill -- control will beep and ask "Is Pot Filled?" after a time.  You generally
+don't want the "Is Pot Filled?" prompt to come up *before* the pot has refilled, just because the
+beeping might be a nuisance to the user if the pot has not refilled yet.
+
+It's hard to figure out what to set these values to.  A video of a split vat MOV showed it drained
+in about 20 seconds?  and it filled in about 45 seconds? 
+
+The original HC11 code was washing for 60 seconds hardcoded, whether split or full.
+It looks like the Filling prompt was popping up every 10 seconds and asking if the pot was filled.
+User could press NO to return to FILLING prompt, or probably could just ignore prompt until full.
+
+From the video, it looked like Rick's code took about 1:10 seconds for washing, and showed the
+"Filling" message for about 1:20 seconds, and the user had to wait out the Filling display because
+there was no way to press a button and move on.
+
+
+"OK TO SKIP SKIM"
+Adding a sys2.misc_options setting "misc_OK_TO_SKIP_SKIM" as to whether or not the user is allowed
+to skip ahead on the "Skim" prompt in Quick Filter.  Will default to OFF for McD, as in the original 
+LOV they were quite strict on wanting the user to skim the vat.  I think Jestic asked about this,
+as the skim prompt -- when you can't step past it -- can be an annoyance.
+
+This new setting appears as the last step (SP-22) in Special Program Mode.  Also added to report. 
+
+
+DON'T SKIP OVER "DISABLED" SETTINGS IN SPECIAL PROGRAM MODE
+Until now, if Idle Mode itself was disabled, the control then skipped over the remaining Idle-
+related settings and jumped directly to the next non-Idle thing.  We do this in other software,
+but usually the things we skip over are "lettered" options.
+
+For example, maybe "Idle Mode Enabled" is SP-11, and if enabled we then see additional items
+SP-11A, SP-11B, and SP-11C.  The next step is then SP-12.  If Idle is disabled, we skip right
+from SP-11 (NO) to SP-12.  This seems reasonable.
+
+Here on MOV, however, we were not using lettered programming options, so if SP-11 Idle was
+enabled, we would then see items SP-12, SP-13, and SP-14, which are the Idle-related items.
+However, if SP-11 Idle mode was disabled, we would skip from SP-11 directly to SP-15, with no
+indication of what items we skipped over.  I found this puzzling and a little disconcerting.
+It felt wrong to jump from SP-11 to SP-15 and not have any idea what items were skipped and why.
+
+I made the decision myself to just always display all the items, even if they belong to a
+disabled feature, as I feel the user would be most comfortable (and less confused) by this.  
+
+
+UPGRADED DAYLIGHT SAVING TIME SUPPORT
+Copied improved Daylight Saving Time support from SMS20/C8000.  Previously MOV only had support
+for NONE, US, EURO, and FSA (First Sunday in April -- the "old" US DST schedule).  We now have
+support for NONE, USA/CAN, EUROPE, MEXICO, AUSTRAL, NEWZLND, and CHILE.  We used to support
+Brazil also but they abandoned DST a couple years ago. 
+
+
+SPARE SETTINGS
+Added a few "spare" bytes to the Sys2 record and to the Activity Log record, so if we have a few
+additional items we want to add in the future, we can do so without breaking the existing sys2
+and Activity Log records. All spare bytes are initialized to 0's.
+
+Note: *This* new version of software definitely breaks the old sys2 record and the Activity Log
+records.
+
+
+LINKER FILES
+Due to increase in Activity Log cache (adding 10 bytes to each of the 8 records in the cache) I
+had to increase the storage set aside in battery backed RAM for the Activity Log cache.
+
+Here is the updated allocation:
+
+	/* Battery-backed RAM -- backed up with capacitor (3520 bytes)  */
+	BKP_SRAM_START (xrw)			: ORIGIN = 0x40024000, LENGTH = 0x0DC0
+	
+	/* 56 bytes used for stack dump of hard fault.  Other 8 free for debugging use. */
+	DEBUG_BKP_SRAM_START (rw)	: ORIGIN = 0x40024DC0, LENGTH = 0x40
+	
+	/* Top of battery-backed RAM set aside for Activity Log cache (480 bytes)  */
+	ALOG_BKP_SRAM_START (xrw)	: ORIGIN = 0x40024E00, LENGTH = 0x1E0
+	
+	/*  Very top of battery-backed RAM set aside for bootloader variables (32 bytes)  */
+	BOOTVARS_SRAM_START (xrw)	: ORIGIN = 0x40024FE0, LENGTH = 0x20
+
+Previously, there was a 0x80 gap after DEBUG_BKP_SRAM and before ALOG_BKP_SRAM.  I simply
+moved the start of ALOG_BKP_SRAM back to annex this unused gap.  Also, the Length of the
+BKP_SRAM_START section was wrong.  It was 0x0E80, but I have corrected it as shown above. 
+
+
+ACTIVITY LOG BUG (MY RECENT MISTAKE)
+I noticed that if I had failed board-to-board MOV Com communications, the activity log would
+record 500+ EVENTS PER SECOND!  Just recording the generic temperature events.
+
+The issue was caused by the fact that in the Log Event function I would record a 0xFF for the
+filter user if we had a communications problem -- as a clue that we didn't really know if someone
+else was using the filter system.  But the outer block would say 
+
+	"if (filter user != last logged user) then log another event"
+	
+Filter user == 0, but we logged 0xFF due to the failed comm, so over and over the outer block would 
+say that "user is != last_logged_user so log another event".  We could fill the entired 10,000 slot
+Activity Log in about 15 seconds.
+
+I fixed this by changing it to always log the actual filter user value and not try to log as 0xFF
+to indicate we have a communications problem.
+
+(checked into StarTeam)
+
+..........
+
+
+2020.09.16 Wednesday
+
+ACTIVITY LOG -- FILTER USER AND MVC COMM FAILED
+ActivityLog.c & .h, dlDataLogContent.c:  Updated the activity log event record to add a dedicated
+byte to record the mvcCommFailed status.  The event.filter_user_vat_id now records the 
+mvcFilterUserVatId number just as it is, and event.mov_comm_failed now records mvcCommFailed status
+(TRUE/FALSE) just as it is.  We don't try to record 0xFF for filter user if bad comms.
+
+Updated log a new event if mvcFilterUserVatId changes or if mvcCommFailed changes.
+
+Updated the data log Activity Log printing to print 'X' in the filter user column if
+(mov_comm_failed) and (filter_user_vat_id == 0).  Else print the filter user if != 0.
+Else leave the column blank if filter user == 0 and comms are good.
+
+Updated the data log files (reports, log, lab) to include control position "-C1", "-C2", etc.
+in the file name just after the serial number, and to put YYMMDD all together, instead of old, old
+format with YYMM-DD, where we used to think of log files as being identified with a YYMM, and DD
+was just a later afterthought once we could do file names longer than 8.3.
+
+
+FILTER IN USE (FOR REAL)
+omOilMgmt.c: Added code to log a "Filter in Use" event in the places where we give up and abandon 
+the pending filter operation if we wait 30 seconds and still don't have permission. 
+
+
+QUICK CONFIGS (FOR INSTALLING DEFAULT SETTINGS)
+Made some improvements to the Quick Configs so that we no longer have a conditional compile block
+in the DefXxxxx.h file that specifies NUM_QUICK_CONFIGS (as a macro).  Instead, we now have an
+indefinite "quick_config[]" array, and a constant that specifies how many slots:
+
+	const uint8_t numQuickConfigs = sizeof(quick_config) / sizeof(quick_config[0]);
+
+I will need to find some direction on what the default settings should be for each customer.
+
+
+
+(checked into StarTeam)
+
+..........
+
+
+2020.09.17 Thursday
+
+TRYING TO NOT "BREAK" PRODUCT RECORDS FOR EXISTING SOFTWARE WHEN REFLASHED WITH THIS NEW SOFTWARE
+The current "alarm" struct and the number of alarms were changed in 2018.
+
+Around 2018.04.18, the alarm struct was changed:
+
+from MOV original:
+	typedef struct
+	{
+		uint16_t   secs;             //  Countdown Minutes and Seconds of this alarm 
+	} alarm_type;
+
+to:
+	typedef struct
+	{
+		uint16_t   secs;             //  Countdown Minutes and Seconds of this alarm 
+		uint8_t	  alarm_max_active_secs;
+	} alarm_type;
+
+Around 2018.06.20, the number of alarms changed:
+
+from MOV original:
+
+	#define PROD_REC_NUM_ALARMS 2
+
+to:
+
+	// KFC and DICOS have 3 timers. DICOS is same as General Market
+	//#ifdef  McDONALDS_MOV
+	//#define PROD_REC_NUM_ALARMS 2
+	//#else
+	#define PROD_REC_NUM_ALARMS 3
+	//#endif
+
+Note that the conditional compile features above were commented out, and that PROD_REC_NUM_ALARMS
+was *always* #defined as 3.
+
+Currently, Suzhou is still using a McDonalds MOV file "hp167110a_McDMOV_1_08_ARM (1).hpf",
+which dates to 2017.09.10, so *that* software is still using 2 alarms with the .secs only struct.
+
+All other software is using files that appear to be later than 2018.06.20, so all others should
+retain the 3 alarms and the bigger struct in this new software, just so we don't break the product 
+records when reflashing units in the field -- when changing from "old" software to this newest 
+software that I am creating.
+
+NOTE: The "prod.alarm[].alarm_max_active_secs" field is not used *anywhere* in the program, but 
+we need to still allocate it in the struct in order to not break the product record size.  All 
+auto-cancel alarms are controlled by a global setting that specifies the maximum "active" time.  
+I have renamed prod.alarm[].alarm_max_active_secs to prod.alarm[].xxx_max_active_secs just as a 
+clue that the variable is not actually used.  I have added a note about why we keep it in place.
+ 
+
+UPDATED PRODUCT INITIALIZER STRUCT TO SPECIFY ONLY ALARM_SECS
+The product initializer struct used in the Def12345.c files to sprecify the settings for each
+product were updated so that the *initializer* expects only the "alarm seconds" for each alarm,
+not the *unused* prod.alarm[].xxx_max_active_secs value.  None of the default products in any
+of the Def12345.c files was actually specifying the "max active" time, but this created warnings
+about the un-specified initializers.  The updated version specifically does not have the
+"max active" field and therefore does not expect to see a value for it.
+
+Old initializers looked like this:  (but some gave warnings about incomplete initializer)
+
+     //  alarm[0],  alarm[1],	alarm[2], quality_secs, aif_disable
+     {   {  {30},    {0},      {0}  },    (7*60 +0),      TRUE       },
+
+But they should have looked like this:  (in order to init the "max_active_secs" field)
+
+     //  alarm[0],  alarm[1],	alarm[2], quality_secs, aif_disable
+     {   {  {30,5},  {0,5},    {0,5}  },    (7*60 +0),      TRUE       },
+
+New initializers look like this:  (except McD has only 2 alarms)
+
+     //  alarm[0],  alarm[1],	alarm[2], quality_secs, aif_disable
+     {   {  30,      0,        0  },    (7*60 +0),      TRUE       },
+
+Note that the new initializer is a simple one-level array of alarm times, not a two level array
+of structs with alarm time and max_active_secs.  Only one level of "{ }" for the alarm times.
+
+
+UPDATED INITIALIZERS IN ALL DEF12345.C FILES TO FIX ALARM INITS
+The initializers used to have an array of structs for alarms, but never specified the "max active"
+parameter.  Therefore, alarms with non-zero alarm[].secs specified would get flagged with a warning
+about an unitialized field.  It looks like alarm[].secs set to 0 did not get the same warning, so
+the compiler must assume if you specifically zero out the first field, you expect all the fields
+to likewise be 0.
+
+Anyway, new default product settings just have a one-level array of alarm time values.  Now can
+compile all without warnings in the Def12345.c files.
+
+
+GOT RID OF SOME OTHER (UNUSED) "ALARM MAX ACTIVE SECS" VARIABLES
+- There was an unused "alarm_max_active_secs" variable specified in the cook_tmr_type definition.
+- There was an unused standalone "alarm_max_active_secs" variable declared in CookMode.h.
+I have eliminated both of these variables -- neither of them were used anywhere.
+
+
+McDONALDS DEFAULT SETTINGS -- DEF167110.C
+Product initializers did not have settings specified for "China" world zone.  Had US, Europe, Other.
+The "China" option was probably added after the Def167110.c file was created and compiled.
+
+The "Other" setting was originally index 2.  When China was added, "Other" got moved to index 3.
+
+I am adding the China settings for clarity, but they will be identical to the original Non-US
+("Other") settings, which is what McD was using (Since "China" didn't exist.)  
+
+
+..........
+
+2020.09.18 Friday
+ADDING HANDLE COLORS TO VALVE PROMPTS
+The valve handles on the fryer have different colors.  I have updated the messages that prompt
+the user to open or close the valve by including the color of the valve handle:
+
+ "Open Red Drain", "Open Yellow Return Valve", "Open Black Purge Valve", etc.  
+ 
+I had asked in an email if this would be helpful, and Michael Eyre from Jestic responded with 
+"a big 'yes' from me" as he had almost asked for that as a request.
+
+
+>>>TESTING: I had the demo box flashed with the old 171886c software that Suzhou is using
+for general market.  I programmed custom product settings into P1 and P2.  I then reflashed with 
+new 173904 software, and got E-41 System Settings Lost, as expected, but it kept my product settings.
+Not sure that it would have kept the buttons assignments, though as they are stored in the sys
+record, which has changed considerably from previous versions and which consequently gets 
+re-initialized automatically after the reflash.  Although button assigns are in sys3, which
+probably hasn't changed, so maybe they will survive a reflash. 
+
+I reflashed it back to 171886 (ver 1.11).  Of course it had to activate Setup Mode again.
+I reprogrammed the products, this time assigning prod 1 to buttons 1, 3, 5, 7, 9, and assigning
+prod 2 to buttons 2, 4, 6, 8, 0.  Alarms are not sorted correctly.  Control defaulted (after
+init) to Position 5, so it cannot filter due to one of the original "Filter in Use" bugs.
+
+I returned the control to 173904 (ver 1.17) again.  E-41 again on power up.  Checked prog mode
+before turning on and before Setup Mode.  Product settings were retained, but BUTTON ASSIGNMENTS
+WERE NOT RETAINED.  Probably power up with bad sys record causes an "init sys", which is going
+to initialize all of the sys settings: sys1, sys2, and sys3.
+
+
+MONDAY MORNING REPORTS: "SETTINGS AND STATS"
+If Activity Log data logging is enabled and the Monday Morning Report is enabled, and a USB drive
+is plugged in, the control will automatically print a report in the data log file on Monday
+mornings.  Previously, the report it printed was a "normal" report, but the normal report now
+dumps out all 10,000 lines of the Activity Log.  I have changed the Monday report to be just
+settings and stats:
+
+	#define  MONDAY_MORNING_REPORT_TYPE (rt_REPORT_SETTINGS_AND_STATS)
+
+Although it looks like previously we already had a thing that said to report 0 events, so it
+must have not been an issue as it was.  Regardless, Settings and Stats is what we want to see
+anyway, so I have made that a little more clear.
+
+
+>>>TESTING: I reflashed with Suzhou's McD LOV 167110a 1.08 and programmed a couple products.
+I then reflashed with new 167110x 1.17 software.  Got E-41 and sys init, but the products I 
+had programmed were still there after powering up and after going through setup mode.  However,
+the button assignments were likely not preserved.
+
+
+(checked into StarTeam)
+
+
+..........
+
+2020.09.21 Monday
+COOK SETTINGS (Def12345.c files)
+
+KFC CHINA SETTINGS
+Def170696.c: 170696 is KFC China software.  Updated all products so that all World Zone & Elec/Gas
+combinations are set the same as China Electric fryer.  Essentially, if you have the wrong Zone
+selected when you initialize the fryer, you will still get the correct settings.  To date we have
+only created an electric version of MOV, so there shouldn't be any gas MOV fryers out there.
+Previously, some of the other world zones did not match the China settings, and in some cases the
+China Gas settings did not match China Electric settings.
+
+
+DICOS SETTINGS
+Def175234.c: DICOS.  Verified/Updated based on "Dicos Settings-HP.xlsx" from Max Chen.
+File properties inside Excel show "last modified: 3/16/2019 11:11AM".  Does not show author.
+Email from Max to Rickey Shaefer was dated 3/16/2019 11:16 AM". 
+
+Added translations from Google Translate.  Discovered that the letters used for the product
+names are come from the romanized spelling of the Chinese words:
+
+For example: "SQT" = Shǒuqiāng tuǐ, which translates as "Pistol Leg" -- Dicos' one-piece leg+thigh.
+	
+Updated all settings to match the Chinese Elec cook settings.  Updated the name in all languages
+to match the name in English.  (Most other languages had leftover names from other products.)
+
+Note: Many of the Europe and "Non-USA" (Other) product settings had wildly different init values
+compared to the USA and Chinese settings, which generally matched the document.  The official
+document specifies Ld Comp = 0 for all products, but does not specify the Full Heat and PC Factor 
+settings.  I kept whatever was already in use for these default settings, generally Full Heat = 20 
+and PC Factor = 20.  The Full Heat settings seems normal, but the PC Factor = 20 means we would be
+applying much less heat than we could be.  This might be intentional, to avoid overshooting if these
+cook loads are small.  Or it might be that the value was overlooked and we could be offering a
+stronger heat response than we are.  I am simply keeping what was already there.
+
+**NOTE** See further Dicos comments on 2020.09.23 below.
+
+
+..........
+
+2020.09.22 Tuesday
+DEFAULT WORLD ZONE (Def12345.c files)
+Estabished a default_world_zone setting and set it in each Def12345.c file to wz_CHINA for the McD,
+KVE KFC, and GVE Dicos fryers, but set it to wz_US for Gen Mkt fryers, since they might be shipped
+elsewhere in the world and the "China" starting value might seem wrong.
+
+As before, the sys.world_zone value will be set to a default value only by an init in Mfg EA test mode.
+Previously, however, the source code directly set it to wz_US.  Now it will use the defined 
+default_world_zone value for the initialize operation.  All other inits leave the current world_zone
+setting intact.
+  
+
+FIXED LEDs TEST (UP LED, DOWN LED) IN MFG EA MODE
+In Mfg Elec Assy test mode, the UP and DOWN buttons were lighting in the wrong order.  Long ago,
+when McD made us change our decals so UP was on the left and DOWN was on the right, I implemented
+code that would keep DOWN on the left and UP on the right for Elec Assy test mode, since they test
+the boards without any decals, and would be used to our traditional order.
+
+The swap here is kind of clunky, but is performed in the LegacyMain loop.  At the top of the loop,
+we define which button (TMP or INFO) is the UP button and which is the DOWN button.  If we are in
+Elec Assy test mode, we swap the normal button order.  At the bottom of the loop we again test
+if we are in Elec Assy test mode, and if we are we swap the bits for UP_ARROW_LED and DOWN_ARROW_LED.
+The whole thing is kind of klunky at this point but I am preserving it and just making it light
+the correct LED in the LED test sequence step.  
+
+
+WORLD ZONE == EUROPE: SET DAYLIGHT SAVING TIME = EUROPE
+During an init, when we install "non-USA" defaults (Date format, Celsius, etc.) we will now assign
+DST_EUROPE for daylight saving time if world zone = wz_EUROPE.  Else for China or Other we leave
+Daylight Saving Time = OFF.
+
+
+DEFAULT "EMPTY" PRODUCTS
+Updated the "empty" product in each Def12345.c file so that the product is representative of the
+products for that customer, as much as possible.  In particular, keeping aif_disable set TRUE for
+the default products.
+
+
+..........
+
+2020.09.23 Wednesday
+Msgs.c: Updated French and Spanish "Open Drain Valve" messages to add the color "red" to the message.  
+Note that the other valve messages -- return valve and purge valve -- are English only and do not even
+have translations for other languages.
+
+
+WORLD ZONE "CHINA" AND DEG F/C
+SysParms.c: Updated the "init_NON_USA_defaults()" function to test for world zone == China and
+to set the Deg F/C mode to default_deg_c_pref rather than forcing it to Celsius like it does for
+Europe and Other.  McD MOV, KFC KVE, and Dicos seem to use °F for their set points, and presumably
+for their fryer operation as well.  So if World Zone is changed to China, it will install whatever
+°F/°C mode is specified as the default in the Def12345.c file.
+
+
+DICOS SETTINGS: 
+Def175234.c: Updated the Quick Config items to name them "330F" and "350F".  Max Chen has indicated
+that they want the control to have NO products assigned to buttons -- they do that manually in the
+store.  I have advised him that this assignment of either the 330°F or the 350°F products to the
+product buttons is easily accomplished via a Quick Config feature.  We'll see how they like it
+in the test software I will be sending out soon.  I have changed the default Quick Config for
+Dicos to the "Empty" config, so after an Init operation there won't be products assigned to 
+*any* of the buttons.
+
+NOTE: The previous software from Rick had the cook settings correct, but in many cases only if
+World Zone was set to US or CHINA, and only if language was set to English.  If World Zone was set 
+to Europe or Other, the cook times and temperature would likely be very different from the Dicos spec.  
+If the language was changed to something other than English, the product settings would not be
+affected but the product name would change to something else.  Almost all products would have been 
+called "YANGU" in this case.
+
+
+PROD PROG MODE -- ALL ACCESS OR SPLIT APART?
+As part of my improvments in the past couple weeks I changed all software other than McDonalds
+so that KFC, Dicos, and Gen Mkt all got "all access" mode while in product programming: all 
+settings were available in Level 1 (or Level 2), instead of having only the core settings in 
+Level 1 and only the advanced settings in Level 2.
+
+It turns out that KFC China and Dicos specifically do not want access to the advanced settings,
+so my changes would have been unwelcome.
+
+I have modified the "all access" mode in Product Programming so that a new constant defined in
+each def12345.c file "thisSoftwareGetsProdProgAllAccess" (TRUE or FALSE) indicates whether or
+not the control gives All Access to the parameters in product programming mode.  Currently,
+only the general market softwares 171886 and 173904 get all access.  McD, KFC, and Dicos by
+default will give only core settings in Level 1 and only advanced settings in Level 2.
+(The secret "advanced" mode activated by holding in a checkmark button at power on still exists,
+so it is possible to get all access in McD, KFC, or Dicos via this hidden feature.)
+
+
+FOUND A *HARD RESET* BUG -- IF NO PRODUCT ASSIGNED TO BUTTON #1
+I was getting hangs and watchdog resets when initializing the Dicos software.  I had not seen this 
+before, but it was very repeatable.  As soon as the SYS INIT IN 3.. 2.. 1.. counted down to 0 the 
+displays would freeze for about 8 seconds and then we would end up in the boot loader on the Main 
+Flash screen.  However the new products would be installed, so we were getting past that.
+
+Likewise I got similar hangs and resets when simply changing the World Zone setting, in Fryer Setup
+mode for example.  I could step through the available World Zone settings, stop on any one, and when
+I hit the checkmark button to lock it in, or the Down Arrow button to advance to the next step, I 
+would get a frozen display (only 4 digits) and a long hang, then would end up on Main Flash.
+
+I finally determined that the problem was in the "update_vat_setpts()" function, which gets called
+from "init_all_prods_and_save()" and also from "init_only_default_prods_and_save()", the latter
+of which is called when we change World Zones, since different zones can have different cooking
+set points for the default products.  The init_all_prods_and_save() function is called for a normal
+Init in Special Program mode or in Mfg Modes.  (Mfg init also gave the hang and reset.)
+
+The "update_vat_setpts()" function is intended to examine the just initialized product and
+button lineup, and figure out what temperature we should be regulating to.  It checks to see
+what our "dedicated" product button is for that vat, then looks up that product and grabs the
+set point temp, then installs that as the vat set point temp.
+
+The problem was that when no product is assigned to a button, the prod_btn_assign[i] for that button 
+is set to the dummy value 0xFF.  However, the update_vat_setpts() function was not testing for that 
+special case.  So if prod_btn_assign[i] for the "dedicated" button for that vat happened to be 
+unassigned, and had the value 0xFF in it, we would end up trying to access prod[0xFF].oil_tmp_setpt_f 
+to install that as the regulating temperature for the vat.  Presumeably this caused an invalid memory 
+access hard fault.
+
+This problem just appeared because Dicos wants NO buttons assigned when the fryer is new.
+They have a group of 8 products that cook at 330°F, and 6 products that cook at 350°F.  When they
+install a new fryer they decide on a vat-by-vat basis which products will be cooked in that vat 
+(could be different from one store to the next, depending on how many fryers/vats they have,
+or it might even change from one week to the next if they are running specials on certain products).
+Then they (or our distributor) will manually assign the appropriate products to the buttons.  
+
+So I just today updated the Dicos default to assign the "EMPTY" prod_init_group as the default
+(no products assigned to any buttons) as requested, so when we do an Init operation we reset to
+the default Quick Config and set all buttons as unassigned (0xFF).  This sets us up for the subsequent
+invalid memory access to prod[0xFF]. 
+
+I did send info to Max Chen about how the Quick Config feature is perfect for this situatio.  
+I set up one Quick Config group with all the 330°F products, and another Quick Config group with 
+all the 350°F products, so hopefully they will learn to take advantage of that feature -- it will 
+save them from having to program the product buttons individually.
+ 
+FIXED: I updated the "update_vat_setpts()" function so that it validates parameters as needed,
+and simply decides to use prod[0].oil_tmp_setpt_f if the dedicated button is unassigned.  All
+of our products -- even "empty" ones -- should always have valid temperature set points.
+
+I also noticed that "update_vat_setpts()" was updating some sys3 settings but was not calling
+the "finish_sys3_edit_and_save()", so the sys3 checksum was not being updated properly.  Therefore
+the values updated by this function *maybe* did not "stick" because the sys3 record could end up
+end up being re-read from the saved version on the memory card.  However, if some other function
+had just updated sys3 and left the "CHECKVALUE_PLACEHOLDER" in the checksum, then all would be good
+because when the delay timer expires and the sys mgr prepares to save the sys record to the file,
+a valid checksum would be calculated just as the save operation commenced.  I have updated the
+function to call "finish_sys3_edit_and_save()".
+
+
+LONWORKS BUG -- BUT UNLIKELY TO HAVE CAUSED ANY PROBLEMS
+mbModbusPacketHandler.c: The "_queue_gateway_event()" and "_queue_event()" functions both had a 
+bug if the existing value of num_events_queued was > the last valid slot in the event packet array.
+They tried to solve the problem by resetting num_events_queued = 0, but immediately below would
+set index i = num_events_queued - 1, which results in the value -1 in i (unsigned 8 bit), which
+ended up with i = 255.   We then access event_packet[255], which is well past the end of the
+array.
+
+HOWEVER... I don't think this bug would have actually caused any problems because we reset 
+num_packets_queued to 0 at each hard power up (whether or not lonworks is enabled), and the
+code in "_queue_gateway_event() and in "_queue_event()" is careful to not increment the index
+past the end of the array.
+
+FIXED: I changed the handler to reset the num_events_queued to 1 instead of to 0 if an invalid 
+value was found for num_packets_queued.  In essence: "queue was messed up but now this new
+event is the only event in the array".
+ 
+
+(checked into StarTeam)
+
+..........
+
+
+KFC CHINA "KVE" COOK SETTINGS -- DEF170696.C
+Working with information from Max Chen, including an MS Word file "KVE KFC China Settings.doc"
+which is dated inside the file with 7/19/2018 in the footer of the page.
+
+I have updated the settings to exactly match this table except:
+1. We now have a third alarm, all set to 0:00, not listed in the table.
+2. The last four products are assigned to buttons 7, 8, 9, 0 rather than 1, 2, 3, 4 as the
+	table requests.  This is how they were assigned before, and probably always have been.
+	
+I have updated the default settings so we get these values regardless of what World Zone we
+are set to.  In the prior version 1.16 file, which Suzhou uses for current production, we get 
+the settings to (mostly) match the table only if set for World Zone = China.  If set for USA
+zone, some of the settings are different.  If Europe or Other, I think a lot of the settings
+would be different.
+
+In 1.16 software, HBR and COR each have an alarm at 0:30, which is not indicated by the table.
+Also, the COR (corrugated chips) product's "name" was "BOW" instead of "BW" as shown in the table. 
+
+
+..........
+
+2020.09.25 Friday
+RENAMED THE "DEF12345.C" FILES TO ADD CUSTOMER IDENTIFIER
+The "Def12345.c" files give the default values for the various customers.  Originally these files
+were named only with the software part number.  I have added customer info to the file name.
+(Files were renamed inside StarTeam, so all should be good there.)
+
+	Def167110.c --> Def167110-MVE-McDChina.c
+	Def170696.c --> Def170696-KVE-KfcChina.c
+	Def171886.c --> Def171886-GVE-GenMkt.c
+	Def173904.c --> Def173904-GVE-GenMkt.c
+	Def175234.c --> Def175234-GVE-Dicos.c
+
+
+Creating 1.17 versions for testing KFC-China, Dicos, and GenMkt.  Holding off on McD for now 
+because we are waiting to hear back on the official product settings.
+
+All have 'x' for the software revision letter to indicate "not released".
+
+	hp170696x_KFC-China_1.17_KVE.hpf
+	hp173904x_GenMkt_1.17_GVE.hpf
+	hp175234x_DICOS_1.17_GVE.hpf
+
+
+
+..........
+
+2020.10.21 Wednesday
+BUG IN GEN MKT SOFTWARE -- SPLIT VAT CAN HANG UP AT END OF "HENNY" "PENNY" IN PWR UP DISPLAY
+Testing with Eric Raderer a GVE fryer from KFC Louisville, delivered to Henny Penny (by Eric)
+and tested in the Life Cycle Room.  We reflashed the split vat with 173904 1.17 software, and
+it would not power up past the end of the power up display -- stuck on "PENNY".  Full vat
+worked okay.
+
+The problem was in the code that displays the "HENNY", "PENNY" message, only for split vat.
+Normally, we have a fixed 1.5 second display of the customer name, followed by 1.5 seconds
+of showing the sofware version.  We load a timer with 48 16ths (i.e. 3 seconds) and while
+the timer is > 24, we show the software ID, after that we show the software Version.
+
+To show "HENNY", "PENNY", we hold the timer in at 48 continuously until the message is done,
+then we force the timer to 24 to do the remaining Software Version display.  The problem
+is that a previous version was showing the two items for 1 second each, and divided the 
+halves at 16 instead of 24.  When I increased to 1.5 seconds each half, we ended up
+displaying Henny Penny anytime the timer was > 16, so when the message was done and we
+forced the timer to 24, it kept us in the first half still, continually displaying the 
+Henny Penny message and loading 24 into the timer.
+
+
+SERIAL NUMBERS WERE USING LOV PREFIX (BH, BU)
+Prog.c: Updated the serial number programming to use "LB" for the serial number prefix.
+The serial number form shows "LB" for "China MVE".  At this point there is no gas version
+of this fryer, so "LB" used for standard prefix for all fryers.
+
+
+
+xxxxxxxxxxxxxxxxx
+
+REMINDERS -- STILL NEED TO ADDRESS OR INVESTIGATE
+
+>>> McDonalds setpoints appear to be from LOV and do not match prior MOV setpoints at all!
+Waiting to hear back from Rickey Schafer or Paul Parsons to see if they can touch base with
+McD China and get the official settings.  Last version of MOV HC11 is probably best reference.
+
+>>> NEED TO ADD TRANSLATIONS FOR "OPEN (CLOSE) YELLOW RETURN VALVE" AND "OPEN (CLOSE) BLACK
+PURGE VALVE" FOR OTHER LANGUAGES (French, German, Spanish)
+
+
+NOTE: Some items are showing up in Report Activity Log that don't show up in the regular log file.  
+Losing events around entry to Mfg Mode, or maybe due to power off/on?  See what might be killing the
+log file in such a situation.  We still log events into the Activity Log because they show up
+in the report, but maybe the log file gets messed up?  Or the variables that track unreported?
+events, etc. 
+
+NOTE: "Dispose" operation doesn't wait on or acquire Filter Sys Control.  It just asks if
+dispose unit is in place, then tells you to open the drain.
+
+NOTE: "Drain to Pan" operation doesn't wait on or acquire Filter Sys Control.  It just asks if
+drain pan is in place, then tells you to open the drain.
+
+CPU BOARD ID: Should update the CPU board version display.  Right now ARM version is simply
+hard coded to show "VER. H".  We should implement the code that reads the resistors, like the
+C8000 and other controls do.
+
+
+
+>>> Figure out default settings for Alarm Auto-Cancel, User Polish, etc.
+
+
+NEED TO DO:
+
+- [FIXED] Non-McD Setup Mode gets all the goods in Prod Prog and Setup modes.
+ 
+- Should Idle Mode remain?  It's in ARM version, but wasn't in HC11 version.
+
+- [FIXED] Determine if McD MOV software currently used for *production* actually has 2 or 3 alarms 
+	internally, and keep the new software the same so it doesn't break the product records if an 
+	old control would get reflashed with new (future) software.  
+	[McD had 2 alarms, simple alarm struct with no "active secs".  New McD software does the same.]
+	
+- [FIXED] Determine if McD MOV software currently used for *production* has a simple alarm type with
+	only a time setting, or if it had the alarm struct that also included "alarm_max_active_secs".
+	Keep the new alarm type to match to old, so we don't break old product records in a fryer. 
+	[McD had 2 alarms, simple alarm struct with no "active secs".  New McD software does the same.]
+
+- [FIXED] Determine if NON-McD MOV software currently used for *production* has a simple alarm type
+	with only a time setting, or if it had the alarm struct that also included "alarm_max_active_secs". 
+	Keep the new alarm type to match to old, so we don't break old product records in a fryer. 
+	[Other software had 3 alarms, with unused "active secs".  New Non-McD software does the same.]
+
+- [FIXED] Update the default McD cook settings in Def12345 to match the number of alarms we settle on.
+
+- [FIXED] MyDefs.h: Implement conditional compile for NUM ALARMS: McD = 2, else = 3.
+
+- [FIXED] ProdProg: Fix the alarm sort: ascending order (1:00, 2:00, 3:00).  Auto-handle 2 vs 3 alarms.
+
+- [FIXED] ProdProg: In Non-McD software, always give the user access to all product settings.
+
+- [FIXED] SysParms.h: Sys1_type -- get rid of DisposeType?
+
+- Quick Filter: Does the CONFIRM step (several steps into the operation) really add any value?
+
+- [FIXED] Make sure Rick's "User Polish" feature is working correctly.
+
+- [FIXED] Reverting to HC11 code brought back the original Purge Valve prompts and lost the changes
+	that Rick had made in the ARM version.  Need to restore the "Close Purge Valve" and 
+	"Open Purge Valve" prompts from Rick's code and comment out the prompts that occur
+	45 seconds after filtering is done.
+	
+- [FIXED] Tie the Purge Valve prompts to the use of Solid Shortening.  Purge valves not needed
+ 	for fryers that use liquid shortening.
+
+- Follow up with rt_xxxx_vat_disposed_event_yna ACKD option -- do we need ACKD?
+	The ARM version had "yna", and set to ACKD, but didn't really do anything special.
+	I returned to simple "yn" operation and set to match the HC11 for now.
+
+- [FIXED] Rick's "Alarm auto-off" initialization is in prog.c in step 3 of the init sequence,
+	but is probably ineffective because it is not updating sys2 checksum after setting
+	the sys2.alarm_max_active_secs and sys2.misc_options ALARM_AUTO_OFF bit.  Probably just
+	as well id doesn't look like it would work because I think it would mess up McD software,
+	which should not have the auto-off option.
+
+- [FIXED] Add back in a way to log "Filter User".  It used to get logged via AIF_IO event, but
+	I got rid of the AIF stuff since we don't have an AIF board.  Should be easy to create a
+	new event "LOG_FILTER_USER" or similar, and log all changes in user.   
+
+- [FIXED] TechMfg.c	 Mfg FT and PT should have a step for testing the communications.
+	Panel test fixture should have a loopback connector.
+
+- [FIXED] SpProg navigation (McD vs Non-McD) could use some clean-up.
+ 
+- [FIXED] Setup Mode does not work correctly when stepping backwards.   
+
+- [FIXED] In MovCom: Keep track of previous ctrl posn, and if change to a new position is noticed,
+  erase the old status byte when the next packet is processed.
+
+- [FIXED] Add Melt Mode (Solid/Liquid) to Setup Mode.
+
+- [FIXED] Fix USB / data logging / reporting.  Get rid of 30 sec delay.  Implement "DoNotLog.txt".
+
+- [FIXED] NEED TO FIX PROGRAMMING "MAX DUTY" IN SPECIAL PROG MODE.  
+	ID NEEDS A MESSAGE (INSTEAD OF TEXT) AND NEEDS TO CALL disp_prog_step_id( sp_max_duty_msg, 8 );
+	
+- [FIXED] DOUBLE CHECK MELT CYCLE SELECT MESSAGE (changed from scrolling to a sequence)
+
+- [FIXED] printing report -- light the right side #2 button & 'X'
+
+- [FIXED] Jump to bootloader -- fix the hang with messed up displays.  blank before interrupts stopped.
+
+- [FIXED] Eliminate the old R&D display setting and the few remaining display items.
+
+- [FIXED] Right vat Idle hours and Filter hours missing from Stats Mode.
+
+- [FIXED] Update Special Program mode to NOT skip over settings for disabled features.  Always
+	step through all numbered steps -- don't skip from SP-11 to SP-15, for example, if Idle disabled.
+
+- [FIXED] “Skim Vat” waits a long time.  Can we skip ahead?  (probably easy)
+
+- [FIXED] Add sys.oil_wash_secs & oil_fill_secs.  Programmable.  Different for Split vs. Full.  
+
+- [FIXED] Upgrade Daylight Saving time
+
+- [FIXED] While we had E-61 error would continuously writing temperature events into the Activity Log -- 
+	about 500+ events per second!  All with the same E-61 error code.  Stopped when I E-61 removed.
+
+- [FIXED] FIX FILE NAME TO INCLUDE CONTROL POSITION (C1, C2, ETC.) and put YYMMDD all together.
+
+- [FIXED] FIX REPORT UNIT-ID TO ALSO LIST CONTROL POSITION
+
+- [FIXED] LOG "FILTER IN USE" IF WE ACTIVATE A FILTER BUT CAN'T GET CONTROL
+
+- [FIXED] MyDefs.h line 1414 -- delete the "max active time" in the cook timer definition.
+
+- [FIXED] CookMode.h line 93 -- delete the standalone "alarm_max_active_secs" definition.
+
+- [FIXED] FOR PRODUCT ALARMS: Should we get rid of the unused alarm.alarm_max_active_secs"?  
+	Or will that break product records compared to already installed units?  Would be nice to keep 
+	product records the same so that reflashing unit in the field won't lose the user's programmed 
+	product settings.  
+	[McD gets 2 alarms, no "max_active_secs"  All other get 3 alarms and keep max_active_secs.]
+
+- [FIXED] NEED TO TEST WITH MULTIPLE CONTROLS: Make sure User Polish cannot activate if filter 
+	already in use	by a different control.
+
+- [FIXED] Need to add colors to valve prompts for non-English prompts.
+
+- [FIXED] Fixed the LEDs test in Elec Assy mode to operate correctly.
+
+- [FIXED] DOUBLE CHECK ABOUT KFC STARTING COOK CYCLES AT ANY TEMPERATURE!  Checked -- it works.
+
+  
+  
