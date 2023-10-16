@@ -239,48 +239,55 @@ uint8_t getRegisterData( uint8_t * startPtr, uint16_t _reg_id, uint8_t _num_regs
 				*(dataPtr+1) = right_side.cook_tmr[1].cooking_tmr.secs & 0x00FF;
 				break;
 
-			case 17: // 0x10:Cook Signal (Left Side), 2 bytes
+			case 17:// 0x10: left and right VAT status
+				*dataPtr = left_vat.fryer_on_off_mode;
+				*(dataPtr+1) = right_vat.fryer_on_off_mode;
+				break;
+
+			// following is polling data, if any data varied, will need to report to backend.
+
+			case 20: // 0x13:Cook Signal (Left Side), 2 bytes
 				*dataPtr = (ck_signal.left_timer << 4) + (ck_signal.left_side_signal);
 				*(dataPtr+1) = ck_signal.left_prod_num;
 				break;
 
-			case 18: // 0x11:Cook Signal (Right Side), 2 bytes
+			case 21: // 0x14:Cook Signal (Right Side), 2 bytes
 				*dataPtr = (ck_signal.right_timer << 4) + (ck_signal.right_side_signal);
 				*(dataPtr+1) = ck_signal.right_prod_num;
 				break;
 
-			case 19: // 0x12: Recovery test status
+			case 22: // 0x15: Recovery test status
 				*dataPtr = recovery_test.right_complete_alarm;
 				*(dataPtr+1) = recovery_test.left_complete_alarm;
 				break;
 
-			case 20: // 0x13: left recovery test result
+			case 23: // 0x16: left recovery test result
 				*dataPtr = (recovery_test.left_result & 0xFF00) >> 8;
 				*(dataPtr+1) = recovery_test.left_result & 0x00FF;
 				break;
 
-			case 21: // 0x14: right recovery test result
+			case 24: // 0x17: right recovery test result
 				*dataPtr = (recovery_test.right_result & 0xFF00) >> 8;
 				*(dataPtr+1) =  recovery_test.right_result & 0x00FF;
 				gateway_data_clean();
 				break;
 
-			case 22: // 0x15: Fryer status cooking/idle mode
+			case 25: // 0x18: Fryer status cooking/idle mode
 				*dataPtr = right_vat.fryer_mode;
 				*(dataPtr+1) = left_vat.fryer_mode;
 				break;
 
-			case 23: // 0x16: System error status
+			case 26: // 0x19: System error status
 				*dataPtr = right_vat.sys_err_code;
 				*(dataPtr+1) = left_vat.sys_err_code;
 				break;
 
-			case 24: // 0x17: System error details
+			case 27: // 0x1A: System error details
 				*dataPtr = right_vat.sys_err_letter;
 				*(dataPtr+1) = left_vat.sys_err_letter;
 				break;
 
-			case 25: //0x18: Quantity input
+			case 28: //0x1B: Quantity input
 				if (qtt_input.flag == 1)
 				{
 				     qtt_input.flag = 0;
@@ -1396,7 +1403,7 @@ uint8_t setRegisters(uint8_t * firstAddressInPacketPtr, uint16_t _reg_id, uint8_
 				finish_sys2_edit_and_save( 0 );
 			}
 */
-			break;               
+			break;
 		case 6:
 			//  ----- R e c e i v e d   P a c k e t -----
 			//  dataPtr[0-7] = product name
@@ -1413,7 +1420,7 @@ uint8_t setRegisters(uint8_t * firstAddressInPacketPtr, uint16_t _reg_id, uint8_
 			//  dataPtr[27] = Load Anticipation Time
 			//  dataPtr[28] = Proportional Control Factor
 			//  dataPtr[29] = quantity_input_required
-			
+
 			prod_index = *(dataPtr + 22); // Get current product index.
 			mb_prod = *(getProductAddress(prod_index));
 			// Display Name first
@@ -1433,7 +1440,7 @@ uint8_t setRegisters(uint8_t * firstAddressInPacketPtr, uint16_t _reg_id, uint8_
 			else mb_prod.name[6] = *(dataPtr + 6);
 			if ( *(dataPtr + 7) == 0) mb_prod.name[7] = ' ';
 			else mb_prod.name[7] = *(dataPtr + 7);
-			
+
 			// Abbreviated Name
 			if ( *(dataPtr + 8) == 0) mb_prod.abbrev[0] = ' ';
 			else mb_prod.abbrev[0] = *(dataPtr + 8);
@@ -1458,7 +1465,7 @@ uint8_t setRegisters(uint8_t * firstAddressInPacketPtr, uint16_t _reg_id, uint8_
 			if (*(dataPtr + 19))
 			{
 				mb_prod.product_flags |= PRODUCT_FLAG_AIF_DISABLE;
-		}
+			}
 			else
 			{
 				mb_prod.product_flags &= ~PRODUCT_FLAG_AIF_DISABLE;
@@ -1499,8 +1506,12 @@ uint8_t setRegisters(uint8_t * firstAddressInPacketPtr, uint16_t _reg_id, uint8_
 			break;
 
 		case 7:
-			left_vat.virtual_on_off_switch = 0;
-			right_vat.virtual_on_off_switch = 0;
+			if(*dataPtr == 1)
+				left_vat.virtual_on_off_switch = 0;
+
+			if (*(dataPtr + 1) == 1)
+				right_vat.virtual_on_off_switch = 0;
+
 			_num_regs = 1;
 			break;
 		}
@@ -2189,7 +2200,7 @@ uint16_t TempUInt16;
 	*(destPtr+34) = LOW_BYTE(TempUInt16);	
 	
 	// AIF Enable
-	*(destPtr+35) = prod[prodIndex].product_flags & PRODUCT_FLAG_AIF_DISABLE;
+	*(destPtr+35) = (prod[prodIndex].product_flags & PRODUCT_FLAG_AIF_DISABLE) ? TRUE : FALSE;
 }
 
 prod_type * getProductAddress (uint8_t prodIndex)

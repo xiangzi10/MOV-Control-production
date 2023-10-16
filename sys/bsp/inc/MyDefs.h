@@ -387,7 +387,7 @@ typedef struct
 	int16_t       x2;       /*  calibration point x2 (function input value)   */
 	int16_t       y2;       /*  calibration point y2 (function output value)  */
 
-	int32_t      m;        /*  slope -- calculated from x & y values  */
+	int32_t       m;        /*  slope -- calculated from x & y values  */
 	int16_t       b;        /*  offset -- calculated from x & y values  */
 }   int_mx_b_type;
 
@@ -562,7 +562,7 @@ typedef struct
 	//  all product data as invalid.
 	uint8_t  product_flags; // was: aif_disable;
 
-	
+
 } prod_type;
 
 /*  Cook Quantity - used for SCK  */

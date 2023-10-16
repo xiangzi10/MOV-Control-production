@@ -1504,7 +1504,7 @@ static void perform_heat_sys_ctrl( vat_data_type *this_vat )
 //  the status changes from OFF to ON.  All other state changes are handled here.
 //
 //  This routine handles the state machine for the automatic Recovery Test, which times
-//  the heat-up from 250ï¿½F to 300ï¿½F for each cold start.
+//  the heat-up from 250°F to 300°F for each cold start.
 //
 //  NOTE: The xxx_vat.recovery_test_secs value is retained at its previous value until
 //  we reset it to begin a new test.  After a warm start, for example, or even the next
@@ -1516,18 +1516,18 @@ static void perform_heat_sys_ctrl( vat_data_type *this_vat )
 //  corresponding recovery_test_state is in the rts_TIMING state.
 // --------------------------------------------------------------------------------------
 
-//  In order to get consistent results timing from 250ï¿½F to 300ï¿½F, we need a consistent
-//  "running start" between 200ï¿½F and the start of timing at 250ï¿½F.  Therefore, if we
-//  are already above 200ï¿½F at power up, we'll skip this test. Otherwise, a fryer
-//  turned on at 248ï¿½F would likely have a much slower 250ï¿½-to-300ï¿½ time than a fryer
-//  that was turned on at 150ï¿½ and has already been heating for several minutes with
-//  a high rate-of-rise by the time it hits 250ï¿½F and starts the timer.
+//  In order to get consistent results timing from 250°F to 300°F, we need a consistent
+//  "running start" between 200°F and the start of timing at 250°F.  Therefore, if we
+//  are already above 200°F at power up, we'll skip this test. Otherwise, a fryer
+//  turned on at 248°F would likely have a much slower 250°-to-300° time than a fryer
+//  that was turned on at 150° and has already been heating for several minutes with
+//  a high rate-of-rise by the time it hits 250°F and starts the timer.
 //  (i.e. a static start compared to a running start...)
 
 #define  RT_RUNNING_START_TMP_F    200       //  Must be <= 200 at pwr on so we can get a
-                                             //  consistent running start between 200ï¿½F & 250ï¿½F
+                                             //  consistent running start between 200°F & 250°F
 
-#define  RT_BEGIN_TIMING_TMP_F     250       //  Then we'll time the heat-up from 250ï¿½F to 300ï¿½F
+#define  RT_BEGIN_TIMING_TMP_F     250       //  Then we'll time the heat-up from 250°F to 300°F
 #define  RT_END_TIMING_TMP_F       300 
 
 #define  RT_MAX_POSSIBLE_SECS (5*60)         //  Give up/finish test after 5 minutes
@@ -1590,7 +1590,7 @@ void oc_monitor_recovery_test( vat_data_type *this_vat )
                //  running start range: At initial power on heat has likely been off
                //  for > 10 seconds -- don't bail out. Also, during melt mode heat is
                //  routinely cycled off for > 10 seconds -- don't bail out.  However,
-               //  by the time we reach 200ï¿½ & higher, we are out of Melt Mode and the
+               //  by the time we reach 200° & higher, we are out of Melt Mode and the
                //  heat should be on full blast... any interruption would mess up the test.
                //  Also, user could toggle into Idle mode between 200 & 250: we'll quit
                //  once we get close enough to Idle setpoint and heat cycles off.  But 
@@ -1636,7 +1636,7 @@ void oc_monitor_recovery_test( vat_data_type *this_vat )
 
 						      recovery_test.left_complete_alarm = 1;
 						      recovery_test.left_result = temp_byte;
-                         }
+						      }
 						 else
 						      {
 
@@ -1659,11 +1659,11 @@ void oc_monitor_recovery_test( vat_data_type *this_vat )
                          (*this_vat).consec_recovery_faults_cnt++;
                          (*this_vat).recovery_fault_msg_delay_secs = RECOVERY_FAULT_REPEAT_SECS;
 
-						 /* TT codeï¼š Get alarm */
+						 /* TT code: Get alarm */
 						 if ( this_vat == &left_vat )
 						      {
 						      gd_alarms.recovery_alarm.left_alarm_sta = TRUE;
-                         }
+						      }
 						 else
 						      {
 							  gd_alarms.recovery_alarm.right_alarm_sta = TRUE;
@@ -1675,11 +1675,11 @@ void oc_monitor_recovery_test( vat_data_type *this_vat )
                          if ( (*this_vat).recovery_test_state == rts_COMPLETE )
                               (*this_vat).consec_recovery_faults_cnt = 0;
 
-						 /* TT codeï¼š Get alarm */
+						 /* TT code: Get alarm */
 						 if ( this_vat == &left_vat )
 						      {
 							  gd_alarms.recovery_alarm.left_alarm_sta = FALSE;
-                         }
+						      }
 						 else
 						      {
 							  gd_alarms.recovery_alarm.right_alarm_sta = FALSE;
@@ -1756,26 +1756,26 @@ static void _reset_heat_failure_vars( vat_data_type *this_vat )
 //  getting any power, so no heating is being performed.
 // --------------------------------------------------------------------------------------
 
-#define hf_DEG_BELOW_SETPT (20)    //  Monitor only if 20ï¿½F or more below setpoint
+#define hf_DEG_BELOW_SETPT (20)    //  Monitor only if 20°F or more below setpoint
 
 
-#define hf_COLD_STARTING_TMP_F (120)    //  Below 120ï¿½ we could have thick, brand new oil,
+#define hf_COLD_STARTING_TMP_F (120)    //  Below 120° we could have thick, brand new oil,
                                         //  which doesn't flow well and could lead to false E-22's
 //  C o l d   O i l
 #define hf_COLD_MONITOR_10THS  ((7*60)*10)     //  Over at least a 7-minute monitoring period...
 #define hf_COLD_HT_ON_10THS    (((3*60)+30)*10)     //  ...after 3.5 minutes or more accum heat on time
 
-#define hf_COLD_EXPECTED_RISE_F  30          //  ...we should see at least a 30ï¿½F rise*
+#define hf_COLD_EXPECTED_RISE_F  30          //  ...we should see at least a 30°F rise*
 
 //  W a r m   o r   H o t   O i l
 #define hf_WARM_MONITOR_10THS  ((5*60)*10)     //  Over at least a 5-minute monitoring period...
 #define hf_WARM_HT_ON_10THS    (((2*60)+30)*10)     //  ...after 2.5 minutes or more accum heat on time
 
-#define hf_WARM_EXPECTED_RISE_F  30          //  ...we should see at least a 30ï¿½F rise*
+#define hf_WARM_EXPECTED_RISE_F  30          //  ...we should see at least a 30°F rise*
 
-//   *Note: Even at Melt pulse rate (15 on, 15 off) we should see 20ï¿½ rise PER MINUTE.
-//          That is, 30 seconds of heat on time should create a 20ï¿½ rise in temperature.
-//          We are conservatively testing for only a 30ï¿½ rise from 150 seconds of heat on.
+//   *Note: Even at Melt pulse rate (15 on, 15 off) we should see 20° rise PER MINUTE.
+//          That is, 30 seconds of heat on time should create a 20° rise in temperature.
+//          We are conservatively testing for only a 30° rise from 150 seconds of heat on.
 
 #define hf_STIR_DEG_F_PER_SEC_8F (-0.5*256)  //  Neg deg-per-sec ==> stirred oil, or added cold oil?**
 
@@ -1792,8 +1792,8 @@ void oc_monitor_heat_failure_1hz( vat_data_type *this_vat )
      //  corresponding rise in temperature.
 
      //  First of all, keep everything reset if we are off, or cooking, or already
-     //  have an error condition, or are within 20ï¿½F of setpoint.  If the heat
-     //  actually goes out (cord unplugged), we eventually will drop 20ï¿½ below
+     //  have an error condition, or are within 20°F of setpoint.  If the heat
+     //  actually goes out (cord unplugged), we eventually will drop 20° below
      //  setpoint again and the monitoring function will kick in again.
      //  Likewise, if we see our desired temp increase, reset the monitoring period.
 
@@ -1843,8 +1843,8 @@ void oc_monitor_heat_failure_1hz( vat_data_type *this_vat )
                //  V e r y   L o w   T e m p :
                //  Could be brand new oil -- give extra margin to avoid false E-22's.
                //  We've seen field data with brand new (thick) oil where first 5 minutes
-               //  of heating only raises main probe temp by 7ï¿½, even though level probes
-               //  increased by 100+ï¿½ during that same time.  Thick cold oil surrounds
+               //  of heating only raises main probe temp by 7°, even though level probes
+               //  increased by 100+° during that same time.  Thick cold oil surrounds
                //  main probe even though rest of vat is heated up and flowing well.
                if ( tmp_rise_f >= hf_COLD_EXPECTED_RISE_F ) 
                     {

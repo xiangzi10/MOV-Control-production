@@ -1,8 +1,8 @@
 
 //  C o p y r i g h t   N o t i c e :
-//  Copyright 2006 Henny Penny Corporation,  Eaton, OH 45320, USA
+//  Copyright 2022 Henny Penny Corporation,  Eaton, OH 45320, USA
 
-const char copyright[] = "(c)2006-2020 Henny Penny Corp.";
+const char copyright[] = "(c)2006-2022 Henny Penny Corp.";
 
 
 /*   V A R I A B L E   D E C L A R A T I O N S    */
@@ -25,7 +25,7 @@ const char controller_id_text8[9] = "        ";
 //  S O F T W A R E   I D E N T I F I C A T I O N
                                     //  xxxxxxxx
 											   // Final release of the test firmware was 'c'
-const char software_release_text8[9] = "1.21    ";
+const char software_release_text8[9] = "1.22    ";
 
 //  ^^^ NOTE: DO NOT USE LAST 2 CHARACTERS IN THE text8 ABOVE!!!
 //  We now display "SV" in last two characters if fryer is Selector Valve version.
@@ -43,6 +43,32 @@ const char software_release_text8[9] = "1.21    ";
 
 
 // NO MORE DEVELOPMENT COMMENTS HERE!  Use AppHistory.txt.
+
+// DS 09-Feb-2021
+// Fixed a bug that caused the right temperature display to be overwritten with "--- ---" after exiting
+// melt mode but while temperature was still low.
+// do_numeric_data_entry() now accepts data submission buttons only from the side data entry is displayed
+// on (plus the up and down arrows). Previously, it assumed data entry was done on the right display and
+// ignored where the data were actually being displayed.
+// Added #define for data submission LEDs on the LEFT side. Previously only the right side data
+// submission LEDs were #defined.
+
+// DS 08-Feb-2021
+// Copy Quantity Input Required from default product data to dynamic product data at initialization time.
+
+// DS 04-Feb-2021
+// When Quantity Input Required value (Yes/No) changes, set the flag to copy product configuration to
+// persistant storage.  Harmonize Quantity Input Required navigation button checking code with other menu
+// items in the product configuration menu.
+
+// DS 01-Feb-2021
+// Add warning comment about use of cm_cook_side global variable.
+// Fix Left Side/Right Side detection.
+// Grab side and timer data from cm_start_cook_cycle() for use in sv_enter_cook_quantity().
+
+// GJS 17-Jan-2021
+// Updated product set points, per Max Chen 15-Jan-2021, from document "HP KVE cook seetings YUM
+// China2021.doc".
 
 // rlh 06.21.2018
 // Added a third timer for NON-McDonalds builds
@@ -178,11 +204,11 @@ const char software_release_text8[9] = "1.21    ";
 
 //6/8/2021 MJK. KFC
 //Added Russian translations
-//Drain pan ready â€“ Ð¿Ð¾Ð´Ð´Ð¾Ð½ Ñ� Ñ„Ð¸Ð»ÑŒÑ‚Ñ€Ð¾Ð¼ Ð½Ð° Ð¼ÐµÑ�Ñ‚Ðµ?
-//Open Yellow return valve â€“ Ð¶ÐµÐ»Ñ‚Ñ‹Ð¹ ÐºÑ€Ð°Ð½ Ñ�Ð»Ð¸Ð²Ð° Ð³Ð¾Ñ€Ð¸Ð·Ð¾Ð½Ñ‚Ð°Ð»ÑŒÐ½Ð¾
-//Close Yellow return valve â€“Ð¶ÐµÐ»Ñ‚Ñ‹Ð¹ ÐºÑ€Ð°Ð½ Ñ�Ð»Ð¸Ð²Ð° Ð²ÐµÑ€Ñ‚Ð¸ÐºÐ°Ð»ÑŒÐ½Ð¾
-//Open Yellow return valve to wash vat - Ð¶ÐµÐ»Ñ‚Ñ‹Ð¹ ÐºÑ€Ð°Ð½ Ñ�Ð»Ð¸Ð²Ð° Ð³Ð¾Ñ€Ð¸Ð·Ð¾Ð½Ñ‚Ð°Ð»ÑŒÐ½Ð¾ - Ð¼Ð¾Ð¹ÐºÐ°
-//Open Yellow return valve to polish - Ð¶ÐµÐ»Ñ‚Ñ‹Ð¹ ÐºÑ€Ð°Ð½ Ñ�Ð»Ð¸Ð²Ð° Ð³Ð¾Ñ€Ð¸Ð·Ð¾Ð½Ñ‚Ð°Ð»ÑŒÐ½Ð¾ - Ð¿Ð¾Ð»Ð¸Ñ€Ð¾Ð²ÐºÐ°
+//Drain pan ready – поддон с фильтром на месте?
+//Open Yellow return valve – желтый кран слива горизонтально
+//Close Yellow return valve –желтый кран слива вертикально
+//Open Yellow return valve to wash vat - желтый кран слива горизонтально - мойка
+//Open Yellow return valve to polish - желтый кран слива горизонтально - полировка
 
 // rlh 12.21.2018
 // Created the DICOS build. PN 173904A
@@ -209,7 +235,7 @@ const char software_release_text8[9] = "1.21    ";
 // 2. Below drop band actual temperature is displayed instead of previous "LOW" "TEMP".
 // 3. Start a cook cycle at any time regardless of temperature.
 
-// 7/6-13/2016: CJV. hp83829c, SRL 3.02.  Updated US chicken products (nuggets, crispy, McChicken) to 360Ã¯Â¿Â½F.
+// 7/6-13/2016: CJV. hp83829c, SRL 3.02.  Updated US chicken products (nuggets, crispy, McChicken) to 360 °F.
 // Questioned Kimberly and Paul Parsons about leaving strips and breakfast chicken at 345.  Paul said to leave
 // these products as is for now.
 // Copied demo mode and display driver discrete led strobing (DDrvr.c) over from OQ project.
@@ -217,8 +243,8 @@ const char software_release_text8[9] = "1.21    ";
 // Left Jr. Chicken settings as is also.
 
 // Discovered that an auto init does not initialize products.
-// Tested on Gas fryer.  Hi limit tripped at 343Ã¯Â¿Â½F on way to 360Ã¯Â¿Â½F set point, used manual reset.
-// Turned on Idle and it worked @ 200 Ã¯Â¿Â½F.
+// Tested on Gas fryer.  Hi limit tripped at 343 °F on way to 360 °F set point, used manual reset.
+// Turned on Idle and it worked @ 200 °F.
 // Nuggets, Crispy, and McChicken all cooked at desired set point.
 
 
@@ -228,7 +254,7 @@ const char software_release_text8[9] = "1.21    ";
 // Added some text in Task_Menus.c to let the user know that a file is actively verifying.
 // Made some changes for an E47 error in the ActivityLogIo.c, analog.c, and Errors.c.
 // Changed the range of SP-22 (default wash time) from 255 to 254 in SpProg.c.
-// Changed the CPU high limit trip setting from 160 to 180Ã¯Â¿Â½F in DefCommon.c.
+// Changed the CPU high limit trip setting from 160 to 180 °F in DefCommon.c.
 // Updated a state in om_OilMgmt.c to reset the substate when exiting RTI dispose under a special
 // circumstance where an overpressure event occurred, but oil was not drained from the vat.
 
@@ -488,7 +514,7 @@ const char software_release_text8[9] = "1.21    ";
 
 // 1/2/2014:
 // Sent email to Norman:
-// WhatÃ¯Â¿Â½s the status of the C8000 code on the P drive at HP (did you get the interrupt structure in place)?
+// What's the status of the C8000 code on the P drive at HP (did you get the interrupt structure in place)?
 // I plan to take that code and put in the test software for UL.
 // Rob is working on getting the necessary controls and IO boards together for the testing.
 //
@@ -496,7 +522,7 @@ const char software_release_text8[9] = "1.21    ";
 // 1.	Modify your bsp_vKEYS_init routine in the BSP to enable pull downs on all the key inputs.
 // 2.	Read in the cpu temperature with the other analog inputs.
 //
-// IÃ¯Â¿Â½m attaching the C8000 key input summary.  Use the Ã¯Â¿Â½As ReadÃ¯Â¿Â½ column for the key input port bit locations.
+// I'm attaching the C8000 key input summary.  Use the "As Read" column for the key input port bit locations.
 // You can look at the schematic as well to get the necessary keys on the different ports.
 
 // LOV:  Adding new features from LOV HC11 project.
@@ -594,25 +620,25 @@ const char software_release_text8[9] = "1.21    ";
 // 11/19/2013:  Sent email to Rex Wilson at Logisync detailing various failings in their gateway mgmt tool:
 // Rex,
 //
-// IÃ¯Â¿Â½ve been using the Logisync gateway management tool to test out my new software on our new LOV control.
-// IÃ¯Â¿Â½ve noticed a few inconsistencies in how I believe the tool should work and how it is actually performing.
-// IÃ¯Â¿Â½ve verified that it works the same for a new or old LOV control.
+// I've been using the Logisync gateway management tool to test out my new software on our new LOV control.
+// I've noticed a few inconsistencies in how I believe the tool should work and how it is actually performing.
+// I've verified that it works the same for a new or old LOV control.
 //
 // 1.	We send the left and right vat temperatures to the gateway through the Get Vat Runtime Data packet
 //    (command 0x51).  These temperatures are always integer values, values like 340.  We never send a value
-//		of 340.5 for example.  However, the management tool will display values like 339.98.  IÃ¯Â¿Â½m fine with a
+//		of 340.5 for example.  However, the management tool will display values like 339.98.  I'm fine with a
 //		value like that if that was what was sent; but, it looks as if the management tool is doing a weighted
 //		average of the value that never resolves to 340 (over time).
 //
-// Explanation:  Temperature is stored to the nearest 0.1 Ã¯Â¿Â½C in the gateway.  So 340 translatted to Celcius
-// is 171.11111111 Ã¯Â¿Â½C but the value is truncated to 171.1 Ã¯Â¿Â½C.  Translating 171.1 Ã¯Â¿Â½C to Ã¯Â¿Â½F is then 339.98 Ã¯Â¿Â½F.
+// Explanation:  Temperature is stored to the nearest 0.1 °C in the gateway.  So 340 translatted to Celcius
+// is 171.11111111 °C but the value is truncated to 171.1 °C.  Translating 171.1 °C to °F is then 339.98 °F.
 //
 // 2.	The Event area works except for the TimeRemaining field which is never updated.
 //
 // Explanation:  CookTimeRemaining was removed from the VatObject in the Functional Profile Rev 4.1.
 //
-// 3.	The State area works except a state value of 1 produces Ã¯Â¿Â½Vat is idleÃ¯Â¿Â½.  A 1 to our code means that the
-//		Vat is on.  WeÃ¯Â¿Â½re currently checking on the latest specification from John Corliss to resolve what a Ã¯Â¿Â½1Ã¯Â¿Â½
+// 3.	The State area works except a state value of 1 produces "Vat is idle".  A 1 to our code means that the
+//		Vat is on.  We're currently checking on the latest specification from John Corliss to resolve what a "1"
 //		should be.
 //
 // Explanation:  On going, we're checking with John and Mike Gibson.  Mike is responsible for the reference
@@ -630,8 +656,8 @@ const char software_release_text8[9] = "1.21    ";
 //
 // 5.	The Config Properties area does not work.  None of the values written to the gatway ever make it to the
 //		control.  I can watch what commands come from the gateway.  After using the gateway tool to write values
-//		the control never sees a new command from the gateway like a 0x53 Ã¯Â¿Â½ set vat menu configuration or a 0x56
-//		Ã¯Â¿Â½ set fryer configuration.  Instead the gateway just continues to send 0x51 (get vat runtime data)
+//		the control never sees a new command from the gateway like a 0x53 - set vat menu configuration or a 0x56
+//		- set fryer configuration.  Instead the gateway just continues to send 0x51 (get vat runtime data)
 //		commands every 5 or 6 seconds.
 //
 // Explanation:  Waiting on results of testing by Rex.

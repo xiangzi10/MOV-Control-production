@@ -1639,13 +1639,13 @@ static void do_qty_input_reqd_step( void )
       //  Advance past the "init" step
       prog_substep++;
    }
-    
+
    //  D a t a   E n t r y
    de_low_limit = 0;   //  "NO"
    de_high_limit = 1;  //  "YES"
    de_default_value = de_orig_data_value;
    do_option_select_data_entry();
-     
+
    //  D i s p l a y s
    if ( need_disp_update )
    {
@@ -1774,7 +1774,6 @@ void do_prod_prog_user_io( void )
      //  Now call the user-io routine for the current step...
      switch ( prog_step )
           {
-
 #define PROD_PROG_INTRO_STEP 1
           case 1:             //  Introduction message 
                do_prog_mode_intro( prod_prog_intro_msg );
