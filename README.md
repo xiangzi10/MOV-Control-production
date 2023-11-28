@@ -1,0 +1,16 @@
+# MOV  
+This project houses the MOV open fryer control.  
+
+# Build environment  
+This project was built using the following tools:  
+
+- TrueStudio for ARM 7.1.0, 7.1.2, 8.1.0.  
+- The latest and recommended IDE is TrueStudio for STM32 9.2.0.  
+
+# Boot loader support  
+- The binary created by the build (app.bin) is loaded into MetaData Embedder program.  
+- The MetaData Embedder program creates an *.hpf file used by the HP boot loader.  
+
+# Recent Changes  
+- 11/17/2023:  Our Star Team repository had a later version of the code than BitBucket.  Those changes  
+were merged with the BitBucket version to bring the code base up to date.  
