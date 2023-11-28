@@ -11,6 +11,16 @@ This project was built using the following tools:
 - The binary created by the build (app.bin) is loaded into MetaData Embedder program.  
 - The MetaData Embedder program creates an *.hpf file used by the HP boot loader.  
 
+# Software Part Number(s) Supported.  
+- 167110:  PROGRAM-MOV CONTROL.  (McDonald's version)    
+- 170696:  PROGRAM-KFC MOV.  
+- 173904:  PROGRAM-GM MVE.  
+- 175234:  PROGRAM-DICOS MVE.  
+
+# Software Part Number(s) Obsoleted.
+- 171886:  This software was developed by contractor's in China.  It has 
+been replaced with the GM software (173904).  Last version was C.    
+
 # Recent Changes  
 - 11/17/2023:  Our Star Team repository had a later version of the code than BitBucket.  Those changes  
 were merged with the BitBucket version to bring the code base up to date.  
