@@ -226,7 +226,7 @@ const prod_type empty_prod =
          0,
 
      //  product_flags    See notes in struct prod_type definition
-         PRODUCT_FLAG_AIF_DISABLE
+         0
      };
 
 
