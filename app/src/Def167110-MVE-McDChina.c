@@ -240,7 +240,7 @@ const prod_init_type nuggets_default_data =
      { "NUG",       "NUG",     "NUG",       "NUG",     "NUG",       "NUG",      "NUG",      "NUG" },
 
      //  alarm[0], alarm[1], quality_secs, product_flags, quantity_input_required   Note: McD has only TWO alarms!
-     {  { 0,        0 },      0,           TRUE,          FALSE },
+     {  { 0,        0 },      0,           FALSE,          FALSE },
 
      {    //  Need cook settings for Elec and Gas for each world zone
      
@@ -289,7 +289,7 @@ const prod_init_type mcchicken_default_data =
      { "McC",       "McC",     "McC",       "McC",     "McC",       "McC",      "McC",      "McC" },
 
      //  alarm[0], alarm[1], quality_secs, aif_disable, quantity_input_required   Note: McD has only TWO alarms!
-     {  { 0,        0 },      0,           TRUE,        FALSE },
+     {  { 0,        0 },      0,           FALSE,        FALSE  },
 
      {    //  Need cook settings for Elec and Gas for each world zone
      
@@ -338,7 +338,7 @@ const prod_init_type chicken_wings_default_data =
      { "WNG",       "WNG",     "WNG",       "WNG",     "WNG",       "WNG",      "WNG",      "WNG" },
 
      //  alarm[0], alarm[1], quality_secs, aif_disable, quantity_input_required   Note: McD has only TWO alarms!
-     {  { (1*60 + 30),  0 },      0,           TRUE,        FALSE },
+     {  { (1*60 + 30),  0 },      0,           FALSE,        FALSE },
 
      {    //  Need cook settings for Elec and Gas for each world zone
      
@@ -387,7 +387,7 @@ const prod_init_type gcfb_default_data =
      { "GCF",       "GCF",      "GCF",      "GCF",      "GCF",      "GCF",      "GCF",      "GCF" },
 
      //  alarm[0], alarm[1], quality_secs, aif_disable, quantity_input_required   Note: McD has only TWO alarms!
-     {  { 0,        0 },      0,           TRUE,        FALSE },
+     {  { 0,        0 },      0,           FALSE,        FALSE },
 
      {    //  Need cook settings for Elec and Gas for each world zone
      
@@ -436,7 +436,7 @@ const prod_init_type spicy_default_data =
      { "SCF",      "SCF",      "SCF",      "SCF",      "SCF",      "SCF",      "SCF",      "SCF" },
 
      //  alarm[0], alarm[1], quality_secs, aif_disable, quantity_input_required   Note: McD has only TWO alarms!
-     {  { 0,        0 },      0,           TRUE,        FALSE },
+     {  { 0,        0 },      0,           FALSE,        FALSE },
 
      {    //  Need cook settings for Elec and Gas for each world zone
      
@@ -485,7 +485,7 @@ const prod_init_type pie_default_data =
      { "PIE",      "PIE",      "PIE",      "PIE",      "PIE",      "PIE",      "PIE",      "PIE" },
 
      //  alarm[0], alarm[1], quality_secs, aif_disable, quantity_input_required   Note: McD has only TWO alarms!
-     {  { 0,        0 },      0,           TRUE,        FALSE },
+     {  { 0,        0 },      0,           FALSE,        FALSE },
 
      {    //  Need cook settings for Elec and Gas for each world zone
      
@@ -535,7 +535,7 @@ const prod_init_type fish_default_data =
      { "FSH",      "FSH",      "FSH",      "FSH",      "FSH",      "FSH",      "FSH",      "FSH" },
 
      //  alarm[0], alarm[1], quality_secs, aif_disable, quantity_input_required   Note: McD has only TWO alarms!
-     {  { 0,        0 },      0,           TRUE,        FALSE },
+     {  { 0,        0 },      0,           FALSE,        FALSE },
 
      {    //  Need cook settings for Elec and Gas for each world zone
      
@@ -584,7 +584,7 @@ const prod_init_type fries_default_data =
      { "FRY",      "FRY",      "FRY",      "FRY",      "FRY",      "FRY",      "FRY",      "FRY" },
 
      //  alarm[0], alarm[1], quality_secs, aif_disable, quantity_input_required   Note: McD has only TWO alarms!
-     {  { 30,        0 },      (7*60) +0,      TRUE,     FALSE   },
+     {  { 30,        0 },      (7*60) +0,      FALSE,     FALSE   },
 
      {    //  Need cook settings for Elec and Gas for each world zone
      
@@ -633,7 +633,7 @@ const prod_init_type vcut_default_data =
      { "VC ",      "VC ",      "VC ",      "VC ",      "VC ",      "VC ",      "VC ",      "VC " },
 
      //  alarm[0], alarm[1], quality_secs, aif_disable, quantity_input_required   Note: McD has only TWO alarms!
-     {  { 0,        0 },      (10*60) +0,      TRUE,     FALSE   },
+     {  { 0,        0 },      (10*60) +0,      FALSE,     FALSE   },
 
      {    //  Need cook settings for Elec and Gas for each world zone
 
@@ -682,7 +682,7 @@ const prod_init_type hash_browns_default_data =
      { "HBR",      "HBR",      "HBR",      "HBR",      "HBR",      "HBR",      "HBR",      "HBR" },
 
      //  alarm[0], alarm[1], quality_secs, aif_disable, quantity_input_required   Note: McD has only TWO alarms!
-     {  { 0,        0 },      (10 * 60) +0,   TRUE,     FALSE },
+     {  { 0,        0 },      (10 * 60) +0,   FALSE,     FALSE },
 
      {    //  Need cook settings for Elec and Gas for each world zone
      
@@ -731,7 +731,7 @@ const prod_init_type psbc_default_data =
      { "PSB",      "PSB",      "PSB",      "PSB",      "PSB",      "PSB",      "PSB",      "PSB" },
 
      //  alarm[0], alarm[1], quality_secs, aif_disable, quantity_input_required   Note: McD has only TWO alarms!
-     {  { (1*60 +30),        0 },      0,           TRUE,        FALSE },
+     {  { (1*60 +30),        0 },      0,           FALSE,        FALSE },
 
      {    //  Need cook settings for Elec and Gas for each world zone
 
@@ -780,7 +780,7 @@ const prod_init_type youtiao_default_data =
      { "YT ",      "YT ",      "YT ",      "YT ",      "YT ",      "YT ",      "YT ",      "YT " },
 
      //  alarm[0], alarm[1], quality_secs, aif_disable, quantity_input_required   Note: McD has only TWO alarms!
-     {  { 0,        0 },      10*60,        TRUE,        FALSE },
+     {  { 0,        0 },      10*60,        FALSE,        FALSE },
 
      {    //  Need cook settings for Elec and Gas for each world zone
 
@@ -829,7 +829,7 @@ const prod_init_type bcc_default_data =
      { "BCC",      "BCC",      "BCC",      "BCC",      "BCC",      "BCC",      "BCC",      "BCC" },
 
      //  alarm[0], alarm[1], quality_secs, aif_disable, quantity_input_required   Note: McD has only TWO alarms!
-     {  { 0,        0 },      0,           TRUE,        FALSE },
+     {  { 0,        0 },      0,           FALSE,        FALSE },
 
      {    //  Need cook settings for Elec and Gas for each world zone
 
@@ -878,7 +878,7 @@ const prod_init_type bic430_default_data =
      { "BIC",      "BIC",      "BIC",      "BIC",      "BIC",      "BIC",      "BIC",      "BIC" },
 
      //  alarm[0], alarm[1], quality_secs, aif_disable, quantity_input_required   Note: McD has only TWO alarms!
-     {  { 0,        0 },      0,           TRUE,        FALSE },
+     {  { 0,        0 },      0,           FALSE,        FALSE },
 
      {    //  Need cook settings for Elec and Gas for each world zone
 
@@ -927,7 +927,7 @@ const prod_init_type bic630_default_data =
      { "BIC",      "BIC",      "BIC",      "BIC",      "BIC",      "BIC",      "BIC",      "BIC" },
 
      //  alarm[0], alarm[1], quality_secs, aif_disable, quantity_input_required   Note: McD has only TWO alarms!
-     {  { 0,        0 },      0,           TRUE,        FALSE },
+     {  { 0,        0 },      0,           FALSE,        FALSE },
 
      {    //  Need cook settings for Elec and Gas for each world zone
 
@@ -976,7 +976,7 @@ const prod_init_type bic230_default_data =
      { "BIC",      "BIC",      "BIC",      "BIC",      "BIC",      "BIC",      "BIC",      "BIC" },
 
      //  alarm[0], alarm[1], quality_secs, aif_disable, quantity_input_required   Note: McD has only TWO alarms!
-     {  { 0,        0 },      0,           TRUE,        FALSE },
+     {  { 0,        0 },      0,           FALSE,        FALSE },
 
      {    //  Need cook settings for Elec and Gas for each world zone
 
@@ -1025,7 +1025,7 @@ const prod_init_type bic300_default_data =
      { "BIC",      "BIC",      "BIC",      "BIC",      "BIC",      "BIC",      "BIC",      "BIC" },
 
      //  alarm[0], alarm[1], quality_secs, aif_disable, quantity_input_required   Note: McD has only TWO alarms!
-     {  { 0,        0 },      0,           TRUE,        FALSE },
+     {  { 0,        0 },      0,           FALSE,        FALSE },
 
      {    //  Need cook settings for Elec and Gas for each world zone
 
