@@ -1097,7 +1097,7 @@ const quick_config_type quick_config[] =
 
      {    // QuickConfig [1]
      //  Buttons:    0      1      2      3      4      5      6      7      8      9
-     "330F    ",   { SQT,   ZJ,    LC,    TR,    XXR,   TY,  EMPTY,  JP,    GGJ,   MFJ },
+     "330F    ",   { SQT,   ZJ,    LC,    TR,    XXR,   TY,    JP,    GGJ,   MFJ,  EMPTY },
      TM_MULTI, 0,    TM_MULTI, 0
      },
 
