@@ -39,7 +39,7 @@
 /*  Henny Penny Part Number for programmed chip (EPROM or PSD, etc.),  */
 /*  plus corresponding identifier for customer-specific software.      */
 
-const char software_hp_part_num_text7[8] = "175234B";
+const char software_hp_part_num_text7[8] = "175234C";
 //const char software_hp_part_num_text7[8] = "175234X";
 
 const char software_id_text8[9] =  "DICOS   ";
@@ -541,41 +541,41 @@ const prod_init_type ZR_default_data =				// ZÄ« rÃ¡n jÄ« liÇ” -- Cumin
      { "ZR ",      "ZR ",      "ZR ",      "ZR ",      "ZR ",      "ZR ",      "ZR ",      "ZR "      },
 
      //  alarm[0],  alarm[1],  alarm[2],  quality_secs, aif_disable, quantity_input_required
-     {  { 1*60,      0,         0   },      0,          TRUE,        FALSE },
+     {  { 0*60+30,    1*60+30,     0   },      0,          TRUE,        FALSE },
 
      {    //  Need cook settings for Elec and Gas for each world zone
 
           //  --- US, ELEC ---
           //  cook_secs, oil_tmp_setpt_f, load_comp, load_comp_ofs_f, load_anticip, cooking_pc
-          {   (2*60 +30),      330,            0,          0,              20,         20     },
+          {   (2*60 +0),      350,            0,          0,              20,         20     },
 
           //  --- US, GAS ---
           //  cook_secs, oil_tmp_setpt_f, load_comp, load_comp_ofs_f, load_anticip, cooking_pc
-          {   (2*60 +30),      330,            0,          0,              20,         20     },
+          {   (2*60 +0),      350,            0,          0,              20,         20     },
 
           //  --- Europe, ELEC ---
           //  cook_secs, oil_tmp_setpt_f, load_comp, load_comp_ofs_f, load_anticip, cooking_pc
-          {   (2*60 +30),      330,            0,          0,              20,         20     },
+          {   (2*60 +0),      350,            0,          0,              20,         20     },
 
           //  --- Europe, GAS ---
           //  cook_secs, oil_tmp_setpt_f, load_comp, load_comp_ofs_f, load_anticip, cooking_pc
-          {   (2*60 +30),      330,            0,          0,              20,         20     },
+          {   (2*60 +0),      350,            0,          0,              20,         20     },
 
           //  --- China, ELEC ---
           //  cook_secs, oil_tmp_setpt_f, load_comp, load_comp_ofs_f, load_anticip, cooking_pc
-          {   (2*60 +30),      330,            0,          0,              20,         20     },
+          {   (2*60 +0),      350,            0,          0,              20,         20     },
 
           //  --- China, GAS ---
           //  cook_secs, oil_tmp_setpt_f, load_comp, load_comp_ofs_f, load_anticip, cooking_pc
-          {   (2*60 +30),      330,            0,          0,              20,         20     },
+          {   (2*60 +0),      350,            0,          0,              20,         20     },
 
           //  --- Non-US, ELEC ---
           //  cook_secs, oil_tmp_setpt_f, load_comp, load_comp_ofs_f, load_anticip, cooking_pc
-          {   (2*60 +30),      330,            0,          0,              20,         20     },
+          {   (2*60 +0),      350,            0,          0,              20,         20     },
 
           //  --- Non-US, GAS ---
           //  cook_secs, oil_tmp_setpt_f, load_comp, load_comp_ofs_f, load_anticip, cooking_pc
-          {   (2*60 +30),      330,            0,          0,              20,         20     }
+          {   (2*60 +0),      350,            0,          0,              20,         20     }
      }
 };
 
@@ -622,6 +622,96 @@ const prod_init_type JP_default_data =				// JÄ« pÃ¡i -- Chicken chop
           //  --- Non-US, GAS ---
           //  cook_secs, oil_tmp_setpt_f, load_comp, load_comp_ofs_f, load_anticip, cooking_pc
           {   (5*60 +30),      330,            0,          0,              20,         20     }
+     }
+};
+
+const prod_init_type GGJ_default_data =				// Spicy Chicken Leg Nuggets
+{
+     // English     French     CanFrench    Spanish    Portuguese   German      Swedish     Russian
+     { "KLJTK   ", "KLJTK   ", "KLJTK   ", "KLJTK   ", "KLJTK   ", "KLJTK   ", "KLJTK   ", "KLJTK   " },
+     { "GGJ",      "GGJ",      "GGJ",      "GGJ",      "GGJ",      "GGJ",      "GGJ",      "GGJ"      },
+
+     //  alarm[0],  alarm[1],  alarm[2],  quality_secs, aif_disable, quantity_input_required
+     {  { 3*60+0,    6*60+0,     0   },      0,          TRUE,        FALSE },
+
+     {    //  Need cook settings for Elec and Gas for each world zone
+
+          //  --- US, ELEC ---
+          //  cook_secs, oil_tmp_setpt_f, load_comp, load_comp_ofs_f, load_anticip, cooking_pc
+          {   (8*60 +0),      330,            0,          0,              20,         20     },
+
+          //  --- US, GAS ---
+          //  cook_secs, oil_tmp_setpt_f, load_comp, load_comp_ofs_f, load_anticip, cooking_pc
+          {   (8*60 +0),      330,            0,          0,              20,         20     },
+
+          //  --- Europe, ELEC ---
+          //  cook_secs, oil_tmp_setpt_f, load_comp, load_comp_ofs_f, load_anticip, cooking_pc
+          {   (8*60 +0),      330,            0,          0,              20,         20     },
+
+          //  --- Europe, GAS ---
+          //  cook_secs, oil_tmp_setpt_f, load_comp, load_comp_ofs_f, load_anticip, cooking_pc
+          {   (8*60 +0),      330,            0,          0,              20,         20     },
+
+          //  --- China, ELEC ---
+          //  cook_secs, oil_tmp_setpt_f, load_comp, load_comp_ofs_f, load_anticip, cooking_pc
+          {   (8*60 +0),      330,            0,          0,              20,         20     },
+
+          //  --- China, GAS ---
+          //  cook_secs, oil_tmp_setpt_f, load_comp, load_comp_ofs_f, load_anticip, cooking_pc
+          {   (8*60 +0),      330,            0,          0,              20,         20     },
+
+          //  --- Non-US, ELEC ---
+          //  cook_secs, oil_tmp_setpt_f, load_comp, load_comp_ofs_f, load_anticip, cooking_pc
+          {   (8*60 +0),      330,            0,          0,              20,         20     },
+
+          //  --- Non-US, GAS ---
+          //  cook_secs, oil_tmp_setpt_f, load_comp, load_comp_ofs_f, load_anticip, cooking_pc
+          {   (8*60 +0),      330,            0,          0,              20,         20     }
+     }
+};
+
+const prod_init_type MFJ_default_data =				// Magic Chicken Nuggets
+{
+     // English     French     CanFrench    Spanish    Portuguese   German      Swedish     Russian
+     { "MFJK    ", "MFJK    ", "MFJK    ", "MFJK    ", "MFJK    ", "MFJK    ", "MFJK    ", "MFJK    " },
+     { "MFJ",      "MFJ",      "MFJ",      "MFJ",      "MFJ",      "MFJ",      "MFJ",      "MFJ"      },
+
+     //  alarm[0],  alarm[1],  alarm[2],  quality_secs, aif_disable, quantity_input_required
+     {  { 2*60+0,       0,         0   },      0,          TRUE,        FALSE },
+
+     {    //  Need cook settings for Elec and Gas for each world zone
+
+          //  --- US, ELEC ---
+          //  cook_secs, oil_tmp_setpt_f, load_comp, load_comp_ofs_f, load_anticip, cooking_pc
+          {   (3*60 +0),      330,            0,          0,              20,         20     },
+
+          //  --- US, GAS ---
+          //  cook_secs, oil_tmp_setpt_f, load_comp, load_comp_ofs_f, load_anticip, cooking_pc
+          {   (3*60 +0),      330,            0,          0,              20,         20     },
+
+          //  --- Europe, ELEC ---
+          //  cook_secs, oil_tmp_setpt_f, load_comp, load_comp_ofs_f, load_anticip, cooking_pc
+          {   (3*60 +0),      330,            0,          0,              20,         20     },
+
+          //  --- Europe, GAS ---
+          //  cook_secs, oil_tmp_setpt_f, load_comp, load_comp_ofs_f, load_anticip, cooking_pc
+          {   (3*60 +0),      330,            0,          0,              20,         20     },
+
+          //  --- China, ELEC ---
+          //  cook_secs, oil_tmp_setpt_f, load_comp, load_comp_ofs_f, load_anticip, cooking_pc
+          {   (3*60 +0),      330,            0,          0,              20,         20     },
+
+          //  --- China, GAS ---
+          //  cook_secs, oil_tmp_setpt_f, load_comp, load_comp_ofs_f, load_anticip, cooking_pc
+          {   (3*60 +0),      330,            0,          0,              20,         20     },
+
+          //  --- Non-US, ELEC ---
+          //  cook_secs, oil_tmp_setpt_f, load_comp, load_comp_ofs_f, load_anticip, cooking_pc
+          {   (3*60 +0),      330,            0,          0,              20,         20     },
+
+          //  --- Non-US, GAS ---
+          //  cook_secs, oil_tmp_setpt_f, load_comp, load_comp_ofs_f, load_anticip, cooking_pc
+          {   (3*60 +0),      330,            0,          0,              20,         20     }
      }
 };
 
@@ -898,74 +988,74 @@ const prod_init_type YT_default_data =					// YÃ³utiÃ¡o -- like a churro, fr
 
 
 /* --------------------- P R O D _ D E F A U L T _ D A T A _ P T R   A R R A Y ---------------------- */
-const prod_init_type* const prod_default_data_ptr[NUM_PRODS] =
+const prod_init_type *const prod_default_data_ptr[NUM_PRODS] =
 
-           {
-			   #define SQT 0
-			   &SQT_default_data,				   //	0	 P1
+    {
+#define SQT 0
+        &SQT_default_data, //	0     P1
 
-				#define ZJ  1
-				&ZJ_default_data,						// 1   P2
+#define ZJ 1
+        &ZJ_default_data, // 1   P2
 
-            #define LC  2
-				&LC_default_data,						// 2   P3
+#define LC 2
+        &LC_default_data, // 2   P3
 
-            #define TR  3
-				&TR_default_data,						// 3   P4
+#define TR 3
+        &TR_default_data, // 3   P4
 
-				#define XXR 4
-            &XXR_default_data,               // 4   P5
+#define XXR 4
+        &XXR_default_data, // 4   P5
 
-				#define TY  5
-            &TY_default_data,                // 5   P6
+#define TY 5
+        &TY_default_data, // 5   P6
 
-				#define ZR	6
-            &ZR_default_data ,               // 6   P7
+#define ZR 6
+        &ZR_default_data, // 6   P7
 
-				#define JP	7
-            &JP_default_data,                // 7   P8
+#define JP 7
+        &JP_default_data, // 7   P8
 
-				#define ST	8
-				&ST_default_data,                // 8   P9
+#define ST 8
+        &ST_default_data, // 8   P9
 
-			   #define DK  9
-            &DK_default_data,                // 9   P10
+#define DK 9
+        &DK_default_data, // 9   P10
 
-				#define XP  10
-            &XP_default_data,                // 10  P11
+#define XP 10
+        &XP_default_data, // 10  P11
 
-				#define SB  11
-            &SB_default_data,                // 11  P12
+#define SB 11
+        &SB_default_data, // 11  P12
 
-				#define DYS 12
-            &DYS_default_data,               // 12  P13
+#define DYS 12
+        &DYS_default_data, // 12  P13
 
-				#define YT 13
-            &YT_default_data,                // 13  P14
+#define YT 13
+        &YT_default_data, // 13  P14
 
-               0,                            // 14  P15
+#define GGJ 14
+        &GGJ_default_data, // 14  P15
 
-               0,                            //  15     P16
-               0,                            //  16     P17
-               0,                            //  17     P18
-               0,                            //  18     P19
-               0,                            //  19     P20
+#define MFJ 15
+        &MFJ_default_data, //  15     P16
+        0, //  16     P17
+        0, //  17     P18
+        0, //  18     P19
+        0, //  19     P20
 
+        0, //  20     P21
+        0, //  21     P22
+        0, //  22     P23
+        0, //  23     P24
+        0, //  24     P25
 
-               0,                            //  20     P21
-               0,                            //  21     P22
-               0,                            //  22     P23
-               0,                            //  23     P24
-               0,                            //  24     P25
+        0, //  25     P26
+        0, //  26     P27
+        0, //  27     P28
+        0, //  28     P29
+        0, //  29     P30
 
-               0,                            //  25     P26
-               0,                            //  26     P27
-               0,                            //  27     P28
-               0,                            //  28     P29
-               0,                            //  29     P30
-
-           };											// MOV HAS ONLY 30 PRODUCTS.
-
+}; // MOV HAS ONLY 30 PRODUCTS.
 
 #define EMPTY 0xFF
 
@@ -1007,13 +1097,13 @@ const quick_config_type quick_config[] =
 
      {    // QuickConfig [1]
      //  Buttons:    0      1      2      3      4      5      6      7      8      9
-     "330F    ",   { SQT,   ZJ,    LC,    TR,    XXR,   TY,    ZR,    JP,    EMPTY, EMPTY },
+     "330F    ",   { SQT,   ZJ,    LC,    TR,    XXR,   TY,    JP,    GGJ,   MFJ,  EMPTY },
      TM_MULTI, 0,    TM_MULTI, 0
      },
 
      {    // QuickConfig [2]
      //  Buttons:    0      1      2      3      4      5      6      7      8      9
-     "350F    ",   { ST,   DK,     XP,    SB,    DYS,   YT,    EMPTY, EMPTY, EMPTY, EMPTY },
+     "350F    ",   { ST,   DK,     XP,    SB,    DYS,   YT,    ZR, EMPTY, EMPTY, EMPTY },
      TM_MULTI, 0,    TM_MULTI, 0
      },
 };
