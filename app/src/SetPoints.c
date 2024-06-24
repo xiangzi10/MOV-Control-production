@@ -610,7 +610,7 @@ uint8_t showSpecialSetPointStatusMessage(void)
 
 
 //GJS This needs to move out of this file, probably.
-#define SET_POINTS_DOWNLOAD_FILENAME	"HPOF-EEX.XML"
+#define SET_POINTS_DOWNLOAD_FILENAME	"HPOF-MOV.XML"
 
 // This is a list of all of the valid XML file names that the Set Point Manager will look for when trying
 // to open an XML file for reading in set points.  This list can be of any length, but must terminate
@@ -625,7 +625,7 @@ uint8_t showSpecialSetPointStatusMessage(void)
 static char const * const fileNames[] =
 {
 	SET_POINTS_DOWNLOAD_FILENAME,		// (Control -> USB) file.
-	"HPOF#EEX.XML",						// Corporate???
+	"HPOF#MOV.XML",						// Corporate???
 	NULL
 };
 
