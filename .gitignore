@@ -26,3 +26,11 @@ sys/*STM32F205ZG/
 
 # StarTeam files
 **/.sbas/**
+
+# Compiled files
+*.bin
+*.elf
+*.list
+*.map
+*.o
+*.su
