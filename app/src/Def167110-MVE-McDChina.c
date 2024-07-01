@@ -39,7 +39,7 @@
 /*  Henny Penny Part Number for programmed chip (EPROM or PSD, etc.),  */
 /*  plus corresponding identifier for customer-specific software.      */
 
-const char software_hp_part_num_text7[8] = "167110D";
+const char software_hp_part_num_text7[8] = "167110E";
 //const char software_hp_part_num_text7[8] = "167110X";
 
 const char software_id_text8[9] =  "McD MOV";
@@ -239,7 +239,7 @@ const prod_init_type nuggets_default_data =
      { "NUG     ",  "NUG     ","NUG     ",  "NUG     ","NUG     ",  "NUG     ", "NUG     ", "NUG     " },
      { "NUG",       "NUG",     "NUG",       "NUG",     "NUG",       "NUG",      "NUG",      "NUG" },
 
-     //  alarm[0], alarm[1], quality_secs, product_flags, quantity_input_required   Note: McD has only TWO alarms!
+     //  alarm[0], alarm[1], quality_secs, aif_disable, quantity_input_required   Note: McD has only TWO alarms!
      {  { 0,        0 },      0,           FALSE,          FALSE },
 
      {    //  Need cook settings for Elec and Gas for each world zone
