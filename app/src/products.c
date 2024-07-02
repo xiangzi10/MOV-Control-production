@@ -303,7 +303,7 @@ void init_prod_record( prod_type *prod_ptr, uint8_t prod_num )
                }
                else
                {
-               (*prod_ptr).product_flags &= PRODUCT_FLAG_QUANTITY_INPUT_REQUIRED;
+               (*prod_ptr).product_flags &= ~PRODUCT_FLAG_QUANTITY_INPUT_REQUIRED;
                }
 
           //  Finally, calculate the "check value" for this product record
