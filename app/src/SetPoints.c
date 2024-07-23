@@ -294,13 +294,13 @@ else if (prog_substep == 6)
 //	key = prog_substep == USB_INFO_REPORTS ? key : get_key();
 //	if ( (prog_substep != USB_INFO_REPORTS) && (prog_substep != USB_INFO_UNMOUNT_DRIVE) )
 //	{
-		switch (new_key)
+		if (new_key == 0)
 		{
-		case 0:
-			// no key pressed...
-			break;
+			// Do nothing, no key pressed
 
-		case DOWN_ARROW_KEY:
+		}
+		else if (new_key == DOWN_ARROW_KEY)
+		{
 			if (prog_substep < NUM_USBINFOMENUSTEP - 1)
 			{
 				prog_substep++;
@@ -321,9 +321,9 @@ else if (prog_substep == 6)
 	#endif
 
 			new_key = 0;
-			break;
-
-		case UP_ARROW_KEY:
+		}
+		else if(new_key == UP_ARROW_KEY)
+		{
 			if (prog_substep > USB_INFO_INIT + 1)
 			{
 				prog_substep--;
@@ -334,9 +334,9 @@ else if (prog_substep == 6)
 			}
 
 			new_key = 0;
-			break;
-
-		case RIGHT_TMR1_KEY:
+		}
+		else if(new_key == RIGHT_TMR1_KEY)
+		{
 	#if 0	//GJS Insert these back in 1 at a time when the appropriate step above is added.
 			if (prog_substep == 4)
 			{
@@ -393,11 +393,9 @@ else if (prog_substep == 6)
 				}
 				new_key = 0;
 			}
-			
-			
-			break;
-
-		default:
+		}
+		else
+		{
 			//  Last Product button is press-and-hold
 			if (new_key == last_prod_key)
 			{
