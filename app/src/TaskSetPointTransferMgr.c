@@ -19,7 +19,6 @@
 #include <stdint.h>
 
 #include "MyDefs.h"
-#include "EExBoard.h"
 
 #include "api_fat.h"
 #include "fat.h"
