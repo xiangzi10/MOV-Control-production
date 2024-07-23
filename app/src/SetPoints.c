@@ -10,6 +10,7 @@
 #include "MyDefs.h"
 
 #include "api_fat.h"
+#include "dataLog.h"
 #include "DcProg.h"
 #include "Defxxxxx.h"
 #include "Display.h"
