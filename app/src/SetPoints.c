@@ -77,7 +77,7 @@ uint8_t showSpecialSetPointStatusMessage(void);
 void usbInfoMenuHandler(void)
 {
 	static uint8_t infoModeProgSubstep;
-	ePrintingStatus printingStatus = NOT_PRINTING;
+	DataLogReportStatus printingStatus = dlrs_NOT_PRINTING_REPORT;
 	
 	//  I n i t ?
 	if (prog_substep == 0)
@@ -170,10 +170,10 @@ void usbInfoMenuHandler(void)
 
 		prog_substep = infoModeProgSubstep;
 
-		printingStatus = do_info_mode_report_user_io(PRINT_REPORT_TO_USB, FALSE);
+		printingStatus = do_info_mode_report_user_io(PRINT_REPORT_TO_USB);
 		
 		// Check for Unmount step.
-		if (printingStatus == DONE_PRINTING_TO_USB)
+		if (printingStatus == dlrs_REPORT_COMPLETED)
 		{
 			infoModeProgSubstep = 0;
 			prog_substep = USB_INFO_UNMOUNT_DRIVE;
