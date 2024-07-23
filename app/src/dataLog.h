@@ -369,7 +369,7 @@ void dlCancelCurrentOutputReport( void );
 //  enabled but is presently unable to log data because no USB drive present, etc.
 // ------------------------------------------------------------------------------------------------
 
-uint8_t	dlGetReportStatus( void );
+DataLogReportStatus	dlGetReportStatus( void );
 
 // ------------------------------------------------------------------------------------------------
 //  d l   R e s e t   R e p o r t   S t a t u s
