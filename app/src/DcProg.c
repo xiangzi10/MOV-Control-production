@@ -777,9 +777,9 @@ void offerPrintReportOptions( int printToOption )
 //  This routine lets the user generate reports
 //-----------------------------------------------------------------------------------------------------------
 
-void do_info_mode_report_user_io( int printToOption )
+DataLogReportStatus do_info_mode_report_user_io( int printToOption )
 {
-	uint8_t  reportStatus;
+	DataLogReportStatus reportStatus;
 
 	//  substeps for this routine
 //	#define REPORT_INTRO     1		//  Show "<-Select" briefly and identify report select button
@@ -892,6 +892,8 @@ void do_info_mode_report_user_io( int printToOption )
 	{
 		offerPrintReportOptions( printToOption );
 	}	
+
+	return reportStatus;
 }
 
 /*-----------------------------------------------------------------------------
