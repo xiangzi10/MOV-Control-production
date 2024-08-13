@@ -1104,22 +1104,21 @@ enum XmlNodeIds
    nid_EEX,
 
    nid_PRODUCT,
-   nid_PRODUCT_ID,
    nid_PRODUCT_NAME,
-   nid_PRODUCT_NAME_LONG,
-   nid_PRODUCT_NAME_SHORT,
-   nid_PRODUCT_COOKTIMESECS,
-   nid_PRODUCT_COOKTMPF,
-   nid_PRODUCT_LOADCMP,
-   nid_PRODUCT_LCREFTMPF,
-	nid_PRODUCT_FULLHEATSECONDS,
+   nid_PRODUCT_ABBREV,
+   nid_PRODUCT_COOKSECS,
+   nid_PRODUCT_OILTEMPSETPTF,
+   nid_PRODUCT_LOADCOMP,
+   nid_PRODUCT_LOADCOMPOFSF,
+	nid_PRODUCT_LOADANTICIPSECS,
 	nid_PRODUCT_COOKINGPCFACTOR,
 	nid_PRODUCT_ALARM,
    nid_PRODUCT_ALARM_TIMESECS,
    nid_PRODUCT_QUALTMRSECS,
-   nid_PRODUCT_FILTERCYCLES,
-	nid_PRODUCT_FILTERINCLUDE,
-   
+   nid_PRODUCT_PRODUCTFLAGS,
+   nid_PRODUCT_AIFDISABLEFLAG,
+   nid_PRODUCT_INPUTQUANTITYREQUIREDFLAG,
+
 	nid_COOKMENU,
 	nid_BUTTON,							
 	nid_BUTTON_ID,						// Button (1-10).
@@ -1146,17 +1145,18 @@ const XmlNodeId eexMaxNodeId = nid_MAX_VALUE;
 const XmlNodeId hennyPenny_children[] = 
    { nid_EEX, nid_FILESOURCE, nid_GENERATOR, nid_CHECKSUM, 0 };
 
-const XmlNodeId EEX_children[] = 
+const XmlNodeId MOV_children[] = 
    { nid_VERSION, nid_PRODUCT, nid_COOKMENU, 0 };
 
 const XmlNodeId product_children[] = 
-   { nid_PRODUCT_ID, nid_PRODUCT_NAME, nid_PRODUCT_COOKTIMESECS, nid_PRODUCT_COOKTMPF, 
-	  nid_PRODUCT_LOADCMP, nid_PRODUCT_LCREFTMPF, nid_PRODUCT_FULLHEATSECONDS,
-	  nid_PRODUCT_COOKINGPCFACTOR, nid_PRODUCT_ALARM, nid_PRODUCT_QUALTMRSECS,
-	  nid_PRODUCT_FILTERCYCLES, nid_PRODUCT_FILTERINCLUDE, 0 };
+   {  nid_PRODUCT_NAME, nid_PRODUCT_COOKSECS, nid_PRODUCT_OILTEMPSETPTF, 
+      nid_PRODUCT_LOADCOMP, nid_PRODUCT_LOADCOMPOFSF, nid_PRODUCT_LOADANTICIPSECS,
+      nid_PRODUCT_COOKINGPCFACTOR, nid_PRODUCT_ALARM, nid_PRODUCT_ALARM_TIMESECS,
+      nid_PRODUCT_QUALTMRSECS, nid_PRODUCT_AIFDISABLEFLAG, 
+      nid_PRODUCT_INPUTQUANTITYREQUIREDFLAG, 0 };
 
 const XmlNodeId product_name_children[] = 
-   { nid_PRODUCT_NAME_LONG, nid_PRODUCT_NAME_SHORT, 0 };
+   { nid_PRODUCT_NAME, nid_PRODUCT_ABBREV, 0 };
 
 const XmlNodeId product_alarm_children[] = 
    { nid_PRODUCT_ALARM_TIMESECS, 0 };
@@ -1205,33 +1205,25 @@ XmlNodeInfo const eexNodeInfoTable[] =
 
    [nid_EEX] =
    { "EEX",          	eex_init, eex_finish, NULL,
-                        &EEX_children },
+                        &MOV_children },
 
    [nid_PRODUCT] =
    { "Product",         product_init, product_finish, NULL,
                         &product_children },
 
-   [nid_PRODUCT_ID] =
-   { "ID",	      		NULL, NULL, product_id_setValue,
-                        NULL },
-
    [nid_PRODUCT_NAME] =
    { "Name",             NULL, NULL, NULL,
                          &product_name_children },
 
-   [nid_PRODUCT_NAME_LONG] =
-   { "Long",             NULL, NULL, product_name_long_setValue,
-                         NULL },
-
-   [nid_PRODUCT_NAME_SHORT] =
+   [nid_PRODUCT_ABBREV] =
    { "Short",            NULL, NULL, product_name_short_setValue,
                          NULL },
 
-   [nid_PRODUCT_COOKTIMESECS] =
+   [nid_PRODUCT_COOKSECS] =
    { "TimeSecs",         NULL, NULL, product_cook_timeSecs_setValue,
                          NULL },
 
-   [nid_PRODUCT_COOKTMPF] =
+   [nid_PRODUCT_OILTEMPSETPTF] =
    { "TmpF",             NULL, NULL, product_cook_tmpF_setValue,
                          NULL },
 
@@ -1247,15 +1239,15 @@ XmlNodeInfo const eexNodeInfoTable[] =
    { "QualTmrSecs",      NULL, NULL, product_qualTmrSecs_setValue,
                          NULL },
 
-   [nid_PRODUCT_LOADCMP] =
+   [nid_PRODUCT_LOADCOMP] =
    { "HpLdCmp",          NULL, NULL, product_hpLdCmp_setValue,
                          NULL },
 
-   [nid_PRODUCT_LCREFTMPF] =
+   [nid_PRODUCT_LOADCOMPOFSF] =
    { "LCRefTmpF",        NULL, NULL, product_lcRefTmpF_setValue,
                          NULL },
 								 
-   [nid_PRODUCT_FULLHEATSECONDS] =
+   [nid_PRODUCT_LOADANTICIPSECS] =
    { "FullHeatSecs",     NULL, NULL, product_fullHeatSeconds_setValue,
                          NULL },
 								 
@@ -1263,12 +1255,12 @@ XmlNodeInfo const eexNodeInfoTable[] =
    { "CookingPcFactor",  NULL, NULL, product_cookingPcFactor_setValue,
                          NULL },								 
 								 
-   [nid_PRODUCT_FILTERCYCLES] =
-   { "FilterCycles",     NULL, NULL, product_filterCycles_setValue,
+   [nid_PRODUCT_AIFDISABLEFLAG] =
+   { "AIFDisableFlag",     NULL, NULL, product_filterCycles_setValue,
                          NULL },
 
-   [nid_PRODUCT_FILTERINCLUDE] =
-   { "FilterInclude",    NULL, NULL, product_filterInclude_setValue,
+   [nid_PRODUCT_INPUTQUANTITYREQUIREDFLAG] =
+   { "InputQuantityRequiredFlag",    NULL, NULL, product_filterInclude_setValue,
                          NULL },
 
 	[nid_COOKMENU] =
