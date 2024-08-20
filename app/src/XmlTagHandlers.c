@@ -242,7 +242,7 @@ XmlStatus hennyPenny_finish( void )
 	return( resultCode );
 }
 
-XmlStatus eex_init( void )
+XmlStatus mov_init( void )
 {
    isModelSectionTagFound = TRUE;
 /*
@@ -258,7 +258,7 @@ XmlStatus eex_init( void )
    return ( xsc_OK );
 }
 
-XmlStatus eex_finish( void )
+XmlStatus mov_finish( void )
 {
    XmlStatus resultCode = xsc_OK;
 
@@ -606,14 +606,7 @@ XmlStatus product_lcRefTmpF_setValue( char* text )
 
    if (resultCode == xsc_OK)
    {
-      if ((lcRefTmpF >  max_load_comp_ref_f) || (lcRefTmpF < min_load_comp_ref_f))
-      {
-          resultCode = xsc_NUMBER_OUT_OF_RANGE; 
-      }    
-      else
-      {
-          loadCompReferenceF = lcRefTmpF;    
-      }    
+      loadCompReferenceF = lcRefTmpF;
    }
    return (resultCode);
 }
@@ -820,52 +813,42 @@ XmlStatus product_oilWearFactor1D_setValue( char* text )
 
 //.......................................................................................
 
-XmlStatus product_filterCycles_setValue( char* text )
+XmlStatus product_aifDisableFlag_setValue( char* text )
 {
-   int16_t filterCycles;
-   
    XmlStatus resultCode = xsc_OK;
-
-   resultCode = ConvertTextToNumber( text, &filterCycles);
-
-   if (resultCode == xsc_OK)
+   if (strcmp(text, "true") == 0)
    {
-      if ((filterCycles >  max_filter_cycles) || (filterCycles < 0 ))
-      {
-          resultCode = xsc_NUMBER_OUT_OF_RANGE; 
-      }    
-      else
-      {
-          prog_prod.filter_cycles = filterCycles;    
-      }    
+      prog_prod.product_flags |= PRODUCT_FLAG_AIF_DISABLE;
+   }
+   else if (strcmp(text, "false") == 0)
+   {
+      prog_prod.product_flags &= ~PRODUCT_FLAG_AIF_DISABLE;
+   }
+   else
+   {
+      resultCode = xsc_INVALID_VALUE;
    }
    return (resultCode);
 }
 
-
-XmlStatus product_filterInclude_setValue( char* text )
+XmlStatus product_inputQuantityRequiredFlag_setValue( char* text )
 {
-   XmlStatus 	resultCode = xsc_OK;
-
-	if (text[0] != '\0')			// If content text is empty, we'll leave existing value unchanged.
-	{
-		// "BatchSizeReqd" setting is enum: "YES" or "NO".
-		if (strcasecmp(text,"YES") == 0)
-		{
-			prog_prod.filter_cycles = sys3.right_global_filter_cycles;
-		}
-		else if (strcasecmp(text,"NO") == 0)
-		{
-			prog_prod.filter_cycles = 0;
-		}
-		else
-		{
-			resultCode = xsc_INVALID_VALUE;
-		}
-	}
-
+   XmlStatus resultCode = xsc_OK;
+   if (strcmp(text, "true") == 0)
+   {
+      prog_prod.product_flags |= PRODUCT_FLAG_QUANTITY_INPUT_REQUIRED;
+   }
+   else if (strcmp(text, "false") == 0)
+   {
+      prog_prod.product_flags &= ~PRODUCT_FLAG_QUANTITY_INPUT_REQUIRED;
+   }
+   else
+   {
+      resultCode = xsc_INVALID_VALUE;
+   }
    return (resultCode);
 }
+
 
 
 XmlStatus button_id_setValue( char* text )
@@ -1101,11 +1084,13 @@ enum XmlNodeIds
    nid_GENERATOR,
    nid_VERSION,
    nid_CHECKSUM,
-   nid_EEX,
+   nid_MOV,
 
    nid_PRODUCT,
+   nid_PRODUCT_ID,
    nid_PRODUCT_NAME,
-   nid_PRODUCT_ABBREV,
+   nid_PRODUCT_NAME_LONG,
+   nid_PRODUCT_NAME_ABBREV,
    nid_PRODUCT_COOKSECS,
    nid_PRODUCT_OILTEMPSETPTF,
    nid_PRODUCT_LOADCOMP,
@@ -1143,20 +1128,22 @@ const XmlNodeId eexMaxNodeId = nid_MAX_VALUE;
 
 
 const XmlNodeId hennyPenny_children[] = 
-   { nid_EEX, nid_FILESOURCE, nid_GENERATOR, nid_CHECKSUM, 0 };
+   { nid_MOV, nid_FILESOURCE, nid_GENERATOR, nid_CHECKSUM, 0 };
 
 const XmlNodeId MOV_children[] = 
    { nid_VERSION, nid_PRODUCT, nid_COOKMENU, 0 };
 
 const XmlNodeId product_children[] = 
-   {  nid_PRODUCT_NAME, nid_PRODUCT_COOKSECS, nid_PRODUCT_OILTEMPSETPTF, 
+   {  nid_PRODUCT_ID, nid_PRODUCT_NAME, nid_PRODUCT_COOKSECS, nid_PRODUCT_OILTEMPSETPTF, 
       nid_PRODUCT_LOADCOMP, nid_PRODUCT_LOADCOMPOFSF, nid_PRODUCT_LOADANTICIPSECS,
       nid_PRODUCT_COOKINGPCFACTOR, nid_PRODUCT_ALARM, nid_PRODUCT_ALARM_TIMESECS,
-      nid_PRODUCT_QUALTMRSECS, nid_PRODUCT_AIFDISABLEFLAG, 
-      nid_PRODUCT_INPUTQUANTITYREQUIREDFLAG, 0 };
+      nid_PRODUCT_QUALTMRSECS, nid_PRODUCT_PRODUCTFLAGS, 0 };
+
+const XmlNodeId product_flags_children[] = 
+   { nid_PRODUCT_AIFDISABLEFLAG, nid_PRODUCT_INPUTQUANTITYREQUIREDFLAG, 0 };
 
 const XmlNodeId product_name_children[] = 
-   { nid_PRODUCT_NAME, nid_PRODUCT_ABBREV, 0 };
+   { nid_PRODUCT_NAME_LONG, nid_PRODUCT_NAME_ABBREV, 0 };
 
 const XmlNodeId product_alarm_children[] = 
    { nid_PRODUCT_ALARM_TIMESECS, 0 };
@@ -1173,121 +1160,130 @@ const XmlNodeId button_children[] =
 //  Table is indexed by XmlNodeId.  Table entry must be provided for EVERY node in the xml tree!
 
 XmlNodeInfo const eexNodeInfoTable[] =
-{
-//	   <TagName>			initFunction(), finishFunction(), setValueFunction(), childList[]
-	
-	[nid_UNKNOWN] =
-   { "(Unknown)",       NULL, NULL, NULL,    //  NOTE: "Unknown" elements have special handling!
-                        NULL },              //         We don't actually use these values.
+    {
+        //	   <TagName>			initFunction(), finishFunction(), setValueFunction(), childList[]
 
-   [nid_HENNYPENNY] =
-   { "HennyPenny",      hennyPenny_init, hennyPenny_finish, NULL,
-                        &hennyPenny_children },
+        [nid_UNKNOWN] =
+            {"(Unknown)", NULL, NULL, NULL, //  NOTE: "Unknown" elements have special handling!
+             NULL},                         //         We don't actually use these values.
 
-// variablefileSource_setValue - removed from [nid_FILESOURCE] set value slot
-// until control has storage location for this information.  >>> cjv.							
-   [nid_FILESOURCE] =
-   { "FileSource",      NULL, NULL, NULL, 
-                        NULL },
-   [nid_GENERATOR] =
-   { "Generator",       NULL, NULL, generator_setValue,
-                        NULL },
+        [nid_HENNYPENNY] =
+            {"HennyPenny", hennyPenny_init, hennyPenny_finish, NULL,
+             &hennyPenny_children},
 
-// version_setValue could be called to set a "date exported" field on EEX.  >>> cjv.								
-								
-   [nid_VERSION] =
-   { "Version",         NULL, NULL, NULL,
-                        NULL },
+        // variablefileSource_setValue - removed from [nid_FILESOURCE] set value slot
+        // until control has storage location for this information.  >>> cjv.
+        [nid_FILESOURCE] =
+            {"FileSource", NULL, NULL, NULL,
+             NULL},
+        [nid_GENERATOR] =
+            {"Generator", NULL, NULL, generator_setValue,
+             NULL},
 
-   [nid_CHECKSUM] =
-   { "CheckSum",        NULL, NULL, checkSum_setValue,
-                        NULL },
+        // version_setValue could be called to set a "date exported" field on EEX.  >>> cjv.
 
-   [nid_EEX] =
-   { "EEX",          	eex_init, eex_finish, NULL,
-                        &MOV_children },
+        [nid_VERSION] =
+            {"Version", NULL, NULL, NULL,
+             NULL},
 
-   [nid_PRODUCT] =
-   { "Product",         product_init, product_finish, NULL,
-                        &product_children },
+        [nid_CHECKSUM] =
+            {"CheckSum", NULL, NULL, checkSum_setValue,
+             NULL},
 
-   [nid_PRODUCT_NAME] =
-   { "Name",             NULL, NULL, NULL,
-                         &product_name_children },
+        [nid_MOV] =
+            {"MOV", mov_init, mov_finish, NULL,
+             &MOV_children},
 
-   [nid_PRODUCT_ABBREV] =
-   { "Short",            NULL, NULL, product_name_short_setValue,
-                         NULL },
+        [nid_PRODUCT] =
+            {"Product", product_init, product_finish, NULL,
+             &product_children},
 
-   [nid_PRODUCT_COOKSECS] =
-   { "TimeSecs",         NULL, NULL, product_cook_timeSecs_setValue,
-                         NULL },
+        [nid_PRODUCT_ID] =
+            {"ID",   NULL, NULL, product_id_setValue,
+                     NULL},
 
-   [nid_PRODUCT_OILTEMPSETPTF] =
-   { "TmpF",             NULL, NULL, product_cook_tmpF_setValue,
-                         NULL },
 
-   [nid_PRODUCT_ALARM]=
-   { "Alarm",      	  	NULL, NULL, NULL,
-                        &product_alarm_children },
-   
-   [nid_PRODUCT_ALARM_TIMESECS] =
-   { "TimeSecs",         NULL, NULL, product_alarm_timeSecs_setValue,
-                         NULL },
+         [nid_PRODUCT_NAME] =
+               {"Name", NULL, NULL, NULL,
+               &product_name_children},
 
-   [nid_PRODUCT_QUALTMRSECS] =
-   { "QualTmrSecs",      NULL, NULL, product_qualTmrSecs_setValue,
-                         NULL },
+        [nid_PRODUCT_NAME_LONG] =
+            {"Long", NULL, NULL, product_name_long_setValue,
+             NULL},
+        [nid_PRODUCT_NAME_ABBREV] =
+            {"Short", NULL, NULL, product_name_short_setValue,
+             NULL},
 
-   [nid_PRODUCT_LOADCOMP] =
-   { "HpLdCmp",          NULL, NULL, product_hpLdCmp_setValue,
-                         NULL },
+        [nid_PRODUCT_COOKSECS] =
+            {"TimeSecs", NULL, NULL, product_cook_timeSecs_setValue,
+             NULL},
 
-   [nid_PRODUCT_LOADCOMPOFSF] =
-   { "LCRefTmpF",        NULL, NULL, product_lcRefTmpF_setValue,
-                         NULL },
-								 
-   [nid_PRODUCT_LOADANTICIPSECS] =
-   { "FullHeatSecs",     NULL, NULL, product_fullHeatSeconds_setValue,
-                         NULL },
-								 
-   [nid_PRODUCT_COOKINGPCFACTOR] =
-   { "CookingPcFactor",  NULL, NULL, product_cookingPcFactor_setValue,
-                         NULL },								 
-								 
-   [nid_PRODUCT_AIFDISABLEFLAG] =
-   { "AIFDisableFlag",     NULL, NULL, product_filterCycles_setValue,
-                         NULL },
+        [nid_PRODUCT_OILTEMPSETPTF] =
+            {"TmpF", NULL, NULL, product_cook_tmpF_setValue,
+             NULL},
 
-   [nid_PRODUCT_INPUTQUANTITYREQUIREDFLAG] =
-   { "InputQuantityRequiredFlag",    NULL, NULL, product_filterInclude_setValue,
-                         NULL },
+        [nid_PRODUCT_ALARM] =
+            {"Alarm", NULL, NULL, NULL,
+             &product_alarm_children},
 
-	[nid_COOKMENU] =
-	{ "CookMenu",    		cookMenu_init, cookMenu_finish, NULL,
-                        &cookMenu_children },			
-								
-	[nid_BUTTON] =
-	{ "Button",    		button_init, button_finish, NULL,
-                        &button_children },		
-		
-	[nid_BUTTON_ID] = 	
-	{ "Id",    				NULL, NULL, button_id_setValue,
-                        NULL },	
+        [nid_PRODUCT_ALARM_TIMESECS] =
+            {"TimeSecs", NULL, NULL, product_alarm_timeSecs_setValue,
+             NULL},
 
-	[nid_BUTTON_LINKTOPROD] = 	
-	{ "LinkToProd",		NULL, NULL, button_linkToProd_setValue,
-                        NULL },									
-								
-//	[] = 	
-//	{ "",    				NULL, NULL, _setValue,
-//                        NULL },									
-		
-		
+        [nid_PRODUCT_QUALTMRSECS] =
+            {"QualTmrSecs", NULL, NULL, product_qualTmrSecs_setValue,
+             NULL},
+
+        [nid_PRODUCT_PRODUCTFLAGS] =
+            {"ProdFlags", NULL, NULL, NULL,
+             &product_flags_children},
+
+        [nid_PRODUCT_AIFDISABLEFLAG] =
+            {"AIFDisableFlag", NULL, NULL, product_aifDisableFlag_setValue,
+             NULL},
+
+        [nid_PRODUCT_INPUTQUANTITYREQUIREDFLAG] =
+            {"InputQuantityRequiredFlag", NULL, NULL, product_inputQuantityRequiredFlag_setValue,
+             NULL},
+
+        [nid_PRODUCT_LOADCOMP] =
+            {"HpLdCmp", NULL, NULL, product_hpLdCmp_setValue,
+             NULL},
+
+        [nid_PRODUCT_LOADCOMPOFSF] =
+            {"LCRefTmpF", NULL, NULL, product_lcRefTmpF_setValue,
+             NULL},
+
+        [nid_PRODUCT_LOADANTICIPSECS] =
+            {"LoadAnticipSecs", NULL, NULL, product_fullHeatSeconds_setValue,
+             NULL},
+
+        [nid_PRODUCT_COOKINGPCFACTOR] =
+            {"CookingPcFactor", NULL, NULL, product_cookingPcFactor_setValue,
+             NULL},
+
+        [nid_COOKMENU] =
+            {"CookMenu", cookMenu_init, cookMenu_finish, NULL,
+             &cookMenu_children},
+
+        [nid_BUTTON] =
+            {"Button", button_init, button_finish, NULL,
+             &button_children},
+
+        [nid_BUTTON_ID] =
+            {"Id", NULL, NULL, button_id_setValue,
+             NULL},
+
+        [nid_BUTTON_LINKTOPROD] =
+            {"LinkToProd", NULL, NULL, button_linkToProd_setValue,
+             NULL},
+
+        //	[] =
+        //	{ "",    				NULL, NULL, _setValue,
+        //                        NULL },
+
 };
-  
-  
-   
+
 //#pragma memory=default
 
 
@@ -1362,7 +1358,7 @@ uint32_t write_setpoints_info(char *buffer, FN_FILE *fileSetPoints)
 	xmlWriteMarkupEndTag( nid_GENERATOR, &put_ptr );
 	put_text( sCRLF );
 
-	xmlWriteMarkupStartTag( nid_EEX, &put_ptr );
+	xmlWriteMarkupStartTag( nid_MOV, &put_ptr );
 	put_text( sCRLF sCRLF );
 	
    *put_ptr = '\0'; //  Add the NUL terminator
@@ -1387,9 +1383,9 @@ uint32_t write_setpoints_info(char *buffer, FN_FILE *fileSetPoints)
       xmlWriteMarkupEndTag( nid_PRODUCT_NAME_LONG, &put_ptr );
 
       // Short Name
-      xmlWriteMarkupStartTag( nid_PRODUCT_NAME_SHORT, &put_ptr );
+      xmlWriteMarkupStartTag( nid_PRODUCT_NAME_ABBREV, &put_ptr );
       xmlWriteContentTextN( prod[prodIndex].abbrev, PROD_ABBREV_NUM_CHARS, &put_ptr );
-      xmlWriteMarkupEndTag( nid_PRODUCT_NAME_SHORT, &put_ptr );
+      xmlWriteMarkupEndTag( nid_PRODUCT_NAME_ABBREV, &put_ptr );
 
       xmlWriteMarkupEndTag( nid_PRODUCT_NAME, &put_ptr );
       put_text( sCRLF );
@@ -1398,13 +1394,13 @@ uint32_t write_setpoints_info(char *buffer, FN_FILE *fileSetPoints)
 		f_write(buffer, sizeof(char), strlen(buffer), fileSetPoints);
 		put_ptr = buffer;
 		
-      xmlWriteMarkupStartTag( nid_PRODUCT_COOKTIMESECS, &put_ptr );
+      xmlWriteMarkupStartTag( nid_PRODUCT_COOKSECS, &put_ptr );
       xmlWriteContentUint( prod[prodIndex].cook_secs, 0,  &put_ptr );
-      xmlWriteMarkupEndTag( nid_PRODUCT_COOKTIMESECS, &put_ptr );
+      xmlWriteMarkupEndTag( nid_PRODUCT_COOKSECS, &put_ptr );
 
-      xmlWriteMarkupStartTag( nid_PRODUCT_COOKTMPF, &put_ptr );
+      xmlWriteMarkupStartTag( nid_PRODUCT_OILTEMPSETPTF, &put_ptr );
       xmlWriteContentUint( prod[prodIndex].oil_tmp_setpt_f, 0,  & put_ptr );
-      xmlWriteMarkupEndTag( nid_PRODUCT_COOKTMPF, &put_ptr );
+      xmlWriteMarkupEndTag( nid_PRODUCT_OILTEMPSETPTF, &put_ptr );
       put_text( sCRLF );
 
    	*put_ptr = '\0'; //  Add the NUL terminator		
@@ -1448,9 +1444,11 @@ uint32_t write_setpoints_info(char *buffer, FN_FILE *fileSetPoints)
       xmlWriteContentUint( prod[prodIndex].quality_secs, 0,  &put_ptr );
       xmlWriteMarkupEndTag( nid_PRODUCT_QUALTMRSECS, &put_ptr );
 
-      xmlWriteMarkupStartTag( nid_PRODUCT_LOADCMP, &put_ptr );
+      put_text( sCRLF );
+
+      xmlWriteMarkupStartTag( nid_PRODUCT_LOADCOMP, &put_ptr );
       xmlWriteContentUint( prod[prodIndex].load_comp, 0,  &put_ptr );
-      xmlWriteMarkupEndTag( nid_PRODUCT_LOADCMP, &put_ptr );
+      xmlWriteMarkupEndTag( nid_PRODUCT_LOADCOMP, &put_ptr );
 
       put_text( sCRLF );
 
@@ -1458,37 +1456,47 @@ uint32_t write_setpoints_info(char *buffer, FN_FILE *fileSetPoints)
 		f_write(buffer, sizeof(char), strlen(buffer), fileSetPoints);
 		put_ptr = buffer;		
 		
-      xmlWriteMarkupStartTag( nid_PRODUCT_LCREFTMPF, &put_ptr );
+      xmlWriteMarkupStartTag( nid_PRODUCT_LOADCOMPOFSF, &put_ptr );
       xmlWriteContentUint( (prod[prodIndex].oil_tmp_setpt_f + prod[prodIndex].load_comp_ofs_f), 0,  &put_ptr );
-      xmlWriteMarkupEndTag( nid_PRODUCT_LCREFTMPF, &put_ptr );
+      xmlWriteMarkupEndTag( nid_PRODUCT_LOADCOMPOFSF, &put_ptr );
 
       put_text( sCRLF );
 
-		if ( sys3.filter_tracking_mode == ftm_MIXED_FILTER_MODE )
-		{	
-			xmlWriteMarkupStartTag( nid_PRODUCT_FILTERCYCLES, &put_ptr );
-			xmlWriteContentUint( prod[prodIndex].filter_cycles, 0,  &put_ptr );
-			xmlWriteMarkupEndTag( nid_PRODUCT_FILTERCYCLES, &put_ptr );
-		}	
-		else // Global filter mode. 
-		{	
-			xmlWriteMarkupStartTag( nid_PRODUCT_FILTERINCLUDE, &put_ptr );
-			if ( prod[prodIndex].filter_cycles == 0 )
-			{	
-				xmlWriteContentText( "NO", &put_ptr );
-			}	
-			else 
-			{	
-				xmlWriteContentText( "YES", &put_ptr );
-			}
-			xmlWriteMarkupEndTag( nid_PRODUCT_FILTERINCLUDE, &put_ptr );
-		}
-			
+		xmlWriteMarkupStartTag( nid_PRODUCT_PRODUCTFLAGS, &put_ptr );
+
+      if(prod[prodIndex].product_flags & PRODUCT_FLAG_AIF_DISABLE)
+      {
+         xmlWriteMarkupStartTag( nid_PRODUCT_AIFDISABLEFLAG, &put_ptr );
+         xmlWriteContentText( "true", &put_ptr );
+         xmlWriteMarkupEndTag( nid_PRODUCT_AIFDISABLEFLAG, &put_ptr );
+      }
+      else
+      {
+         xmlWriteMarkupStartTag( nid_PRODUCT_AIFDISABLEFLAG, &put_ptr );
+         xmlWriteContentText( "false", &put_ptr );
+         xmlWriteMarkupEndTag( nid_PRODUCT_AIFDISABLEFLAG, &put_ptr );
+      }
+
+      if(prod[prodIndex].product_flags & PRODUCT_FLAG_QUANTITY_INPUT_REQUIRED)
+      {
+         xmlWriteMarkupStartTag( nid_PRODUCT_INPUTQUANTITYREQUIREDFLAG, &put_ptr );
+         xmlWriteContentText( "true", &put_ptr );
+         xmlWriteMarkupEndTag( nid_PRODUCT_INPUTQUANTITYREQUIREDFLAG, &put_ptr );
+      }
+      else
+      {
+         xmlWriteMarkupStartTag( nid_PRODUCT_INPUTQUANTITYREQUIREDFLAG, &put_ptr );
+         xmlWriteContentText( "false", &put_ptr );
+         xmlWriteMarkupEndTag( nid_PRODUCT_INPUTQUANTITYREQUIREDFLAG, &put_ptr );
+      }
+
+      xmlWriteMarkupEndTag( nid_PRODUCT_PRODUCTFLAGS, &put_ptr );
+
       put_text( sCRLF );
 		
-		xmlWriteMarkupStartTag( nid_PRODUCT_FULLHEATSECONDS, &put_ptr );
+		xmlWriteMarkupStartTag( nid_PRODUCT_LOADANTICIPSECS, &put_ptr );
 		xmlWriteContentUint( prod[prodIndex].load_anticip_secs, 0,  &put_ptr );
-		xmlWriteMarkupEndTag( nid_PRODUCT_FULLHEATSECONDS, &put_ptr );
+		xmlWriteMarkupEndTag( nid_PRODUCT_LOADANTICIPSECS, &put_ptr );
 		
 		xmlWriteMarkupStartTag( nid_PRODUCT_COOKINGPCFACTOR, &put_ptr );
 		xmlWriteContentUint( prod[prodIndex].cooking_pc_factor, 0,  &put_ptr );
@@ -1536,7 +1544,7 @@ uint32_t write_setpoints_info(char *buffer, FN_FILE *fileSetPoints)
 	
 	// Finish:  
 //	put_ptr = buffer;
-	xmlWriteMarkupEndTag( nid_EEX, &put_ptr );
+	xmlWriteMarkupEndTag( nid_MOV, &put_ptr );
 	put_text( sCRLF sCRLF ); 
 
 	//  NOTE: "CheckSum" must appear in a block separate from and after all the other items 
