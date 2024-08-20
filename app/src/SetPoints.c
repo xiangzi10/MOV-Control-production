@@ -112,7 +112,7 @@ void usbInfoMenuHandler(void)
 	
 		prog_substep = infoModeProgSubstep;
 
-		handleUsbUnmount(FALSE);
+		handleUSBUnmount();
 
 		infoModeProgSubstep = prog_substep;
 		prog_substep = USB_INFO_UNMOUNT_DRIVE;
