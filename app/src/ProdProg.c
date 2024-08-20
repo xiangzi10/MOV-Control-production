@@ -303,7 +303,7 @@ static void sort_alarms_ascending( void )
  *
  *  This routine takes care of resetting the "need to save" flag to FALSE, etc.
  * ----------------------------------------------------------------------------------------------------------------- */
-static void save_prog_prod( void )
+void save_prog_prod( void )
 {
 	/*  Only one interval -- don't need to sort intervals...  */
 
