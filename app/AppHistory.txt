@@ -70,15 +70,15 @@ the LOV fryer are replaced with control guided, manually operated filter operati
 * At any given time, only a single packet should be circulating in the entire communication system, 
 	hopping from one control to the next, to the next, etc., in a loop. 
 
-* This “Master Control Packet” has a specific byte reserved for each control, where each control 
+* This â€œMaster Control Packetâ€� has a specific byte reserved for each control, where each control 
 	reports its current status: which vats exist on this control, and whether either one is filtering.  
 
 * The circulation of information works like this:
-	- Control 1 updates its status byte in the packet – leaving other bytes unchanged -- and sends 
+	- Control 1 updates its status byte in the packet â€“ leaving other bytes unchanged -- and sends 
 		the packet to control 2.  
 	- Control 2 updates only its status byte and sends the packet to control 3.  
 	- Control 3 updates only its status byte and sends the packet to control 1.
-	- Each “hop” of the packet from one control to the next takes about 1.2 seconds.
+	- Each â€œhopâ€� of the packet from one control to the next takes about 1.2 seconds.
 	- This process repeats indefinitely
 
 * In this manner, each control knows what all the other controls are doing with the filter system.
@@ -87,7 +87,7 @@ the LOV fryer are replaced with control guided, manually operated filter operati
 	already filtering:
 	
 	- If any other vat is already filtering, this control must wait.  The control displays 
-		“Filter In Use” and exits from the Filter Menu without starting a filter.
+		â€œFilter In Useâ€� and exits from the Filter Menu without starting a filter.
 	
 	- Otherwise, if no other vat is filtering, this vat can seize control, start the requested filter 
 		operation, and update the packet to show that it is now filtering.
@@ -102,10 +102,10 @@ Exception Handling:
 * There are automatic recovery strategies in place in case the circulating packet somehow gets lost 
 	or corrupted and needs to be regenerated.
 
-* If there is a break in the communications loop – for example, if a control is unplugged or is 
+* If there is a break in the communications loop â€“ for example, if a control is unplugged or is 
 	nonfunctional -- the controls will not be fully aware of what other controls are doing regarding 
-	filtering.  In this case, the controls do allow filtering – because they don’t know that anyone 
-	else is filtering – but this situation might also allow more than one vat at a time to begin a filter.
+	filtering.  In this case, the controls do allow filtering â€“ because they donâ€™t know that anyone 
+	else is filtering â€“ but this situation might also allow more than one vat at a time to begin a filter.
 
 
 PURGE VALVES
@@ -122,41 +122,41 @@ PURGE VALVES
 	be conducted into the plumbing and might melt slugs of shortening there, so that pumping will be
 	successful. 
 
-4. In the HC11 MOV, the “warming return line” features are commented out, seemingly replaced by the 
+4. In the HC11 MOV, the â€œwarming return lineâ€� features are commented out, seemingly replaced by the 
 	purge valve stuff.  MOV uses all manually controlled valves anyway, so adding a user-controlled
 	valve to let the oil drain back into the filter pan was a reasonable step.
 
-5. In HC11 MOV, the “Close Purge Valve” and “Open Purge Valve” prompts are coordinated among vats, 
+5. In HC11 MOV, the â€œClose Purge Valveâ€� and â€œOpen Purge Valveâ€� prompts are coordinated among vats, 
 	via the MovCom packets.
 
 	* At the start of a filter, if the valve is known to be closed already (because another vat just 
-		filtered), the “Close Purge Valve” prompt is skipped.
+		filtered), the â€œClose Purge Valveâ€� prompt is skipped.
 	
 	* At the end of a filter, a 45 second timer is started.
 	
 	* If no other filters are started by the time that timer expires, the expiration of that timer 
-		activates an “Open Purge Valve” pop-up message on the vat that just filtered.
+		activates an â€œOpen Purge Valveâ€� pop-up message on the vat that just filtered.
 	
-	* Otherwise, if another filter is started before the timer expires, the “Open Purge Valve” message 
-		never appears on the original vat, and the “Close Purge Valve” prompt is skipped for the new 
+	* Otherwise, if another filter is started before the timer expires, the â€œOpen Purge Valveâ€� message 
+		never appears on the original vat, and the â€œClose Purge Valveâ€� prompt is skipped for the new 
 		filter because the valve is still closed from the previous filter.
 
 6. In ARM MOV, as of 2020.08.28, the purge valve coordination seems to still be in place in the 
 	MovCom messaging, but the oilMgmt functions are not taking advantage of it.
 	
-	* Auto Filter (i.e. Quick Filter) always prompts “Close Purge Valve” at the start and prompts 
-		“Open Purge Valve” at the end.
+	* Auto Filter (i.e. Quick Filter) always prompts â€œClose Purge Valveâ€� at the start and prompts 
+		â€œOpen Purge Valveâ€� at the end.
 		
-	* Daily Filter always prompts “Close Purge Valve” at start, but there is no provision for 
-		“Open Purge Valve” at the end.  And no pop-up “Open Purge Valve” appears afterwards.
+	* Daily Filter always prompts â€œClose Purge Valveâ€� at start, but there is no provision for 
+		â€œOpen Purge Valveâ€� at the end.  And no pop-up â€œOpen Purge Valveâ€� appears afterwards.
 
-	* Deep Clean does not do either prompt, but it doesn’t pump anything so Close Purge Valve not 
+	* Deep Clean does not do either prompt, but it doesnâ€™t pump anything so Close Purge Valve not 
 		really needed.
 
 	* Likewise for Drain to Pan: no pumping, so no need to close purge valve.
 	
-	* Fill from Pan always prompts “Close Purge Valve” at the start, but no provision for “Open Purge 
-		Valve” at end.
+	* Fill from Pan always prompts â€œClose Purge Valveâ€� at the start, but no provision for â€œOpen Purge 
+		Valveâ€� at end.
 
 >>> NOTE As of 2020.09.10 the delayed-but-coordinated Purge Valve prompts have been disabled.
 >>> If set for Solid shortening, the control always does "Close Purge Valve" at start of any filter 
@@ -1715,7 +1715,7 @@ Email from Max to Rickey Shaefer was dated 3/16/2019 11:16 AM".
 Added translations from Google Translate.  Discovered that the letters used for the product
 names are come from the romanized spelling of the Chinese words:
 
-For example: "SQT" = Shǒuqiāng tuǐ, which translates as "Pistol Leg" -- Dicos' one-piece leg+thigh.
+For example: "SQT" = ShÇ’uqiÄ�ng tuÇ�, which translates as "Pistol Leg" -- Dicos' one-piece leg+thigh.
 	
 Updated all settings to match the Chinese Elec cook settings.  Updated the name in all languages
 to match the name in English.  (Most other languages had leftover names from other products.)
@@ -1783,15 +1783,15 @@ have translations for other languages.
 WORLD ZONE "CHINA" AND DEG F/C
 SysParms.c: Updated the "init_NON_USA_defaults()" function to test for world zone == China and
 to set the Deg F/C mode to default_deg_c_pref rather than forcing it to Celsius like it does for
-Europe and Other.  McD MOV, KFC KVE, and Dicos seem to use °F for their set points, and presumably
+Europe and Other.  McD MOV, KFC KVE, and Dicos seem to use Â°F for their set points, and presumably
 for their fryer operation as well.  So if World Zone is changed to China, it will install whatever
-°F/°C mode is specified as the default in the Def12345.c file.
+Â°F/Â°C mode is specified as the default in the Def12345.c file.
 
 
 DICOS SETTINGS: 
 Def175234.c: Updated the Quick Config items to name them "330F" and "350F".  Max Chen has indicated
 that they want the control to have NO products assigned to buttons -- they do that manually in the
-store.  I have advised him that this assignment of either the 330°F or the 350°F products to the
+store.  I have advised him that this assignment of either the 330Â°F or the 350Â°F products to the
 product buttons is easily accomplished via a Quick Config feature.  We'll see how they like it
 in the test software I will be sending out soon.  I have changed the default Quick Config for
 Dicos to the "Empty" config, so after an Init operation there won't be products assigned to 
@@ -1853,7 +1853,7 @@ to install that as the regulating temperature for the vat.  Presumeably this cau
 access hard fault.
 
 This problem just appeared because Dicos wants NO buttons assigned when the fryer is new.
-They have a group of 8 products that cook at 330°F, and 6 products that cook at 350°F.  When they
+They have a group of 8 products that cook at 330Â°F, and 6 products that cook at 350Â°F.  When they
 install a new fryer they decide on a vat-by-vat basis which products will be cooked in that vat 
 (could be different from one store to the next, depending on how many fryers/vats they have,
 or it might even change from one week to the next if they are running specials on certain products).
@@ -1865,8 +1865,8 @@ the default Quick Config and set all buttons as unassigned (0xFF).  This sets us
 invalid memory access to prod[0xFF]. 
 
 I did send info to Max Chen about how the Quick Config feature is perfect for this situatio.  
-I set up one Quick Config group with all the 330°F products, and another Quick Config group with 
-all the 350°F products, so hopefully they will learn to take advantage of that feature -- it will 
+I set up one Quick Config group with all the 330Â°F products, and another Quick Config group with 
+all the 350Â°F products, so hopefully they will learn to take advantage of that feature -- it will 
 save them from having to program the product buttons individually.
  
 FIXED: I updated the "update_vat_setpts()" function so that it validates parameters as needed,
@@ -1995,7 +1995,12 @@ This change also required changing a conditional statement in ProdProg.c so that
 message was updated correctly. Also updated a comment in the nuggets_default_data in 
 Def167110-MVE-McDChina.c to "aif_disable" instead of "product_flags" for consistency. 
 
-
+..........
+2024.10.01 Wednesday - lscott@hennypenny.com
+Added "READY" to display when ready range is reached. Previously no indicator for when fryer is 
+ready to cook.
+ 
+ 
 xxxxxxxxxxxxxxxxx
 
 REMINDERS -- STILL NEED TO ADDRESS OR INVESTIGATE
@@ -2116,7 +2121,7 @@ NEED TO DO:
 - [FIXED] Update Special Program mode to NOT skip over settings for disabled features.  Always
 	step through all numbered steps -- don't skip from SP-11 to SP-15, for example, if Idle disabled.
 
-- [FIXED] “Skim Vat” waits a long time.  Can we skip ahead?  (probably easy)
+- [FIXED] â€œSkim Vatâ€� waits a long time.  Can we skip ahead?  (probably easy)
 
 - [FIXED] Add sys.oil_wash_secs & oil_fill_secs.  Programmable.  Different for Split vs. Full.  
 

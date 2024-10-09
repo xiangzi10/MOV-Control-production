@@ -39,8 +39,8 @@
 /*  Henny Penny Part Number for programmed chip (EPROM or PSD, etc.),  */
 /*  plus corresponding identifier for customer-specific software.      */
 
-const char software_hp_part_num_text7[8] = "173904C";
-// const char software_hp_part_num_text7[8] = "173904X";
+const char software_hp_part_num_text7[8] = "173904D";
+//const char software_hp_part_num_text7[8] = "173904X";
 
 const char software_id_text8[9] =  "GEN MKT ";
 
@@ -368,7 +368,7 @@ const quick_config_type quick_config[] =
 
 	{  // QuickConfig [1] -- Fries on button 1, buttons 2..0 assigned to empty prods P2..P10.
 		//  Buttons:    0      1      2      3      4      5      6      7      8      9
-		"FRIES   ",   { FRY,   1,     2,     3,     4,     5,     6,     7,     8,     9 },
+		"FRIES   ",   { FRY,  EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY },
 		TM_DEDICATED, 0,     TM_DEDICATED, 0
 	},
 
