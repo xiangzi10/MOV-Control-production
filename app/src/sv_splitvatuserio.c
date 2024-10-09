@@ -51,7 +51,7 @@
 
 extern const char hex_char[16];
 
-//extern const uint16_t prod_leds_tbl[12];
+extern const uint16_t prod_leds_tbl[10];
 
 /*  Other information variables  */
 
@@ -94,7 +94,7 @@ extern const char lcoded_qt_eoc_text4[MAX_LCODE+1][5];
 extern const char lcode_key_text8[MAX_LCODE+1][9];
 extern const char lcoded_vat_is_off_text8[MAX_LCODE+1][9];
 extern const char lcoded_recovery_text4[MAX_LCODE+1][5];
-
+extern const char ready_msg_text[MAX_LCODE+1][5];
 #ifndef KFC_MOV
 extern const char lcoded_low_temp_1_text8[MAX_LCODE+1][9];
 extern const char lcoded_low_temp_2_text8[MAX_LCODE+1][9];
@@ -292,7 +292,7 @@ uint8_t sv_cook_qty_timer_started_index;
 uint8_t  qt_minutes;
 
 
-
+uint8_t    prod_btn_num;
 
 /*  e r r o r _ r e p o r t i n g _ s t e p
 *  The "error_reporting_step" variable indicates what step of the error reporting we are on.
@@ -2141,7 +2141,6 @@ static void do_indiv_cook_tmr_user_io( vat_data_type *this_vat, cook_group_type 
 	vat_ptr = (*this_side).vat_ptr;
 	cook_tmr_ptr = &( (*this_side).cook_tmr[tmr_num] );
 	prod_ptr = &prod[(*cook_tmr_ptr).prod_num];
-
 	//  NOTE: Product Button presses are monitored outside this routine, 
 	//  and generally cause a "product pending" flag and timer to be activated.
 	
@@ -2152,6 +2151,7 @@ static void do_indiv_cook_tmr_user_io( vat_data_type *this_vat, cook_group_type 
 
 	//  If Timer pushed and released quickly, a "push-and-release" function is performed.
 	//  If Timer pushed and held for some specified duration, a "push-and-hold" function is performed.
+
 	if ( (*cook_tmr_ptr).tmr_btn_activated )
 	{    
 		//  Currently monitoring a "push and hold" operation...
@@ -2417,6 +2417,7 @@ static void do_indiv_cook_tmr_user_io( vat_data_type *this_vat, cook_group_type 
 			//  Note: product LED's and beeping already taken care of (above)...
 			if ( (*cook_tmr_ptr).cook_state == CS_COOKING )  
 			{
+
 				//  COOKING: EOC -- Do End-of-cycle display... 
 				if ( (*cook_tmr_ptr).cook_substate == CS_COOKING_COOK_EOC )  
 				{
@@ -2443,6 +2444,7 @@ static void do_indiv_cook_tmr_user_io( vat_data_type *this_vat, cook_group_type 
 					//  Blink "DUTY"
 					if ( blink_tmr & BLINK_1HZ )  
 					{
+
 						memcpy( (*cook_tmr_ptr).tmr_disp_ptr, 
 						(char*) &(lcoded_alarm_text4[language_code]), 4 );
 					}
@@ -2457,12 +2459,14 @@ static void do_indiv_cook_tmr_user_io( vat_data_type *this_vat, cook_group_type 
 				else if ( (blink_tmr & BLINK_1SEC)
 						&& (cm_any_alarm_or_eoc_right_now == FALSE) )
 				{
+
 					memcpy( (*cook_tmr_ptr).tmr_disp_ptr+1, (*prod_ptr).abbrev, 3 );
 				}
 
 				//  COOKING: NOTHING SPECIAL -- just show normal time remaining... 
 				else 
 				{
+
 					disp_time_xx_xx( (*cook_tmr_ptr).cooking_tmr.secs, 
 					(*cook_tmr_ptr).tmr_disp_ptr );
 					// if ( blink_tmr & BLINK_2HZ ) 
@@ -2533,6 +2537,7 @@ static void do_indiv_cook_tmr_user_io( vat_data_type *this_vat, cook_group_type 
 					}
 				}
 
+
 				//  NOT COOKING: LOW TEMP -- Not allowed to start a cook cycle
 				// else if ( (*this_vat).low_tmp_condition )
 				//      {
@@ -2549,19 +2554,22 @@ static void do_indiv_cook_tmr_user_io( vat_data_type *this_vat, cook_group_type 
 					// >>> Leave Blank?  Other timer this side must be cooking right now
 					//  but this timer isn't.
 				}
-				else 
-				{
-					//  MULTI mode: Show dashes -- user must select product before cooking
-					put_ptr = (*cook_tmr_ptr).tmr_disp_ptr;
 
-					put_text( " ---" );  // rlh
-					//put_text( "DROP" );  // rlh
+				else  //MULTI mode: Show dashes -- user must select product before cooking
+
+				{
+					 //put_ptr= (*cook_tmr_ptr).tmr_disp_ptr;
+					 //put_text("----");
+
+
 				}
+
+
+
 			}
 		}
-		
 
-	}  //  end of "if (need_disp_update)"... 
+	}  //  end of "if (need_disp_update)"...
 
 
 
@@ -2584,6 +2592,7 @@ static void do_indiv_cook_tmr_user_io( vat_data_type *this_vat, cook_group_type 
 	{
 		//  Cancel any Tmp/Info display that might be active
 		tmp_info_disp_code = 0;
+		reset_all_msg_disp();
 
 		//  MOST Timer Button operations are monitored as "push-and-hold" actions.
 		//  Only "Stop a cook cycle while done" is handled here, at initial key press.
@@ -2796,9 +2805,10 @@ static void do_split_vat_cook_mode_user_io( vat_data_type *this_vat, cook_group_
 						&& setpts_match((*this_vat).cook_tmp_setpt_f,
 							prod[cm_prod_select_pending_prod_num].oil_tmp_setpt_f) )
 				{
-					memcpy( (*this_vat).disp8_ptr, 
+					memcpy( (*this_vat).disp8_ptr,
 					&prod[cm_prod_select_pending_prod_num].name, 8 );
 					center_justify_text( (*this_vat).disp8_ptr, 8 );
+
 				}               
 				//  Else "<<<<>>>>" to indicate this side dedicated or wrong temp
 				else 
@@ -2847,6 +2857,15 @@ static void do_split_vat_cook_mode_user_io( vat_data_type *this_vat, cook_group_
 				memcpy( (*this_vat).disp8_ptr, &prod[temp_byte].name, 8 );
 				center_justify_text( (*this_vat).disp8_ptr, 8 );
 				(*this_vat).main_disp_already_done = TRUE;
+			}
+
+			else {
+				if( (( *this_side).cooking_cnt == 0) && ((*this_side).quality_tmr_cnt == 0) )
+					{
+					memcpy( (*this_vat).disp8_ptr, (char*) &(ready_msg_text[language_code]), 8 );
+
+					BIT_SET( number_btn_leds,N1_BTN_LED+N2_BTN_LED+N3_BTN_LED+N4_BTN_LED+N5_BTN_LED+N6_BTN_LED+N7_BTN_LED+N8_BTN_LED+N9_BTN_LED+N10_BTN_LED );
+					}
 			}
 		}
 
@@ -3019,6 +3038,7 @@ static void do_full_vat_cook_mode_user_io( void )
 					memcpy( &main_disp.digit[0], 
 					&prod[cm_prod_select_pending_prod_num].name, 8 );
 					center_justify_text( &main_disp.digit[0], 8 );
+
 				}               
 				else 
 				{
@@ -3053,6 +3073,7 @@ static void do_full_vat_cook_mode_user_io( void )
 				right_vat.main_disp_already_done = TRUE;
 			}
 
+
 			//  R e c o v e r y   T e s t   i n   P r o g r e s s ?
 			else if ( (right_vat.recovery_test_state == rts_TIMING)
 					&& (cm_new_dedication_tmr_16hz == 0) )
@@ -3061,10 +3082,35 @@ static void do_full_vat_cook_mode_user_io( void )
 				show_recovery_time( 'R' );
 				right_vat.main_disp_already_done = TRUE;
 			}
+
+
+			else {
+				if( ( right_side.cooking_cnt == 0)
+					&& (right_side.quality_tmr_cnt == 0)
+					&& ( left_side.cooking_cnt == 0)
+					&& (left_side.quality_tmr_cnt == 0) )
+				{
+					memcpy( &main_disp.digit[0], (char*) &(ready_msg_text[language_code]), 8 );
+					memcpy( &main_disp.digit[8], (char*) &(ready_msg_text[language_code]), 8 );
+
+					if ( blink_tmr & BLINK_1HZ ){
+						for( int i = 0; i<10 ; ++i){
+
+							if (sys3.prod_btn_assign[i] != 0xFF){
+
+								BIT_SET(number_btn_leds, prod_leds_tbl[i]);
+
+
+							}
+
+						}
+					}
+				}
+			}
 		}
 
-	}
 
+	}
 
 	//  K e y  H a n d l e r
 
@@ -3084,14 +3130,14 @@ static void do_full_vat_cook_mode_user_io( void )
 		{
 			temp_byte = sys3.prod_btn_assign[ left_side.dedicated_prod_btn_num ];
 			memcpy( &main_disp.digit[0], &prod[temp_byte].name, 8 );
-			center_justify_text( &main_disp.digit[0], 8 );
+			center_justify_text( &main_disp.digit[8], 5 );
 		}
 		if ( (right_side.tmr_mode == TM_DEDICATED) 
 				&& (right_side.cooking_cnt == 0) && (right_side.quality_tmr_cnt == 0) )
 		{
 			temp_byte = sys3.prod_btn_assign[ right_side.dedicated_prod_btn_num ];
 			memcpy( &main_disp.digit[8], &prod[temp_byte].name, 8 );
-			center_justify_text( &main_disp.digit[8], 8 );
+			center_justify_text( &main_disp.digit[8], 5 );
 		}
 	}
 
@@ -3652,7 +3698,6 @@ static void do_full_vat_pwr_off_mode_user_io( void )
 		//  H a n d l e   D i s p l a y s
 		memcpy( &main_disp.digit[0], (char*) &(lcoded_vat_is_off_text8[language_code]), 8 );
 		memcpy( &main_disp.digit[8], (char*) &(lcoded_vat_is_off_text8[language_code]), 8 );
-
 		//  If we got turned off while a cook cycle is still running, blink the
 		//  -OFF- display (unless tmp has dropped below our "resume" temperature).
 		//  This could happen if power outage during cook.  We always start out

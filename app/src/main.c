@@ -79,7 +79,7 @@ int main(void)
 // Returns:   not applicable, main should never return
 */
 {
-	wdogInitWatchdogTimerAndActivate();
+void wdogInitWatchdogTimerAndActivate();
 
 	SoftwareInits();            // perform the necessary var and pointer inits
 

@@ -674,7 +674,6 @@ void legacyMain( void )
 			main_disp.dec_pts = 0;
 			//  Blank the entire display line
 			memset( &main_disp.digit[0], ' ', 16 );
-			
 			//  Clear out the User-IO speaker request flag.  We'll check at the bottom 
 			//  of loop (below) to see if any user-io routine requested the speaker to be on...
 			//  Note: values assigned here by a user-io routine will remain "latched" in the req flag
