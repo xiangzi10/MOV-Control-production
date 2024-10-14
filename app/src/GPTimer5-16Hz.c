@@ -14,6 +14,7 @@
 #include "Prog.h"
 #include "Products.h"
 #include "SysParms.h"
+#include "SetPoints.h"
 #include "Display.h"
 #include "Misc.h"
 #include "SpkrCtrl.h"
@@ -168,6 +169,11 @@ void TIM5_CallBack(void)
    if (mvcPacketRestartClk16Hz < 0xFFFF) mvcPacketRestartClk16Hz++;
 
 
+     // USB info message timer.
+     if (msgTmr16ths)
+     {
+         msgTmr16ths--;
+     }
    //  ---------------  8   H z ,   4   H z ,   2   H z ,   1   H z  ---------------
    //  16 different slots sequenced through at 16 hz.  Each slot repeats once per second.
    //  To trigger an event once per second (1 hz), put it into exactly one slot.

@@ -172,8 +172,9 @@ const uint16_t  max_cook_secs = ((60*60)+0);
 
 const uint16_t  max_quality_secs = ((99*60)+0);
 
+const uint8_t  min_load_comp = 0;          //  Min programmable Load Compensation setting
 const uint8_t  max_load_comp = 20;         //  Max programmable Load Compensation setting
-const uint8_t  default_load_comp = 10;     //  Max programmable Load Compensation setting
+const uint8_t  default_load_comp = 10;     //  Default programmable Load Compensation setting
 
 const uint8_t  min_load_comp_ofs_f = 0;    //  Min programmable Load Comp Offset setting (as Offset below setpt)
 const uint8_t  max_load_comp_ofs_f = 50;   //  Max programmable Load Compensation setting (as Offset below setpt)
@@ -183,9 +184,11 @@ const uint8_t  min_load_comp_ofs_c = 0;
 const uint8_t  max_load_comp_ofs_c = 25;
 const uint8_t  default_load_comp_ofs_c = 0;
 
+const uint8_t  min_load_anticip_secs = 0;
 const uint8_t  max_load_anticip_secs = 90;
 const uint8_t  default_load_anticip_secs = 20;
 
+const uint8_t  min_cooking_pc_factor = 0;
 const uint8_t  max_cooking_pc_factor = 50;
 const uint8_t  default_cooking_pc_factor = 0;
 
