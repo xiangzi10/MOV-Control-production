@@ -363,7 +363,7 @@ void sv_init_cook_quantity_state( uint8_t tmr_num, prod_type * prod_ptr );
 //  internally is still handled as �F.
 //
 //  A problem arises due to the fact that �F <--> �C is not a one-to-one mapping in
-//  both directions.  If a fryer is in �F mode and a product is set to 350�F, then the 
+//  both directions.  If a fryer is in �F mode and a product is set to 350�F, then the
 //  fryer is changed to �C mode, the setpoint is shown as 177�C.  However, a different
 //  product that is programmed from scratch in �C mode as 177�C is stored internally
 //  as 351�F.  So if we compare for exact setpoint match these two products -- which
@@ -1905,7 +1905,7 @@ static void do_split_vat_melt_mode_user_io( vat_data_type *this_vat )
 		if ( need_disp_update )
 		{
 			// ------- N o r m a l   M e l t   D i s p l a y   S e q u e n c e -------
-			//  1."MELT... 123�F"   2."EXIT AT 230"   
+			//  1."MELT... 123�F"   2."EXIT AT 230"
 			if ( (*this_vat).disp_subcode == 0 )
 			{
 				//  Initialize
@@ -1920,14 +1920,14 @@ static void do_split_vat_melt_mode_user_io( vat_data_type *this_vat )
 				put_ptr = &msg_sub_digit[0];
 				put_tmp_value( (*this_vat).oil_tmp_f );
 
-				//  Display the "Melt... 123�F..." message 
+				//  Display the "Melt... 123�F..." message
 				disp_msg( melt_mode_msg, (*this_vat).disp8_ptr, 8 );
 
 				//  See if this message is done...
 				if ( msg_is_done() ) (*this_vat).disp_subcode++;
 			}
 			
-			//  Scrolling "Exit at XXX�F" message 
+			//  Scrolling "Exit at XXX�F" message
 			else {
 				//  Message expects exit tmp value in sub[0]..[4] digits.
 				put_ptr = &msg_sub_digit[0];
@@ -2046,7 +2046,7 @@ static void do_full_vat_melt_mode_user_io( void )
 		if ( need_disp_update )
 		{
 			// ------- N o r m a l   M e l t   D i s p l a y   S e q u e n c e -------
-			//  1."MELT... 123�F"   2."EXIT AT 230"   
+			//  1."MELT... 123�F"   2."EXIT AT 230"
 			if ( right_vat.disp_subcode == 0 )
 			{
 				//  Initialize
@@ -2062,7 +2062,7 @@ static void do_full_vat_melt_mode_user_io( void )
 				put_ptr = &msg_sub_digit[0];
 				put_tmp_value( right_vat.oil_tmp_f );
 
-				//  Display the "Melt... 123�F..." message 
+				//  Display the "Melt... 123�F..." message
 				disp_msg( melt_mode_msg, &main_disp.digit[0], 8 );
 				disp_msg( melt_mode_msg, &main_disp.digit[8], 8 );
 
@@ -2070,7 +2070,7 @@ static void do_full_vat_melt_mode_user_io( void )
 				if ( msg_is_done() ) right_vat.disp_subcode++;
 			}
 			
-			//  Scrolling "Exit at XXX�F" message 
+			//  Scrolling "Exit at XXX�F" message
 			else {
 				//  Message expects exit tmp value in sub[0]..[4] digits.
 				put_ptr = &msg_sub_digit[0];
@@ -2864,7 +2864,7 @@ static void do_split_vat_cook_mode_user_io( vat_data_type *this_vat, cook_group_
 					{
 					memcpy( (*this_vat).disp8_ptr, (char*) &(ready_msg_text[language_code]), 8 );
 
-					BIT_SET( number_btn_leds,N1_BTN_LED+N2_BTN_LED+N3_BTN_LED+N4_BTN_LED+N5_BTN_LED+N6_BTN_LED+N7_BTN_LED+N8_BTN_LED+N9_BTN_LED+N10_BTN_LED );
+					BIT_SET( number_btn_leds,ALL_PROD_LEDS);
 					}
 			}
 		}
@@ -3091,7 +3091,7 @@ static void do_full_vat_cook_mode_user_io( void )
 					&& (left_side.quality_tmr_cnt == 0) )
 				{
 					memcpy( &main_disp.digit[0], (char*) &(ready_msg_text[language_code]), 8 );
-					memcpy( &main_disp.digit[8], (char*) &(ready_msg_text[language_code]), 8 );
+					memcpy( &main_disp.digit[8], (char*) &(ready_msg_text[language_code]), 8);
 
 					if ( blink_tmr & BLINK_1HZ ){
 						for( int i = 0; i<10 ; ++i){
@@ -3100,9 +3100,7 @@ static void do_full_vat_cook_mode_user_io( void )
 
 								BIT_SET(number_btn_leds, prod_leds_tbl[i]);
 
-
 							}
-
 						}
 					}
 				}
@@ -3130,14 +3128,14 @@ static void do_full_vat_cook_mode_user_io( void )
 		{
 			temp_byte = sys3.prod_btn_assign[ left_side.dedicated_prod_btn_num ];
 			memcpy( &main_disp.digit[0], &prod[temp_byte].name, 8 );
-			center_justify_text( &main_disp.digit[8], 5 );
+			center_justify_text( &main_disp.digit[8], 8 );
 		}
 		if ( (right_side.tmr_mode == TM_DEDICATED) 
 				&& (right_side.cooking_cnt == 0) && (right_side.quality_tmr_cnt == 0) )
 		{
 			temp_byte = sys3.prod_btn_assign[ right_side.dedicated_prod_btn_num ];
 			memcpy( &main_disp.digit[8], &prod[temp_byte].name, 8 );
-			center_justify_text( &main_disp.digit[8], 5 );
+			center_justify_text( &main_disp.digit[8], 8 );
 		}
 	}
 
