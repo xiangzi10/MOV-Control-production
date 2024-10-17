@@ -2861,11 +2861,18 @@ static void do_split_vat_cook_mode_user_io( vat_data_type *this_vat, cook_group_
 
 			else {
 				if( (( *this_side).cooking_cnt == 0) && ((*this_side).quality_tmr_cnt == 0) )
-					{
-					memcpy( (*this_vat).disp8_ptr, (char*) &(ready_msg_text[language_code]), 8 );
+				{
+					memcpy( (*this_vat).disp8_ptr, (char*) &(ready_msg_text[language_code]), 8);
+					if ( blink_tmr & BLINK_1HZ ){
+						for( int i = 0; i<10 ; ++i){
+							if (sys3.prod_btn_assign[i] != 0xFF){
 
-					BIT_SET( number_btn_leds,ALL_PROD_LEDS);
+								BIT_SET(number_btn_leds, prod_leds_tbl[i]);
+							}
+						}
 					}
+
+				}
 			}
 		}
 
