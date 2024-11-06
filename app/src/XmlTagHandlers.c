@@ -1159,7 +1159,7 @@ const XmlNodeId button_children[] =
 //  x m l N o d e I n f o   T a b l e 
 //  Table is indexed by XmlNodeId.  Table entry must be provided for EVERY node in the xml tree!
 
-XmlNodeInfo const eexNodeInfoTable[] =
+XmlNodeInfo const movNodeInfoTable[] =
     {
         //	   <TagName>			initFunction(), finishFunction(), setValueFunction(), childList[]
 

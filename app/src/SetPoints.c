@@ -681,7 +681,7 @@ void initSetPointMgr(void)
 	struct SetPointMgrOptions options =
 	{
 		.crcSeed = CFA_CRC_SEED,
-		.nodeInfoTable = &eexNodeInfoTable,
+		.nodeInfoTable = &movNodeInfoTable,
 		.nodeInfoMaxIndex = eexMaxNodeId,
 		.fileBufferSize = FILE_DATA_SZ,
 		.fileBuf = fileData

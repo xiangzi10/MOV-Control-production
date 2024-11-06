@@ -18,7 +18,7 @@
 #define DL_FINISHED 99
 #define FILE_DATA_SZ 200
 
-extern XmlNodeInfo const eexNodeInfoTable[];
+extern XmlNodeInfo const movNodeInfoTable[];
 extern XmlNodeId const eexMaxNodeId;
 
 extern char fileData[FILE_DATA_SZ+1];
