@@ -644,6 +644,14 @@ void xmlWriteContentUint( uint32_t uintNumber, uint8_t decPlaces, char * volatil
 
 void xmlWriteContentInt( int32_t intNumber, uint8_t decPlaces, char * volatile *ptrDestPtr );
 
+/* ************************************************************************************************
+// x m l C l e a r B u f f e r ( )
+// Clears the xml buffer by setting all bytes to \0.  This is done to ensure that the buffer is
+// empty before we start reading in a new block of data from the xml file.  The buffer is used
+// to hold the data read from the file, and the data is processed one character at a time.
+************************************************************************************************ */
+
+static void xmlClearBuffer( void );
 
 
 /* ************************************************************************************************

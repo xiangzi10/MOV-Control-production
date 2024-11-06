@@ -1454,8 +1454,20 @@ static void xmlItemHandleCommentChar( char ch )
    }
 }
 
-
-
+/**
+ * x m l C l e a r B u f f e r ( )
+ * 
+ * @brief Clears the text buffer in the xml data structure. This is done to prevent
+ *       any leftover text from a previous item from being included in the next item.
+ * 
+ */
+static void xmlClearBuffer( void )
+{
+   for ( int i = 0; i <= ITEM_TEXT_MAX_LENGTH; i++ )
+   {
+      xml.item.text[i] = '\0';
+   }
+}
 
 //  x m l G e t I t e m ( )
 //  Attempts to retrieve the next item from the xml data block.  xml.charPtr is used to step
@@ -1485,6 +1497,9 @@ static void xmlItemHandleCommentChar( char ch )
 
 static void xmlGetItem( void )
 {
+
+   xmlClearBuffer();
+
    char         ch;
    XmlItemType  prev_item_type; 
 
