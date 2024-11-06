@@ -366,7 +366,7 @@ XmlStatus product_id_setValue( char* text )
 
    if (resultCode == xsc_OK)
    {
-      if ((prodNum >  NUM_PRODS) || (prodNum < 1))
+      if ((prodNum >  NUM_PRODS && prodNum != 256) || (prodNum < 1))
       {
           resultCode = xsc_NUMBER_OUT_OF_RANGE; 
       }    
@@ -498,23 +498,24 @@ XmlStatus product_alarm_timeSecs_setValue( char* text )
    //if (prog_prod.num_of_alarms < PROD_REC_NUM_ALARMS)  //don't give an error if too many alarms encountered.  Could be allowed in another version firmware.
    if ( alarmIndex < PROD_REC_NUM_ALARMS )
 	{
-      resultCode = ConvertTextToNumber( text, &alarmSecs);
+      return(resultCode);
+   }
+   resultCode = ConvertTextToNumber( text, &alarmSecs);
 
-      if (resultCode == xsc_OK)
+   if (resultCode == xsc_OK)
+   {
+      if ((alarmSecs > prog_prod.cook_secs) || (alarmSecs < 0))   //can't have alarms outside the total cook time
       {
-         if ((alarmSecs > prog_prod.cook_secs) || (alarmSecs < 0))   //can't have alarms outside the total cook time
-         {
-             resultCode = xsc_NUMBER_OUT_OF_RANGE; 
-         }    
-         else
-         {
-				prog_prod.alarm[alarmIndex].secs = alarmSecs;
-            alarmIndex++;
-				//prog_prod.alarm[prog_prod.num_of_alarms].secs = alarmSecs;
-            //prog_prod.num_of_alarms++;    
-         }    
-      }
-   }   
+            resultCode = xsc_NUMBER_OUT_OF_RANGE; 
+      }    
+      else
+      {
+         prog_prod.alarm[alarmIndex].secs = alarmSecs;
+         alarmIndex++;
+         //prog_prod.alarm[prog_prod.num_of_alarms].secs = alarmSecs;
+         //prog_prod.num_of_alarms++;    
+      }    
+   }
    return (resultCode);
 }
 
@@ -886,15 +887,15 @@ XmlStatus button_linkToProd_setValue( char* text )
    {
       // If invalid product number or button index...
 		// Empty product (unassigned button) is valid and checked by using NUM_PRODS+1.
-		if ((prodNum >  (NUM_PRODS+1)) || (prodNum < 1) || (buttonIndex >= NUM_PROD_BTNS))
-      {
-          resultCode = xsc_NUMBER_OUT_OF_RANGE; 
-      }    
-      else
-      {
+	   if ((prodNum >  (NUM_PRODS) && (prodNum != 256)) || (prodNum < 1) || (buttonIndex >= NUM_PROD_BTNS))
+	   	   {
+			   resultCode = xsc_NUMBER_OUT_OF_RANGE;
+	   	   }
+	   else
+	   {
 			menuChange = TRUE;      
 			menuBuffer[buttonIndex] = prodNum-1;     //save temporary product number for the finishing routine
-      }    
+	   }
    }
    return (resultCode);
 	
@@ -1097,7 +1098,6 @@ enum XmlNodeIds
    nid_PRODUCT_LOADCOMPOFSF,
 	nid_PRODUCT_LOADANTICIPSECS,
 	nid_PRODUCT_COOKINGPCFACTOR,
-	nid_PRODUCT_ALARM,
    nid_PRODUCT_ALARM_TIMESECS,
    nid_PRODUCT_QUALTMRSECS,
    nid_PRODUCT_PRODUCTFLAGS,
@@ -1136,7 +1136,7 @@ const XmlNodeId MOV_children[] =
 const XmlNodeId product_children[] = 
    {  nid_PRODUCT_ID, nid_PRODUCT_NAME, nid_PRODUCT_COOKSECS, nid_PRODUCT_OILTEMPSETPTF, 
       nid_PRODUCT_LOADCOMP, nid_PRODUCT_LOADCOMPOFSF, nid_PRODUCT_LOADANTICIPSECS,
-      nid_PRODUCT_COOKINGPCFACTOR, nid_PRODUCT_ALARM, nid_PRODUCT_ALARM_TIMESECS,
+      nid_PRODUCT_COOKINGPCFACTOR, nid_PRODUCT_ALARM_TIMESECS,
       nid_PRODUCT_QUALTMRSECS, nid_PRODUCT_PRODUCTFLAGS, 0 };
 
 const XmlNodeId product_flags_children[] = 
@@ -1144,9 +1144,6 @@ const XmlNodeId product_flags_children[] =
 
 const XmlNodeId product_name_children[] = 
    { nid_PRODUCT_NAME_LONG, nid_PRODUCT_NAME_ABBREV, 0 };
-
-const XmlNodeId product_alarm_children[] = 
-   { nid_PRODUCT_ALARM_TIMESECS, 0 };
 
 const XmlNodeId cookMenu_children[] = 
 	{nid_BUTTON, 0};
@@ -1222,12 +1219,24 @@ XmlNodeInfo const movNodeInfoTable[] =
             {"TmpF", NULL, NULL, product_cook_tmpF_setValue,
              NULL},
 
-        [nid_PRODUCT_ALARM] =
-            {"Alarm", NULL, NULL, NULL,
-             &product_alarm_children},
+        [nid_PRODUCT_LOADCOMP] =
+            {"LoadComp", NULL, NULL, product_hpLdCmp_setValue,
+             NULL},
+
+        [nid_PRODUCT_LOADCOMPOFSF] =
+            {"LCRefTmpF", NULL, NULL, product_lcRefTmpF_setValue,
+             NULL},
+
+        [nid_PRODUCT_LOADANTICIPSECS] =
+            {"LoadAnticipSecs", NULL, NULL, product_fullHeatSeconds_setValue,
+             NULL},
+
+        [nid_PRODUCT_COOKINGPCFACTOR] =
+            {"CookingPcFactor", NULL, NULL, product_cookingPcFactor_setValue,
+             NULL},
 
         [nid_PRODUCT_ALARM_TIMESECS] =
-            {"TimeSecs", NULL, NULL, product_alarm_timeSecs_setValue,
+            {"AlarmTimeSecs", NULL, NULL, product_alarm_timeSecs_setValue,
              NULL},
 
         [nid_PRODUCT_QUALTMRSECS] =
@@ -1244,22 +1253,6 @@ XmlNodeInfo const movNodeInfoTable[] =
 
         [nid_PRODUCT_INPUTQUANTITYREQUIREDFLAG] =
             {"InputQuantityRequiredFlag", NULL, NULL, product_inputQuantityRequiredFlag_setValue,
-             NULL},
-
-        [nid_PRODUCT_LOADCOMP] =
-            {"HpLdCmp", NULL, NULL, product_hpLdCmp_setValue,
-             NULL},
-
-        [nid_PRODUCT_LOADCOMPOFSF] =
-            {"LCRefTmpF", NULL, NULL, product_lcRefTmpF_setValue,
-             NULL},
-
-        [nid_PRODUCT_LOADANTICIPSECS] =
-            {"LoadAnticipSecs", NULL, NULL, product_fullHeatSeconds_setValue,
-             NULL},
-
-        [nid_PRODUCT_COOKINGPCFACTOR] =
-            {"CookingPcFactor", NULL, NULL, product_cookingPcFactor_setValue,
              NULL},
 
         [nid_COOKMENU] =
@@ -1374,6 +1367,7 @@ uint32_t write_setpoints_info(char *buffer, FN_FILE *fileSetPoints)
       xmlWriteMarkupStartTag( nid_PRODUCT_ID, &put_ptr );
       xmlWriteContentUint( prodIndex+1, 0, &put_ptr );
       xmlWriteMarkupEndTag( nid_PRODUCT_ID, &put_ptr );
+      put_text( sCRLF );
 
       xmlWriteMarkupStartTag( nid_PRODUCT_NAME, &put_ptr );
 
@@ -1409,29 +1403,9 @@ uint32_t write_setpoints_info(char *buffer, FN_FILE *fileSetPoints)
 		
 		for ( i = 0; i <= PROD_REC_MAX_ALARM; i++) 
       {
-       xmlWriteMarkupStartTag( nid_PRODUCT_ALARM, &put_ptr );
-
        xmlWriteMarkupStartTag( nid_PRODUCT_ALARM_TIMESECS, &put_ptr );
        xmlWriteContentUint( prod[prodIndex].alarm[i].secs, 0,  &put_ptr );
        xmlWriteMarkupEndTag( nid_PRODUCT_ALARM_TIMESECS, &put_ptr );
-
-       xmlWriteMarkupEndTag( nid_PRODUCT_ALARM, &put_ptr );
-      }      
-
-      put_text( sCRLF );
-
-		// >>> Check out PROD_REC_MAX_ALARM for the next statement, value = 1; so it looks like this code
-		// >>> would never run??? cjv.
-
-		for ( i = 2; i <= PROD_REC_MAX_ALARM; i++ ) 
-      {
-       xmlWriteMarkupStartTag( nid_PRODUCT_ALARM, &put_ptr);
-
-       xmlWriteMarkupStartTag( nid_PRODUCT_ALARM_TIMESECS, &put_ptr );
-       xmlWriteContentUint( prod[prodIndex].alarm[i].secs, 0,  &put_ptr );
-       xmlWriteMarkupEndTag( nid_PRODUCT_ALARM_TIMESECS, &put_ptr );
-
-       xmlWriteMarkupEndTag( nid_PRODUCT_ALARM, &put_ptr );
       }      
 
       put_text( sCRLF );
@@ -1463,6 +1437,7 @@ uint32_t write_setpoints_info(char *buffer, FN_FILE *fileSetPoints)
       put_text( sCRLF );
 
 		xmlWriteMarkupStartTag( nid_PRODUCT_PRODUCTFLAGS, &put_ptr );
+      put_text( sCRLF );
 
       if(prod[prodIndex].product_flags & PRODUCT_FLAG_AIF_DISABLE)
       {
@@ -1490,6 +1465,7 @@ uint32_t write_setpoints_info(char *buffer, FN_FILE *fileSetPoints)
          xmlWriteMarkupEndTag( nid_PRODUCT_INPUTQUANTITYREQUIREDFLAG, &put_ptr );
       }
 
+      put_text( sCRLF );
       xmlWriteMarkupEndTag( nid_PRODUCT_PRODUCTFLAGS, &put_ptr );
 
       put_text( sCRLF );
@@ -1497,10 +1473,12 @@ uint32_t write_setpoints_info(char *buffer, FN_FILE *fileSetPoints)
 		xmlWriteMarkupStartTag( nid_PRODUCT_LOADANTICIPSECS, &put_ptr );
 		xmlWriteContentUint( prod[prodIndex].load_anticip_secs, 0,  &put_ptr );
 		xmlWriteMarkupEndTag( nid_PRODUCT_LOADANTICIPSECS, &put_ptr );
+      put_text( sCRLF );
 		
 		xmlWriteMarkupStartTag( nid_PRODUCT_COOKINGPCFACTOR, &put_ptr );
 		xmlWriteContentUint( prod[prodIndex].cooking_pc_factor, 0,  &put_ptr );
 		xmlWriteMarkupEndTag( nid_PRODUCT_COOKINGPCFACTOR, &put_ptr );
+      put_text( sCRLF );
 
       xmlWriteMarkupEndTag( nid_PRODUCT, &put_ptr );
       put_text( sCRLF sCRLF );
