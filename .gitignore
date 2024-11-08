@@ -36,3 +36,5 @@ sys/*STM32F205ZG/
 *.su
 
 .gitignore
+
+.vscode/
