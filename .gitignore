@@ -34,3 +34,5 @@ sys/*STM32F205ZG/
 *.map
 *.o
 *.su
+
+.gitignore
