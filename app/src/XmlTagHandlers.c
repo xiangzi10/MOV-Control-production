@@ -1418,6 +1418,10 @@ uint32_t write_setpoints_info(char *buffer, FN_FILE *fileSetPoints)
       xmlWriteContentUint( prod[prodIndex].quality_secs, 0,  &put_ptr );
       xmlWriteMarkupEndTag( nid_PRODUCT_QUALTMRSECS, &put_ptr );
 
+   	*put_ptr = '\0'; //  Add the NUL terminator		
+      f_write(buffer, sizeof(char), strlen(buffer), fileSetPoints);
+		put_ptr = buffer;
+
       put_text( sCRLF );
 
       xmlWriteMarkupStartTag( nid_PRODUCT_LOADCOMP, &put_ptr );
