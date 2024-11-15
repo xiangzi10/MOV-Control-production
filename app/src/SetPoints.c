@@ -116,52 +116,6 @@ void usbInfoMenuHandler(void)
 
 		infoModeProgSubstep = prog_substep;
 		prog_substep = USB_INFO_UNMOUNT_DRIVE;
-
-	#if 0	//GJS  Should be replaced with single USB unmounting function (like handleUsbUnmount above).
-			//BIT_SET(misc_leds, DOWN_ARROW_LED + UP_ARROW_LED);
-			put_ptr = &main_disp.digit[0];
-			if (v2_msg_code != 0)
-			{
-				if (v2_msg_code == vmc_DISK_NOT_FOUND) //response for a No Disk Present
-				{
-					put_text("DISK NOTFOUND");
-					SkipDNF = FALSE;
-				}
-				else if (v2_msg_code == vmc_OK_TO_REMOVE)
-				{
-					if (v2_msg_tmr >= (4 * 16))
-					{
-						put_text("  PLEASEWAIT");
-					}
-					else
-						put_text("OK TO REMOVE");
-					BIT_SET(misc_leds, RIGHT_TIMER_BTN_LED);
-					SkipDNF = TRUE;
-				}
-				else if (v2_msg_code == vmc_DISK_IN_USE)
-				{
-					put_text("DISK IN USE");
-					SkipDNF = TRUE;
-				}
-				if (v2_msg_tmr == 0)
-				{
-					v2_msg_code = 0;
-				}
-			}
-			else
-			{
-				put_text("UNMOUNT USB DEV");
-				if ((co_active_comm_interface == CI_VDRIVE2_DOWNLOAD)
-						|| (co_active_comm_interface == CI_VDRIVE2_UPLOAD))
-				{
-					//keep LED off
-				}
-				else if ((blink_tmr & BLINK_2HZ) || (co_active_comm_interface == CI_VDRIVE2_UNMOUNT))
-				{
-					BIT_SET(misc_leds, RIGHT_TIMER_BTN_LED);
-				}
-			}
-		#endif
 	}
 
 	else if (prog_substep == USB_INFO_REPORTS)  //Report stuff
