@@ -553,7 +553,7 @@ void initSetPointMgr(void)
 	{
 		.crcSeed = CFA_CRC_SEED,
 		.nodeInfoTable = &movNodeInfoTable,
-		.nodeInfoMaxIndex = eexMaxNodeId,
+		.nodeInfoMaxIndex = movMaxNodeId,
 		.fileBufferSize = FILE_DATA_SZ,
 		.fileBuf = fileData
 	};
