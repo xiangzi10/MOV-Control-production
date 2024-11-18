@@ -1995,7 +1995,11 @@ This change also required changing a conditional statement in ProdProg.c so that
 message was updated correctly. Also updated a comment in the nuggets_default_data in 
 Def167110-MVE-McDChina.c to "aif_disable" instead of "product_flags" for consistency. 
 
-
+..........
+2024.10.01 Wednesday - lscott@hennypenny.com
+Added "READY" to display when ready range is reached. Previously no indicator for when fryer is 
+ready to cook.
+ 
 xxxxxxxxxxxxxxxxx
 
 REMINDERS -- STILL NEED TO ADDRESS OR INVESTIGATE
