@@ -191,50 +191,6 @@ void usbInfoMenuHandler(void)
 			// Reset infoModeProgSubstep so it will be ready when moving to other steps that might need it.
 			infoModeProgSubstep = 0;
 		}
-#if 0	//GJS Slowly reintroduce each menu option so each can be tested independently.
-else if (prog_substep == 6)
-{
-	if (v2_msg_code == vmc_VDRIVE_INFO)
-	{
-		put_ptr = &main_disp.digit[0];
-		put_text("VDRIVE INFO");
-
-		if (v2_msg_tmr == 0)
-		{
-			v2_msg_code = 0;
-		}
-	}
-	else
-	{
-		//  - - - - - - - - - - - - - - - -
-		//BIT_SET(misc_leds, UP_ARROW_LED);
-		put_ptr = &main_disp.digit[0];
-		put_xdig(v2_dos_state);
-		put_ptr = &main_disp.digit[2];
-		put_1dig(v2_dos_substate);
-		put_ptr = &main_disp.digit[3];
-		if (co_active_comm_interface == CI_VDRIVE2_LOGGING)
-			put_text("L");
-		else if (co_active_comm_interface == CI_VDRIVE2_UNMOUNT)
-			put_text("M");
-		else if (co_active_comm_interface == CI_VDRIVE2_DOWNLOAD)
-			put_text("D");
-		else if (co_active_comm_interface == CI_VDRIVE2_UPLOAD)
-			put_text("U");
-		else if (co_active_comm_interface == CI_OFF)
-			put_text("O");
-		put_ptr = &main_disp.digit[8];
-		put_hex(v2_rcv_buf[0]);
-		put_ptr = &main_disp.digit[10];
-		put_hex(v2_rcv_buf[1]);
-		put_ptr = &main_disp.digit[12];
-		put_hex(v2_rcv_buf[2]);
-		put_ptr = &main_disp.digit[14];
-		put_hex(v2_rcv_buf[3]);
-	}
-}
-#define USB_LAST_NORMAL_STEP 6         //  ^^^ Last normal display
-#endif
 		//  Else invalid substep
 		else
 		{
