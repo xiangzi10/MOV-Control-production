@@ -1369,6 +1369,10 @@ uint32_t write_setpoints_info(char *buffer, FN_FILE *fileSetPoints)
       xmlWriteMarkupEndTag( nid_PRODUCT_ID, &put_ptr );
       put_text( sCRLF );
 
+   	*put_ptr = '\0'; //  Add the NUL terminator		
+		f_write(buffer, sizeof(char), strlen(buffer), fileSetPoints);
+		put_ptr = buffer;		
+
       xmlWriteMarkupStartTag( nid_PRODUCT_NAME, &put_ptr );
 
       // Long Name 
@@ -1440,6 +1444,10 @@ uint32_t write_setpoints_info(char *buffer, FN_FILE *fileSetPoints)
 
       put_text( sCRLF );
 
+   	*put_ptr = '\0'; //  Add the NUL terminator		
+		f_write(buffer, sizeof(char), strlen(buffer), fileSetPoints);
+		put_ptr = buffer;		
+
 		xmlWriteMarkupStartTag( nid_PRODUCT_PRODUCTFLAGS, &put_ptr );
       put_text( sCRLF );
 
@@ -1469,6 +1477,10 @@ uint32_t write_setpoints_info(char *buffer, FN_FILE *fileSetPoints)
          xmlWriteMarkupEndTag( nid_PRODUCT_INPUTQUANTITYREQUIREDFLAG, &put_ptr );
       }
 
+   	*put_ptr = '\0'; //  Add the NUL terminator		
+		f_write(buffer, sizeof(char), strlen(buffer), fileSetPoints);
+		put_ptr = buffer;		
+
       put_text( sCRLF );
       xmlWriteMarkupEndTag( nid_PRODUCT_PRODUCTFLAGS, &put_ptr );
 
@@ -1483,6 +1495,10 @@ uint32_t write_setpoints_info(char *buffer, FN_FILE *fileSetPoints)
 		xmlWriteContentUint( prod[prodIndex].cooking_pc_factor, 0,  &put_ptr );
 		xmlWriteMarkupEndTag( nid_PRODUCT_COOKINGPCFACTOR, &put_ptr );
       put_text( sCRLF );
+
+   	*put_ptr = '\0'; //  Add the NUL terminator		
+		f_write(buffer, sizeof(char), strlen(buffer), fileSetPoints);
+		put_ptr = buffer;		
 
       xmlWriteMarkupEndTag( nid_PRODUCT, &put_ptr );
       put_text( sCRLF sCRLF );
