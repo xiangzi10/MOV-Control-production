@@ -19,7 +19,7 @@
 #define FILE_DATA_SZ 200
 
 extern XmlNodeInfo const movNodeInfoTable[];
-extern XmlNodeId const eexMaxNodeId;
+extern XmlNodeId const movMaxNodeId;
 
 extern char fileData[FILE_DATA_SZ+1];
 #if 0

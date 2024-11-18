@@ -1114,7 +1114,7 @@ enum XmlNodeIds
 
 #define nid_MAX_VALUE (nid_DUMMY_LAST_ELEMENT-1)
 
-const XmlNodeId eexMaxNodeId = nid_MAX_VALUE;
+const XmlNodeId movMaxNodeId = nid_MAX_VALUE;
 
 
 //  C h i l d   L i s t s  --  R e q u i r e d   f o r   e a c h   c o n t a i n e r   n o d e !
