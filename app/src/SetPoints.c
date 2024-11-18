@@ -219,17 +219,6 @@ void usbInfoMenuHandler(void)
 			{
 				do_bad_key_sound();
 			}
-
-	#if 0	//GJS Insert these back in 1 at a time when the appropriate step above is added.
-			if (prog_substep == 6) //if Drive info show brief VDRIVE INFO message
-			{
-				v2_msg_code = vmc_VDRIVE_INFO;
-				v2_msg_tmr = 2 * 16;
-			}
-			else
-				v2_msg_code = 0;
-	#endif
-
 			new_key = 0;
 		}
 		else if(new_key == UP_ARROW_KEY)
@@ -247,34 +236,6 @@ void usbInfoMenuHandler(void)
 		}
 		else if(new_key == RIGHT_TMR1_KEY)
 		{
-	#if 0	//GJS Insert these back in 1 at a time when the appropriate step above is added.
-			if (prog_substep == 4)
-			{
-				secsSinceUnmount = 0;
-
-				if ((co_active_comm_interface == CI_VDRIVE2_DOWNLOAD)
-						|| (co_active_comm_interface == CI_VDRIVE2_UPLOAD))
-				{
-					do_bad_key_sound();
-					v2_msg_code = vmc_DISK_IN_USE;
-					v2_msg_tmr = 2 * 16;
-				}
-				else if ((v2_rcv_buf[0] != 0x4E) && (v2_rcv_buf[1] != 0x44) && (v2_rcv_buf[2] != 0x0D))
-				{
-					co_user_io_req_interface = CI_VDRIVE2_UNMOUNT;
-					start_song(data_entry_accept_song);
-					v2_msg_code = vmc_OK_TO_REMOVE;
-					v2_msg_tmr = 6 * 16;
-				}
-				else
-				{
-					do_bad_key_sound();
-					v2_msg_code = vmc_DISK_NOT_FOUND;
-					v2_msg_tmr = 2 * 16;
-				}
-			}
-			else
-	#endif
 			if (prog_substep == USB_INFO_UPLOAD_SET_POINTS)
 			{
 				if (isSetPointMgrBusy())
