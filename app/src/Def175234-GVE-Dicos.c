@@ -1119,9 +1119,9 @@ const uint8_t numQuickConfigs = sizeof(quick_config) / sizeof(quick_config[0]);
 // I am setting up option Quick Configs to let them accomplish the button assignments easily, by
 // selecting the "330F" products or the "350F" products.
 
-const uint8_t default_full_vat_quick_config = 0;
+const uint8_t default_full_vat_quick_config = 1;
 
-const uint8_t default_split_vat_quick_config = 0;
+const uint8_t default_split_vat_quick_config = 2;
 
 
 
