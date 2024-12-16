@@ -211,7 +211,6 @@ XmlStatus hennyPenny_init( void )
 XmlStatus hennyPenny_finish( void )
 {
    XmlStatus resultCode;
-/*
 	if ( gotCheckSumFromData == FALSE )
    {
       resultCode = xsc_CHECKSUM_MISSING;
@@ -220,24 +219,11 @@ XmlStatus hennyPenny_finish( void )
    {
       //  Just reached the </HennyPenny> tag. Validate the checksum for this section.
       resultCode = xsc_CHECKSUM_INVALID;
-
-      //  If enabled, this special checksum value will always be accepted as good.
-      #if BACKDOOR_CHECKSUM_ENABLED == TRUE
-      if ( checkSumFromData == 93745320 )
-      {
-         resultCode = xsc_OK;
-      }
-      #endif
-      // >>> .......................................................................
-
    }
    else
    {
       resultCode = xsc_OK;
    }
-*/
-	
-	resultCode = xsc_OK;
 	
 	return( resultCode );
 }
