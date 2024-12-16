@@ -14,6 +14,7 @@ extern uint16_t msgTmr16ths;
 
 void usbInfoMenuHandler(void);
 void initSetPointMgr(void);
+void displayCRC(void);
 
 
 #endif /* SETPOINTS_H_ */

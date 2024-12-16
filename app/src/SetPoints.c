@@ -33,6 +33,8 @@
 #define SIX_SEC_16THS (6 * 16)
 #define EIGHT_SEC_16THS (8 * 16)
 
+#define TEN_SEC_8THS (10 * 8)
+
 enum UsbInfoMenuStep
 {
 	USB_INFO_INIT = 0,
@@ -41,6 +43,7 @@ enum UsbInfoMenuStep
 	USB_INFO_UPLOAD_SET_POINTS,
 	USB_INFO_UNMOUNT_DRIVE,
 	USB_INFO_DOWNLOAD_SET_POINTS,
+	USB_INFO_SHOW_CRC,
 	NUM_USBINFOMENUSTEP
 };
 
@@ -77,6 +80,8 @@ uint8_t showSpecialSetPointStatusMessage(void);
 void usbInfoMenuHandler(void)
 {
 	static uint8_t infoModeProgSubstep;
+	static uint8_t previousSubstep = 0;
+	static uint16_t crcDelay = 0;
 	DataLogReportStatus printingStatus = dlrs_NOT_PRINTING_REPORT;
 	
 	//  I n i t ?
@@ -102,7 +107,8 @@ void usbInfoMenuHandler(void)
 	{	
 		//  Up and Down buttons used to navigate the Last Load items
 		if ( prog_substep > (USB_INFO_INIT+1) ) BIT_SET( misc_leds, UP_ARROW_LED );
-		if ( prog_substep < (NUM_USBINFOMENUSTEP-1) ) BIT_SET( misc_leds, DOWN_ARROW_LED );
+		if ( prog_substep < (NUM_USBINFOMENUSTEP-2) ) BIT_SET( misc_leds, DOWN_ARROW_LED );
+		if ( prog_substep == USB_INFO_SHOW_CRC ) BIT_SET( misc_leds, DOWN_ARROW_LED );
 		
 		//BIT_SET(misc_leds, DOWN_ARROW_LED + UP_ARROW_LED);
 	}
@@ -191,6 +197,17 @@ void usbInfoMenuHandler(void)
 			// Reset infoModeProgSubstep so it will be ready when moving to other steps that might need it.
 			infoModeProgSubstep = 0;
 		}
+		else if (prog_substep == USB_INFO_SHOW_CRC)
+		{
+			displayCRC();
+
+			if (--crcDelay == 0)
+			{
+				prog_substep = previousSubstep;
+				// Reset infoModeProgSubstep so it will be ready when moving to other steps that might need it.
+				infoModeProgSubstep = 0;
+			}
+		}
 		//  Else invalid substep
 		else
 		{
@@ -211,9 +228,14 @@ void usbInfoMenuHandler(void)
 		}
 		else if (new_key == DOWN_ARROW_KEY)
 		{
-			if (prog_substep < NUM_USBINFOMENUSTEP - 1)
+			if (prog_substep < NUM_USBINFOMENUSTEP - 2) // Skip the show CRC step. This is only set manually.
 			{
 				prog_substep++;
+			}
+			else if (prog_substep == USB_INFO_SHOW_CRC) 
+			{
+				// If we're on show CRC step, go back to the top.
+				prog_substep = USB_INFO_INIT;
 			}
 			else
 			{
@@ -223,7 +245,12 @@ void usbInfoMenuHandler(void)
 		}
 		else if(new_key == UP_ARROW_KEY)
 		{
-			if (prog_substep > USB_INFO_INIT + 1)
+			if (prog_substep == USB_INFO_SHOW_CRC)
+			{
+				// If we're displaying a crc, go back to init when done.
+				prog_substep = USB_INFO_INIT;
+			}
+			else if (prog_substep > USB_INFO_INIT + 1)
 			{
 				prog_substep--;
 			}
@@ -264,6 +291,12 @@ void usbInfoMenuHandler(void)
 				}
 				new_key = 0;
 			}
+		}
+		else if (new_key == NUMBER_10_KEY)
+		{
+			crcDelay = TEN_SEC_8THS;  
+			previousSubstep = prog_substep;
+			prog_substep = USB_INFO_SHOW_CRC;
 		}
 		else
 		{
@@ -561,4 +594,22 @@ void initSetPointMgr(void)
 	setPointTransferManagerInit(&options);
 }
 
+/***
+ * @brief Display the calculated CRC value
+ * 
+ * This function will display the calculated CRC value on the display as long as 
+ * the crc value is greater than zero. If the crc value is zero, then the display
+ * will show "READ FIRST" to indicate that the user must first read the file before
+ * the CRC can be calculated.
+ */
+void displayCRC(void)
+{
+	uint32_t crc = xmlGetCalculatedCrc();
+	put_ptr = &main_disp.digit[0];
+	put_text("CRC - ");
+
+	// Note: CRC will be zero if no data has been read in yet. User must first attempt
+	// to read the file before the CRC will be calculated.
+	crc > 0 ? put_xdig32(crc) : put_text("  RD FIRST"); 
+}
 /*  end of file  */
