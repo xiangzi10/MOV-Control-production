@@ -40,7 +40,7 @@
 /*  plus corresponding identifier for customer-specific software.      */
 
 
-const char software_hp_part_num_text7[8] = "173904E";
+const char software_hp_part_num_text7[8] = "173904D";
 //const char software_hp_part_num_text7[8] = "173904X";
 
 const char software_id_text8[9] =  "GEN MKT ";
