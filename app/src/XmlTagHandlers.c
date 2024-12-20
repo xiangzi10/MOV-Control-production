@@ -211,6 +211,7 @@ XmlStatus hennyPenny_init( void )
 XmlStatus hennyPenny_finish( void )
 {
    XmlStatus resultCode;
+   /*
 	if ( gotCheckSumFromData == FALSE )
    {
       resultCode = xsc_CHECKSUM_MISSING;
@@ -224,7 +225,8 @@ XmlStatus hennyPenny_finish( void )
    {
       resultCode = xsc_OK;
    }
-	
+	*/
+   resultCode = xsc_OK;
 	return( resultCode );
 }
 

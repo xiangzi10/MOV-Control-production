@@ -2008,6 +2008,10 @@ unmanaged memory. -yikes-
 Added functionality to print the correct checksum to the display when the zero button is held in 
 2 button info mode.
  
+..........
+2024.12.20 Friday - teustache@hennypenny.com
+Removed checksum validation from the XML setpoint reading.
+
 xxxxxxxxxxxxxxxxx
 
 REMINDERS -- STILL NEED TO ADDRESS OR INVESTIGATE
