@@ -29,9 +29,7 @@
 
 = Introduction
 The MOV Control has recently been updated, adding the ability to read and write setpoints from a USB
-located on the back of control. This is done through an XML file that the control can generate. The 
-XML file is protected against corruption using a Cyclic Redundancy Check (CRC) checksum. If the checksum 
-in the file doesn't match what the control calculates it to be, the setpoints will not be saved.
+located on the back of control. This is done through an XML file that the control can generate.
 
 This change has been included to assist our vendors with loading setpoints onto customer fryers quickly
 and accurately. Once one fryer has been set up, the setpoints can be downloaded onto a USB and used to 
@@ -81,10 +79,3 @@ the man-hours required to deliver and install the fryer.
 	"READ SETPOINTS FROM USB".
 + Press either Confirm (1) buttons to read the setpoints.
 + Remove the USB and place the control back on the fryer.
-
-== Modifing XML files
-If you modify an XML file that was generated on a fryer, the checksum will need to be recalculated. In 
-order to generate the required checksum, place the modified XML file onto a USB stick and follow the 
-instructions above through step 4. When you are in the USB Support Menu, press and hold the `0` key to 
-calculate and display the correct checksum. Remove the USB and replace the checksum in the XML file with 
-the correct one that was displayed.
