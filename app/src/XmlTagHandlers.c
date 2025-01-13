@@ -496,7 +496,7 @@ XmlStatus product_alarm_timeSecs_setValue( char* text )
 	XmlStatus resultCode = xsc_OK;
 
    //if (prog_prod.num_of_alarms < PROD_REC_NUM_ALARMS)  //don't give an error if too many alarms encountered.  Could be allowed in another version firmware.
-   if ( alarmIndex < PROD_REC_NUM_ALARMS )
+   if ( alarmIndex > PROD_REC_NUM_ALARMS )
 	{
       return(resultCode);
    }
