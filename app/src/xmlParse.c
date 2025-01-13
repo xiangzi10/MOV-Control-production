@@ -1454,9 +1454,6 @@ static void xmlItemHandleCommentChar( char ch )
    }
 }
 
-
-
-
 //  x m l G e t I t e m ( )
 //  Attempts to retrieve the next item from the xml data block.  xml.charPtr is used to step
 //  through the xml data one char at a time.  A NUL char marks the end of the xml data buffer.
@@ -1485,6 +1482,7 @@ static void xmlItemHandleCommentChar( char ch )
 
 static void xmlGetItem( void )
 {
+
    char         ch;
    XmlItemType  prev_item_type; 
 

@@ -1995,6 +1995,22 @@ This change also required changing a conditional statement in ProdProg.c so that
 message was updated correctly. Also updated a comment in the nuggets_default_data in 
 Def167110-MVE-McDChina.c to "aif_disable" instead of "product_flags" for consistency. 
 
+..........
+2024.10.01 Wednesday - lscott@hennypenny.com
+Added "READY" to display when ready range is reached. Previously no indicator for when fryer is 
+ready to cook.
+
+..........
+2024.11.18 Monday - teustache@hennypenny.com
+Fixed miscellaneous bugs in XML reading/writing. Main bug was a buffer overflow after writing
+setpoints to the USB. This caused the subsequent read to pull data from unknown and 
+unmanaged memory. -yikes- 
+Added functionality to print the correct checksum to the display when the zero button is held in 
+2 button info mode.
+ 
+..........
+2024.12.20 Friday - teustache@hennypenny.com
+Removed checksum validation from the XML setpoint reading.
 
 xxxxxxxxxxxxxxxxx
 

@@ -644,8 +644,6 @@ void xmlWriteContentUint( uint32_t uintNumber, uint8_t decPlaces, char * volatil
 
 void xmlWriteContentInt( int32_t intNumber, uint8_t decPlaces, char * volatile *ptrDestPtr );
 
-
-
 /* ************************************************************************************************
 //  x m l W r i t e C o n t e n t F l o a t ( )
 //  Writes the indicated numeric content to the specified output location.  The number is left-

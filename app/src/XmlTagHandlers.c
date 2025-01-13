@@ -211,7 +211,7 @@ XmlStatus hennyPenny_init( void )
 XmlStatus hennyPenny_finish( void )
 {
    XmlStatus resultCode;
-/*
+   /*
 	if ( gotCheckSumFromData == FALSE )
    {
       resultCode = xsc_CHECKSUM_MISSING;
@@ -220,25 +220,13 @@ XmlStatus hennyPenny_finish( void )
    {
       //  Just reached the </HennyPenny> tag. Validate the checksum for this section.
       resultCode = xsc_CHECKSUM_INVALID;
-
-      //  If enabled, this special checksum value will always be accepted as good.
-      #if BACKDOOR_CHECKSUM_ENABLED == TRUE
-      if ( checkSumFromData == 93745320 )
-      {
-         resultCode = xsc_OK;
-      }
-      #endif
-      // >>> .......................................................................
-
    }
    else
    {
       resultCode = xsc_OK;
    }
-*/
-	
-	resultCode = xsc_OK;
-	
+	*/
+   resultCode = xsc_OK;
 	return( resultCode );
 }
 
@@ -366,7 +354,7 @@ XmlStatus product_id_setValue( char* text )
 
    if (resultCode == xsc_OK)
    {
-      if ((prodNum >  NUM_PRODS) || (prodNum < 1))
+      if ((prodNum >  NUM_PRODS && prodNum != 256) || (prodNum < 1))
       {
           resultCode = xsc_NUMBER_OUT_OF_RANGE; 
       }    
@@ -496,25 +484,26 @@ XmlStatus product_alarm_timeSecs_setValue( char* text )
 	XmlStatus resultCode = xsc_OK;
 
    //if (prog_prod.num_of_alarms < PROD_REC_NUM_ALARMS)  //don't give an error if too many alarms encountered.  Could be allowed in another version firmware.
-   if ( alarmIndex < PROD_REC_NUM_ALARMS )
+   if ( alarmIndex > PROD_REC_NUM_ALARMS )
 	{
-      resultCode = ConvertTextToNumber( text, &alarmSecs);
+      return(resultCode);
+   }
+   resultCode = ConvertTextToNumber( text, &alarmSecs);
 
-      if (resultCode == xsc_OK)
+   if (resultCode == xsc_OK)
+   {
+      if ((alarmSecs > prog_prod.cook_secs) || (alarmSecs < 0))   //can't have alarms outside the total cook time
       {
-         if ((alarmSecs > prog_prod.cook_secs) || (alarmSecs < 0))   //can't have alarms outside the total cook time
-         {
-             resultCode = xsc_NUMBER_OUT_OF_RANGE; 
-         }    
-         else
-         {
-				prog_prod.alarm[alarmIndex].secs = alarmSecs;
-            alarmIndex++;
-				//prog_prod.alarm[prog_prod.num_of_alarms].secs = alarmSecs;
-            //prog_prod.num_of_alarms++;    
-         }    
-      }
-   }   
+            resultCode = xsc_NUMBER_OUT_OF_RANGE; 
+      }    
+      else
+      {
+         prog_prod.alarm[alarmIndex].secs = alarmSecs;
+         alarmIndex++;
+         //prog_prod.alarm[prog_prod.num_of_alarms].secs = alarmSecs;
+         //prog_prod.num_of_alarms++;    
+      }    
+   }
    return (resultCode);
 }
 
@@ -543,33 +532,6 @@ XmlStatus product_qualTmrSecs_setValue( char* text )
       return (resultCode);
 }      
 
-
-//.......................................................................................
-/*
-XmlStatus product_cfaLdCmp_setValue( char* text )
-{
-   int16_t cfaLdCmp;
-   
-   XmlStatus resultCode = xsc_OK;
-
-   resultCode = ConvertTextToNumber( text, &cfaLdCmp);
-
-      if (resultCode == xsc_OK)
-      {
-         if ((cfaLdCmp >  max_load_comp_cfa) || (cfaLdCmp < 0))
-         {
-             resultCode = xsc_NUMBER_OUT_OF_RANGE; 
-         }    
-         else
-         {
-             prog_prod.load_comp_cfa = cfaLdCmp;
-         }    
-      }
-      return (resultCode);
-}      
-*/
-
-//.......................................................................................
 
 XmlStatus product_hpLdCmp_setValue( char* text )
 {
@@ -662,156 +624,6 @@ XmlStatus product_cookingPcFactor_setValue( char* text )
    return (resultCode);
 }
 
-//.......................................................................................
-/*
-XmlStatus product_newOilPcnt_setValue( char* text )
-{
-   int16_t newOilPcnt;
-   
-   XmlStatus resultCode = xsc_OK;
-
-   resultCode = ConvertTextToNumber( text, &newOilPcnt);
-
-   if (resultCode == xsc_OK)
-   {
-      if ((newOilPcnt >  max_oil_life_time_adj_pcnt) || (newOilPcnt < min_oil_life_time_adj_pcnt))
-      {
-          resultCode = xsc_NUMBER_OUT_OF_RANGE; 
-      }    
-      else
-      {
-          prog_prod.new_oil_time_adj_pcnt = newOilPcnt;    
-      }    
-   }
-   return (resultCode);
-}
-*/
-
-//.......................................................................................
-/*
-XmlStatus product_slowWarnSecs_setValue( char* text )
-{
-   int16_t slowWarnSecs;
-   
-   XmlStatus resultCode = xsc_OK;
-
-   resultCode = ConvertTextToNumber( text, &slowWarnSecs);
-
-   if (resultCode == xsc_OK)
-   {
-      if ((slowWarnSecs >  max_intvl_secs) || (slowWarnSecs < 0 ))
-      {
-          resultCode = xsc_NUMBER_OUT_OF_RANGE; 
-      }    
-      else
-      {
-          prog_prod.slow_cook_warning_secs = slowWarnSecs;    
-      }    
-   }
-   return (resultCode);
-}
-*/
-
-//.......................................................................................
-/*
-XmlStatus product_discardWarnSecs_setValue( char* text )
-{
-   int16_t discardWarnSecs;
-   
-   XmlStatus resultCode = xsc_OK;
-   
-   resultCode = ConvertTextToNumber( text, &discardWarnSecs);
-
-   if (resultCode == xsc_OK)
-   {
-      if ((discardWarnSecs >  max_intvl_secs) || (discardWarnSecs < 0 ))
-      {
-          resultCode = xsc_NUMBER_OUT_OF_RANGE; 
-      }    
-      else
-      {
-          prog_prod.discard_warning_secs = discardWarnSecs;    
-      }    
-   }
-   return (resultCode);
-}
-*/
-
-//.......................................................................................
-
-/*
-XmlStatus product_dropDetectEnabled_setValue( char* text )
-{
-      XmlStatus resultCode = xsc_OK;
-      if (strcmp(text, "true") == 0)
-      {
-            prog_prod.drop_detect_enabled = TRUE;
-      }       
-      else if (strcmp(text, "false") == 0)
-      {
-            prog_prod.drop_detect_enabled = FALSE;
-      }
-      else 
-      {
-         resultCode = xsc_INVALID_VALUE;       
-      }
-      return (resultCode);
-}
-*/
-
-//.......................................................................................
-/*
-XmlStatus product_loadingTimeSecs_setValue( char* text )
-{
-   int16_t loadingTimeSecs;
-   
-   XmlStatus resultCode = xsc_OK;
-
-   resultCode = ConvertTextToNumber( text, &loadingTimeSecs);
-
-   if (resultCode == xsc_OK)
-   {
-      if ((loadingTimeSecs >  max_drop_detect_window_secs) || (loadingTimeSecs < 0 ))
-      {
-          resultCode = xsc_NUMBER_OUT_OF_RANGE; 
-      }    
-      else
-      {
-          prog_prod.loading_time_secs = loadingTimeSecs;    
-      }    
-   }
-   return (resultCode);
-}
-*/
-
-//.......................................................................................
-/*
-XmlStatus product_oilWearFactor1D_setValue( char* text )
-{
-   int16_t oilWearFactor1D;
-   float   oilWearFactor;
-   
-   XmlStatus resultCode = xsc_OK;
-
-   resultCode = ConvertTextToFloat( text, &oilWearFactor);
-
-   if (resultCode == xsc_OK)
-   {
-      oilWearFactor1D = (uint8_t)((oilWearFactor * 10)+0.5);
-      if ((oilWearFactor1D >  max_oil_wear_factor_1d) || (oilWearFactor1D < 0 ))
-      {
-          resultCode = xsc_NUMBER_OUT_OF_RANGE; 
-      }    
-      else
-      {
-          prog_prod.oil_wear_factor_1d = oilWearFactor1D;    
-      }    
-   }
-   return (resultCode);
-}
-*/
-
-//.......................................................................................
 
 XmlStatus product_aifDisableFlag_setValue( char* text )
 {
@@ -886,81 +698,20 @@ XmlStatus button_linkToProd_setValue( char* text )
    {
       // If invalid product number or button index...
 		// Empty product (unassigned button) is valid and checked by using NUM_PRODS+1.
-		if ((prodNum >  (NUM_PRODS+1)) || (prodNum < 1) || (buttonIndex >= NUM_PROD_BTNS))
-      {
-          resultCode = xsc_NUMBER_OUT_OF_RANGE; 
-      }    
-      else
-      {
+	   if ((prodNum >  (NUM_PRODS) && (prodNum != 256)) || (prodNum < 1) || (buttonIndex >= NUM_PROD_BTNS))
+	   	   {
+			   resultCode = xsc_NUMBER_OUT_OF_RANGE;
+	   	   }
+	   else
+	   {
 			menuChange = TRUE;      
 			menuBuffer[buttonIndex] = prodNum-1;     //save temporary product number for the finishing routine
-      }    
+	   }
    }
    return (resultCode);
 	
 }	
 
-//.......................................................................................
-/*
-XmlStatus product_filterInclude_setValue( char* text )
-{
-      XmlStatus resultCode = xsc_OK;
-      if (strcmp(text, "true") == 0)
-      {
-            prog_prod.filter_include = TRUE;
-      }       
-      else if (strcmp(text, "false") == 0)
-      {
-            prog_prod.filter_include = FALSE;
-      }
-      else 
-      {
-         resultCode = xsc_INVALID_VALUE;       
-      }
-      return (resultCode);
-}
-*/
-
-//.......................................................................................
-// This function saves the serial number of the fryer that wrote the XML file
-// to USB.  It also, will save other information if the XML file is generated
-// from a website program or from HP manufacturing.
-// I have no where to save this information on the control yet for EEx.
-// This function is from the CFA project that uses sys.filesource to save the
-// incoming value.  >>> cjv.
-
-/*
-XmlStatus fileSource_setValue( char* textPtr )
-{
-   uint8_t i=0;
-   char temp_text[sizeof(sys.filesource)];
-   
-   XmlStatus resultCode = xsc_OK;
-      
-   memset(&temp_text[0],' ',sizeof(sys.filesource));  // set to all blanks
-   
-   while ( (*textPtr != '\0') && (resultCode == xsc_OK) && (i < sizeof(sys.filesource) ) )
-   {
-      if (*textPtr < ' ')  
-      {
-          resultCode = xsc_INVALID_TEXT_CHAR;
-      }
-      else
-      {
-          temp_text[i] = *textPtr;
-          i++;
-          textPtr++;
-      }
-   }
-   if ((resultCode == xsc_OK) && (i >= 1) && (xmlGetProcessingCode() == xpc_UPDATE))
-   {
-      memcpy(sys.filesource, temp_text, sizeof(sys.filesource)); 
-      finish_sys_edit_and_save(0);
-   }   
-   return (resultCode);
-}
-*/
-//.......................................................................................
 
 /*WARN: textPtr not needed in this function, but is needed as a parameter to follow the format of
  * function pointers to which this function must conform.
@@ -970,61 +721,6 @@ XmlStatus generator_setValue( char* textPtr )
       XmlStatus resultCode = xsc_OK;
       return (resultCode);
 }
-//.......................................................................................
-
-// Will use this as "date exported" on EEX. 
-// Be sure to remove CFA rules.  >>> cjv.
-/*
-XmlStatus version_setValue( char* textPtr )
-{
-   uint8_t i=0;
-      
-   XmlStatus resultCode = xsc_OK;
-      
-   memset(&settings_version_from_data[0],' ',sizeof(sys.settings_version));  // set to all blanks
-   
-   while ( (*textPtr != '\0') && (resultCode == xsc_OK) && (i < sizeof(sys.settings_version) ) )
-   {
-      if (*textPtr < ' ')  
-      {
-          resultCode = xsc_INVALID_TEXT_CHAR;
-      }
-      else if (((*textPtr < '0') || (*textPtr > '9')) && (i<=7))
-      {
-          resultCode = xsc_INVALID_NUMBER_FORMAT;      //version is supposed to be in YYYYMMDDa
-                                                       //first 8 digits should be numbers, a=LETTER
-      }
-      else
-      {
-          settings_version_from_data[i] = *textPtr;
-          i++;
-          textPtr++;
-          got_settings_version_from_data = TRUE;
-      }
-   }
-
-   if ((got_settings_version_from_data) && (resultCode == xsc_OK))
-   {
-      if (memcmp(settings_version_from_data, sys.settings_version, (SETTINGS_VERSION_SIZE-1))  < 0)
-      {
-         resultCode =  xsc_CANT_LOAD_OLDER_VERSION;
-      }   
-      else if (settings_version_from_data[SETTINGS_VERSION_SIZE-1] >= 'X')
-      {
-         resultCode =  xsc_CANT_LOAD_ALTERED_VERSION;
-      }
-      else if (xmlGetProcessingCode() == xpc_UPDATE)
-      {
-         // Save version number with X in last character to show update not complete
-         memcpy(sys.settings_version, settings_version_from_data, sizeof(sys.settings_version));
-         sys.settings_version[SETTINGS_VERSION_SIZE-1] = 'X'; 
-         finish_sys_edit_and_save(0);
-      }
-   }      
-   return (resultCode);
-}
-*/
-//.......................................................................................
 
 XmlStatus checkSum_setValue( char* textPtr )
 {
@@ -1097,7 +793,6 @@ enum XmlNodeIds
    nid_PRODUCT_LOADCOMPOFSF,
 	nid_PRODUCT_LOADANTICIPSECS,
 	nid_PRODUCT_COOKINGPCFACTOR,
-	nid_PRODUCT_ALARM,
    nid_PRODUCT_ALARM_TIMESECS,
    nid_PRODUCT_QUALTMRSECS,
    nid_PRODUCT_PRODUCTFLAGS,
@@ -1114,7 +809,7 @@ enum XmlNodeIds
 
 #define nid_MAX_VALUE (nid_DUMMY_LAST_ELEMENT-1)
 
-const XmlNodeId eexMaxNodeId = nid_MAX_VALUE;
+const XmlNodeId movMaxNodeId = nid_MAX_VALUE;
 
 
 //  C h i l d   L i s t s  --  R e q u i r e d   f o r   e a c h   c o n t a i n e r   n o d e !
@@ -1136,7 +831,7 @@ const XmlNodeId MOV_children[] =
 const XmlNodeId product_children[] = 
    {  nid_PRODUCT_ID, nid_PRODUCT_NAME, nid_PRODUCT_COOKSECS, nid_PRODUCT_OILTEMPSETPTF, 
       nid_PRODUCT_LOADCOMP, nid_PRODUCT_LOADCOMPOFSF, nid_PRODUCT_LOADANTICIPSECS,
-      nid_PRODUCT_COOKINGPCFACTOR, nid_PRODUCT_ALARM, nid_PRODUCT_ALARM_TIMESECS,
+      nid_PRODUCT_COOKINGPCFACTOR, nid_PRODUCT_ALARM_TIMESECS,
       nid_PRODUCT_QUALTMRSECS, nid_PRODUCT_PRODUCTFLAGS, 0 };
 
 const XmlNodeId product_flags_children[] = 
@@ -1144,9 +839,6 @@ const XmlNodeId product_flags_children[] =
 
 const XmlNodeId product_name_children[] = 
    { nid_PRODUCT_NAME_LONG, nid_PRODUCT_NAME_ABBREV, 0 };
-
-const XmlNodeId product_alarm_children[] = 
-   { nid_PRODUCT_ALARM_TIMESECS, 0 };
 
 const XmlNodeId cookMenu_children[] = 
 	{nid_BUTTON, 0};
@@ -1159,7 +851,7 @@ const XmlNodeId button_children[] =
 //  x m l N o d e I n f o   T a b l e 
 //  Table is indexed by XmlNodeId.  Table entry must be provided for EVERY node in the xml tree!
 
-XmlNodeInfo const eexNodeInfoTable[] =
+XmlNodeInfo const movNodeInfoTable[] =
     {
         //	   <TagName>			initFunction(), finishFunction(), setValueFunction(), childList[]
 
@@ -1222,12 +914,24 @@ XmlNodeInfo const eexNodeInfoTable[] =
             {"TmpF", NULL, NULL, product_cook_tmpF_setValue,
              NULL},
 
-        [nid_PRODUCT_ALARM] =
-            {"Alarm", NULL, NULL, NULL,
-             &product_alarm_children},
+        [nid_PRODUCT_LOADCOMP] =
+            {"LoadComp", NULL, NULL, product_hpLdCmp_setValue,
+             NULL},
+
+        [nid_PRODUCT_LOADCOMPOFSF] =
+            {"LCRefTmpF", NULL, NULL, product_lcRefTmpF_setValue,
+             NULL},
+
+        [nid_PRODUCT_LOADANTICIPSECS] =
+            {"LoadAnticipSecs", NULL, NULL, product_fullHeatSeconds_setValue,
+             NULL},
+
+        [nid_PRODUCT_COOKINGPCFACTOR] =
+            {"CookingPcFactor", NULL, NULL, product_cookingPcFactor_setValue,
+             NULL},
 
         [nid_PRODUCT_ALARM_TIMESECS] =
-            {"TimeSecs", NULL, NULL, product_alarm_timeSecs_setValue,
+            {"AlarmTimeSecs", NULL, NULL, product_alarm_timeSecs_setValue,
              NULL},
 
         [nid_PRODUCT_QUALTMRSECS] =
@@ -1244,22 +948,6 @@ XmlNodeInfo const eexNodeInfoTable[] =
 
         [nid_PRODUCT_INPUTQUANTITYREQUIREDFLAG] =
             {"InputQuantityRequiredFlag", NULL, NULL, product_inputQuantityRequiredFlag_setValue,
-             NULL},
-
-        [nid_PRODUCT_LOADCOMP] =
-            {"HpLdCmp", NULL, NULL, product_hpLdCmp_setValue,
-             NULL},
-
-        [nid_PRODUCT_LOADCOMPOFSF] =
-            {"LCRefTmpF", NULL, NULL, product_lcRefTmpF_setValue,
-             NULL},
-
-        [nid_PRODUCT_LOADANTICIPSECS] =
-            {"LoadAnticipSecs", NULL, NULL, product_fullHeatSeconds_setValue,
-             NULL},
-
-        [nid_PRODUCT_COOKINGPCFACTOR] =
-            {"CookingPcFactor", NULL, NULL, product_cookingPcFactor_setValue,
              NULL},
 
         [nid_COOKMENU] =
@@ -1346,7 +1034,7 @@ uint32_t write_setpoints_info(char *buffer, FN_FILE *fileSetPoints)
 
 	xmlWriteMarkupStartTag( nid_HENNYPENNY, &put_ptr );  
 	put_text( sCRLF );
-	//>>> xmlResetOutputCrc(CFA_CRC_SEED);
+	//>>> xmlResetOutputCrc(MOV_CRC_SEED);
 	
 	xmlWriteMarkupStartTag( nid_FILESOURCE, &put_ptr );
 	xmlWriteContentTextN( sys1.fryer_serial_num, sizeof(sys1.fryer_serial_num), &put_ptr ) ; 
@@ -1374,6 +1062,11 @@ uint32_t write_setpoints_info(char *buffer, FN_FILE *fileSetPoints)
       xmlWriteMarkupStartTag( nid_PRODUCT_ID, &put_ptr );
       xmlWriteContentUint( prodIndex+1, 0, &put_ptr );
       xmlWriteMarkupEndTag( nid_PRODUCT_ID, &put_ptr );
+      put_text(sCRLF);
+
+      *put_ptr = '\0'; //  Add the NUL terminator
+      f_write(buffer, sizeof(char), strlen(buffer), fileSetPoints);
+      put_ptr = buffer;
 
       xmlWriteMarkupStartTag( nid_PRODUCT_NAME, &put_ptr );
 
@@ -1409,29 +1102,9 @@ uint32_t write_setpoints_info(char *buffer, FN_FILE *fileSetPoints)
 		
 		for ( i = 0; i <= PROD_REC_MAX_ALARM; i++) 
       {
-       xmlWriteMarkupStartTag( nid_PRODUCT_ALARM, &put_ptr );
-
        xmlWriteMarkupStartTag( nid_PRODUCT_ALARM_TIMESECS, &put_ptr );
        xmlWriteContentUint( prod[prodIndex].alarm[i].secs, 0,  &put_ptr );
        xmlWriteMarkupEndTag( nid_PRODUCT_ALARM_TIMESECS, &put_ptr );
-
-       xmlWriteMarkupEndTag( nid_PRODUCT_ALARM, &put_ptr );
-      }      
-
-      put_text( sCRLF );
-
-		// >>> Check out PROD_REC_MAX_ALARM for the next statement, value = 1; so it looks like this code
-		// >>> would never run??? cjv.
-
-		for ( i = 2; i <= PROD_REC_MAX_ALARM; i++ ) 
-      {
-       xmlWriteMarkupStartTag( nid_PRODUCT_ALARM, &put_ptr);
-
-       xmlWriteMarkupStartTag( nid_PRODUCT_ALARM_TIMESECS, &put_ptr );
-       xmlWriteContentUint( prod[prodIndex].alarm[i].secs, 0,  &put_ptr );
-       xmlWriteMarkupEndTag( nid_PRODUCT_ALARM_TIMESECS, &put_ptr );
-
-       xmlWriteMarkupEndTag( nid_PRODUCT_ALARM, &put_ptr );
       }      
 
       put_text( sCRLF );
@@ -1443,6 +1116,10 @@ uint32_t write_setpoints_info(char *buffer, FN_FILE *fileSetPoints)
 		xmlWriteMarkupStartTag( nid_PRODUCT_QUALTMRSECS, &put_ptr );
       xmlWriteContentUint( prod[prodIndex].quality_secs, 0,  &put_ptr );
       xmlWriteMarkupEndTag( nid_PRODUCT_QUALTMRSECS, &put_ptr );
+
+   	*put_ptr = '\0'; //  Add the NUL terminator		
+      f_write(buffer, sizeof(char), strlen(buffer), fileSetPoints);
+		put_ptr = buffer;
 
       put_text( sCRLF );
 
@@ -1462,7 +1139,12 @@ uint32_t write_setpoints_info(char *buffer, FN_FILE *fileSetPoints)
 
       put_text( sCRLF );
 
+   	*put_ptr = '\0'; //  Add the NUL terminator		
+		f_write(buffer, sizeof(char), strlen(buffer), fileSetPoints);
+		put_ptr = buffer;		
+
 		xmlWriteMarkupStartTag( nid_PRODUCT_PRODUCTFLAGS, &put_ptr );
+      put_text( sCRLF );
 
       if(prod[prodIndex].product_flags & PRODUCT_FLAG_AIF_DISABLE)
       {
@@ -1490,6 +1172,11 @@ uint32_t write_setpoints_info(char *buffer, FN_FILE *fileSetPoints)
          xmlWriteMarkupEndTag( nid_PRODUCT_INPUTQUANTITYREQUIREDFLAG, &put_ptr );
       }
 
+   	*put_ptr = '\0'; //  Add the NUL terminator		
+		f_write(buffer, sizeof(char), strlen(buffer), fileSetPoints);
+		put_ptr = buffer;		
+
+      put_text( sCRLF );
       xmlWriteMarkupEndTag( nid_PRODUCT_PRODUCTFLAGS, &put_ptr );
 
       put_text( sCRLF );
@@ -1497,10 +1184,16 @@ uint32_t write_setpoints_info(char *buffer, FN_FILE *fileSetPoints)
 		xmlWriteMarkupStartTag( nid_PRODUCT_LOADANTICIPSECS, &put_ptr );
 		xmlWriteContentUint( prod[prodIndex].load_anticip_secs, 0,  &put_ptr );
 		xmlWriteMarkupEndTag( nid_PRODUCT_LOADANTICIPSECS, &put_ptr );
+      put_text( sCRLF );
 		
 		xmlWriteMarkupStartTag( nid_PRODUCT_COOKINGPCFACTOR, &put_ptr );
 		xmlWriteContentUint( prod[prodIndex].cooking_pc_factor, 0,  &put_ptr );
 		xmlWriteMarkupEndTag( nid_PRODUCT_COOKINGPCFACTOR, &put_ptr );
+      put_text( sCRLF );
+
+   	*put_ptr = '\0'; //  Add the NUL terminator		
+		f_write(buffer, sizeof(char), strlen(buffer), fileSetPoints);
+		put_ptr = buffer;		
 
       xmlWriteMarkupEndTag( nid_PRODUCT, &put_ptr );
       put_text( sCRLF sCRLF );
