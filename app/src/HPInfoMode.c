@@ -1592,10 +1592,9 @@ void show_usage_stats_info( void )
 static last_load_type *last_load_ptr;       //  declare "static" just for efficiency (vs stack based)
 
 void show_last_load_info( uint8_t ll_mode )     //  'L' = last load on left side (split vat)
-//  'R' = last load on right side (split vat)
-{                                       //  'A' = last load overall (full vat)
-	uint8_t  showing_real_time;                //  '*' = allow timer buttons to select any of the four
-	uint8_t  ll_max_substep;
+{												//  'R' = last load on right side (split vat)
+	uint8_t  showing_real_time;            		//  'A' = last load overall (full vat)    
+	uint8_t  ll_max_substep;					//  '*' = allow timer buttons to select any of the four
    uint16_t temp_word;
    int16_t  TempInt16;
 	year_month_date_t temp_ymd;

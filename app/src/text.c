@@ -460,6 +460,11 @@ const char lcoded_too_high_text8[MAX_LCODE+1][9]=
 
    // French should be "TROP HAUTE"...  "TROP BASSE"...
 
+// " R E A D Y " (ready temp reached )
+const char ready_msg_text[MAX_LCODE+1][9]=
+	//  English      French       CanFrench     Spanish     Portuguese    German       Swedish     Russian
+	{"  READY  ", "  PRET  ",  "  PRET  ",  "  LISTO  ", "  PRONTO  ",  " FERTIG  ",  "  REDO  ", "  READY  " };
+
 /* ******************************************************
 //  " I N V A L I D "  (data entry -- value rejected, invalid format)
 const char lcoded_invalid_text8[MAX_LCODE+1][9]=
