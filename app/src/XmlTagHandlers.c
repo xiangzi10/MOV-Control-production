@@ -1327,7 +1327,7 @@ uint32_t write_setpoints_info(char *buffer, FN_FILE *fileSetPoints)
 
 	xmlWriteMarkupStartTag( nid_HENNYPENNY, &put_ptr );  
 	put_text( sCRLF );
-	//>>> xmlResetOutputCrc(CFA_CRC_SEED);
+	//>>> xmlResetOutputCrc(MOV_CRC_SEED);
 	
 	xmlWriteMarkupStartTag( nid_FILESOURCE, &put_ptr );
 	xmlWriteContentTextN( sys1.fryer_serial_num, sizeof(sys1.fryer_serial_num), &put_ptr ) ; 

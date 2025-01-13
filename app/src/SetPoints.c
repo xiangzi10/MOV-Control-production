@@ -60,7 +60,7 @@ enum UsbMsgId
 	NUM_USBMSGID
 };
 
-static uint32_t const CFA_CRC_SEED = 0xCFA0CFA0;      //  (This works only because C, F, and A are also hex digits)
+static uint32_t const MOV_CRC_SEED = 0x08032019;
 
 static enum UsbMsgId message;	// What message/info should be display to user.
 uint16_t msgTmr16ths;	// Length of time message should be displayed to user in 1/16 sec.
@@ -584,7 +584,7 @@ void initSetPointMgr(void)
 	// >>>CONFIG Software engineer needs to set these struct values when designing the code.
 	struct SetPointMgrOptions options =
 	{
-		.crcSeed = CFA_CRC_SEED,
+		.crcSeed = MOV_CRC_SEED,
 		.nodeInfoTable = &movNodeInfoTable,
 		.nodeInfoMaxIndex = movMaxNodeId,
 		.fileBufferSize = FILE_DATA_SZ,
