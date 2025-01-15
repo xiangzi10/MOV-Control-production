@@ -166,6 +166,7 @@ typedef   unsigned char  string;        /* ie "string MsgStr[31]" will allow  */
 #define sCHAR_CHECKMARK   "\x1A"   /* CheckMark character...  */
 
 #define sCR_LF "\r\n"
+#define sCRLF sCR_LF 				// For compatibility with imported EEX XML Files.
 
 
 

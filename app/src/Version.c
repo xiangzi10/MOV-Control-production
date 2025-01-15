@@ -25,7 +25,8 @@ const char controller_id_text8[9] = "        ";
 //  S O F T W A R E   I D E N T I F I C A T I O N
                                     //  xxxxxxxx
 											   // Final release of the test firmware was 'c'
-const char software_release_text8[9] = "1.26    ";
+const char software_release_text8[9] = "1.29    ";
+
 
 //  ^^^ NOTE: DO NOT USE LAST 2 CHARACTERS IN THE text8 ABOVE!!!
 //  We now display "SV" in last two characters if fryer is Selector Valve version.
@@ -235,7 +236,7 @@ const char software_release_text8[9] = "1.26    ";
 // 2. Below drop band actual temperature is displayed instead of previous "LOW" "TEMP".
 // 3. Start a cook cycle at any time regardless of temperature.
 
-// 7/6-13/2016: CJV. hp83829c, SRL 3.02.  Updated US chicken products (nuggets, crispy, McChicken) to 360 °F.
+// 7/6-13/2016: CJV. hp83829c, SRL 3.02.  Updated US chicken products (nuggets, crispy, McChicken) to 360 Â°F.
 // Questioned Kimberly and Paul Parsons about leaving strips and breakfast chicken at 345.  Paul said to leave
 // these products as is for now.
 // Copied demo mode and display driver discrete led strobing (DDrvr.c) over from OQ project.
@@ -243,8 +244,8 @@ const char software_release_text8[9] = "1.26    ";
 // Left Jr. Chicken settings as is also.
 
 // Discovered that an auto init does not initialize products.
-// Tested on Gas fryer.  Hi limit tripped at 343 °F on way to 360 °F set point, used manual reset.
-// Turned on Idle and it worked @ 200 °F.
+// Tested on Gas fryer.  Hi limit tripped at 343 Â°F on way to 360 Â°F set point, used manual reset.
+// Turned on Idle and it worked @ 200 Â°F.
 // Nuggets, Crispy, and McChicken all cooked at desired set point.
 
 
@@ -254,7 +255,7 @@ const char software_release_text8[9] = "1.26    ";
 // Added some text in Task_Menus.c to let the user know that a file is actively verifying.
 // Made some changes for an E47 error in the ActivityLogIo.c, analog.c, and Errors.c.
 // Changed the range of SP-22 (default wash time) from 255 to 254 in SpProg.c.
-// Changed the CPU high limit trip setting from 160 to 180 °F in DefCommon.c.
+// Changed the CPU high limit trip setting from 160 to 180 Â°F in DefCommon.c.
 // Updated a state in om_OilMgmt.c to reset the substate when exiting RTI dispose under a special
 // circumstance where an overpressure event occurred, but oil was not drained from the vat.
 
@@ -630,8 +631,8 @@ const char software_release_text8[9] = "1.26    ";
 //		value like that if that was what was sent; but, it looks as if the management tool is doing a weighted
 //		average of the value that never resolves to 340 (over time).
 //
-// Explanation:  Temperature is stored to the nearest 0.1 °C in the gateway.  So 340 translatted to Celcius
-// is 171.11111111 °C but the value is truncated to 171.1 °C.  Translating 171.1 °C to °F is then 339.98 °F.
+// Explanation:  Temperature is stored to the nearest 0.1 Â°C in the gateway.  So 340 translatted to Celcius
+// is 171.11111111 Â°C but the value is truncated to 171.1 Â°C.  Translating 171.1 Â°C to Â°F is then 339.98 Â°F.
 //
 // 2.	The Event area works except for the TimeRemaining field which is never updated.
 //

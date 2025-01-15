@@ -27,7 +27,14 @@ sys/*STM32F205ZG/
 # StarTeam files
 **/.sbas/**
 
-app/Dicos/src
+# Compiled files
+*.bin
 *.elf
 *.list
 *.map
+*.o
+*.su
+
+.gitignore
+
+.vscode/

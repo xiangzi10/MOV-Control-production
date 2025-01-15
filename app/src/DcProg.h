@@ -11,7 +11,7 @@
 //  F u n c t i o n   P r o t o t y p e s
 
 void do_dc_prog_mode_user_io( void );
-void do_info_mode_report_user_io( int printToOption );
+DataLogReportStatus do_info_mode_report_user_io( int printToOption );
 void handleUSBUnmount( void );
 
 #define PRINT_REPORT_TO_CURRENT_OUTPUT 0

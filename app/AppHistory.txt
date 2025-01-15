@@ -1986,11 +1986,35 @@ of this fryer, so "LB" used for standard prefix for all fryers.
 2024.05.14 Tuesday - teustache@hennypenny.com
 Updated setpoints for DICOS China. New release: hp175234C_DICOS_1.23_GVE.hpf 
 
+..........
+2024.07.01 Monday - bcooper@hennypenny.com
+Fixed a bug that would cause aif_disable message to not be updated correctly.
+This was caused by an incorrect bitwise operation being done on the product flags in products.c 
+that would affect all of the product flags instead of just the Quantity Input Required flag.
+This change also required changing a conditional statement in ProdProg.c so that the AIF Disabled
+message was updated correctly. Also updated a comment in the nuggets_default_data in 
+Def167110-MVE-McDChina.c to "aif_disable" instead of "product_flags" for consistency. 
 
 ..........
-
 2024.07.11 Thursday - teustache@hennypenny.com
 Quick little 11 PM change to update the Dicos settings.
+
+..........
+2024.10.01 Wednesday - lscott@hennypenny.com
+Added "READY" to display when ready range is reached. Previously no indicator for when fryer is 
+ready to cook.
+
+..........
+2024.11.18 Monday - teustache@hennypenny.com
+Fixed miscellaneous bugs in XML reading/writing. Main bug was a buffer overflow after writing
+setpoints to the USB. This caused the subsequent read to pull data from unknown and 
+unmanaged memory. -yikes- 
+Added functionality to print the correct checksum to the display when the zero button is held in 
+2 button info mode.
+ 
+..........
+2024.12.20 Friday - teustache@hennypenny.com
+Removed checksum validation from the XML setpoint reading.
 
 xxxxxxxxxxxxxxxxx
 

@@ -37,6 +37,7 @@
 #include "HCProg.h"      //  Heat Control programming routine
 #include "HeatCtrl.h"
 #include "HPInfoMode.h" //  Info mode -- user accessible mode for error logs, etc.
+#include "SetPoints.h"	// initSetPointMgr()
 #include "KeyInp.h"
 #include "LegacyMain.h"
 #include "LovBoard.h"
@@ -488,6 +489,11 @@ void legacyMain( void )
 	
 	cm_summarize_cooking_status_each_side_each_vat();
 
+	// S E T P O I N T   M A N A G E R
+	// Initialize the setpoint manager that is responsible for importing and exporting XML Setpoints.
+	// This code has been pulled from Evolution Elite and modified to work with MOV.
+
+	initSetPointMgr();
 
 // >>> TESTING xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 // This code makes the control go immediately to LonWorks Info Mode right at pwr up
@@ -502,6 +508,7 @@ void legacyMain( void )
 	/*   M A I N   L O O P   */
 	
 	main_loop_cnt = 0;
+
 
 
 	while( TRUE )
@@ -674,7 +681,6 @@ void legacyMain( void )
 			main_disp.dec_pts = 0;
 			//  Blank the entire display line
 			memset( &main_disp.digit[0], ' ', 16 );
-			
 			//  Clear out the User-IO speaker request flag.  We'll check at the bottom 
 			//  of loop (below) to see if any user-io routine requested the speaker to be on...
 			//  Note: values assigned here by a user-io routine will remain "latched" in the req flag

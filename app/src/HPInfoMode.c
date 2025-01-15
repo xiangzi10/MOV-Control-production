@@ -20,6 +20,7 @@
 #include "Display_public.h"
 #include "Display.h"
 #include "SpkrCtrl.h"
+#include "SetPoints.h"
 
 #include "OutpCtrl.h"    /*  Current requested setpoint temperature...  */
 #include "HeatCtrl.h"
@@ -1591,10 +1592,9 @@ void show_usage_stats_info( void )
 static last_load_type *last_load_ptr;       //  declare "static" just for efficiency (vs stack based)
 
 void show_last_load_info( uint8_t ll_mode )     //  'L' = last load on left side (split vat)
-//  'R' = last load on right side (split vat)
-{                                       //  'A' = last load overall (full vat)
-	uint8_t  showing_real_time;                //  '*' = allow timer buttons to select any of the four
-	uint8_t  ll_max_substep;
+{												//  'R' = last load on right side (split vat)
+	uint8_t  showing_real_time;            		//  'A' = last load overall (full vat)    
+	uint8_t  ll_max_substep;					//  '*' = allow timer buttons to select any of the four
    uint16_t temp_word;
    int16_t  TempInt16;
 	year_month_date_t temp_ymd;
@@ -3558,6 +3558,10 @@ void do_two_btn_info_mode_user_io( void )
 		break;
 
 	case INFO+14:
+		usbInfoMenuHandler();
+		break;
+
+	case INFO+15:
 		handleUSBUnmount();
 		break;
 		
@@ -3570,7 +3574,7 @@ void do_two_btn_info_mode_user_io( void )
 	} /* end of switch */
 
 #define FIRST_INFO_STEP (INFO+1)       /*  prog_step of first info item  */
-#define LAST_INFO_STEP  (INFO+14)      /*  prog_step of last info item  */
+#define LAST_INFO_STEP  (INFO+15)      /*  prog_step of last info item  */
 
 
 	//  K E Y   H A N D L E R

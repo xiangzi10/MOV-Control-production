@@ -303,7 +303,7 @@ static void sort_alarms_ascending( void )
  *
  *  This routine takes care of resetting the "need to save" flag to FALSE, etc.
  * ----------------------------------------------------------------------------------------------------------------- */
-static void save_prog_prod( void )
+void save_prog_prod( void )
 {
 	/*  Only one interval -- don't need to sort intervals...  */
 
@@ -1459,7 +1459,7 @@ static void do_aif_disabled_step( void )
           disp_msg( prog_aif_disable_yes_no_msg, &main_disp.digit[0], 8 );
 
           put_ptr = &main_disp.digit[8];
-          if ( de_data_entry_value == 0 )
+          if ( de_data_entry_value )
                put_text( lcoded_no_text4[language_code] );
           else put_text( lcoded_yes_text4[language_code] );
           }
@@ -1672,7 +1672,7 @@ static void do_qty_input_reqd_step( void )
       //  Copy the data entry value into the prog_prod record
       //  If "GLOBAL" mode and "include" = YES, then save value as current "global cycles" setting.
       //  (This helps if user later changes to Mixed mode -- see comments above.)
-      if ( de_data_entry_value == 0 )
+      if ( de_data_entry_value )
       {
          prog_prod.product_flags &= ~PRODUCT_FLAG_QUANTITY_INPUT_REQUIRED;
       }

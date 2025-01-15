@@ -236,7 +236,8 @@ extern int16_t   prog_tmp2_f;    /*  utility variable for tmp calibrations, heat
 extern int16_t   prog_tmp3_f;    /*  utility variable for tmp calibrations, heat-ups, etc.   */
 
 
-
+extern prod_type prog_prod;      // All programming si performed in a dedicated Programming Product Record.
+extern uint8_t prog_prod_num;
 
 /* ============  P R O G   K E Y   &   L E D   A S S I G N M E N T S  ============== */
 

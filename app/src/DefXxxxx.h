@@ -274,6 +274,7 @@ extern const uint16_t  max_cook_secs;
 
 extern const uint16_t  max_quality_secs;
 
+extern const uint8_t  min_load_comp;		/*  Min programmable Load Compensation setting  */
 extern const uint8_t  max_load_comp;        /*  Max programmable Load Compensation setting  */
 extern const uint8_t  default_load_comp;    /*  default Load Compensation setting  */
 
@@ -285,9 +286,11 @@ extern const uint8_t  min_load_comp_ofs_c;
 extern const uint8_t  max_load_comp_ofs_c;
 extern const uint8_t  default_load_comp_ofs_c;
 
+extern const uint8_t  min_load_anticip_secs;
 extern const uint8_t  max_load_anticip_secs;
 extern const uint8_t  default_load_anticip_secs;
 
+extern const uint8_t  min_cooking_pc_factor;
 extern const uint8_t  max_cooking_pc_factor;
 extern const uint8_t  default_cooking_pc_factor;
 

@@ -325,7 +325,7 @@ void dlCancelUsbReport( void );
 void dlPrintReportToCurrentOutput( uint8_t reportType, uint16_t activityLogEventCount );
 void dlCancelCurrentOutputReport( void );
 
-uint8_t	dlGetReportStatus( void );
+DataLogReportStatus	dlGetReportStatus( void );
 void  	dlResetReportStatus( void );
 
 
@@ -818,9 +818,9 @@ void dlCancelCurrentOutputReport( void )
 //  no unreported events to print, or that the data log system is turned off, or perhaps it is
 //  enabled but is presently unable to log data because no USB drive present, etc.
 // ------------------------------------------------------------------------------------------------
-uint8_t	dlGetReportStatus( void )
+DataLogReportStatus	dlGetReportStatus( void )
 {
-	uint8_t  reportStatus;
+	DataLogReportStatus reportStatus;
 
 	//  Do we have an internal "report complete" flag?
 	//  If so, report it now -- just this one time -- then reset the flag.
