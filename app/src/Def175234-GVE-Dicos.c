@@ -3,7 +3,7 @@
 /*              D e f 1 7 5 2 3 4  - G V E - D i c o s . c                 */
 /*                                                                         */
 /*  This file declares the various default settings which may be customer  */
-/*  or version specific -- ie default cook parameters, Â°F/Â°C, language,    */
+/*  or version specific -- ie default cook parameters, °F/°C, language,    */
 /*  etc.  These values are declared at CONSTANTS here, so that other       */
 /*  modules can access these values without having to be recompiled.       */
 /*                                                                         */
