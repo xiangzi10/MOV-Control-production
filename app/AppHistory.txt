@@ -1982,9 +1982,9 @@ of this fryer, so "LB" used for standard prefix for all fryers.
 
 
 ..........
+
 2024.05.14 Tuesday - teustache@hennypenny.com
 Updated setpoints for DICOS China. New release: hp175234C_DICOS_1.23_GVE.hpf 
-
 
 ..........
 2024.07.01 Monday - bcooper@hennypenny.com
@@ -1994,6 +1994,10 @@ that would affect all of the product flags instead of just the Quantity Input Re
 This change also required changing a conditional statement in ProdProg.c so that the AIF Disabled
 message was updated correctly. Also updated a comment in the nuggets_default_data in 
 Def167110-MVE-McDChina.c to "aif_disable" instead of "product_flags" for consistency. 
+
+..........
+2024.07.11 Thursday - teustache@hennypenny.com
+Quick little 11 PM change to update the Dicos settings.
 
 ..........
 2024.10.01 Wednesday - lscott@hennypenny.com

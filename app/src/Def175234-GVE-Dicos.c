@@ -3,7 +3,7 @@
 /*              D e f 1 7 5 2 3 4  - G V E - D i c o s . c                 */
 /*                                                                         */
 /*  This file declares the various default settings which may be customer  */
-/*  or version specific -- ie default cook parameters, Â°F/Â°C, language,    */
+/*  or version specific -- ie default cook parameters, °F/°C, language,    */
 /*  etc.  These values are declared at CONSTANTS here, so that other       */
 /*  modules can access these values without having to be recompiled.       */
 /*                                                                         */
@@ -39,7 +39,7 @@
 /*  Henny Penny Part Number for programmed chip (EPROM or PSD, etc.),  */
 /*  plus corresponding identifier for customer-specific software.      */
 
-const char software_hp_part_num_text7[8] = "175234C";
+const char software_hp_part_num_text7[8] = "175234D";
 //const char software_hp_part_num_text7[8] = "175234X";
 
 const char software_id_text8[9] =  "DICOS   ";
@@ -156,7 +156,7 @@ const int16_t  default_idle_tmp_setpt_c = 93;      // Initialized 3/21/2013   JL
 //  C o m m u n i c a t i o n s   &   M i s c e l l a n e o u s
 
 const uint16_t  default_misc_options = 0
-												// + misc_ALARM_AUTO_CANCEL
+													 + misc_ALARM_AUTO_CANCEL
 												//	+ misc_USER_POLISH_ENABLED
 													+ misc_HEAT_ERR_ENABLED
 													+ misc_AUTO_MONDAY_REPORT
