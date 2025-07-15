@@ -50,9 +50,7 @@
 
 #include "Errors.h"
 
-/*  E X T E R N A L   V A R I A B L E S  */
-
-
+#include "Songs.h"
 
 /*  E X T E R N A L   R O U T I N E S   */
 
@@ -62,22 +60,6 @@ extern void do_second_spkr_vol_step( void );
 
 extern void do_quick_config_step( void );
 
-
-/*  =========  S O N G S ,   T E X T ,   M E S S A G E S  ==========  */
-
-/*  -------------- W a r n i n g s   D i s a b l e d ---------------  */
-/*  Normally, each of these "xxxx_xxx[]" definitions generates a      */
-/*  "Warning[27]: Size of extern object 'xxxx_xxx' unknown" message.  */
-/*  We'll disable warnings momentarily -- just for the extern const   */
-/*  song/text/message externs -- then enable warnings again below.    */
-// #pragma warnings=off 
-
-/*   S o n g s    */
-extern const song_type  general_exit_song[];
-extern const song_type  menu_exit_song[];
-extern const song_type  user_defined_tone_vol_sample_song[];
-extern const song_type  medium_beep_song[];
-extern const song_type  good_event_song[];
 
 /*   T e x t   */
 extern const char lcoded_12hr_text6[MAX_LCODE+1][7];
@@ -131,22 +113,6 @@ extern const char setup_complete_msg[];
 extern const char yes_no_then_blanks_short_msg[];
 extern const char canceled_msg[];
 
-// #pragma warnings=default      
-/*       Warnings back on (subject to "-w" command line option)       */
-/*  ================================================================  */
-
-
-
-
-
-
-
-
-/*   V A R I A B L E   D E C L A R A T I O N S    */
-
-
-
-
 
 /* -------------------  " L o c a l "   V a r i a b l e s  -------------------- */
 /* These variablesa are declared static to hide them from other routines,    */
@@ -196,20 +162,6 @@ extern const char canceled_msg[];
 
 #define SP_PROG_STEP_KEY_REPEAT  MEDIUM_KEY_REPEAT
 
-
-
-
-
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* ++++++++++++++++++++++++++++++++++++++++++++   C o d e S e g   ++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-// #pragma codeseg( SetupProg_Code )
-
-// #pragma function=banked
 
 
 

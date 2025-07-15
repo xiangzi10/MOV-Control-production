@@ -45,23 +45,9 @@
 
 #include "pw_Passwords.h"
 
+#include "Songs.h"
+
 #include "StatMode.h"
-
-
-
-/*  E X T E R N A L   V A R I A B L E S  */
-
-
-
-/*  =========  S O N G S ,   T E X T ,   M E S S A G E S  ==========  */
-
-/*  -------------- W a r n i n g s   D i s a b l e d ---------------  */
-/*  Normally, each of these "xxxx_xxx[]" definitions generates a      */
-/*  "Warning[27]: Size of extern object 'xxxx_xxx' unknown" message.  */
-/*  We'll disable warnings momentarily -- just for the extern const   */
-/*  song/text/message externs -- then enable warnings again below.    */
-// #pragma warnings=off 
-
 
 
 
@@ -114,26 +100,6 @@ extern const char stats_total_init_id_msg[];
 
 
 
-/* Sounds / Song playing */
-
-extern const song_type  general_exit_song[];
-extern const song_type  menu_exit_song[];
-extern const song_type  good_event_song[];
-extern const song_type  short_beep_song[];
-extern const song_type  medium_beep_song[];
-extern const song_type  cancel_song[];
-
-
-// #pragma warnings=default      
-/*       Warnings back on (subject to "-w" command line option)       */
-/*  ================================================================  */
-
-
-
-
-
-
-
 /* ---------------- V A R I A B L E   D E C L A R A T I O N S --------------- */
 
 
@@ -170,17 +136,6 @@ extern const song_type  cancel_song[];
 #define STATS_SAVE_DELAY_16THS  16
 
 
-
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* ++++++++++++++++++++++++++++++++++++++++++   C o d e S e g   ++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-// #pragma codeseg( StatsMode_Code )
-
-// #pragma function=banked
 
 
 /*-----------------------------------------------------------------------------

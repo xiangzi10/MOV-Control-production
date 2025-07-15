@@ -18,7 +18,7 @@
 #include "SpkrCtrl.h"
 #include "Misc.h"        /*  Time, Tmp increment and decrement routines  */
 #include "DataEntr.h"
-
+#include "Songs.h"
 
 // Variables:
 
@@ -188,34 +188,6 @@ uint8_t  de_repeat_inc_dec;      /*  repeat inc/dec: 0, 1, or 5  */
 
 
 
-//  =============================  S O N G S ,   T E X T ,   M E S S A G E S  ===============================
-
-//  W a r n i n g s   D i s a b l e d 
-//  Normally, each of these "xxxx_xxx[]" definitions generates a warning message "Warning[27]: Size of extern
-//  object 'xxxx_xxx' unknown".  We'll disable warnings momentarily -- just for the extern const song, message,
-//  and text declarations here -- then enable warnings again below. 
-// #pragma warnings=off 
-
-//  ----------------- M e s s a g e s -----------------------
-// #pragma memory=constseg(Msgs_Const)
-
-
-// #pragma memory=default
-
-
-//  -------------------- S o n g s --------------------------
-// #pragma memory=constseg(Songs_Const)
-
-extern const song_type  general_exit_song[];
-extern const song_type  auto_exit_warning_song[];
-
-extern const song_type  data_entry_accept_song[];
-extern const song_type  bad_entry_song[];
-
-// #pragma memory=default
-
-
-
 //  --------------------- T e x t ---------------------------
 // #pragma memory=constseg(Text_Const)
 
@@ -225,15 +197,6 @@ extern const char lcoded_too_high_text8[MAX_LCODE+1][9];
 // #pragma memory=default
 
  
-//  W a r n i n g s   E n a b l e d 
-//  Warnings back on (subject to "-w" command line option)
-// #pragma warnings=default      
-
-//  =========================================================================================================
-
-
-                                   
-
 /* -------------------  L O C A L   V A R I A B L E S  ----------------------- */
 
 //  d a t a _ e n t r y _ t m r 
@@ -241,20 +204,6 @@ extern const char lcoded_too_high_text8[MAX_LCODE+1][9];
 uint8_t  data_entry_tmr_16hz;		// General use timer: 16Hz countdown, stops at 0
 
 static uint8_t  text_index;		//  Index into the data_entry_text[] char array 
-
-
-
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* ++++++++++++++++++++++++++++++++++++++++++++   C o d e S e g   ++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-
-// #pragma function=banked
-
-// #pragma codeseg( DataEntr_Code )
 
 
  #define ACCEPTING_16THS   8       //  Very brief hang time after new value accepted

@@ -29,6 +29,7 @@
 
 #include "pw_Passwords.h"
 
+#include "Songs.h"
 
 // Variables:
 
@@ -36,13 +37,6 @@ uint8_t  pw_pwd_entry_step;
 const char *pw_pwd_id_msg_ptr;
 const char *pw_pwd_target_ptr;
 
-//  =============================  S O N G S ,   T E X T ,   M E S S A G E S  ===============================
-
-//  W a r n i n g s   D i s a b l e d 
-//  Normally, each of these "xxxx_xxx[]" definitions generates a warning message "Warning[27]: Size of extern
-//  object 'xxxx_xxx' unknown".  We'll disable warnings momentarily -- just for the extern const song, message,
-//  and text declarations here -- then enable warnings again below. 
-// #pragma warnings=off 
 
 //  ----------------- M e s s a g e s -----------------------
 // #pragma memory=constseg(Msgs_Const)
@@ -64,37 +58,6 @@ extern const char pw_cancel_new_code_msg[];
 
 
 
-// #pragma memory=default
-
-
-//  -------------------- S o n g s --------------------------
-// #pragma memory=constseg(Songs_Const)
-
-extern const song_type  auto_exit_warning_song[];
-extern const song_type  short_beep_song[];
-
-extern const song_type  good_entry_song[];
-extern const song_type  bad_entry_song[];
-extern const song_type  cancel_song[];
-
-// #pragma memory=default
-
- 
-//  --------------------- T e x t ---------------------------
-// #pragma memory=constseg(Text_Const)
-
-
-// #pragma memory=default
-
- 
-//  W a r n i n g s   E n a b l e d 
-//  Warnings back on (subject to "-w" command line option)
-// #pragma warnings=default      
-
-//  =========================================================================================================
- 
-
-
 //  p w d _ e n t r y
 //  This is the array that the user's keystrokes are received into.
 //  Note: this is NOT a null-terminated string -- pwd_entry[0] holds the number
@@ -110,17 +73,6 @@ static uint8_t  pwd_entry[9];
 #define PROG_SYS_SAVE_DELAY_16THS  (3*16)
 
 
-
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* ++++++++++++++++++++++++++++++++++++++++++++   C o d e S e g   ++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-// #pragma function=banked
-
-// #pragma codeseg( pw_Passwords_Code )
 
 
 /*-----------------------------------------------------------------------------------------------------------------

@@ -56,9 +56,7 @@
 #include "FryrMode.h"
 #include "dlDataLogContent.h"
 #include "LegacyMain.h"
-
-extern const song_type usb_found_song[];
-extern const song_type usb_lost_song[];
+#include "Songs.h"
 
 const char* const dataLogOutputTo_TextPtrs[dlout_MAX_VALUE+1] =
       { "1.USB", "2.RS232", };

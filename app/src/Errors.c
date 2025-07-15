@@ -27,6 +27,7 @@
 #include "OutpCtrl.h"
 #include "Products.h"
 #include "Prog.h"        /*  Check for Mfg Mode error exemptions  */
+#include "Songs.h"
 #include "SpkrCtrl.h"
 #include "Stats.h"
 #include "SysParms.h"
@@ -68,35 +69,6 @@ uint16_t secs_since_comm_err_ackd;      // Only one flag -- global error
 
 
 //uint8_t  err_rotary_valve_failed_yna;     //  Rotary valve failed, not useable
-
-/*  e x t e r n a l   v a r i a b l e s  */
-
-/*  The high limits are defined in the DEFxxxxx.C (custom settings) file,  */
-/*  so that the trip limits can be lowered for special "low temp" units.   */
-/*  (ie units that can only be programmed to 250ï¿½F, for example, should    */
-/*  have a comparably-lowered software high limit value.)                  */
-
-
-/*  =========  S O N G S ,   T E X T ,   M E S S A G E S  ==========  */
-
-/*  -------------- W a r n i n g s   D i s a b l e d ---------------  */
-/*  Normally, each of these "xxxx_xxx[]" definitions generates a      */
-/*  "Warning[27]: Size of extern object 'xxxx_xxx' unknown" message.  */
-/*  We'll disable warnings momentarily -- just for the extern const   */
-/*  song/text/message externs -- then enable warnings again below.    */
-// #pragma warnings=off 
-
-//  T e x t 
-
-//  M e s s a g e s
-
-//  S o u n d s   /   S o n g   p l a y i n g
-extern const song_type error_siren_song[];
-
-// #pragma warnings=default      
-/*       Warnings back on (subject to "-w" command line option)       */
-/*  ================================================================  */
-
 
 
 

@@ -72,6 +72,8 @@
 #include "bbbitBangUart.h"
 #include "mvcMovCom.h"
 
+#include "Songs.h"
+
 /*   V A R I A B L E   D E C L A R A T I O N S    */
 void show_mov_com_info( const uint8_t nav_mode );
 
@@ -85,42 +87,11 @@ typedef struct
 } USBMemory;
 
 
-/*  E X T E R N A L   R O U T I N E S  */
-
-
-
 /*  E X T E R N A L   V A R I A B L E S  */
 extern const char hex_char[16];
 extern const char tech_movcom_info_msg[];
 
 //extern const char dl_format_text7[DFC_MAX_VALUE+1][8];
-
-
-
-/*  =========  S O N G S ,   T E X T ,   M E S S A G E S  ==========  */
-
-/*  -------------- W a r n i n g s   D i s a b l e d ---------------  */
-/*  Normally, each of these "xxxx_xxx[]" definitions generates a      */
-/*  "Warning[27]: Size of extern object 'xxxx_xxx' unknown" message.  */
-/*  We'll disable warnings momentarily -- just for the extern const   */
-/*  song/text/message externs -- then enable warnings again below.    */
-// #pragma warnings=off 
-
-//  S o n g s
-extern const song_type  general_exit_song[];
-extern const song_type  info_mode_entry_song[];
-extern const song_type  short_beep_song[];
-extern const song_type  medium_beep_song[];
-
-extern const song_type  good_event_song[];
-
-extern const song_type  menu_intro_song[];
-extern const song_type  menu_exit_song[];
-extern const song_type  menu_choice_song[];
-
-extern const song_type  cancel_song[];
-
-extern const song_type  lower_elements_reminder_song[];
 
 
 //  T e x t
@@ -169,60 +140,6 @@ extern const char canceled_msg[];
 
 extern const char heating_elements_must_be_down_msg[];
 
-
-// #pragma warnings=default      
-/*       Warnings back on (subject to "-w" command line option)       */
-/*  ================================================================  */
-
-
-
-
-
-/*  Other information variables  */
-
-
-
-
-/*  =========  S O N G S ,   T E X T ,   M E S S A G E S  ==========  */
-
-/*  -------------- W a r n i n g s   D i s a b l e d ---------------  */
-/*  Normally, each of these "xxxx_xxx[]" definitions generates a      */
-/*  "Warning[27]: Size of extern object 'xxxx_xxx' unknown" message.  */
-/*  We'll disable warnings momentarily -- just for the extern const   */
-/*  song/text/message externs -- then enable warnings again below.    */
-// #pragma warnings=off 
-
-
-/*   S o n g s    */
-
-
-/*   T e x t  (language coded text)   */
-
-
-/*   M e s s a g e s   */
-
-
-/*   O p t i o n s   M e n u   M e s s a g e s     */
-
-
-
-// #pragma warnings=default      
-/*       Warnings back on (subject to "-w" command line option)       */
-/*  ================================================================  */
-
-
-
-
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* ++++++++++++++++++++++++++++++++++++++++++++   C o d e S e g   ++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-// #pragma codeseg( TwoBtnInfoMode_Code )
-
-// #pragma function=banked
 
 
 /*---------------------------------------------------------------------------------------------------------------

@@ -40,33 +40,7 @@
 
 #include "Filter.h"      /*  Filter status and tracking variables...  */
 
-
-/*  E X T E R N A L   V A R I A B L E S  */
-
-
-/*  E X T E R N A L   R O U T I N E S   */
-
-
-
-
-/*  =========  S O N G S ,   T E X T ,   M E S S A G E S  ==========  */
-
-/*  -------------- W a r n i n g s   D i s a b l e d ---------------  */
-/*  Normally, each of these "xxxx_xxx[]" definitions generates a      */
-/*  "Warning[27]: Size of extern object 'xxxx_xxx' unknown" message.  */
-/*  We'll disable warnings momentarily -- just for the extern const   */
-/*  song/text/message externs -- then enable warnings again below.    */
-// #pragma warnings=off 
-
-extern const song_type  exit_melt_song[];
-extern const song_type  standby_idle_entry_song[];	// IDLE ADDED: 1/14/2013 JLD
-extern const song_type  standby_idle_exit_song[];    // IDLE ADDED: 1/14/2013 JLD     
-
-extern const song_type  medium_beep_song[];
-extern const song_type  long_beep_song[];
-// #pragma warnings=default      
-/*       Warnings back on (subject to "-w" command line option)       */
-/*  ================================================================  */
+#include "Songs.h"
 
 
 
@@ -90,36 +64,6 @@ vat_data_type right_vat __attribute__((section(".battBup_noinit")));
 cook_group_type left_side __attribute__((section(".battBup_noinit")));
 cook_group_type right_side __attribute__((section(".battBup_noinit")));
 
-
-
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* ++++++++++++++++++++++++++++++++++++++++++   D a t a S e g   ++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-// #pragma memory = dataseg( FryrMode_NVRam )
-/*  Note: only some of these variables really need to be in NonVolatile RAM...  */
-
-
-// #pragma memory = default
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-
-
-
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* ++++++++++++++++++++++++++++++++++++++++++++   C o d e S e g   ++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-// #pragma codeseg( FryrMode_Code )
-
-// #pragma function=banked
 
 
 

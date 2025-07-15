@@ -23,26 +23,11 @@
 #include "Prog.h"        /*  "prog_mode_active" variable & definitions;  prog_step vars, etc.  */
 #include "ProgMenu.h"    //  Push-and-hold to exit, etc.
 #include "Put.h"
+#include "Songs.h"
 #include "SpkrCtrl.h"
 #include "Stats.h"       /*  user init count  */
 #include "SysParms.h"    /*  System settings  */
 
-
-/*  =========  S O N G S ,   T E X T ,   M E S S A G E S  ==========  */
-
-/*  -------------- W a r n i n g s   D i s a b l e d ---------------  */
-/*  Normally, each of these "xxxx_xxx[]" definitions generates a      */
-/*  "Warning[27]: Size of extern object 'xxxx_xxx' unknown" message.  */
-/*  We'll disable warnings momentarily -- just for the extern const   */
-/*  song/text/message externs -- then enable warnings again below.    */
-// #pragma warnings=off 
-
-/*   S o n g s    */
-extern const song_type  general_exit_song[];
-extern const song_type  menu_exit_song[];
-extern const song_type  auto_exit_warning_song[];
-
-/*   T e x t   */
 
 /*   M e s s a g e s   */
 
@@ -56,21 +41,8 @@ extern const char hc_cooking_cycle_time_msg[];
 
 extern const char hc_energy_save_enabled_msg[];
 
-// #pragma warnings=default      
-/*       Warnings back on (subject to "-w" command line option)       */
-/*  ================================================================  */
-
-
-
-
-
-
-
 
 /*   V A R I A B L E   D E C L A R A T I O N S    */
-
-
-
 
 
 /* -------------------  " L o c a l "   V a r i a b l e s  -------------------- */
@@ -107,22 +79,6 @@ extern const char hc_energy_save_enabled_msg[];
 /* ============  P R O G   K E Y   &   L E D   A S S I G N M E N T S  ============== */
 
 #define HC_PROG_STEP_KEY_REPEAT  MEDIUM_KEY_REPEAT
-
-
-
-
-
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* ++++++++++++++++++++++++++++++++++++++++++++   C o d e S e g   ++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-// #pragma codeseg( HcProg_Code )
-
-// #pragma function=banked
-
 
 
 /*-----------------------------------------------------------------------------

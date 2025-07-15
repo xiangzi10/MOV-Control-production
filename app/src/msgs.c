@@ -14,12 +14,9 @@
 #include "Display.h"
 #include "Misc.h"
 #include "Msgs.h"
+#include "Songs.h"
 #include "SpkrCtrl.h"
 #include "SysParms.h"    /*  Language code setting & definitions  */
-
-//  Song definition for the query beeps
-extern const song_type query_song[];
-extern const song_type attention_song[];
 
 /*   N O T E S   R E G A R D I N G   D I S P L A Y   O P E R A T I O N
 
@@ -211,8 +208,6 @@ msg_mgr_type *msg_mgr_ptr;
  *  perhaps even through software upgrades, they are assigned specifically
  *  to their own data segment.
  *  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-// #pragma memory=constseg(Msgs_Const)
 
 /*        M E S S A G E   D E F I N I T I O N S          */
 /*
@@ -8776,8 +8771,6 @@ const char mfg_drain_vats_msg[] =
 			END_MSG
 		};
 
-// #pragma memory=default
-
 /* ++++++++++  e n d   o f   M s g C o n s t    c o n s t s e g  +++++++++++ */
 
 /*      V I R T U A L   D I S P L A Y   D A T A   S T R U C T U R E
@@ -8870,9 +8863,6 @@ const char mfg_drain_vats_msg[] =
 /* ++++++++++++++++++++++++++++++++++++++++++++   C o d e S e g   ++++++++++++++++++++++++++++++++++++++++++++++ */
 
 /* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-// #pragma codeseg( Msgs_Code )
-// #pragma function=banked
 
 /*---------------------------------------------------------------------------------------
  *  p u _ i n i t _ m s g _ s y s                   (called BEFORE interrupts are enabled)

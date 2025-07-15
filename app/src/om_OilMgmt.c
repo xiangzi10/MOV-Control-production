@@ -38,6 +38,8 @@
 #include "DataEntr.h"
 #include "om_OilMgmt.h"
 
+#include "Songs.h"
+
 //  =============================  S O N G S ,   T E X T ,   M E S S A G E S  ===============================
 
 //  W a r n i n g s   D i s a b l e d 
@@ -132,30 +134,6 @@ extern const char clean_out_ask_rinse_complete_msg[];
 extern const char ask_vat_dry_msg[];
 
 extern const char comm_failed_error_msg[];
-
-
-
-//  -------------------- S o n g s --------------------------
-extern const song_type  good_entry_song[];
-// extern const song_type  bad_entry_song[];
-extern const song_type  cancel_song[];
-
-extern const song_type  query_song[];
-
-// extern const song_type  lower_elements_reminder_song[];
-// extern const song_type  mfg_fryer_test_song[] ;
-
-extern const song_type  two_beep_song[];
-extern const song_type  short_beep_song[];
-extern const song_type  medium_beep_song[];
-extern const song_type  long_beep_song[];
-
-// extern const song_type  filter_mode_song[];
-// extern const song_type  filter_err_song[];
-
-
-extern const song_type close_purge_valve_song[];
-extern const song_type open_purge_valve_song[];
 
 
 //  --------------------- T e x t ---------------------------

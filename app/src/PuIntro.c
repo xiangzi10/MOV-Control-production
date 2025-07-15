@@ -23,6 +23,7 @@
 #include "Prog.h"
 #include "PuIntro.h"
 
+#include "Songs.h"
 
 //  p w r _ u p _ i n t r o _ c o d e 
 //  Essentially, the current step and substep of intro mode. 
@@ -41,22 +42,8 @@ uint8_t  pwr_up_intro_subcode;
 
 uint8_t  pwr_up_intro_sys_init_flag;  /*  0 ==>  No init performed  */
 
-/*  E X T E R N A L   R O U T I N E S  */
 
 
-
-/*  E X T E R N A L   V A R I A B L E S  */
-
-
-
-/*  =========  S O N G S ,   T E X T ,   M E S S A G E S  ==========  */
-
-/*  -------------- W a r n i n g s   D i s a b l e d ---------------  */
-/*  Normally, each of these "xxxx_xxx[]" definitions generates a      */
-/*  "Warning[27]: Size of extern object 'xxxx_xxx' unknown" message.  */
-/*  We'll disable warnings momentarily -- just for the extern const   */
-/*  song/text/message externs -- then enable warnings again below.    */
-// #pragma warnings=off 
 
 //  M e s s a g e s
 extern const char henny_penny_slower_intro_msg[];
@@ -68,16 +55,6 @@ extern const char lcoded_gas_text3[MAX_LCODE+1][4];
 extern const char lcoded_split_text8[MAX_LCODE+1][9];
 extern const char lcoded_full_text6[MAX_LCODE+1][7];
 
-//  S o n g s
-extern const song_type  pwr_up_intro_song[];
-extern const song_type  mfg_intro_song[];
-extern const song_type  long_beep_song[];
-
-
-// #pragma warnings=default      
-/*       Warnings back on (subject to "-w" command line option)       */
-/*  ================================================================  */
-
 
 
 
@@ -86,17 +63,6 @@ extern const song_type  long_beep_song[];
 #define  PU_ID_SRL_16THS     (32+4)   /*  Display Software ID 2 seconds, then 1/4 sec blank  */
 
 #define  PU_FRYER_TYPE_16THS (32+4)   /*  Display Fryer Type and Software Release Level for 2 secs, 1/4 sec blank  */
-
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* ++++++++++++++++++++++++++++++++++++++++++++   C o d e S e g   ++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-// #pragma codeseg( PuIntro_Code )
-
-// #pragma function=banked
 
 
 /*-----------------------------------------------------------------------------

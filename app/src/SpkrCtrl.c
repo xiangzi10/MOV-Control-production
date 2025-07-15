@@ -102,17 +102,6 @@ uint8_t  song_repeat_tmr_16hz;
  *  further attending from the application level code.   */
 
 
-/* +++++++++++++++++++++++++++++++++++++++++++   C o n s t S e g   +++++++++++++++++++++++++++++++++++++++++++++ */
-
-// #pragma memory=constseg(Songs_Const)
-
-
-
-
-
-
-
-
 /* ----------------  G e n e r a l   U s e   B e e p s ,   e t c .  ---------------- */
 
 const song_type bad_key_song[] = 
@@ -177,6 +166,7 @@ const song_type attention_song[] =
 	{ 0,  3 }				//  <-- Play 3 times   
 };      
 
+/* Not currently used. cjv.
 const song_type check_jib_song[] =
 { 
 	{ 5, TONE(1500) },
@@ -186,7 +176,7 @@ const song_type check_jib_song[] =
 	{ 5, TONE(1500) },
 	{ 0,  0 }    
 };
-
+*/
 
 const song_type start_now_song[] =        // User forgot to hit timer button to start cook cycle
 { 
@@ -196,7 +186,7 @@ const song_type start_now_song[] =        // User forgot to hit timer button to 
 };
 
 
-
+/* Not currently used. cjv.
 const song_type closing_drain_valve_song[] =
 { 
 	{  3, TONE(1300) },
@@ -205,14 +195,16 @@ const song_type closing_drain_valve_song[] =
 	{  40, 0 },
 	{  0, 4 }          	//  play 4 times
 };
+*/
 
+/* Not currently used. cjv.
 const song_type lower_elements_reminder_song[] =        // User must lower elements before we'll close drain
 { 
 	{ 2, TONE(1500) },
 	{ 2, 0 },
 	{ 0,  4 }         	//  <--- Four beeps
 };
-
+*/
 
 const song_type long_beep_song[] =      /*  2 second duration  */
 { 
@@ -315,17 +307,17 @@ const song_type menu_choice_song[] =
 	{ 0, 0 }  
 };
                                                
-
-const song_type manual_prog_complete_song[] =     /*  1/4 second duration  */
+/* Not currently used. cjv.
+const song_type manual_prog_complete_song[] =     //  1/4 second duration
 { 
-	{  3, GOOD_KEY_TONE },   /*  No delay at start of song  */
+	{  3, GOOD_KEY_TONE },   //  No delay at start of song
 	{  3, 0 },
 	{  3, GOOD_KEY_TONE },
 	{  3, 0 },
 	{  3, GOOD_KEY_TONE },
 	{  0, 0 }     
 };
-
+*/
 
 /* ----------------  G e n e r a l   U s e   B e e p s ,   e t c .  ---------------- */
 
@@ -477,14 +469,16 @@ const song_type filter_mode_song[] =         /*  Hi-Lo-Hi-Lo-Hi-Lo  */
 	{  0, 3  }        		//  <-- Play through three times.
 };
 
-
+/* Not currently used. cjv.
 const song_type filter_err_song[] =         //  A long series of fast beeps
 { 
 	{ 3,  TONE(1500) },
 	{ 3,  0 },
 	{ 0, 15 }        			//  <-- Play through 15 times
 };
+*/
 
+/* Not currently used. cjv.
 const song_type change_filter_pad_reminder_song[] = 
 { 
 	{ 3,  TONE(1500) },
@@ -492,6 +486,7 @@ const song_type change_filter_pad_reminder_song[] =
 	{ 3,  TONE(1500) },
 	{ 0,  0 }   
 };
+*/
 
 const song_type open_purge_valve_song[] =                              /*  Prompting to open purge valve  */
                                  { { 14, TONE(750) },   // Near "G5"
@@ -537,12 +532,13 @@ const song_type standby_idle_exit_song[] =  /*  Idle mode exit: LOW-MED-HI  */
 
 /*  S p e c i a l   P r o g r a m   M o d e   S o n g s  */
 
+/* Not currently used. cjv.
 const song_type user_defined_tone_vol_sample_song[] =
 { 
 	{ 50, USER_DEF_TONE },
 	{  0, 0 }     
 };
-
+*/
 
 /*  T e c h   /   M f g   M o d e   S o n g s  */
 

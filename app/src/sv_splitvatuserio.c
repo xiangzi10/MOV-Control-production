@@ -38,6 +38,7 @@
 #include "ProgMenu.h"    //  push-and-hold to activate Level 1 or 2, or Info Mode
 #include "Put.h"
 #include "PwrOnOff.h"
+#include "Songs.h"
 #include "SpkrCtrl.h"
 #include "Stats.h"
 #include "sv_SplitVatUserIo.h"
@@ -47,43 +48,9 @@
 /* TT code: include header */
 #include "GatewayDataCollector.h"
 
-/*  E X T E R N A L   V A R I A B L E S  */
-
-extern const char hex_char[16];
-
-// extern const uint16_t prod_leds_tbl[10];
-
 /*  Other information variables  */
 
 uint8_t lr_filter_key;
-
-
-/*  =========  S O N G S ,   T E X T ,   M E S S A G E S  ==========  */
-
-/*  -------------- W a r n i n g s   D i s a b l e d ---------------  */
-/*  Normally, each of these "xxxx_xxx[]" definitions generates a      */
-/*  "Warning[27]: Size of extern object 'xxxx_xxx' unknown" message.  */
-/*  We'll disable warnings momentarily -- just for the extern const   */
-/*  song/text/message externs -- then enable warnings again below.    */
-// #pragma warnings=off 
-
-
-/*   S o n g s    */
-extern const song_type  long_beep_song[];
-extern const song_type  medium_beep_song[];
-extern const song_type  short_beep_song[];
-extern const song_type  good_event_song[];
-extern const song_type  good_entry_song[];
-
-extern const song_type  start_now_song[];
-extern const song_type  cancel_song[];
-
-extern const song_type  filter_mode_song[];
-extern const song_type  bad_entry_song[];
-extern const song_type  error_siren_song[];
-
-extern const song_type  cook_quantity_alert_song[];
-extern const song_type open_purge_valve_song[];
 
 
 /*   T e x t  (language coded text)   */
@@ -210,9 +177,6 @@ extern const char close_manual_drain_yes_msg[];
 
 extern const char open_purge_valve_msg[];
 
-// #pragma warnings=default      
-/*       Warnings back on (subject to "-w" command line option)       */
-/*  ================================================================  */
 
 
 void	prompt_user_polish(uint8_t side);
@@ -336,11 +300,6 @@ uint8_t    prod_btn_num;
 #define  FILTER_TONES_YES_NO_REPEAT_SECS  (10)   //  Repeat every 10 seconds until user responds Yes/No
 
 
-//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-//+++++++++++++++++++++++++++++++++   C o d e S e g   +++++++++++++++++++++++++++++++++++
-//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-
-// #pragma codeseg( SplitVatUserIo_Code )
 
 /*   F u n c t i o n   P r o t o t y p e s   */
 #if COOK_QUANTITY_ENABLED

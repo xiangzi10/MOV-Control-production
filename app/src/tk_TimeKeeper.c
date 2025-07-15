@@ -23,6 +23,7 @@
 #include "DataEntr.h"
 #include "Prog.h"
 #include "OutpCtrl.h"
+#include "Songs.h"
 #include "SysParms.h"
 #include "Stats.h"
 #include "Msgs.h"
@@ -146,14 +147,6 @@ uint8_t tod_req_user_set_date_and_time;
 
 // #define NOP _opc(0x01)
 
-//  =============================  S O N G S ,   T E X T ,   M E S S A G E S  ===============================
-
-//  W a r n i n g s   D i s a b l e d 
-//  Normally, each of these "xxxx_xxx[]" definitions generates a warning message "Warning[27]: Size of extern
-//  object 'xxxx_xxx' unknown".  We'll disable warnings momentarily -- just for the extern const song, message,
-//  and text declarations here -- then enable warnings again below. 
-// #pragma warnings=off 
-
 //  ----------------- M e s s a g e s -----------------------
 
 extern const char cs_set_date_and_time_intro_msg[];
@@ -171,22 +164,10 @@ extern const char tk_set_time_msg[];
 
 extern const char lcoded_too_high_text8[MAX_LCODE+1][9];
 
-//  -------------------- S o n g s --------------------------
-
-extern const song_type  general_exit_song[];
-extern const song_type  menu_exit_song[];
-extern const song_type  data_entry_accept_song[];
-
- 
 //  --------------------- T e x t ---------------------------
 extern const char lcoded_mmddyy_text8[MAX_LCODE+1][9];
 extern const char lcoded_ddmmyy_text8[MAX_LCODE+1][9];
 
-
-
-//  W a r n i n g s   E n a b l e d 
-//  Warnings back on (subject to "-w" command line option)
-// #pragma warnings=default      
 
 //  These are used for Daylight Saving Time auto-adjust
 uint16_t dst_start_day;
@@ -196,8 +177,6 @@ uint8_t dst_active_now;
 
 
 /* +++++++++++++++++++++++++++++++++++++++++++   C o n s t S e g   +++++++++++++++++++++++++++++++++++++++++++++ */
-
-// #pragma memory=constseg(tk_TimeKeeper_Const)
 
                                       		// xx  Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec
 const uint8_t normal_year_days_in_month[] = { 0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };

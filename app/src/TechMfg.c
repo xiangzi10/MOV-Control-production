@@ -49,6 +49,7 @@
 #include "Put.h"
 #include "pw_Passwords.h"
 #include "PwrOnOff.h"
+#include "Songs.h"
 #include "SpkrCtrl.h"
 #include "Stats.h"
 #include "sv_SplitVatUserIo.h"
@@ -57,7 +58,6 @@
 
 /*  E X T E R N A L   V A R I A B L E S  */
 void	prog_sys_ctrl_position_id(void);
-extern const char hex_char[16];
 
 extern uint8_t  lowlvl_spkr_vol;
 
@@ -94,15 +94,6 @@ extern int stm32uh_hw_stop ( void );
 void TestUSBPort( void );
 static void do_comm_intf(void );
 
-
-/*  =========  S O N G S ,   T E X T ,   M E S S A G E S  ==========  */
-
-/*  -------------- W a r n i n g s   D i s a b l e d ---------------  */
-/*  Normally, each of these "xxxx_xxx[]" definitions generates a      */
-/*  "Warning[27]: Size of extern object 'xxxx_xxx' unknown" message.  */
-/*  We'll disable warnings momentarily -- just for the extern const   */
-/*  song/text/message externs -- then enable warnings again below.    */
-// #pragma warnings=off 
 
 //  T e x t 
 extern const char lcode_key_text6[MAX_LCODE+1][7];     /*  "1=ENGL", "2=FREN", etc  */
@@ -214,36 +205,6 @@ extern const char sp_old_down_up_layout_msg[];
 extern const char heating_elements_must_be_down_msg[];
 
 
-// Sounds / Song playing
-
-extern const song_type  general_exit_song[];
-extern const song_type  menu_exit_song[];
-extern const song_type  mfg_intro_song[];
-extern const song_type  good_event_song[];
-extern const song_type  short_beep_song[];
-extern const song_type  medium_beep_song[];
-extern const song_type  cancel_song[];
-extern const song_type  query_song[];
-extern const song_type  data_entry_accept_song[];
- 
-extern const song_type  mfg_elec_assy_test_song[];
-extern const song_type  mfg_fryer_test_song[];
-extern const song_type  mfg_panel_test_song[];
-
-extern const song_type  mfg_audio_test_song[];
-
-extern const song_type  lower_elements_reminder_song[];
-
-// #pragma warnings=default      
-/*       Warnings back on (subject to "-w" command line option)       */
-/*  ================================================================  */
-
-
-
-
-
-
-
 /* ---------------- V A R I A B L E   D E C L A R A T I O N S --------------- */
 
 
@@ -343,20 +304,6 @@ static uint8_t  pbtn_test_key;
 #define TECH_STEP_KEY_REPEAT  FAST_KEY_REPEAT
 #define MFG_STEP_KEY_REPEAT  FAST_KEY_REPEAT
 
-
-
-
-
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* ++++++++++++++++++++++++++++++++++++++++++   C o d e S e g   ++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-// #pragma codeseg( TechMfg_Code )
-
-// #pragma function=banked
 
 
 

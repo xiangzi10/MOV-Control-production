@@ -83,16 +83,9 @@
 
 #include "Watchdog_public.h"
 
+#include "Songs.h"
+
 #include "sysApi.h"
-
-//   S o n g s
-extern const song_type  general_exit_song[];
-extern const song_type  good_event_song[];
-extern const song_type  medium_beep_song[];
-extern const song_type  cancel_song[];
-
-
-//   T e x t
 
 
 //   M e s s a g e s

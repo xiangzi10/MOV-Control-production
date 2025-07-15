@@ -32,6 +32,8 @@
 #include "mbModbusCom_public.h"
 #include "mbModbusPacketHandler_public.h"
 
+#include "Songs.h"
+
 // >>> Can find no instances of prog_menu_text anywhere in code ???  cjv.
 
 //  p r o g _ m e n u _ t e x t
@@ -79,14 +81,6 @@ ProgMenuStack prog_menu_stack[10];
 uint8_t prog_menu_depth;
 
 
-//  =============================  S O N G S ,   T E X T ,   M E S S A G E S  ===============================
-
-//  W a r n i n g s   D i s a b l e d 
-//  Normally, each of these "xxxx_xxx[]" definitions generates a warning message "Warning[27]: Size of extern
-//  object 'xxxx_xxx' unknown".  We'll disable warnings momentarily -- just for the extern const song, message,
-//  and text declarations here -- then enable warnings again below. 
-// #pragma warnings=off 
-
 //  ----------------- M e s s a g e s -----------------------
 // #pragma memory=constseg(Msgs_Const)
   
@@ -132,26 +126,6 @@ extern const char reset_passwords_msg[];
 // #pragma memory=default
 
 
-//  -------------------- S o n g s --------------------------
-// #pragma memory=constseg(Songs_Const)
-
-extern const song_type  p_h_prog_1st_beep[];
-extern const song_type  p_h_prog_level2_song[];
-extern const song_type  p_h_prog_level3_song[];
-
-extern const song_type  good_event_song[];
-extern const song_type  medium_beep_song[];
-
-extern const song_type  auto_exit_warning_song[];
-extern const song_type  general_exit_song[];
-
-extern const song_type  data_entry_accept_song[];
-extern const song_type  bad_entry_song[];
-extern const song_type  cancel_song[];
-
-// #pragma memory=default
-
- 
 //  --------------------- T e x t ---------------------------
 // #pragma memory=constseg(Text_Const)
 
@@ -163,11 +137,6 @@ extern const char lcoded_hours_text3[MAX_LCODE+1][4];
 // #pragma memory=default
 
  
-//  W a r n i n g s   E n a b l e d 
-//  Warnings back on (subject to "-w" command line option)
-// #pragma warnings=default      
-
-//  =========================================================================================================
  
  
 #define SYS_SAVE_DELAY_16THS (3*16)
@@ -188,19 +157,6 @@ extern const char lcoded_hours_text3[MAX_LCODE+1][4];
 
 #define  PM_LEVEL_3_PASSWORD  6    //  User has released PROG button -- time for user to enter Level 3 password
 
-
-
-// ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-
-// ++++++++++++++++++++++++++++++++++   C o d e S e g   +++++++++++++++++++++++++++++++++
-
-// ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-
-
-// #pragma function=banked
-
-
-// #pragma codeseg( ProgMenu_Code )
 
 
 //---------------------------------------------------------------------------------------

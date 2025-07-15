@@ -47,29 +47,7 @@
 #include "DcProg.h"
 #include "HPInfoMode.h"
 
-/*  E X T E R N A L   V A R I A B L E S  */
-
-
-/*  E X T E R N A L   R O U T I N E S   */
-
-
-
-/*  =========  S O N G S ,   T E X T ,   M E S S A G E S  ==========  */
-
-/*  -------------- W a r n i n g s   D i s a b l e d ---------------  */
-/*  Normally, each of these "xxxx_xxx[]" definitions generates a      */
-/*  "Warning[27]: Size of extern object 'xxxx_xxx' unknown" message.  */
-/*  We'll disable warnings momentarily -- just for the extern const   */
-/*  song/text/message externs -- then enable warnings again below.    */
-// #pragma warnings=off 
-
-/*   S o n g s    */
-extern const song_type  general_exit_song[];
-extern const song_type  menu_exit_song[];
-extern const song_type  auto_exit_warning_song[];
-extern const song_type  user_defined_tone_vol_sample_song[];
-extern const song_type  medium_beep_song[];
-extern const song_type  cancel_song[];
+#include "Songs.h"
 
 /*   T e x t   */
 extern const char lcoded_yes_text4[MAX_LCODE+1][5];    /*  "YES ", "OUI ", "YA  ", etc  */

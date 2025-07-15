@@ -35,6 +35,7 @@
 #include "Products.h"    /*  Product records, etc  */
 #include "Prog.h"
 #include "Put.h"         /*  Routines to put data into display variables  */
+#include "Songs.h"
 #include "SpkrCtrl.h"
 #include "Stats.h"       /*  Show log records, etc, for Tech and Info modes  */
 #include "SysParms.h"    /*  Multiple intervals enabled?  */
@@ -68,24 +69,6 @@ extern const char sys_world_zone_text8[wz_MAX_VALUE+1][9];
 
 extern const const char dc_my_ctrl_posn_id_msg[];
 
-/*  E X T E R N A L   R O U T I N E S   */
-
-
-
-/*  =========  S O N G S ,   T E X T ,   M E S S A G E S  ==========  */
-
-/*  -------------- W a r n i n g s   D i s a b l e d ---------------  */
-/*  Normally, each of these "xxxx_xxx[]" definitions generates a      */
-/*  "Warning[27]: Size of extern object 'xxxx_xxx' unknown" message.  */
-/*  We'll disable warnings momentarily -- just for the extern const   */
-/*  song/text/message externs -- then enable warnings again below.    */
-// #pragma warnings=off 
-
-/*   S o n g s    */
-extern const song_type  auto_exit_warning_song[];
-extern const song_type  short_beep_song[];
-extern const song_type  good_event_song[];
-extern const song_type  data_entry_accept_song[];
 
 /*   T e x t   */
 extern const char lcode_key_text8[MAX_LCODE+1][9];     /*  "1=ENGL", "2=FREN", etc  */
@@ -108,9 +91,6 @@ extern const char sp_manual_drain_valve_msg[];
 
 /*   O p t i o n s   M e n u   M e s s a g e s     */
 
-// #pragma warnings=default      
-/*       Warnings back on (subject to "-w" command line option)       */
-/*  ================================================================  */
 
 
 
@@ -121,19 +101,6 @@ extern const char sp_manual_drain_valve_msg[];
 *  we have saved an unnecessary write to our limited-write-cycles eeprom chip.  */
 // Moved to Prog.h
 //#define PROG_SYS_SAVE_DELAY_16THS  (3*16)
-
-
-
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* ++++++++++++++++++++++++++++++++++++++++++++   C o d e S e g   ++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-// #pragma codeseg( Prog_Code )
-
-// #pragma function=banked
 
 
 

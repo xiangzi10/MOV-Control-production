@@ -43,28 +43,7 @@
 
 //  ======================= data type will hand over to gateway ============================================
 
-
-
-//  =============================  S O N G S ,   T E X T ,   M E S S A G E S  ===============================
-
-//  W a r n i n g s   D i s a b l e d 
-//  Normally, each of these "xxxx_xxx[]" definitions generates a warning message "Warning[27]: Size of extern
-//  object 'xxxx_xxx' unknown".  We'll disable warnings momentarily -- just for the extern const song, message,
-//  and text declarations here -- then enable warnings again below. 
-
-// #pragma warnings=off 
-//  -------------------- S o n g s --------------------------
-// #pragma memory=constseg(Songs_Const)
-
-extern const song_type  closing_drain_valve_song[];
-
-// #pragma memory=default
-
-//  W a r n i n g s   E n a b l e d 
-//  Warnings back on (subject to "-w" command line option)
-// #pragma warnings=default      
-
-//  =========================================================================================================
+#include "Songs.h"
 
 /*   V A R I A B L E   D E C L A R A T I O N S    */
 /*  These variables are used for the actual interrupt-driven  */

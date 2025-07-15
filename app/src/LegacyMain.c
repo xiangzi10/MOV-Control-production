@@ -56,6 +56,7 @@
 #include "PwrOnOff.h"    /*  Fryer in Power On or OFF mode?  */
 #include "repReport.h"
 #include "SetupProg.h"
+#include "Songs.h"
 #include "SpkrCtrl.h"
 #include "SpProg.h"      //  Special Programming mode
 #include "Stats.h"
@@ -74,35 +75,8 @@ extern uint8_t rightPromptUserPolish;
 extern const char controller_id_text8[9];
 
 
-/*  =========  S O N G S ,   T E X T ,   M E S S A G E S  ==========  */
-
-/*  -------------- W a r n i n g s   D i s a b l e d ---------------  */
-/*  Normally, each of these "xxxx_xxx[]" definitions generates a      */
-/*  "Warning[27]: Size of extern object 'xxxx_xxx' unknown" message.  */
-/*  We'll disable warnings momentarily -- just for the extern const   */
-/*  song/text/message externs -- then enable warnings again below.    */
-// #pragma warnings=off 
-
-/*   S o n g s    */
-extern const song_type  good_entry_song[];
-extern const song_type  long_beep_song[];
-extern const song_type  cancel_song[];
-
-extern const song_type  pwr_up_intro_song[];
-extern const song_type  turn_off_song[];
-
-/*   T e x t   */
-
 /*   M e s s a g e s   */
 extern const char posn_failed_home_ok_warning_msg[];
-
-
-// #pragma warnings=default      
-/*       Warnings back on (subject to "-w" command line option)       */
-/*  ================================================================  */
-
-
-
 
 
 //  p w r _ u p _ d e l a y ,   t m r 
