@@ -39,22 +39,7 @@
 #include "om_OilMgmt.h"
 
 #include "Songs.h"
-
-
-//  --------------------- T e x t ---------------------------
-extern const char lcoded_polish_done_text4[MAX_LCODE+1][5];
-extern const char lcoded_user_polish_text8[MAX_LCODE+1][9];
-extern const char lcoded_filter_text8[MAX_LCODE+1][9];
-extern const char lcoded_dispose_text8[MAX_LCODE+1][9];
-extern const char lcoded_clean_out_text8[MAX_LCODE+1][9];
-extern const char lcoded_fill_text8[MAX_LCODE+1][9];
-extern const char lcoded_drain_text8[MAX_LCODE+1][9];
-// extern const char lcoded_clogged_text8[MAX_LCODE+1][9];
-extern const char lcoded_caution_text8[MAX_LCODE+1][9];
-
-
-
-
+#include "Text.h"
 
 // FILTER PARAMETERS
 

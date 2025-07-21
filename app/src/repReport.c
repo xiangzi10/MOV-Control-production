@@ -38,6 +38,8 @@
 
 #include "HPInfoMode.h"
 
+#include "Text.h"
+
 // Column offset for formatting information.
 #define INFO_OFFSET 45
 
@@ -48,35 +50,6 @@
 
 #define STATS_INDENT	11
 
-// extern const char lcoded_alarm_text7[MAX_LCODE+1][ALM_MAX_VALUE+1][8];
-
-extern const char melt_cycle_options_text6[MCO_MAX_VALUE+1][7];
-
-// extern const char sys_pbtn_options_text6[PBTN_MAX_VALUE+1][7];
-
-extern const char* const sysLanguageCodeTextPtrs[MAX_LCODE+1];
-extern const uint8_t sysLanguageCodeTextWidth;
-
-// extern const char* const sysGoWhereTextPtrs[gw_MAX_VALUE+1];
-extern const uint8_t sysGoWhereTextWidth;
-
-/*   T e x t  (language coded text)   */
-extern const char lcode_key_text8[MAX_LCODE+1][9];     /*  "1=ENGL", "2=FREN", etc  */
-extern const char melt_cycle_options_text8[MCO_MAX_VALUE+1][9];
-extern const char lcoded_elec_text7[MAX_LCODE+1][8];
-extern const char lcoded_gas_text3[MAX_LCODE+1][4];
-extern const char lcoded_split_text8[MAX_LCODE+1][9];
-extern const char lcoded_full_text6[MAX_LCODE+1][7];
-// extern const char sys_auto_dst_adj_text6[AUTO_DST_MAX_VALUE+1][7];
-
-//extern const char software_id_text8[8];
-extern const char  software_release_text8[9];
-
-extern const char lcoded_12hr_text6[MAX_LCODE+1][7];
-extern const char lcoded_24hr_text6[MAX_LCODE+1][7];
-
-extern const char lcoded_mmddyy_text8[MAX_LCODE+1][9];
-extern const char lcoded_ddmmyy_text8[MAX_LCODE+1][9];
 
 //*************************************************************************************************
 //

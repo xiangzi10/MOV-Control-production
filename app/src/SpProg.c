@@ -31,11 +31,9 @@
 #include "Songs.h"
 #include "SpkrCtrl.h"
 #include "SysParms.h"    /*  System settings  */
+#include "Text.h"
 #include "tk_TimeKeeper.h"
 
-
-/*   T e x t   */
-extern const char lcode_key_text8[MAX_LCODE+1][9];     /*  "1=ENGL", "2=FREN", etc  */
 
 /* -------------------  " L o c a l "   V a r i a b l e s  -------------------- */
 /* These variablesa are declared static to hide them from other routines,    */

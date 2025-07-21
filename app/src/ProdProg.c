@@ -31,19 +31,7 @@
 #include "Songs.h"
 #include "SpkrCtrl.h"
 #include "SysParms.h"    /*  Multiple intervals enabled?  */
-
-
-//  --------------------- T e x t ---------------------------
-// #pragma memory=constseg(Text_Const)
-
-extern const char lcoded_yes_text4[MAX_LCODE+1][5];
-extern const char lcoded_no_text4[MAX_LCODE+1][5];
-extern const char lcoded_alarm_text4[MAX_LCODE+1][5];
-extern const char lcoded_seconds_text3[MAX_LCODE+1][4];
-extern const char lcoded_hours_text3[MAX_LCODE+1][4];
-
-// #pragma memory=default
-
+#include "Text.h"
 
 
 void do_alarm_max_active_time_step( void );

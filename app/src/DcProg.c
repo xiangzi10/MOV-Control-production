@@ -48,14 +48,7 @@
 #include "HPInfoMode.h"
 
 #include "Songs.h"
-
-/*   T e x t   */
-extern const char lcoded_yes_text4[MAX_LCODE+1][5];    /*  "YES ", "OUI ", "YA  ", etc  */
-extern const char lcoded_no_text4[MAX_LCODE+1][5];     /*  "NO  ", "NON ", "NEIN", etc  */
-
-extern const char lcoded_on_text4[MAX_LCODE+1][5];     /*  "ON  ", "ON  ", "ON  ", etc  */
-extern const char lcoded_off_text4[MAX_LCODE+1][5];    /*  "OFF ", "OFF ", "OFF ", etc  */
-
+#include "Text.h"
 
 /*   V A R I A B L E   D E C L A R A T I O N S    */
 
@@ -102,8 +95,6 @@ static uint16_t 	requestedEventsCount;		//  How many activity log events to repo
 /* ============  P R O G   K E Y   &   L E D   A S S I G N M E N T S  ============== */
 
 #define DL_PROG_STEP_KEY_REPEAT  MEDIUM_KEY_REPEAT
-
-
 
 #define PROG_COMM_SAVE_DELAY (3*16)
 

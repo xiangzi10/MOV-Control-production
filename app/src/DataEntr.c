@@ -19,6 +19,7 @@
 #include "Misc.h"        /*  Time, Tmp increment and decrement routines  */
 #include "DataEntr.h"
 #include "Songs.h"
+#include "Text.h"
 
 // Variables:
 
@@ -188,15 +189,6 @@ uint8_t  de_repeat_inc_dec;      /*  repeat inc/dec: 0, 1, or 5  */
 
 
 
-//  --------------------- T e x t ---------------------------
-// #pragma memory=constseg(Text_Const)
-
-extern const char lcoded_too_low_text8[MAX_LCODE+1][9];
-extern const char lcoded_too_high_text8[MAX_LCODE+1][9];
-
-// #pragma memory=default
-
- 
 /* -------------------  L O C A L   V A R I A B L E S  ----------------------- */
 
 //  d a t a _ e n t r y _ t m r 

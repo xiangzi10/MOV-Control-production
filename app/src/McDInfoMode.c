@@ -28,16 +28,7 @@
 #include "Msgs.h"
 #include "pw_Passwords.h"
 #include "McDInfoMode.h"
-
-
-//  T e x t
-extern const char lcoded_day_of_the_week_text3[MAX_LCODE+1][8][4];   //  Last slot used for "Mon-Fri" abbrev
-
-extern const char lcoded_left_text2[MAX_LCODE+1][3];
-extern const char lcoded_right_text2[MAX_LCODE+1][3];
-
-extern const char lcoded_yes_text4[MAX_LCODE+1][5];
-extern const char lcoded_no_text4[MAX_LCODE+1][5];
+#include "Text.h"
 
 
 //---------------------------------------------------------------------------------------

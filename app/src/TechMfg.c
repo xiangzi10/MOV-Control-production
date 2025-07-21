@@ -54,6 +54,7 @@
 #include "Stats.h"
 #include "sv_SplitVatUserIo.h"
 #include "SysParms.h"
+#include "Text.h"
 #include "tk_TimeKeeper.h"
 
 /*  E X T E R N A L   V A R I A B L E S  */
@@ -73,7 +74,6 @@ extern void do_prog_menu_pwd_entry_step( void );
 extern void do_reject_pwd_step( void );
 
 
-
 /*  E X T E R N A L   R O U T I N E S   */
 extern int synopsys_uh_hw_start ( t_usbh_unit_id unit );
 extern int synopsys_uh_hw_stop ( t_usbh_unit_id unit );
@@ -90,18 +90,11 @@ extern int stm32uh_hw_stop ( void );
 */
 
 
-
 void TestUSBPort( void );
 static void do_comm_intf(void );
 
 
-//  T e x t 
-extern const char lcode_key_text6[MAX_LCODE+1][7];     /*  "1=ENGL", "2=FREN", etc  */
-extern const char sys_basket_config_text6[2][7];
-extern const char lcode_key_text8[MAX_LCODE+1][9];     /*  "1=ENGL", "2=FREN", etc  */
-
 /* ---------------- V A R I A B L E   D E C L A R A T I O N S --------------- */
-
 
 /*   T E C H   M O D E   &   M F G   T E S T   M O D E
 *
@@ -120,9 +113,6 @@ extern const char lcode_key_text8[MAX_LCODE+1][9];     /*  "1=ENGL", "2=FREN", e
 *  (which immediately re-initializes the product programs, etc.)
 *
 *  */
-
-
-
 
 
 /*  p r o g _ t r a v e l _ c o d e :
@@ -157,27 +147,16 @@ extern const char lcode_key_text8[MAX_LCODE+1][9];     /*  "1=ENGL", "2=FREN", e
 #define  MFG_GO_PANEL_TEST      8
 
 
-
-
-
 /*  " L o c a l "   V a r i a b l e s  */
 /* These variablesa are declared static to hide them from other   */
 /* routines, and to let us use simple names without fear of conflict */
 /* from other routines.                                              */
-
-
-
 
 static uint8_t  disp_test_step; /*  Display Tests test step  */
 
 // static uint8_t  outp_test_step; /*  Mfg mode Output Cycling test step  */
 
 static uint8_t  pbtn_test_key;
-
-
-
-
-
 
 
 /*  Whenever we ask for update & save of sys settings record due to user edit of one of the parameters,
@@ -187,21 +166,14 @@ static uint8_t  pbtn_test_key;
  *  we have avoided an unnecessary write to our limited-write-cycles eeprom chip.  */
 #define TECH_SYS_SAVE_DELAY_16THS  (3*16)
 
-
 /*  Same thing for stats (reset high values, hours, counts, etc.)  However, since the stats record is
  *  written to the eeprom many, many times in normal operation (every 2 hours?), we are a lot more
  *  conservative about its "avoid unnecessary writes" -- so we'll wait 15 seconds before saving...  */
 #define TECH_STATS_SAVE_DELAY_SECS  (15) 
 
-
-
 /*  Key auto-repeat rate for stepping through items... (i.e. fwd and backward)  */
 #define TECH_STEP_KEY_REPEAT  FAST_KEY_REPEAT
 #define MFG_STEP_KEY_REPEAT  FAST_KEY_REPEAT
-
-
-
-
 
 
 /*-----------------------------------------------------------------------------

@@ -33,6 +33,7 @@
 #include "mbModbusPacketHandler_public.h"
 
 #include "Songs.h"
+#include "Text.h"
 
 // >>> Can find no instances of prog_menu_text anywhere in code ???  cjv.
 
@@ -80,20 +81,6 @@ ProgMenuStack prog_menu_stack[10];
 
 uint8_t prog_menu_depth;
 
-
-//  --------------------- T e x t ---------------------------
-// #pragma memory=constseg(Text_Const)
-
-extern const char lcoded_enabled_text8[MAX_LCODE+1][9];
-extern const char lcoded_disabled_text8[MAX_LCODE+1][9];
-extern const char lcoded_day_of_the_week_text3[MAX_LCODE+1][8][4];
-extern const char lcoded_hours_text3[MAX_LCODE+1][4];
-
-// #pragma memory=default
-
- 
- 
- 
 #define SYS_SAVE_DELAY_16THS (3*16)
 
 

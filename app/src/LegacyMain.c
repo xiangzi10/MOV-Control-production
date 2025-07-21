@@ -68,12 +68,10 @@
 #include "usbReflashMode.h"
 #include "bbBitBangUart.h"
 #include "mvcMovCom.h"
+#include "Text.h"
 
 extern uint8_t leftPromptUserPolish;
 extern uint8_t rightPromptUserPolish;
-
-extern const char controller_id_text8[9];
-
 
 //  p w r _ u p _ d e l a y ,   t m r 
 //  This flag and timer keep the outputs off, etc., during the first few seconds after power up,

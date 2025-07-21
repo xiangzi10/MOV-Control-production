@@ -32,11 +32,6 @@ extern uint8_t  rp_report_type;
 //  progress indicator on the front panel display while a print operation is in progress.
 extern uint16_t  rp_report_item_cnt;
 
-extern const char rp_report_type_text8[NUM_REPORT_TYPES][9];
-
-
-     
-// #pragma function=banked
 
 /*-----------------------------------------------------------------------------------------------------------
  *  R e p o r t   r o u t i n e s

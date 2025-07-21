@@ -43,6 +43,7 @@
 #include "Stats.h"
 #include "sv_SplitVatUserIo.h"
 #include "SysParms.h"
+#include "Text.h"
 #include "tk_TimeKeeper.h"
 
 /* TT code: include header */
@@ -52,34 +53,7 @@
 
 uint8_t lr_filter_key;
 
-
-/*   T e x t  (language coded text)   */
-extern const char lcoded_alarm_text4[MAX_LCODE+1][5];
-extern const char lcoded_cook_eoc_text4[MAX_LCODE+1][5];
-extern const char lcoded_qt_eoc_text4[MAX_LCODE+1][5];
-
-extern const char lcode_key_text8[MAX_LCODE+1][9];
-extern const char lcoded_vat_is_off_text8[MAX_LCODE+1][9];
-extern const char lcoded_recovery_text4[MAX_LCODE+1][5];
-extern const char ready_msg_text[MAX_LCODE+1][5];
-#ifndef KFC_MOV
-extern const char lcoded_low_temp_1_text8[MAX_LCODE+1][9];
-extern const char lcoded_low_temp_2_text8[MAX_LCODE+1][9];
-#endif
-
-extern const char lcoded_elec_text7[MAX_LCODE+1][8];
-extern const char lcoded_gas_text3[MAX_LCODE+1][4];
-extern const char lcoded_split_text8[MAX_LCODE+1][9];
-extern const char lcoded_full_text6[MAX_LCODE+1][7];
-
-extern const char lcoded_hours_text3[MAX_LCODE+1][4];
-
-
-
-
 void	prompt_user_polish(uint8_t side);
-
-
 
 /*   V A R I A B L E   D E C L A R A T I O N S    */
 
@@ -178,17 +152,8 @@ uint8_t    prod_btn_num;
 
 // extern uint8_t  error_report_substep;
 
-
-
-
 /*  Note: various error_reporting_step values may be used in the "unacknowledged" error condition --
 *  to cycle through error sounds and speaker pause periods, etc.  */
-
-
-
-// static  uint8_t  i; >>> declared but never referenced.  cjv.
-
-
 
 
 #define  REMINDER_DELAY_SECS  (4)      //  Hold off for 4 seconds after cook start, after info display, etc.

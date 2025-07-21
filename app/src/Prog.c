@@ -39,6 +39,7 @@
 #include "SpkrCtrl.h"
 #include "Stats.h"       /*  Show log records, etc, for Tech and Info modes  */
 #include "SysParms.h"    /*  Multiple intervals enabled?  */
+#include "Text.h"
 #include "tk_TimeKeeper.h"
 
 
@@ -60,38 +61,6 @@ uint8_t prog_index;
 int16_t prog_tmp1_f;
 int16_t prog_tmp2_f;
 int16_t prog_tmp3_f;
-
-/*  E X T E R N A L   V A R I A B L E S  */
-
-extern const char melt_cycle_options_text8[MCO_MAX_VALUE+1][9];
-
-extern const char sys_world_zone_text8[wz_MAX_VALUE+1][9];
-
-
-/*   T e x t   */
-extern const char lcode_key_text8[MAX_LCODE+1][9];     /*  "1=ENGL", "2=FREN", etc  */
-
-extern const char lcoded_yes_text4[MAX_LCODE+1][5];    /*  "YES ", "OUI ", "YA  ", etc  */
-extern const char lcoded_no_text4[MAX_LCODE+1][5];     /*  "NO  ", "NON ", "NEIN", etc  */
-
-extern const char lcoded_off_text4[MAX_LCODE+1][5];    /*  " OFF", " xx ", " xx ", etc  */
-extern const char lcoded_on_text4[MAX_LCODE+1][5];     /*  " ON ", " xx ", " xx ", etc  */
-extern const char lcoded_edit_text4[MAX_LCODE+1][5];
-
-/*   O p t i o n s   M e n u   M e s s a g e s     */
-
-
-
-
-/*  Whenever we ask for update & save of sys settings record due to user edit of one of the parameters,
-*  we'll ask for 3 second delay before the system is data is actually written to eeprom -- just because
-*  the user might have more changes coming.  This avoids writing to eeprom for every single increment
-*  or decrement of a value.  Ie if user increments or decrements again before the 3 seconds is up,
-*  we have saved an unnecessary write to our limited-write-cycles eeprom chip.  */
-// Moved to Prog.h
-//#define PROG_SYS_SAVE_DELAY_16THS  (3*16)
-
-
 
 
 /*---------------------------------------------------------------------------------------------------------------------

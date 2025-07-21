@@ -24,6 +24,7 @@
 #include "PuIntro.h"
 
 #include "Songs.h"
+#include "Text.h"
 
 //  p w r _ u p _ i n t r o _ c o d e 
 //  Essentially, the current step and substep of intro mode. 
@@ -41,16 +42,6 @@ uint8_t  pwr_up_intro_subcode;
  *  as part of the power-up display sequence.  */
 
 uint8_t  pwr_up_intro_sys_init_flag;  /*  0 ==>  No init performed  */
-
-
-//  T e x t 
-extern const char lcoded_elec_text7[MAX_LCODE+1][8];
-extern const char lcoded_gas_text3[MAX_LCODE+1][4];
-extern const char lcoded_split_text8[MAX_LCODE+1][9];
-extern const char lcoded_full_text6[MAX_LCODE+1][7];
-
-
-
 
 #define  PU_ALL_ON_16THS  (32+4)   /*  All displays on for 2 seconds, then 1/4 second blank period  */
 

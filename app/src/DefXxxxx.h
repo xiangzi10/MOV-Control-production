@@ -17,7 +17,6 @@ extern const char  software_release_text8[9];
 extern const char  aif_software_release_text5[6];
 
 
-
 /*  These constants are declared in the customer-specific DefXXXXX.C file.  */
 extern const char  software_hp_part_num_text7[8];
 extern const char  software_id_text8[9];
@@ -25,13 +24,6 @@ extern const char  software_id_text8[9];
 extern const uint8_t  show_henny_penny_for_intro;
 
 extern const uint8_t  thisSoftwareGetsProdProgAllAccess;
-
-
-/*  -------------- W a r n i n g s   D i s a b l e d ---------------  */
-/*  Normally, each of these "xxxx_xxx[]" definitions generates a      */
-/*  "Warning[27]: Size of extern object 'xxxx_xxx' unknown" message.  */
-/*  We'll disable warnings momentarily...                             */
-// #pragma warnings=off 
 
 extern const uint8_t default_setup_password4[];
 extern const uint8_t default_usage_password4[];
@@ -44,11 +36,6 @@ extern const uint8_t default_level3_password8[];
 extern const char backdoor_password8[];
 extern const char mfg_mode_password8[];
 
-// #pragma warnings=default      
-/*       Warnings back on (subject to "-w" command line option)       */
-/*  ================================================================  */
-                                   
-                                   
 
 //  This array defines keys for a 10-digit keypad (i.e. keys on right side are 7, 8, 9, 0)
 extern const uint8_t key_10key_numeric_value[21];
@@ -74,9 +61,6 @@ extern const uint16_t prod_leds_tbl[10];
 extern const char prod_btn_id_text3[10][4];  //  Three-character id's: -1-, -2-, -6-, -0-, etc.
                                              //  These identify product *buttons* 1, 2, 3, etc.
                                            
-
-// extern const char  default_fryer_type;
-
 
 /*  Two sets of default heat control settings, depending on fryer type  */
 extern const uint8_t  default_elec_hc_at_setpt_pcnt;

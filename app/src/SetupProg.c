@@ -51,34 +51,13 @@
 #include "Errors.h"
 
 #include "Songs.h"
+#include "Text.h"
 
 /*  E X T E R N A L   R O U T I N E S   */
 
 extern void do_second_language_step( void );
-
 extern void do_second_spkr_vol_step( void );
-
 extern void do_quick_config_step( void );
-
-
-/*   T e x t   */
-extern const char lcoded_12hr_text6[MAX_LCODE+1][7];
-extern const char lcoded_24hr_text6[MAX_LCODE+1][7];
-
-extern const char lcoded_mmddyy_text8[MAX_LCODE+1][9];
-extern const char lcoded_ddmmyy_text8[MAX_LCODE+1][9];
-
-extern const char lcoded_elec_text7[MAX_LCODE+1][8];
-extern const char lcoded_gas_text3[MAX_LCODE+1][4];
-
-extern const char lcoded_full_text6[MAX_LCODE+1][7];
-extern const char lcoded_split_text8[MAX_LCODE+1][9];
-
-extern const char lcoded_jib_text8[MAX_LCODE+1][9];
-extern const char lcoded_bulk_text8[MAX_LCODE+1][9];
-
-extern const char lcoded_yes_text4[MAX_LCODE+1][5];
-extern const char lcoded_no_text4[MAX_LCODE+1][5];
 
 
 /* -------------------  " L o c a l "   V a r i a b l e s  -------------------- */

@@ -73,6 +73,7 @@
 #include "mvcMovCom.h"
 
 #include "Songs.h"
+#include "Text.h"
 
 /*   V A R I A B L E   D E C L A R A T I O N S    */
 void show_mov_com_info( const uint8_t nav_mode );
@@ -85,13 +86,6 @@ typedef struct
 	char sizeLSB[5];
 	const char * sizeDesignator;
 } USBMemory;
-
-
-//  T e x t
-extern const char lcoded_yes_text4[MAX_LCODE+1][5];
-extern const char lcoded_no_text4[MAX_LCODE+1][5];
-extern const char lcoded_left_text2[MAX_LCODE+1][3];
-extern const char lcoded_right_text2[MAX_LCODE+1][3];
 
 
 /*---------------------------------------------------------------------------------------------------------------

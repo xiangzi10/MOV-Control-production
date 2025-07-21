@@ -28,6 +28,7 @@
 #include "SysParms.h"
 #include "Stats.h"
 #include "ProgMenu.h"
+#include "Text.h"
 #include "tk_TimeKeeper.h"
 #include "RTC_public.h"
 
@@ -146,11 +147,6 @@ uint8_t tod_req_user_set_date_and_time;
 // External functions:
 
 // #define NOP _opc(0x01)
-
-//  --------------------- T e x t ---------------------------
-extern const char lcoded_mmddyy_text8[MAX_LCODE+1][9];
-extern const char lcoded_ddmmyy_text8[MAX_LCODE+1][9];
-extern const char lcoded_too_high_text8[MAX_LCODE+1][9];
 
 //  These are used for Daylight Saving Time auto-adjust
 uint16_t dst_start_day;
