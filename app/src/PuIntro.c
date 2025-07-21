@@ -43,12 +43,6 @@ uint8_t  pwr_up_intro_subcode;
 uint8_t  pwr_up_intro_sys_init_flag;  /*  0 ==>  No init performed  */
 
 
-
-
-//  M e s s a g e s
-extern const char henny_penny_slower_intro_msg[];
-extern const char sys_init_msg[];
-
 //  T e x t 
 extern const char lcoded_elec_text7[MAX_LCODE+1][8];
 extern const char lcoded_gas_text3[MAX_LCODE+1][4];

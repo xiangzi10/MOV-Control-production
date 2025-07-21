@@ -18,6 +18,7 @@
 #include "HeatCtrl.h"    /*  Need definitions for MIN, MAX limits on PC settings  */
 #include "KeyInp.h"
 #include "Misc.h"
+#include "Msgs.h"
 #include "OutpCtrl.h"    /*  We call the "update_heat_led" routine  */
 #include "Products.h"    /*  Product record definitions -- for total init  */
 #include "Prog.h"        /*  "prog_mode_active" variable & definitions;  prog_step vars, etc.  */
@@ -27,19 +28,6 @@
 #include "SpkrCtrl.h"
 #include "Stats.h"       /*  user init count  */
 #include "SysParms.h"    /*  System settings  */
-
-
-/*   M e s s a g e s   */
-
-extern const char hc_prog_mode_intro_msg[];
-
-extern const char hc_not_cooking_pc_factor_msg[];
-extern const char hc_not_cooking_rise_adj_msg[];
-extern const char hc_at_setpt_pcnt_msg[];
-extern const char hc_not_cooking_cycle_time_msg[];
-extern const char hc_cooking_cycle_time_msg[];
-
-extern const char hc_energy_save_enabled_msg[];
 
 
 /*   V A R I A B L E   D E C L A R A T I O N S    */

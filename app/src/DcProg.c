@@ -56,35 +56,6 @@ extern const char lcoded_no_text4[MAX_LCODE+1][5];     /*  "NO  ", "NON ", "NEIN
 extern const char lcoded_on_text4[MAX_LCODE+1][5];     /*  "ON  ", "ON  ", "ON  ", etc  */
 extern const char lcoded_off_text4[MAX_LCODE+1][5];    /*  "OFF ", "OFF ", "OFF ", etc  */
 
-/*   M e s s a g e s   */
-extern const char dc_prog_password_msg[];
-
-extern const char dc_prog_mode_intro_msg[];
-
-extern const char dc_dataLogOutput_msg[];
-extern const char dc_using_rs485_msg[];
-extern const char dc_my_ctrl_posn_id_msg[];
-extern const char dc_my_alt_device_id_msg[];
-extern const char dc_dataLoggingEnabled_msg[];
-extern const char dc_datalog_content_msg[];
-extern const char dc_datalog_trigger_msg[];
-extern const char dc_datalog_period_msg[];
-
-extern const char dc_com_stats_msg[];
-extern const char dc_autoMondayReport_msg[];
-extern const char dc_removeUSB_msg[];
-extern const char dc_ok_to_remove_usb_msg[];
-extern const char dc_enableLonWorks_msg[];
-extern const char please_wait_msg[];
-
-// #pragma warnings=default      
-/*       Warnings back on (subject to "-w" command line option)       */
-/*  ================================================================  */
-
-
-
-
-
 
 /*   V A R I A B L E   D E C L A R A T I O N S    */
 
@@ -136,16 +107,6 @@ static uint16_t 	requestedEventsCount;		//  How many activity log events to repo
 
 #define PROG_COMM_SAVE_DELAY (3*16)
 
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* ++++++++++++++++++++++++++++++++++++++++++++   C o d e S e g   ++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-// #pragma codeseg( DlProg_Code )
-
-// #pragma function=banked
 
 //---------------------------------------------------------------------------------------
 //  s e l e c t _ c o m m _ i n t e r f a c e

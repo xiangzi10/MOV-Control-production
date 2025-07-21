@@ -81,39 +81,6 @@ extern const char lcoded_yes_text4[MAX_LCODE+1][5];
 extern const char lcoded_no_text4[MAX_LCODE+1][5];
 
 
-/*   M e s s a g e s   */
-
-extern const char setup_mode_intro_msg[];
-
-extern const char setup_pwd_msg[];
-
-extern const char setup_misc_24hr_clock_msg[];
-extern const char setup_misc_ddmmyy_date_msg[];
-
-extern const char setup_deg_f_c_msg[];
-extern const char setup_language_msg[];
-extern const char setup_world_zone_msg[];
-
-extern const char setup_fryer_split_full_msg[];
-
-extern const char setup_fryer_gas_elec_msg[];
-
-// extern const char setup_fryer_bulk_jib_msg[];
-extern const char setup_fryer_bulk_supply_msg[];
-extern const char setup_fryer_bulk_dispose_msg[];
-
-extern const char setup_global_filter_cycles_msg[];
-
-extern const char sp_melt_cycle_option_msg[];
-
-extern const char sp_polish_secs_msg[];
-
-extern const char setup_complete_msg[];
-
-extern const char yes_no_then_blanks_short_msg[];
-extern const char canceled_msg[];
-
-
 /* -------------------  " L o c a l "   V a r i a b l e s  -------------------- */
 /* These variablesa are declared static to hide them from other routines,    */
 /* and to let us use simple names without fear of conflict from other routines. */

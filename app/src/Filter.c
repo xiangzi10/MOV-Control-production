@@ -46,19 +46,6 @@
 
 
 
-/*   M e s s a g e s   */
-extern const char sp_filter_sched_msg[];
-extern const char sp_filter_sched_skip_if_less_than_msg[];
-
-// #pragma warnings=default      
-/*       Warnings back on (subject to "-w" command line option)       */
-/*  ================================================================  */
-
-
-
-
-
-
 /*   V A R I A B L E   D E C L A R A T I O N S    */
 
 

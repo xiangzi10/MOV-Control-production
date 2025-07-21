@@ -87,59 +87,11 @@ typedef struct
 } USBMemory;
 
 
-/*  E X T E R N A L   V A R I A B L E S  */
-extern const char hex_char[16];
-extern const char tech_movcom_info_msg[];
-
-//extern const char dl_format_text7[DFC_MAX_VALUE+1][8];
-
-
 //  T e x t
 extern const char lcoded_yes_text4[MAX_LCODE+1][5];
 extern const char lcoded_no_text4[MAX_LCODE+1][5];
 extern const char lcoded_left_text2[MAX_LCODE+1][3];
 extern const char lcoded_right_text2[MAX_LCODE+1][3];
-
-//  M e s s a g e s 
-extern const char use_panel_lights_msg[];    //  Selector valve diagnostic mode
-
-extern const char mcinfo_e_log_intro_msg[];
-
-extern const char mcinfo_last_load_xx_intro_msg[];
-extern const char mcinfo_last_load_product_msg[];
-extern const char mcinfo_last_load_started_msg[];
-extern const char mcinfo_last_load_actual_time_msg[];
-extern const char mcinfo_last_load_prog_time_msg[];
-extern const char mcinfo_last_load_max_temp_msg[];
-extern const char mcinfo_last_load_min_temp_msg[];
-extern const char mcinfo_last_load_average_temp_msg[];
-extern const char mcinfo_last_load_heat_on_msg[];
-extern const char mcinfo_last_load_ready_msg[];
-
-extern const char mcinfo_volume_label_msg[];
-
-extern const char show_lonworks_info_msg[];
-extern const char showUSBMemory_msg[];
-
-extern const char stats_error_log_msg[];
-
-extern const char tech_ad_ch_x_msg[];
-extern const char tech_dig_inputs_msg[];
-extern const char tech_heat_outputs_test_msg[];
-extern const char tech_aif_info_msg[];
-
-extern const char stats_last_load_msg[];
-
-extern const char stats_daily_stats_msg[];
-
-extern const char stats_review_usage_msg[];
-extern const char stats_reset_usage_pwd_msg[];
-extern const char stats_usage_was_reset_msg[];
-
-extern const char canceled_msg[];
-
-extern const char heating_elements_must_be_down_msg[];
-
 
 
 /*---------------------------------------------------------------------------------------------------------------

@@ -38,26 +38,6 @@ const char *pw_pwd_id_msg_ptr;
 const char *pw_pwd_target_ptr;
 
 
-//  ----------------- M e s s a g e s -----------------------
-// #pragma memory=constseg(Msgs_Const)
-
-extern const char pw_enter_code_msg[];
-//extern const char pw_invalid_pwd_msg[];
-extern const char pw_invalid_pwd_8_msg[];
-extern const char pw_invalid_pwd_16_msg[];
-
-extern const char pw_change_mgr_code_msg[];
-extern const char pw_change_tech_code_msg[];
-extern const char pw_change_usage_code_msg[];
-extern const char pw_enter_new_code_msg[];
-extern const char pw_repeat_new_code_msg[];
-extern const char pw_checkmark_done_x_quit_msg[];
-extern const char pw_accept_new_code_msg[];
-extern const char pw_reject_new_code_msg[];
-extern const char pw_cancel_new_code_msg[];
-
-
-
 //  p w d _ e n t r y
 //  This is the array that the user's keystrokes are received into.
 //  Note: this is NOT a null-terminated string -- pwd_entry[0] holds the number

@@ -88,12 +88,6 @@
 #include "sysApi.h"
 
 
-//   M e s s a g e s
-extern const char  msg999_cantReflashStandaloneApp[];
-extern const char  msg999_cantReflashWhileCooking[];
-extern const char  msg999_cantReflashWhileFiltering[];
-
-
 //  These symbols are defined in the Linker Config file
 extern uint32_t HARD_RESET_VECTOR_TABLE[];
 extern uint32_t SOFT_APP_VECTOR_TABLE[];

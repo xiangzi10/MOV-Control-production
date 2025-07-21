@@ -51,55 +51,6 @@
 
 
 
-/*  T E X T   a n d   M E S S A G E S  */
-
-extern const char canceled_msg[];
-
-extern const char stats_mode_intro_msg[];
-
-extern const char stats_last_reset_msg[];
-
-extern const char stats_pwr_live_hours_msg[];
-extern const char stats_draft_fan_on_hours_msg[];
-extern const char stats_gas_modules_on_hours_msg[];
-extern const char stats_heat_on_hours_msg[];
-extern const char stats_melt_hours_msg[];
-extern const char stats_cook_hours_msg[];
-extern const char stats_idle_hours_msg[];			// IDLE ADDED:  2/1/2013 JLD
-extern const char stats_filter_hours_msg[];
-// extern const char stats_filter_lockout_hours_msg[];	// REMOVED PER CJV	2/13/2013 JLD	Not used in LOV
-
-extern const char stats_highest_left_oil_tmp_msg[];
-extern const char stats_highest_right_oil_tmp_msg[];
-extern const char stats_highest_cpu_tmp_msg[];
-
-extern const char stats_prod_usage_cnts_msg[];
-extern const char stats_cook_start_cnts_msg[];
-extern const char stats_cook_stop_cnts_msg[];
-
-extern const char stats_pwr_up_cnt_msg[];
-
-extern const char stats_pilot_try_cnt_msg[];
-extern const char stats_pilot_success_cnt_msg[];
-extern const char stats_xxxx_dropout_cnt_msg[];
-extern const char stats_reset_ign_mod_cnt_msg[];
-extern const char stats_esave_hours_msg[];
-
-extern const char stats_error_cnt_msg[];
-
-extern const char stats_xxxx_ram_fade_cnt_msg[];
-
-extern const char stats_ram_data_trashed_cnt_msg[];
-extern const char stats_data_total_loss_cnt_msg[];
-
-extern const char stats_user_init_cnt_msg[];
-extern const char stats_auto_init_cnt_msg[];
-
-extern const char stats_reset_all_stats_id_msg[];
-extern const char stats_total_init_id_msg[];
-
-
-
 /* ---------------- V A R I A B L E   D E C L A R A T I O N S --------------- */
 
 

@@ -270,14 +270,6 @@ const char msg999_cantReflashStandaloneApp[] =
 		REPEAT_MSG
 		};
 
-/*
- const char USB_power_msg[] =
- {
- CLR "USB PWR" PAUSE_two_sec
- END_MSG
- };
- */
-
 const char USB_test_msg[] =
 		{
 		CLR "USB TEST" PAUSE_two_sec
@@ -927,6 +919,7 @@ const char pw_invalid_pwd_8_msg[] =
 			END_MSG
 		};
 
+/* Not used. cjv.
 const char xxxxxxxx_pwd_msg[] =
 		{
 		//  Note: the "ENTER CODE" part of the prompt is supplied
@@ -937,6 +930,7 @@ const char xxxxxxxx_pwd_msg[] =
 
 			END_MSG
 		};
+*/
 
 //  ----------  L E V E L   1   P R O G R A M M I N G   M E N U  ----------
 
@@ -2015,6 +2009,7 @@ const char setup_fryer_split_full_msg[] =
 //
 //  They may look strange here, but this works much better for the user.
 
+/* Not used.  cjv.
 const char setup_fryer_bulk_dispose_msg[] =
 		{
 		IF FRENCH
@@ -2036,11 +2031,11 @@ const char setup_fryer_bulk_dispose_msg[] =
 			CLR "TANQUE" PAUSE_3qtr_sec
 			CLR PAUSE_qtr_sec
 
-			/* *************************************************
-			 ELSE_IF SWEDISH
-			 "OLJE"     PAUSE_one_sec
-			 CLR "SYSTEM"   PAUSE_one_sec
-			 ************************************************* */
+			// *************************************************
+			// ELSE_IF SWEDISH
+			// "OLJE"     PAUSE_one_sec
+			// CLR "SYSTEM"   PAUSE_one_sec
+			// *************************************************
 
 			ELSE_IF RUSSIAN
 			CLR "\xD6\xC5\xCD\xD2\xD0-\xDB\xC9" PAUSE_one_sec
@@ -2058,6 +2053,7 @@ const char setup_fryer_bulk_dispose_msg[] =
 			END_MSG
 		};
 
+// Not used.  cjv.
 const char setup_fryer_bulk_supply_msg[] =
 		{
 		IF FRENCH
@@ -2079,11 +2075,11 @@ const char setup_fryer_bulk_supply_msg[] =
 			CLR "TANQUE" PAUSE_3qtr_sec
 			CLR PAUSE_qtr_sec
 
-			/* *************************************************
-			 ELSE_IF SWEDISH
-			 "OLJE"     PAUSE_one_sec
-			 CLR "SYSTEM"   PAUSE_one_sec
-			 ************************************************* */
+			// *************************************************
+			// ELSE_IF SWEDISH
+			// "OLJE"     PAUSE_one_sec
+			// CLR "SYSTEM"   PAUSE_one_sec
+			// *************************************************
 
 			ELSE_IF RUSSIAN
 			CLR "\xD6\xC5\xCD\xD2\xD0-\xDB\xC9" PAUSE_one_sec
@@ -2100,6 +2096,7 @@ const char setup_fryer_bulk_supply_msg[] =
 
 			END_MSG
 		};
+*/
 
 const char cs_auto_dst_adj_msg[] =
 		{
@@ -2510,6 +2507,7 @@ const char info_filter_rem_msg[] =
 			REPEAT_MSG
 		};
 
+/* Not used.  cjv.
 const char info_show_filter_pad_hours_msg[] =
 		{
 		//  In Filter Info user can press F button 3 times to view
@@ -2538,6 +2536,7 @@ const char info_show_filter_pad_hours_msg[] =
 			PAUSE_one_sec
 			END_MSG
 		};
+*/
 
 // --------------------------  M c D   I N F O   M O D E  ------------------------------
 
@@ -2644,6 +2643,7 @@ const char mcinfo_last_load_x_msg[] =
 			END_MSG
 		};
 
+/* Not used.  cjv.
 const char mcinfo_volume_label_msg[] =
 		{
 		CLR PAUSE_qtr_sec
@@ -2654,6 +2654,7 @@ const char mcinfo_volume_label_msg[] =
 			"  "
 			REPEAT_MSG
 		};
+*/
 
 // ---------------  F i l t e r   S t a t s  ---------------
 const char mcinfo_filter_stats_intro_msg[] =
@@ -3263,6 +3264,7 @@ const char mcinfo_e_log_intro_msg[] =
 //
 // ===============================================================================
 
+/* Not used. cjv.
 const char om_change_filter_pad_reminder_msg[] =
 		{
 		IF FRENCH
@@ -3305,7 +3307,9 @@ const char om_change_filter_pad_reminder_msg[] =
 
 			REPEAT_MSG
 		};
+*/
 
+/* Not used on MOV.  cjv.
 const char heating_elements_must_be_down_msg[] =
 		{
 		SET_SCROLL QTR_SEC
@@ -3345,6 +3349,7 @@ const char heating_elements_must_be_down_msg[] =
 
 			REPEAT_MSG
 		};
+*/
 
 const char ask_drain_pan_ready_msg[] =
 {
@@ -3366,6 +3371,7 @@ const char ask_drain_pan_ready_msg[] =
   END_MSG
 };
 
+/* Not used.  cjv.
 const char drain_pan_missing_msg[] =
 		{                                  //  2007.04.26
 		//  DRAIN PAN MISSING... (scrolling)
@@ -3402,7 +3408,9 @@ const char drain_pan_missing_msg[] =
 
 		REPEAT_MSG
 		};
+*/
 
+/* Commented out where it used to be used in code. cjv.
 const char drain_pan_missing_quit_msg[] =
 		{                                  //  2007.04.26
 		CLR PAUSE_qtr_sec
@@ -3468,6 +3476,7 @@ const char drain_pan_missing_quit_msg[] =
 
 		REPEAT_MSG
 		};
+*/
 
 // ------------  F i l t e r   O p e r a t i o n   S t o p p e d   M s g s  ------------
 
@@ -3577,6 +3586,7 @@ const char om_ask_quit_xxxxxxxx_msg[] =
 			END_MSG
 		};
 
+/* Not used. cjv.
 const char drain_closing_msg[] =
 		{
 		//  Scrolling message
@@ -3609,6 +3619,7 @@ const char drain_closing_msg[] =
 
 			REPEAT_MSG
 		};
+*/
 
 const char checking_for_permission_msg[] =
 		{                                  //  2007.04.26
@@ -3684,6 +3695,8 @@ const char filter_in_use_msg[] =
 //  the filter system tied up and unavailable to other vats.  If the current
 //  filter user is 7 -- the "RTI" switch -- we will display this message,
 //  which hopefully will prompt the user to turn the Dispose switch off.
+
+/* MOV doesn't have an AIF, so no dispose switch.  cjv.
 const char filter_in_use_xxxxxxxx_msg[] =
 		{
 		CLR PAUSE_qtr_sec
@@ -3725,6 +3738,7 @@ const char filter_in_use_xxxxxxxx_msg[] =
 
 			REPEAT_MSG
 		};
+*/
 
 const char please_wait_msg[] =
 		{
@@ -3759,7 +3773,7 @@ const char please_wait_msg[] =
 			REPEAT_MSG
 		};
 
-
+/* Not used.  Manual drain on MOV. cjv.
 const char om_ask_ok_to_close_drain_msg[] =
 		{
 		// >>> NEED TRANSLATIONS HERE!
@@ -3793,6 +3807,7 @@ const char om_ask_ok_to_close_drain_msg[] =
 
 			REPEAT_MSG
 		};
+*/
 
 const char is_there_oil_in_pan_yes_no_msg[] =
 		{
@@ -4583,6 +4598,7 @@ const char filling_msg[] =
 			REPEAT_MSG
 		};
 
+/* Not used. cjv.
 const char om_filter_err_change_pad_msg[] =
 		{
 		SET_SIGNAL s1
@@ -4743,6 +4759,7 @@ const char om_ask_filter_problem_fixed_msg[] =
 
 			END_MSG
 		};
+*/
 
 // -------------  M A I N T E N A N C E   F I L T E R   O P E R A T I O N  --------------
 
@@ -4859,6 +4876,7 @@ const char ask_scrub_complete_msg[] =
 		END_MSG
 		};
 
+/* Not used. cjv.
 const char ask_wash_vat_msg[] =
 		{
 		CLR PAUSE_qtr_sec
@@ -4930,6 +4948,7 @@ const char ask_wash_again_msg[] =
 
 			END_MSG
 		};
+*/
 
 const char rinsing_msg[] =
 		{                             //  2007.04.26
@@ -5008,6 +5027,7 @@ const char ask_rinse_again_msg[] =
 		END_MSG
 		};
 
+/* Not used. cjv.
 const char ask_polish_msg[] =
 		{
 		CLR PAUSE_qtr_sec
@@ -5047,6 +5067,7 @@ const char ask_polish_msg[] =
 
 			REPEAT_MSG
 		};
+*/
 
 const char open_return_valve_to_polish_msg[] =
           	{
@@ -5109,6 +5130,7 @@ const char stop_polish_msg[] =
 			REPEAT_MSG
 		};
 
+/* Not used. cjv.
 const char ask_fill_vat_msg[] =
 		{
 		CLR PAUSE_qtr_sec
@@ -5151,6 +5173,7 @@ const char ask_fill_vat_msg[] =
 
 			REPEAT_MSG
 		};
+*/
 
 // ---------------------------  D i s p o s e  -------------------------------
 
@@ -5191,6 +5214,7 @@ const char dispose_yes_no_msg[] =
 //  (I originally had "DRAIN VAT NOW? YES NO" but it sounds too much like a command
 //   to drain the vat.  I am changing to "DRAIN VAT? YES NO" so that we get to the
 //   YES/NO part quicker and it becomes more obvious that this is a question.)
+/* Not used. cjv.
 const char drain_vat_yes_no_msg[] =
 		{
 		CLR
@@ -5220,11 +5244,11 @@ const char drain_vat_yes_no_msg[] =
 			"\xCE\xD2\xCA\xD0\xDB\xD2\xDC" PAUSE_3qtr_sec//  >>> NEED TO UPDATE
 			CLR "\xD1\xCB\xC8\xC2?" PAUSE_one_sec
 
-			/* McDonald's doesnt currently have Greek.
-			 ELSE_IF GREEK
-			 ALPHA PI OMICRON SIGMA TAU RHO ALPHA GAMMA   PAUSE_3qtr_sec
-			 CLR KAPPA ALPHA DELTA OMICRON UPSILON "?"        PAUSE_3qtr_sec
-			 */
+			// McDonald's doesnt currently have Greek.
+			// ELSE_IF GREEK
+			// ALPHA PI OMICRON SIGMA TAU RHO ALPHA GAMMA   PAUSE_3qtr_sec
+			// CLR KAPPA ALPHA DELTA OMICRON UPSILON "?"        PAUSE_3qtr_sec
+
 			ELSE
 			" DRAIN" PAUSE_3qtr_sec
 			CLR " VAT ?" PAUSE_3qtr_sec
@@ -5236,6 +5260,7 @@ const char drain_vat_yes_no_msg[] =
 
 			END_MSG
 		};
+*/
 
 const char ask_shuttle_in_place_msg[] =
 		{
@@ -5488,6 +5513,7 @@ const char fill_from_pan_yes_no_msg[] =
 			END_MSG
 		};
 
+/* Not used. cjv.
 const char fill_from_bulk_yes_no_msg[] =
 		{
 		CLR
@@ -5597,6 +5623,7 @@ const char filling_stop_msg[] =
 
 			REPEAT_MSG
 		};
+*/
 
 // ===============================  D E E P   C L E A N  ================================
 
@@ -6049,6 +6076,7 @@ const char ask_vat_dry_msg[] =
 			END_MSG
 		};
 
+/* Not used. cjv.
 const char clean_out_purge_port_msg[] =
 		{
 		CLR PAUSE_qtr_sec
@@ -6096,6 +6124,7 @@ const char clean_out_purge_port_msg[] =
 
 			REPEAT_MSG
 		};
+*/
 
 /*  --------------------------  E R R O R   M E S S A G E S  --------------------------  */
 
@@ -6340,6 +6369,7 @@ const char mech_high_limit_error_elec_s100_msg[] =
 			REPEAT_MSG
 		};
 
+/* Not used. cjv.
 const char mech_high_limit_error_elec_s200_msg[] =
 		{
 		//  Series 200 fryers have the high limit resets in a panel near the JIB
@@ -6401,7 +6431,7 @@ const char mech_high_limit_error_elec_s200_msg[] =
 
 			REPEAT_MSG
 		};
-
+*/
 
 const char fan_sw_stuck_closed_error_msg[] =
 		{
@@ -7605,7 +7635,6 @@ const char sp_low_heat_off_secs_msg[] =
 		CLR
 		END_MSG
 		};
-*/
 
 const char sp_dispose_requires_pwd_msg[] =
 		{
@@ -7632,6 +7661,7 @@ const char sp_dev_info_enabled_msg[] =
 			CLR
 			END_MSG
 		};
+*/
 
 //  NOTE: These two messages still used by MFG MODE...
 
@@ -7743,6 +7773,7 @@ const char cs_misc_24hr_clock_msg[] =
 		END_MSG
 		};
 
+/*
 const char cs_misc_ddmmyy_date_msg[] =
 		{
 		IF RUSSIAN				// RUSSIAN ADDED: 7/8/2013
@@ -7757,6 +7788,7 @@ const char cs_misc_ddmmyy_date_msg[] =
 			PAUSE_qtr_sec
 			END_MSG
 		};
+*/
 
 const char cs_begin_new_day_twosec_msg[] =
 		{
@@ -7844,6 +7876,7 @@ const char dc_autoMondayReport_msg[] =
 		END_MSG
 		};
 
+/* Not used. cjv.
 const char dc_datalog_trigger_msg[] =
 		{
 		IF RUSSIAN		// RUSSIAN ADDED: 7/10/2013	RED
@@ -7854,6 +7887,7 @@ const char dc_datalog_trigger_msg[] =
 			CLR
 			END_MSG
 		};
+*/
 
 const char dc_datalog_period_msg[] =
 		{
@@ -7913,12 +7947,14 @@ const char show_lonworks_info_msg[] =
 			END_MSG
 		};
 
+/* Not used on MOV.  cjv.
 const char showUSBMemory_msg[] =
 		{
 		CLR "USB" PAUSE_one_sec
 		CLR "MEMORY" PAUSE_one_sec
 		END_MSG
 		};
+*/
 
 const char commInterface_msg[] =
 		{
@@ -8322,6 +8358,7 @@ const char stats_xxxx_dropout_cnt_msg[] =
 			END_MSG
 		};
 
+/* Not used. cjv.
 const char stats_reset_ign_mod_cnt_msg[] =
 		{
 			"  IGN MOD RESET CNT   "
@@ -8335,6 +8372,7 @@ const char stats_esave_hours_msg[] =
 			CLR
 			END_MSG
 		};
+*/
 
 const char stats_last_load_msg[] =
 		{
@@ -8343,6 +8381,7 @@ const char stats_last_load_msg[] =
 			END_MSG
 		};
 
+/*
 const char stats_actual_time_msg[] =
 		{
 		//  common
@@ -8357,6 +8396,7 @@ const char stats_actual_time_msg[] =
 			CLR PAUSE_qtr_sec
 			REPEAT_MSG
 		};
+*/
 
 const char stats_daily_stats_msg[] =
 		{
@@ -8426,12 +8466,14 @@ const char stats_error_log_msg[] =
 			END_MSG
 		};
 
+/*
 const char stats_pwr_up_log_msg[] =
 		{
 			"   PWR UP LOG   "
 			CLR
 			END_MSG
 		};
+*/
 
 const char stats_xxxx_ram_fade_cnt_msg[] =
 		{
@@ -8515,6 +8557,7 @@ const char tech_heat_outputs_test_msg[] =
 
 //  Analog inputs
 
+/* Not used. cjv.
 const char tech_left_oil_tmp_coh_msg[] =
 		{
 			"  LEFT OIL TEMP -- CALIB/OFFSET/HIGHEST   "
@@ -8536,6 +8579,7 @@ const char tech_rtd_i_2pt_cal_msg[] =
 		CLR
 		END_MSG
 		};
+*/
 
 const char tech_rtd_i_ofs_cal_msg[] =
 		{
@@ -8573,6 +8617,7 @@ const char tech_ad_ch_x_msg[] =
 			END_MSG
 		};
 
+/* Not used on MOV.  cjv.
 const char tech_aif_info_msg[] =
 		{
 		CLR
@@ -8580,6 +8625,7 @@ const char tech_aif_info_msg[] =
 		CLR
 		END_MSG
 		};
+*/
 
 const char tech_dig_inputs_msg[] =
 		{
@@ -8631,6 +8677,7 @@ const char tech_pushbutton_test_msg[] =
 			END_MSG
 		};
 
+/* Not used. cjv.
 const char tech_left_right_prod_init_msg[] =
 		{
 		CLR "L/R" PAUSE_3qtr_sec
@@ -8639,6 +8686,7 @@ const char tech_left_right_prod_init_msg[] =
 		CLR
 		END_MSG
 		};
+*/
 
 const char tech_total_init_id_msg[] =
 		{
@@ -8704,6 +8752,7 @@ const char mfg_calibrate_all_six_probes_msg[] =
 			END_MSG
 		};
 
+/* Not used. cjv.
 const char mfg_left_oil_tmp_2pt_cal_msg[] =
 		{
 		CLR
@@ -8727,6 +8776,7 @@ const char mfg_right_oil_tmp_2pt_cal_msg[] =
 			CLR
 			END_MSG
 		};
+*/
 
 const char mfg_audio_test_msg[] =
 		{
@@ -8738,6 +8788,7 @@ const char mfg_audio_test_msg[] =
 			END_MSG
 		};
 
+/* Not used. cjv.
 const char mfg_drain_and_return_valves_msg[] =
 		{
 		CLR
@@ -8770,6 +8821,7 @@ const char mfg_drain_vats_msg[] =
 			END_IF
 			END_MSG
 		};
+*/
 
 /* ++++++++++  e n d   o f   M s g C o n s t    c o n s t s e g  +++++++++++ */
 

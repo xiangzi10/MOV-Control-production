@@ -67,8 +67,6 @@ extern const char melt_cycle_options_text8[MCO_MAX_VALUE+1][9];
 
 extern const char sys_world_zone_text8[wz_MAX_VALUE+1][9];
 
-extern const const char dc_my_ctrl_posn_id_msg[];
-
 
 /*   T e x t   */
 extern const char lcode_key_text8[MAX_LCODE+1][9];     /*  "1=ENGL", "2=FREN", etc  */
@@ -79,15 +77,6 @@ extern const char lcoded_no_text4[MAX_LCODE+1][5];     /*  "NO  ", "NON ", "NEIN
 extern const char lcoded_off_text4[MAX_LCODE+1][5];    /*  " OFF", " xx ", " xx ", etc  */
 extern const char lcoded_on_text4[MAX_LCODE+1][5];     /*  " ON ", " xx ", " xx ", etc  */
 extern const char lcoded_edit_text4[MAX_LCODE+1][5];
-
-/*   M e s s a g e s   */
-extern const char prog_fryer_serial_num_msg[];
-
-extern const char tech_total_init_id_msg[];
-
-extern const char sp_sys_init_msg[];
-
-extern const char sp_manual_drain_valve_msg[];
 
 /*   O p t i o n s   M e n u   M e s s a g e s     */
 

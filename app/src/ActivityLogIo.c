@@ -45,48 +45,6 @@ char  aio_log_x_msg3[8];
 
 
 
-//  =============================  S O N G S ,   T E X T ,   M E S S A G E S  ===============================
-
-//  W a r n i n g s   D i s a b l e d 
-//  Normally, each of these "xxxx_xxx[]" definitions generates a warning message "Warning[27]: Size of extern
-//  object 'xxxx_xxx' unknown".  We'll disable warnings momentarily -- just for the extern const song, message,
-//  and text declarations here -- then enable warnings again below. 
-// #pragma warnings=off 
-
-//  ----------------- M e s s a g e s -----------------------
-// #pragma memory=constseg(Msgs_Const)
-
-extern const char stats_activity_log_msg[];
-
-// #pragma memory=default
-
-
-//  -------------------- S o n g s --------------------------
-// #pragma memory=constseg(Songs_Const)
-
-
-// #pragma memory=default
-
- 
-//  --------------------- T e x t ---------------------------
-// #pragma memory=constseg(Text_Const)
-
-// From SysParms.C
-// extern const char fryer_type_text7[ft_MAX_VALUE+1][8];
-
-// #pragma memory=default
-
- 
-//  W a r n i n g s   E n a b l e d 
-//  Warnings back on (subject to "-w" command line option)
-// #pragma warnings=default      
-
-//  =========================================================================================================
- 
- 
-
-
-
 /* ---------------- V A R I A B L E   D E C L A R A T I O N S --------------- */
 
 
@@ -734,16 +692,6 @@ void aio_get_log_x_activity_code_msgs_1_to_3( void )
 		}	
 		put_1dig(aio_log_x_subcode2);
 		break;
-
-		//          case log_FRYER_TYPE:
-		//               put_text( "FRYER =" );
-		//
-		//               put_ptr = &aio_log_x_msg2[0];
-		//               if ( aio_log_x_subcode1 > FRYER_MAX_VALUE )           //  Old values were bit-mapped "Fryer options"
-		//                    aio_log_x_subcode1 = aio_log_x_subcode1 & 0x07;
-		//               put_text( fryer_type_text7[aio_log_x_subcode1] );
-		//               break;
-		
 
 	case log_STATS_RESET:
 		put_text( "STATS" );

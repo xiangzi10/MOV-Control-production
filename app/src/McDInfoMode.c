@@ -39,33 +39,6 @@ extern const char lcoded_right_text2[MAX_LCODE+1][3];
 extern const char lcoded_yes_text4[MAX_LCODE+1][5];
 extern const char lcoded_no_text4[MAX_LCODE+1][5];
 
-//  M e s s a g e s 
-extern const char tech_ad_ch_x_msg[];
-extern const char tech_dig_inputs_msg[];
-extern const char tech_heat_outputs_test_msg[];
-extern const char tech_oil_mgmt_outputs_msg[];
-
-extern const char mcinfo_intro_msg[];
-extern const char mcinfo_filter_stats_msg[];
-extern const char mcinfo_review_usage_msg[];
-extern const char mcinfo_last_load_x_msg[];
-
-extern const char mcinfo_filter_stats_intro_msg[];
-extern const char mcinfo_filtered_msg[];
-extern const char mcinfo_filter_bypassed_msg[];
-extern const char mcinfo_filter_average_msg[];
-
-extern const char mcinfo_review_usage_intro_msg[];
-extern const char mcinfo_on_hours_msg[];
-
-extern const char mcinfo_usage_since_msg[];
-extern const char mcinfo_total_cooks_msg[];
-extern const char mcinfo_quit_cooks_msg[];
-extern const char mcinfo_reset_usage_yes_no_msg[];
-extern const char mcinfo_reset_usage_enter_code_msg[];
-
-
-
 
 //---------------------------------------------------------------------------------------
 //  d o _ f i l t e r _ i n f o _ m o d e _ u s e r _ i o

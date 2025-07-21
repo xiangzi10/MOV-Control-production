@@ -81,51 +81,6 @@ ProgMenuStack prog_menu_stack[10];
 uint8_t prog_menu_depth;
 
 
-//  ----------------- M e s s a g e s -----------------------
-// #pragma memory=constseg(Msgs_Const)
-  
-extern const char level_x_pending_msg[];
-extern const char level_x_pwd_msg[];
-extern const char level_x_prog_intro_msg[];
-
-extern const char level1_menu_prod_prog_msg[];
-extern const char level1_menu_aif_clock_msg[];
-extern const char level1_menu_deep_clean_msg[];
-extern const char level1_menu_fryer_setup_msg[];
-
-extern const char level2_menu_prod_comp_msg[];
-extern const char level2_menu_e_log_msg[];
-extern const char level2_menu_passwords_msg[];
-extern const char level2_menu_alert_tone_msg[];
-extern const char level2_menu_filter_after_msg[];
-extern const char level2_menu_filter_time_msg[];
-
-extern const char password_prog_mode_intro_msg[];
-extern const char setup_pwd_msg[];
-extern const char prog_usage_pwd_msg[];
-extern const char password_prog_mode_modify_yes_no_msg[];
-extern const char password_prog_mode_new_password_msg[];
-extern const char password_prog_mode_confirm_msg[];
- 
-extern const char alert_tone_prog_mode_intro_msg[];
-extern const char prog_spkr_tone_msg[];
-extern const char prog_spkr_vol_msg[];
-
-extern const char aif_blocked_enable_disable_msg[];
-extern const char aif_blocked_disabled_exit_msg[];
-
-extern const char deep_clean_msg[];
-extern const char static_yes_no_msg[];
-extern const char deep_clean_left_right_msg[];
-extern const char deep_clean_cant_activate_msg[];
-
-extern const char tech_resets_mode_intro_msg[];
-extern const char reset_recovery_fault_msg[];
-extern const char reset_passwords_msg[];
-
-// #pragma memory=default
-
-
 //  --------------------- T e x t ---------------------------
 // #pragma memory=constseg(Text_Const)
 

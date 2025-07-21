@@ -33,41 +33,11 @@
 #include "SysParms.h"    /*  Multiple intervals enabled?  */
 
 
-
-//  ----------------- M e s s a g e s -----------------------
-// #pragma memory=constseg(Msgs_Const)
-
-extern const char lcoded_yes_text4[MAX_LCODE+1][5];
-extern const char lcoded_no_text4[MAX_LCODE+1][5];
-
-extern const char prod_prog_intro_msg[];
-extern const char prog_prod_i_msg[];
-
-extern const char select_prog_prod_msg[];
-extern const char prog_modify_yes_no_msg[];
-
-extern const char yes_no_then_blanks_msg[];
-extern const char canceled_msg[];
-
-extern const char prog_name_msg[];
-extern const char prog_cook_secs_msg[];
-extern const char prog_cook_tmp_msg[];
-extern const char prog_abbrev_msg[];
-extern const char prog_load_comp_msg[];
-extern const char prog_load_comp_ref_msg[];
-extern const char prog_load_anticip_secs_msg[];
-extern const char prog_cooking_pc_factor_msg[];
-extern const char prog_quality_secs_msg[];
-extern const char prog_aif_disable_yes_no_msg[];
-extern const char prog_assign_btn_msg[];
-#if COOK_QUANTITY_ENABLED
-extern const char prog_quantity_input_required_msg[];
-#endif
-
-
 //  --------------------- T e x t ---------------------------
 // #pragma memory=constseg(Text_Const)
 
+extern const char lcoded_yes_text4[MAX_LCODE+1][5];
+extern const char lcoded_no_text4[MAX_LCODE+1][5];
 extern const char lcoded_alarm_text4[MAX_LCODE+1][5];
 extern const char lcoded_seconds_text3[MAX_LCODE+1][4];
 extern const char lcoded_hours_text3[MAX_LCODE+1][4];
@@ -75,8 +45,6 @@ extern const char lcoded_hours_text3[MAX_LCODE+1][4];
 // #pragma memory=default
 
 
-
-                                   
 
 void do_alarm_max_active_time_step( void );
 

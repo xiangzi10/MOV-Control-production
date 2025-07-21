@@ -440,8 +440,9 @@ extern alog_wr_cache_t alog_wr_cache;	// __attribute__((section("aLogBattBup_noi
 #define  log_PROD_FADES            162       //  Number of product records faded at pwr up
                                              //  SubCode 1 = Number of products faded
 
-//  Fryer Type AutoDetect -- Generally logged only when CHANGING from Gas to Elec, or Elec to Gas
-#define  log_FRYER_TYPE            163       //  Subcode1: sys.fryer_type  Subcode2: sys.split_vat_fryer
+// MOV/LOV do not have autodetect of fryer type.  Fryer type is programmed as an option on the control.  cjv.
+// Fryer Type AutoDetect -- Generally logged only when CHANGING from Gas to Elec, or Elec to Gas
+// #define  log_FRYER_TYPE            163       //  Subcode1: sys.fryer_type  Subcode2: sys.split_vat_fryer
 
 //  Stats record faded at pwr up 
 #define  log_STATS_FADE            164

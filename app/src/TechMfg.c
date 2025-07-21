@@ -100,111 +100,6 @@ extern const char lcode_key_text6[MAX_LCODE+1][7];     /*  "1=ENGL", "2=FREN", e
 extern const char sys_basket_config_text6[2][7];
 extern const char lcode_key_text8[MAX_LCODE+1][9];     /*  "1=ENGL", "2=FREN", etc  */
 
-//   M e s s a g e s
-
-extern const char USB_test_msg[];
-// extern const char USB_power_msg[];
-
-extern const char tech_mode_intro_msg[];
-
-extern const char tech_software_id_msg[];
-
-extern const char tech_fryer_type_msg[];
-
-extern const char tech_rtd_i_2pt_cal_msg[];
-extern const char tech_rtd_i_ofs_cal_msg[];
-
-extern const char tech_left_safety_circuit_msg[];
-extern const char tech_right_safety_circuit_msg[];
-
-extern const char tech_left_oil_tmp_coh_msg[];
-extern const char tech_right_oil_tmp_coh_msg[];
-extern const char tech_cpu_tmp_coh_msg[];
-extern const char tech_ad_ch_x_msg[];
-
-extern const char tech_all_on_test_msg[];
-extern const char tech_seg_test_msg[];
-extern const char tech_digit_test_msg[];
-extern const char tech_dec_pt_test_msg[];
-extern const char tech_led_test_msg[];
-extern const char tech_pushbutton_test_msg[];
-
-extern const char tech_dig_inputs_msg[];
-
-extern const char tech_drain_sensor_msg[];
-
-extern const char tech_pwr_on_hours_msg[];
-extern const char tech_draft_fan_on_hours_msg[];
-extern const char tech_gas_modules_on_hours_msg[];
-extern const char tech_heat_on_hours_msg[];
-extern const char tech_melt_hours_msg[];
-extern const char tech_cook_hours_msg[];
-extern const char tech_standby_idle_hours_msg[];
-extern const char tech_filter_hours_msg[];
-
-extern const char tech_prod_usage_cnts_msg[];
-extern const char tech_cook_start_cnts_msg[];
-extern const char tech_cook_stop_cnts_msg[];
-
-extern const char tech_pwr_up_cnt_msg[];
-
-extern const char tech_pilot_try_cnt_msg[];
-extern const char tech_pilot_success_cnt_msg[];
-extern const char tech_xxxx_dropout_cnt_msg[];
-extern const char tech_reset_ign_mod_cnt_msg[];
-
-extern const char tech_error_cnt_msg[];
-
-extern const char tech_xxxx_ram_fade_cnt_msg[];
-
-extern const char tech_ram_data_trashed_cnt_msg[];
-extern const char tech_data_total_loss_cnt_msg[];
-
-extern const char tech_user_init_cnt_msg[];
-extern const char tech_auto_init_cnt_msg[];
-
-extern const char tech_reset_all_stats_id_msg[];
-extern const char tech_total_init_id_msg[];
-
-extern const char tech_error_log_msg[];
-extern const char tech_pwr_up_log_msg[];
-
-extern const char eeprom_write_error_msg[];
-
-//  manufacturing mode...
-extern const char mfg_pwd_msg[];
-
-extern const char mfg_mode_intro_msg[];
-
-extern const char mfg_calibrate_all_six_probes_msg[];
-
-extern const char mfg_left_oil_tmp_2pt_cal_msg[];
-
-extern const char mfg_right_oil_tmp_2pt_cal_msg[];
-
-extern const char mfg_audio_test_msg[];
-
-extern const char mfg_drain_and_return_valves_msg[];
-
-extern const char mfg_fryer_run_test_msg[];
-
-extern const char mfg_drain_vats_msg[];
-
-extern const char is_pot_filled_yes_no_with_beeps_msg[];
-extern const char yes_no_then_blanks_short_msg[];
-
-extern const char sp_deg_f_c_msg[];
-extern const char sp_language_msg[];
-extern const char setup_world_zone_msg[];
-
-extern const char setup_fryer_split_full_msg[];
-extern const char setup_fryer_gas_elec_msg[];
-
-extern const char sp_old_down_up_layout_msg[];
-
-extern const char heating_elements_must_be_down_msg[];
-
-
 /* ---------------- V A R I A B L E   D E C L A R A T I O N S --------------- */
 
 
@@ -3620,9 +3515,6 @@ int USBPowerStatus;
 		//  Navigation button leds are handled by caller.
 		BIT_SET( misc_leds, UP_ARROW_LED+DOWN_ARROW_LED );
 		BIT_SET( number_btn_leds, N1_BTN_LED );
-		
-		//  Display the ID message sequence in first 8 digits 
-		// disp_prog_step_id( USB_power_msg, 8 );
 		put_ptr = &main_disp.digit[0];
 		put_text( "USB PWR" );
 		

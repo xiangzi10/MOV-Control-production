@@ -20,13 +20,13 @@
 #include "SpkrCtrl.h"
 #include "Put.h"
 #include "Misc.h"
+#include "Msgs.h"
 #include "DataEntr.h"
 #include "Prog.h"
 #include "OutpCtrl.h"
 #include "Songs.h"
 #include "SysParms.h"
 #include "Stats.h"
-#include "Msgs.h"
 #include "ProgMenu.h"
 #include "tk_TimeKeeper.h"
 #include "RTC_public.h"
@@ -147,27 +147,10 @@ uint8_t tod_req_user_set_date_and_time;
 
 // #define NOP _opc(0x01)
 
-//  ----------------- M e s s a g e s -----------------------
-
-extern const char cs_set_date_and_time_intro_msg[];
-extern const char cs_hour_msg[];
-extern const char cs_minute_msg[];
-extern const char cs_month_msg[];
-extern const char cs_date_msg[];
-extern const char cs_year_msg[];
-extern const char cs_misc_24hr_clock_msg[];
-extern const char cs_auto_dst_adj_msg[];
-extern const char cs_begin_new_day_twosec_msg[];
-
-extern const char tk_set_date_xx_xx_xx_msg[];
-extern const char tk_set_time_msg[];
-
-extern const char lcoded_too_high_text8[MAX_LCODE+1][9];
-
 //  --------------------- T e x t ---------------------------
 extern const char lcoded_mmddyy_text8[MAX_LCODE+1][9];
 extern const char lcoded_ddmmyy_text8[MAX_LCODE+1][9];
-
+extern const char lcoded_too_high_text8[MAX_LCODE+1][9];
 
 //  These are used for Daylight Saving Time auto-adjust
 uint16_t dst_start_day;

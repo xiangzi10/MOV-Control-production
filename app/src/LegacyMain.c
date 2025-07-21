@@ -75,10 +75,6 @@ extern uint8_t rightPromptUserPolish;
 extern const char controller_id_text8[9];
 
 
-/*   M e s s a g e s   */
-extern const char posn_failed_home_ok_warning_msg[];
-
-
 //  p w r _ u p _ d e l a y ,   t m r 
 //  This flag and timer keep the outputs off, etc., during the first few seconds after power up,
 //  giving the controller time to analyze current error status, whether we are resuming a cook
@@ -122,7 +118,6 @@ uint8_t	prevBothVatsAreOff;
 void	prompt_user_polish(uint8_t	lr_side );
 void blink_yes_no_btn_leds( vat_data_type *this_vat );
 
-extern const char	 	menu_item_usr_polish_msg[];
 extern  		 uint8_t	gSDCardEjected;
 
 
