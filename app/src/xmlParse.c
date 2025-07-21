@@ -709,6 +709,9 @@ static void crcAddItemCharToCrc( const char ch )
          }
          // (FYI: content chars are added to CRC as they are in the file -- *before* un-escape)
          break;
+
+      default: // TODO: Evaluate unused enum cases.
+    	  break;
    }
    
 } 
