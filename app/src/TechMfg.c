@@ -19,14 +19,10 @@
 
 #include "api_fat.h" // hcc FAT File System includes
 #include "Display_public.h"
-// #include "psp_usbh_stm32f20x_hw.h"
 #include "api_usb_host.h"
 
 #include "SafetyCircuit_public.h"
 #include "USBPower_public.h"
-
-//#include "aif_FilterCtrlBd.h"
-#include "mvcMovCom.h"
 
 #include "Analog.h"      /*  Analog inputs, calibration, etc.  */
 #include "CookMode.h"
@@ -42,6 +38,7 @@
 #include "KeyInp.h"
 #include "Misc.h"        /*  "Press and hold to Exit" routines...  */
 #include "Msgs.h"
+#include "mvcMovCom.h"
 #include "OutpCtrl.h"    /*  Output Control req setpt tmps, etc (Mfg test)  */
 #include "Products.h"
 #include "Prog.h"        /*  prog_mode_active code and definitions; prog_step vars, etc.  */
@@ -51,45 +48,19 @@
 #include "PwrOnOff.h"
 #include "Songs.h"
 #include "SpkrCtrl.h"
+#include "SpProg.h"
 #include "Stats.h"
 #include "sv_SplitVatUserIo.h"
 #include "SysParms.h"
 #include "Text.h"
 #include "tk_TimeKeeper.h"
 
-/*  E X T E R N A L   V A R I A B L E S  */
-void	prog_sys_ctrl_position_id(void);
-
-extern uint8_t  lowlvl_spkr_vol;
-
-
-/*  P A S S W O R D   E N T R Y    ( f o r   M F G   M O D E )
- *  Since Mfg Mode is not accessed through the normal Programming Menu, it must take care of
- *  its own password stuff.  These variables and routines are in the ProgMenu.C module.  */
-extern const uint8_t *pwd_id_msg_ptr;
-extern const uint8_t *pwd_target_ptr;
-extern uint8_t  pwd_step_fwd_back_ok;
-
-extern void do_prog_menu_pwd_entry_step( void );
-extern void do_reject_pwd_step( void );
-
-
 /*  E X T E R N A L   R O U T I N E S   */
+// HCC USB supporting functions: (Should use psp_usbh_synopsys_otg.h from HCC library).
 extern int synopsys_uh_hw_start ( t_usbh_unit_id unit );
 extern int synopsys_uh_hw_stop ( t_usbh_unit_id unit );
 
-extern void disp_sys_err_code_and_msg( vat_data_type *this_vat );
-extern void play_err_siren( void );
-extern void do_quick_config_step( void );
-
-
-/*
-// >>> DEBUG cjv.
-extern int stm32uh_hw_start ( void );
-extern int stm32uh_hw_stop ( void );
-*/
-
-
+// Function prototypes:
 void TestUSBPort( void );
 static void do_comm_intf(void );
 
@@ -153,9 +124,6 @@ static void do_comm_intf(void );
 /* from other routines.                                              */
 
 static uint8_t  disp_test_step; /*  Display Tests test step  */
-
-// static uint8_t  outp_test_step; /*  Mfg mode Output Cycling test step  */
-
 static uint8_t  pbtn_test_key;
 
 
@@ -4146,8 +4114,8 @@ void do_mfg_test_mode_user_io( void )
 
                prog_mode_active = 0;
                prog_p_h_code = 0;
-               left_vat.virtual_on_off_switch = 0;
-               right_vat.virtual_on_off_switch = 0;
+               left_vat.virtual_on_off_switch = VIRTUAL_SW_OFF;
+               right_vat.virtual_on_off_switch = VIRTUAL_SW_OFF;
                reset_key_buf();
                }
 
@@ -4912,6 +4880,5 @@ static void do_comm_intf(void )
      }
 }
 
+
 /*  end of file  */
-
-

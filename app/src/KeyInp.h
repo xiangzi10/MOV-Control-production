@@ -4,12 +4,10 @@
 *
 *  This file contains the defines for the key input routines
 *
-*
 ***************************************************************************** */
 
-#define FILE_KeyInp_H
-
-
+#ifndef KEYINP_H_
+#define KEYINP_H_
 
 //   K E Y   C O D E   D E F I N I T I O N S
 //  These are the key codes used for the high-level key (pushbutton) interface.
@@ -91,12 +89,10 @@ extern uint8_t down_arrow_keycode;
 #define   DOWN_ARROW_KEY      (down_arrow_keycode)
 
 
-
 /*  Note: constants which define "last_product_key", "first_right_side_product_key", etc., are defined
  *  in the defxxxxx.c file, since the values differ between 12-button and 6-button.  By using constants
  *  rather than #define's, we can have more common routines between the two, and make the "last_prod_button"
  *  value a link-time parameter rather than a compile time parameter.  */
-
 
 extern const uint8_t key_numeric_value[21];
 
@@ -124,7 +120,6 @@ extern uint8_t  new_key;   //  Fetched in Main Loop -- available for all callers
 extern uint8_t  rpt_key;   /* Generally, "rpt_key = get_repeat_key()" */
 
 
-
 //  k e y _ a u t o _ r e p e a t _ t m r
 //  This timer is decremented by the Main loop code at 8 Hz, in synch with the display updating.
 //  This assures that auto-repeat increments and decrements are coordinated with the displays,
@@ -141,9 +136,6 @@ extern uint8_t key_auto_repeat_tmr;       // Timer used to perform repeat operat
 #define SLOW_KEY_REPEAT    8       /* 1 key per sec  (delay 8/8 sec between repeats) */
 
 
-
-
-
 //  k e y _ i n p u t s _ i d l e _ c l k :
 //
 //  This up-count clock is reset to 0 / held at 0 whenever key activity is 
@@ -155,8 +147,6 @@ extern uint8_t key_auto_repeat_tmr;       // Timer used to perform repeat operat
 
 extern uint8_t  key_inputs_idle_secs;     /*  Counts UP at 16 Hz, stops at 0xFFFF.  */
                                              /*  max period of 65535 16ths, = 68 min   */
-                                   
-
 
 
 /*  k e y _ s c a n _ c n t 
@@ -175,39 +165,19 @@ extern uint8_t  key_inputs_idle_secs;     /*  Counts UP at 16 Hz, stops at 0xFFF
 extern uint8_t  key_scan_cnt;   /*  Incremented each time "scan_key_inputs" is called  */
 
 
-
-
-
-
-
 /*   F U N C T I O N   P R O T O T Y P E S  */
 
-// #pragma function=non_banked
-
 void pu_init0_key_input_sys( void );
-
 void scan_key_inps_50hz( void );
-
 uint8_t get_key( void );
-
 uint8_t key_is_pressed( uint8_t keycode );
-
 void reset_key_buf( void );
 
 /*  K e y   a u t o - r e p e a t  */
-
 void enable_key_repeat( uint8_t key_code, uint16_t first_delay_8ths, uint16_t rpt_delay_8ths );
-
 void disable_key_repeat( void );
-
 uint8_t get_repeat_key( void );
 
-// #pragma function=default
-
-
-
-
-
+#endif // KEYINP_H_
 
 /* end of file */
-

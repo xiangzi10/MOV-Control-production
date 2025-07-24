@@ -695,7 +695,7 @@ void xmlWriteContentFloat( float floatNumber, uint8_t decPlaces,  char * volatil
 void xmlWriteCheckSumWithTags( char * volatile *ptrDestPtr );
 
 
-
 #endif //XMLPARSE_H
+
 
 //  end of file

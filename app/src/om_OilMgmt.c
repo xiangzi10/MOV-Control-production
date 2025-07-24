@@ -24,6 +24,7 @@
 #include "SpkrCtrl.h"
 #include "OutpCtrl.h"
 #include "ProgMenu.h"
+#include "PwrOnOff.h"
 #include "sv_SplitVatUserIo.h"
 #include "FryrMode.h"
 #include "Msgs.h"
@@ -1168,7 +1169,7 @@ void do_oil_mgmt_user_io( vat_data_type *this_vat )
  			exit_filtering_mode( this_vat );
 
  			// Turn off this vat when done.
- 			this_vat->virtual_on_off_switch = 0;
+ 			this_vat->virtual_on_off_switch = VIRTUAL_SW_OFF;
          break;
 
    	 default:
@@ -1605,7 +1606,7 @@ void do_oil_mgmt_user_io( vat_data_type *this_vat )
           else
           {
             // If not full after 6 tries, give up and turn fryer off after close return valve.
-            this_vat->virtual_on_off_switch = 0;
+            this_vat->virtual_on_off_switch = VIRTUAL_SW_OFF;
             this_vat->omm_state = qf_CLOSE_RETURN_VALVE;
             this_vat->omm_substate = 0;
           }
@@ -2324,7 +2325,7 @@ void do_oil_mgmt_user_io( vat_data_type *this_vat )
           else
           {
             // If not full after 6 tries, give up and turn fryer off after close return valve.
-            this_vat->virtual_on_off_switch = 0;
+            this_vat->virtual_on_off_switch = VIRTUAL_SW_OFF;
             this_vat->omm_state = mf_CLOSE_RETURN_VALVE;
             this_vat->omm_substate = 0;
           }
@@ -2357,7 +2358,7 @@ void do_oil_mgmt_user_io( vat_data_type *this_vat )
        	 else
        	 {
              // Turn off this vat when done.
-             (*this_vat).virtual_on_off_switch = 0;	// <-- Not sure why we turn vat off?
+             (*this_vat).virtual_on_off_switch = VIRTUAL_SW_OFF;	// <-- Not sure why we turn vat off?
 
               start_song( good_entry_song );
               exit_filtering_mode( this_vat );
@@ -2386,7 +2387,7 @@ void do_oil_mgmt_user_io( vat_data_type *this_vat )
            alog_add_to_activity_log( this_vat, log_MISC_EVENT, log_OPENED_PURGE_VALVE, 0 );
 
            // Turn off this vat when done.
-           (*this_vat).virtual_on_off_switch = 0;	// <-- Not sure why we turn vat off?
+           (*this_vat).virtual_on_off_switch = VIRTUAL_SW_OFF;	// <-- Not sure why we turn vat off?
 
            start_song( good_entry_song );
            exit_filtering_mode( this_vat );
@@ -2430,7 +2431,7 @@ void do_oil_mgmt_user_io( vat_data_type *this_vat )
         alog_add_to_activity_log( this_vat, log_OIL_MGMT, DISPOSE, 0 );
 
         //  Drain to Pan: Make sure vat is -OFF- in case it isn't already
-        (*this_vat).virtual_on_off_switch = 0;
+        (*this_vat).virtual_on_off_switch = VIRTUAL_SW_OFF;
 
         // Keeps track of whether user drained oil (or it was alreay in oil pan).
         // Used to decide if drain is left open on dispose step.
@@ -2517,7 +2518,7 @@ void do_oil_mgmt_user_io( vat_data_type *this_vat )
         if ( (*this_vat).omm_substate == 0 )
         {
           //  If we actually start draining the vat, toggle to -OFF- mode
-          (*this_vat).virtual_on_off_switch = 0;
+          (*this_vat).virtual_on_off_switch = VIRTUAL_SW_OFF;
           (*this_vat).oil_mgmt_clk_16hz = 0;
           (*this_vat).omm_substate++;
         }
@@ -2715,7 +2716,7 @@ void do_oil_mgmt_user_io( vat_data_type *this_vat )
         alog_add_to_activity_log( this_vat, log_OIL_MGMT, CLEAN_OUT, 0 );
 
         //  At this point, turn this vat off...
-        (*this_vat).virtual_on_off_switch = 0;
+        (*this_vat).virtual_on_off_switch = VIRTUAL_SW_OFF;
 
         (*this_vat).oil_mgmt_clk_16hz = 0;
         (*this_vat).omm_state++;
@@ -2774,7 +2775,7 @@ void do_oil_mgmt_user_io( vat_data_type *this_vat )
         }
 
         //  Keep in vat -OFF- state.
-        (*this_vat).virtual_on_off_switch = 0;
+        (*this_vat).virtual_on_off_switch = VIRTUAL_SW_OFF;
         break;
 
       case bo_CONFIRM_DISPOSE_YES_NO:
@@ -2809,7 +2810,7 @@ void do_oil_mgmt_user_io( vat_data_type *this_vat )
         }
 
         //  Keep in vat -OFF- state.
-        (*this_vat).virtual_on_off_switch = 0;
+        (*this_vat).virtual_on_off_switch = VIRTUAL_SW_OFF;
         break;
 
       case bo_PREPARE_TO_DRAIN:
@@ -2950,7 +2951,7 @@ void do_oil_mgmt_user_io( vat_data_type *this_vat )
         }
 
         //  Keep in vat -OFF- state.
-        (*this_vat).virtual_on_off_switch = 0;
+        (*this_vat).virtual_on_off_switch = VIRTUAL_SW_OFF;
         break;
 
       case bo_ASK_START_CLEAN_YES_NO:
@@ -3000,7 +3001,7 @@ void do_oil_mgmt_user_io( vat_data_type *this_vat )
         }
 
         //  Keep in vat -OFF- state.
-        (*this_vat).virtual_on_off_switch = 0;
+        (*this_vat).virtual_on_off_switch = VIRTUAL_SW_OFF;
         break;
 
       case bo_CLEANING:
@@ -3057,7 +3058,7 @@ void do_oil_mgmt_user_io( vat_data_type *this_vat )
 
         //  IN THE CLEANING STATE:  Turn the vat back ON, and allow heat.
         //  Heat control routine will control properly for clean out
-        (*this_vat).virtual_on_off_switch = 1;
+        (*this_vat).virtual_on_off_switch = VIRTUAL_SW_ON;
         (*this_vat).is_pot_filled_code = 0;
 
         //  After 1 hour clean-out, go to next state...
@@ -3105,7 +3106,7 @@ void do_oil_mgmt_user_io( vat_data_type *this_vat )
 
         //  IN THE CLEANING STATE:  Turn the vat back ON, and allow heat.
         //  Heat control routine will control properly for clean out
-        (*this_vat).virtual_on_off_switch = 1;
+        (*this_vat).virtual_on_off_switch = VIRTUAL_SW_ON;
         (*this_vat).is_pot_filled_code = 0;
 
         //  After 1 hour clean-out, go to next state...
@@ -3146,7 +3147,7 @@ void do_oil_mgmt_user_io( vat_data_type *this_vat )
         }
 
         //  Back to the vat -OFF- state (Not heating at this point)
-        (*this_vat).virtual_on_off_switch = 0;
+        (*this_vat).virtual_on_off_switch = VIRTUAL_SW_OFF;
         break;
 
 
@@ -3194,7 +3195,7 @@ void do_oil_mgmt_user_io( vat_data_type *this_vat )
         }
 
         //  Keep in vat -OFF- state.
-        (*this_vat).virtual_on_off_switch = 0;
+        (*this_vat).virtual_on_off_switch = VIRTUAL_SW_OFF;
         break;
 
       case bo_SHOW_COM_ERROR:
@@ -3295,7 +3296,7 @@ void do_oil_mgmt_user_io( vat_data_type *this_vat )
         }
 
         //  Keep in vat -OFF- state.
-        (*this_vat).virtual_on_off_switch = 0;
+        (*this_vat).virtual_on_off_switch = VIRTUAL_SW_OFF;
         break;
 
 
@@ -3326,7 +3327,7 @@ void do_oil_mgmt_user_io( vat_data_type *this_vat )
         }
 
         //  Keep in vat -OFF- state.
-        (*this_vat).virtual_on_off_switch = 0;
+        (*this_vat).virtual_on_off_switch = VIRTUAL_SW_OFF;
         break;
 
       case bo_ASK_VAT_DRY_YES_NO:
@@ -3356,7 +3357,7 @@ void do_oil_mgmt_user_io( vat_data_type *this_vat )
         }
 
         //  Keep in vat -OFF- state.
-        (*this_vat).virtual_on_off_switch = 0;
+        (*this_vat).virtual_on_off_switch = VIRTUAL_SW_OFF;
         break;
 
       case bo_EXIT_CLEAN_OUT:
@@ -3381,7 +3382,7 @@ void do_oil_mgmt_user_io( vat_data_type *this_vat )
         }
 
         //  Keep in vat -OFF- state.
-        (*this_vat).virtual_on_off_switch = 0;
+        (*this_vat).virtual_on_off_switch = VIRTUAL_SW_OFF;
         break;
 
       }
@@ -3476,7 +3477,7 @@ void do_oil_mgmt_user_io( vat_data_type *this_vat )
         if ( (*this_vat).omm_substate == 0 )
         {
           //  If we actually start draining the vat, toggle to -OFF- mode
-          (*this_vat).virtual_on_off_switch = 0;
+          (*this_vat).virtual_on_off_switch = VIRTUAL_SW_OFF;
           (*this_vat).oil_mgmt_clk_16hz = 0;
           (*this_vat).omm_substate++;
         }
@@ -3534,7 +3535,7 @@ void do_oil_mgmt_user_io( vat_data_type *this_vat )
 
           // Presume that vat is empty on exit from drain to pan.
           // Draining step turns it off; but, user could have turned back on by mistake.
-          (*this_vat).virtual_on_off_switch = 0;
+          (*this_vat).virtual_on_off_switch = VIRTUAL_SW_OFF;
         }
         break;
       }

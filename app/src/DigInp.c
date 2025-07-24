@@ -9,21 +9,20 @@
 #define file_DigInp_c
 
 #include "MyDefs.h"
-#include "FryrMode.h"
-#include "SysParms.h"    /*  Auto-detect / set fryer type  */
-#include "Misc.h"        /*  "ones_count" routine...  */
-#include "Analog.h"
-#include "DigInp.h"
-//#include "aif_FilterCtrlBd.h"
-#include "mvcMovCom.h"
-#include "bbBitBangUart.h"
-
-#ifdef DEMO_SOFTWARE
-#include "OutpCtrl.h"
-#include "SysParms.h"
-#endif
 
 #include "SPI1_public.h"
+
+#include "Analog.h"
+#include "bbBitBangUart.h"
+#include "DigInp.h"
+#include "FryrMode.h"
+#include "Misc.h"         /*  "ones_count" routine...  */
+#include "mvcMovCom.h"
+#ifdef DEMO_SOFTWARE
+#include "OutpCtrl.h"
+#endif
+#include "SysParms.h"     /*  Auto-detect / set fryer type  */
+
 
 /*  E X T E R N A L   V A R I A B L E S  */
 
@@ -366,15 +365,8 @@ static uint8_t  autodetect_ofe_cnt;    //  One-time detection each power up
 
 
 /* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
 /* ++++++++++++++++++++++++++++++++++++++++++++   C o d e S e g   ++++++++++++++++++++++++++++++++++++++++++++++ */
-
 /* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-// #pragma codeseg( DigInp_Code )
-
-// #pragma function=banked
-
 
 /*---------------------------------------------------------------------------------------
 *  p u _ i n i t _ d i g i t a l _ i n p _ s y s   (called BEFORE interrupts are enabled)

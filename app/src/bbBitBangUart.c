@@ -10,37 +10,22 @@
 //  rate is 100 BAUD, allowing transmission of 10 characters per second.
 // **************************************************************************************
 
-
-#define FILE_bbBitBangUart_C
-
-
-
 #include "MyDefs.H"
 
-//#include "Hc11Io.H"      /*  Port and Register definitions for the HC-11  */
-//#include "PsdIo.H"       /*  Port ant Register definitions for PSD4xx chip  */
-
-//#include "IoAssign.H"    /*  Definitions for transmitter or interface enables, etc  */
-
+#include "bbBitBangUart.H"
 #include "Misc.H"
 
-#define  extern   /* disable externs in Ext-Com.H file */
-#include "bbBitBangUart.H"
-#undef	extern
+bbUart_t bbUart1 __attribute__((section(".battBup_noinit")));
+//bbUart_t bbUart2 __attribute__((section(".battBup_noinit")));
 
-
+uint8_t bb_ring_comm_inps;
+uint8_t bb_ring_comm_outp_data;
 
 // ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 // ++++++++++++++++++++++++++++++++   C o d e S e g   +++++++++++++++++++++++++++++++++++
 
 // ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-
-//#pragma function=banked
-
-
-//#pragma codeseg( bbBitBangUart_Code )
-
 
 //---------------------------------------------------------------------------------------
 //  b b P w r U p I n i t 0 B i t B a n g C o m   (call before timer interrupts enabled)
@@ -569,7 +554,3 @@ void bbRunBitBangUartStateMachine300Hz_isr( bbUart_t *Uart )
       (*Uart).RcvSubState = 0;
   }
 }
-
-
-
-

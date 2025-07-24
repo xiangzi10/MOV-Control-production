@@ -2,7 +2,7 @@
 //  C o p y r i g h t   N o t i c e :
 //  Copyright 2022 Henny Penny Corporation,  Eaton, OH 45320, USA
 
-const char copyright[] = "(c)2006-2022 Henny Penny Corp.";
+const char copyright[] = "(c)2006-2025 Henny Penny Corp.";
 
 
 /*   V A R I A B L E   D E C L A R A T I O N S    */

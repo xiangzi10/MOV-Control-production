@@ -4,32 +4,23 @@
 /*                                                                         */
 /* *********************************************************************** */
 
-#define  FILE_pw_Passwords_C
-
-
 #include "MyDefs.h"
-#include "SysParms.h"
-//#include "Products.h"
-#include "Prog.h"
-
-#include "Analog.h"
-#include "Defxxxxx.h"    /*  Default cook product, etc.  */
-
-#include "Misc.h"        /*  Temp variables, etc.  */
-#include "KeyInp.h"
 
 #include "Display_public.h"
-#include "Display.h"     /*  Display variables and routines  */
 
+#include "Analog.h"
+#include "Defxxxxx.h"     /*  Default cook product, etc.  */
+#include "Display.h"      /*  Display variables and routines  */
+#include "KeyInp.h"
+#include "Misc.h"         /*  Temp variables, etc.  */
 #include "Msgs.h"
-
-#include "SpkrCtrl.h"
-
-#include "Put.h"         /*  Routines to put data into display variables  */
-
+#include "Prog.h"
+#include "Put.h"          /*  Routines to put data into display variables  */
 #include "pw_Passwords.h"
-
 #include "Songs.h"
+#include "SpkrCtrl.h"
+#include "SysParms.h"
+
 
 // Variables:
 
@@ -51,8 +42,6 @@ static uint8_t  pwd_entry[9];
  *  or decrement of a value.  Ie if user increments or decrements again before the 3 seconds is up,
  *  we have saved an unnecessary write to our limited-write-cycles eeprom chip.  */
 #define PROG_SYS_SAVE_DELAY_16THS  (3*16)
-
-
 
 
 /*-----------------------------------------------------------------------------------------------------------------
@@ -968,5 +957,4 @@ void pw_prog_sys_password_var( uint8_t pwd_type )    // 'M' for sys.mgr_password
      }
 
 
-
-
+// end of file

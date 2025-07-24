@@ -5,8 +5,8 @@
 /*  This file simply declares "extern" statements for all the constants    */
 /*  defined in the customer-specific DefXXXXX.C file (ie Def12345.C, etc). */
 /* *********************************************************************** */
-
-#define FILE_DefXXXXX_H
+#ifndef DEFXXXXX_H_
+#define DEFXXXXX_H_
 
 #include "dataLog.h"
 
@@ -340,7 +340,7 @@ extern const uint8_t default_full_vat_quick_config;
 
 extern const uint8_t default_split_vat_quick_config;
 
-
+#endif // DEFXXXXX_H_
 
 /*  end of file  */
 

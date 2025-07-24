@@ -5,8 +5,6 @@
 /*  This file provides "Special Program" (configuration) mode.             */
 /* *********************************************************************** */
 
-#define  FILE_SpProg_c
-
 #include "MyDefs.h"
 
 #include "Display_public.h"
@@ -63,11 +61,6 @@
    ................................................................... */
 
 
-
-
-
-
-
 /* ============  P R O G   K E Y   &   L E D   A S S I G N M E N T S  ============== */
 
 /*  Whenever we ask for update & save of sys settings record due to user edit of one of the parameters,
@@ -76,8 +69,6 @@
  *  or decrement of a value.  Ie if user increments or decrements again before the 3 seconds is up,
  *  we have saved an unnecessary write to our limited-write-cycles eeprom chip.  */
 #define SP_SYS_SAVE_DELAY_16THS  (3*16)
-
-
 
 #define SP_PROG_STEP_KEY_REPEAT  MEDIUM_KEY_REPEAT
 
@@ -122,7 +113,6 @@ enum eProgSteps
 	SP_DEEP_CLEAN_TMP,								//18 if McDonalds is included
 	LAST_STEP=SP_DEEP_CLEAN_TMP									//Last step
 };
-
 
 
 //---------------------------------------------------------------------------------------
@@ -290,8 +280,6 @@ void do_second_spkr_vol_step( void )
      }
 
 
-
-
 //---------------------------------------------------------------------------------------
 //  d o _ q u i c k _ c o n f i g _ s t e p
 //  This routine lets the user select a setup profile for the product buttons
@@ -399,6 +387,7 @@ void do_quick_config_step( void )
 
      } 
 
+
 /*-----------------------------------------------------------------------------
 *  d o _ a l a r m _ m a x _ t i m e _ s t e p
 *
@@ -462,8 +451,6 @@ void do_alarm_max_active_time_step( void )
           else prog_travel_code = STEP_FWD;
           }
      }
-
-
 
 
 /*-----------------------------------------------------------------------------
@@ -848,8 +835,4 @@ void do_sp_prog_mode_user_io( void )
 }    // end of do_sp_prog_mode_user_io
 
 
-
-
 /*  end of file  */
-
-

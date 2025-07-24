@@ -10,21 +10,22 @@
 #define FILE_Analog_C
 
 #include "MyDefs.h"
-#include "FryrMode.h"
-#include "SysParms.h"    /* Sys settings, calibrations, etc */
-#include "Stats.h"       /*  Max recorded temperatures, etc  */
-#include "Misc.h"        /*  "y = mx + b" support, etc.  */
-#include "DigInp.h"
-#include "Prog.h"
-#include "Analog.h"
 
+#include "ADC_public.h"
+#include "GainAmpMUX_public.h"
 #ifdef DEMO_SOFTWARE
 #include "GPTimer3-300Hz.h"
 #endif
-
-#include "GainAmpMUX_public.h"
 #include "SPI1_public.h"
-#include "ADC_public.h"
+
+#include "Analog.h"
+#include "DigInp.h"
+#include "FryrMode.h"
+#include "Misc.h"        /*  "y = mx + b" support, etc.  */
+#include "Prog.h"
+#include "Stats.h"       /*  Max recorded temperatures, etc  */
+#include "SysParms.h"    /* Sys settings, calibrations, etc */
+
 
 uint8_t  ad_cpu_id; // 3 port pins on ARM will determine this value.
 
@@ -320,25 +321,9 @@ static uint8_t  analog_upd_4hz_cnt;	//  Decremented each call to "update_analog_
 static uint8_t  i;         /*  General-use index  */
 
 
-
-
-
-
-
 /* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
 /* ++++++++++++++++++++++++++++++++++++++++++++   C o d e S e g   ++++++++++++++++++++++++++++++++++++++++++++++ */
-
 /* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-// #pragma codeseg( Analog_Code )
-
-// #pragma function=banked
-
-
-
-
-
 
 
 /*------------------------------------------------------------------------------------------------------------
@@ -417,7 +402,7 @@ void scan_next_analog_inp_300hz( void )
 	uint16_t  adcResult_4f;
 
 	//  We have a pre-defined sequence of a-to-d channels to read, both from the
-	//  external A-to-D and from the internal HC11 a-to-d.
+	//  external A-to-D and from the internal ARM a-to-d.
 	//  Every 1/300th of a second we read one a-to-d channel while requesting the next.
 	//  After reading the last channel of the scan sequence, we stop reading.
 	//  Every 18/300ths, the scan is restarted with the first channel again.
@@ -694,10 +679,6 @@ void init_ad_ch_x_stuff( void )
 
 void pu_init0_analog_sys( void )
 {
-     //  Init HC11 a-to-d (only used to read Safety Circuit monitors)
-//     BIT_SET( hc11_OPTION, bADPU );
-//     BIT_CLEAR( hc11_OPTION, bCSEL );
-
 	//  Set scan *step* to 99 to force first scan to reset and start on step 0
 	ad_analog_inps_scan_cnt = 0;
 	analog_inps_scan_step = 99;

@@ -1,9 +1,9 @@
 /*
-//  Main.c                            (c) Henny Penny Corp. - Eaton, OH - 2011
+//  Main.c                  (c) Henny Penny Corp. - Eaton, OH - 2011-2025
 // ***************************************************************************
 //
-//  Project:   Tiger Control - ARM
-//  Author:    Harold Ritter, Henny Penny Corporation
+//  Project:   MOV Control - ARM
+//  Author:    Harold Ritter, Greg Smith, Craig Vagedes Henny Penny Corporation
 //  Processor: ST Micro, STM32F205ZGT7
 //  Language:  C
 //

@@ -6,7 +6,6 @@
 /*  heat outputs, including the various heat control algorithms.           */
 /* *********************************************************************** */
 
-// #define  FILE_HeatCtrl_H
 #ifndef HEATCTRL_H
 #define HEATCTRL_H
 
@@ -226,11 +225,6 @@ extern uint8_t  hc_at_setpt_pcnt;          /*  Degrees offset of the proportiona
                                              //     (ie not cooking, tmp too high, well past start of cook, etc.)
 
 
-
-
-
-// #pragma function=banked
-
 /*-----------------------------------------------------------------------------
 *  h e a t   c o n t r o l   r o u t i n e s 
 *
@@ -241,33 +235,16 @@ extern uint8_t  hc_at_setpt_pcnt;          /*  Degrees offset of the proportiona
 *
 *-----------------------------------------------------------------------------*/
 
-void pu_init0_heat_ctrl_sys( void );
-
-
 void do_keep_heat_totally_off_heat_ctrl( vat_data_type *this_side );
-
 void do_keep_main_heat_off_but_enabled_heat_ctrl( vat_data_type *this_vat );
-
-#if 0		// >>> NOT USED BY MOV -- CAN DELETE
-void do_very_low_main_heat_enabled_heat_ctrl( vat_data_type *this_vat );
-#endif
-
 void do_melt_heat_ctrl( vat_data_type *this_side );
-
 void do_cook_heat_ctrl( vat_data_type *this_side );
-
 void do_standby_heat_ctrl( vat_data_type *this_vat );
-
 void do_energy_save_heat_ctrl( vat_data_type *this_vat );
-
 void do_clean_out_heat_ctrl( vat_data_type *this_side );
-
-// #pragma function=default
-
+void pu_init0_heat_ctrl_sys( void );
 
 
 #endif //HEATCTRL_H
 
 /*  end of file  */
-
-

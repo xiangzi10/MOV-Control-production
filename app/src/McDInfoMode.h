@@ -17,6 +17,4 @@ void do_info_mode_menu_user_io( void );
 
 #endif // MCDINFOMODE_H
 
-//  end of file 
-
-
+//  end of file

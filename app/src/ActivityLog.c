@@ -6,13 +6,11 @@
 #ifndef FILE_Activitylog_C
 #define FILE_Activitylog_C
 
-#include "sysApi.h"
 #include "MyDefs.h"
 
+#include "sysApi.h"
 
 #include "ActivityLog.h"
-#include "mvcMovCom.h"
-
 #include "Analog.h"      /*  Analog inputs -- used to validate high tmps  */
 #include "CookMode.h"
 #include "DefXXXXX.h"
@@ -21,8 +19,10 @@
 #include "Errors.h"
 #include "Filter.h"
 #include "FryrMode.h"
+#include "GatewayDataCollector.h"
 #include "LegacyMain.h"
 #include "Misc.h"
+#include "mvcMovCom.h"
 #include "OutpCtrl.h"
 #include "om_OilMgmt.h"
 #include "Products.h"
@@ -32,14 +32,10 @@
 #include "Stats.h"
 #include "SysParms.h"
 #include "tk_TimeKeeper.h"    // Access to time-of-day variables
-#include "GatewayDataCollector.h"
 
 //  ======================= data type will hand over to gateway ============================================
 
 struct alarms gd_alarms;
-
-
-/*  T E X T   a n d   M E S S A G E S  */
 
 
 /*   V A R I A B L E   D E C L A R A T I O N S    */
@@ -138,9 +134,6 @@ uint16_t  alog_since_anything_logged_16hz; 	// 16hz upcount, time since tmps log
 // **********************************************************************************************************
 // **********************************   A C T I V I T Y   L O G  ********************************************
 // **********************************************************************************************************
-
-
-
 
 // -----------------------------------------------------------------------------------------------------
 // alog_fetch_event_from_file()
@@ -1100,5 +1093,5 @@ void alog_call_activity_log_manager( void )
 }
 
 #endif
-// end of file
 
+// end of file

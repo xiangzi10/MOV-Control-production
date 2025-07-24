@@ -9,8 +9,6 @@
 #define DIGINP_H
 
 
-
-
 //   V A R I A B L E   D E C L A R A T I O N S
 
 extern uint8_t shift_reg[3];		// 2 registers of digital inputs plus 1 input from AIF read 8x's = 3 shift regs of data.
@@ -40,7 +38,6 @@ extern uint16_t dig_inputs_halfwave;  // bit = 1 ==> that input is only on halfw
                                         //  NOTE: can get a momentary half wave for signals in transition
 
 //  "Global" inputs -- common to both sides
-
 
 //  Interlock/Monitor inputs for each side
 #define  DINP_LEFT_HIGH_LIMIT_OK       b7
@@ -80,8 +77,6 @@ extern uint16_t dig_inputs_halfwave;  // bit = 1 ==> that input is only on halfw
 extern uint8_t pwr_fail_warning __attribute__((section(".battBup_noinit")));          //  TRUE ==> Pwr failure may be imminent
 
 
-
-
 //  i n p u t _ s t a t u s   f l a g s      (top level access)
 //
 //  These status flags indicate the current status of the interlock signals.
@@ -109,13 +104,6 @@ extern uint8_t pwr_fail_warning __attribute__((section(".battBup_noinit")));    
 //  is "drain is open" is the exception -- "drain is closed" would be the normal condition.
 
 
-
-
-
-
-
-
-
 /* *************************************************************
 //  d i g _ i n p u t s   ( d e b o u n c e d )   h i s t o r i c a l   d a t a
 //  These variables contain copies of the "dig_inputs" variable from 0ms, 50ms, and 100ms ago.
@@ -135,22 +123,6 @@ extern uint16_t  dig_inputs_100ms_ago;
 
 
 // ----------------------------------------------------------------------------------------------------------
-
-
-
-
-
-
-
-
-
-// ----------------------------------------------------------------------------------------------------------
-
-
-
-
-
-
 //  I o   B o a r d   S h i f t   R e g i s t e r   I n p u t s
 //  We actually have just one shift register on the i/o board, but since we have 8 parallel inputs plus
 //  the serial input to work with, we will read two bytes of information and pretend it is actually
@@ -240,7 +212,6 @@ extern uint16_t  dig_inputs_100ms_ago;
 #define  IO_AIF_COMM_DATA_SR1      0x80      //  Here is where shift reg rtns find data bit
 
      
-
 //  N E G A T I V E   T R U E   L O G I C 
 //  This constant identifies which outputs are hardware NTL.  All of the inputs we are dealing with
 //  here are 50/60 Hz full-wave rectified signals which run through an optocoupler and are then
@@ -253,22 +224,13 @@ extern uint16_t  dig_inputs_100ms_ago;
 #define  IO_INP_NTL_MASK   (0xFFFF)  
 
 
-
 //  F U N C T I O N   P R O T O T Y P E S 
-
-// #pragma function=banked
-
-void pu_init0_digital_inp_sys( void );
 
 void manually_assert_drain_is_open( vat_data_type *this_vat );
 void manually_assert_drain_is_closed( vat_data_type *this_vat );
-
+void pu_init0_digital_inp_sys( void );
 void upd_digital_inps_300hz( void );
-
-// #pragma function=default
-
 
 #endif // DIGINP_H
 
 /*  end of file  */
-

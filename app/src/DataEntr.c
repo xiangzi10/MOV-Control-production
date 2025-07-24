@@ -7,18 +7,19 @@
 
 #define  FILE_DataEntr_C
 
-
 #include "MyDefs.h"
-#include "SysParms.h"    /*  Language Code?  */
-#include "KeyInp.h"      /*  Key Codes, + general-use "key" & "key_rpt" vars, etc  */
-#include "Put.h"
+
 #include "Display_public.h"
-#include "Display.h"
-#include "Msgs.h"
-#include "SpkrCtrl.h"
-#include "Misc.h"        /*  Time, Tmp increment and decrement routines  */
+
 #include "DataEntr.h"
+#include "Display.h"
+#include "KeyInp.h"       /*  Key Codes, + general-use "key" & "key_rpt" vars, etc  */
+#include "Misc.h"         /*  Time, Tmp increment and decrement routines  */
+#include "Msgs.h"
+#include "Put.h"
 #include "Songs.h"
+#include "SpkrCtrl.h"
+#include "SysParms.h"     /*  Language Code?  */
 #include "Text.h"
 
 // Variables:

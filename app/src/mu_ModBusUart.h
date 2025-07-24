@@ -53,8 +53,6 @@
 
 
 
-// #pragma function=non_banked
-
 //---------------------------------------------------------------------------------------
 //  m u _ d o _ m o d b u s _ u a r t _ i o 
 //
@@ -64,12 +62,4 @@
 void mu_do_modbus_uart_io( void );
 
 
-
-// #pragma function=default
-
-
-
-
 /*  end of file  */
-
-

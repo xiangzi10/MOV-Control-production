@@ -281,22 +281,6 @@ typedef struct
  *  even though the probe is actually measuring 325�F.  */
 
 
-
-
-/*  Power-Up Init values for A-to-D filter values:
- *  We will initialize the a-to-d filter values to known good values at each startup, to prevent
- *  a "faded" a-to-d value from signalling an error condition or artificially high value in the first
- *  few seconds after startup, as it averages down to a good value.  These transient errors are generally
- *  not visible to the user, as they disappear before the power-up display sequence is completed, but
- *  they may show up in error logs or in record high temperature logs.  */
-
-// >>> Could find no references.
-
-//#define OIL_TMP_AD_BITS_INIT  0x500     /*  *Very Roughly*: 0x500 bits (of 4095) = somewhere around 25� F  */
-
-//#define CPU_TMP_AD_BITS_INIT  0x100     /*  *Very Roughly*: 0x100 bits (of 4095) = about 21�F  */
-
-
 /*  C a l i b r a t i o n   V a l u e s   a n d   L i m i t s  */
 
 /*  Reference values for the two-point calibration   */
@@ -406,8 +390,8 @@ void force_fast_tmp_updates( void );
 uint8_t bad_rtd_calib_data( int_mx_b_type *mx_b_ptr );
 void init_rtd_calib_data( int_mx_b_type *mx_b_ptr );
 
+
 #endif // ANALOG_H
 
+
 /*  end of file  */
-
-

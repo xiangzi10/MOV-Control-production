@@ -6,8 +6,6 @@
 /*  This file provides programming of the Proportional Control parameters. */
 /* *********************************************************************** */
 
-#define  FILE_HcProg_c
-
 #include "MyDefs.h"
 
 #include "CookMode.h"
@@ -28,14 +26,6 @@
 #include "SpkrCtrl.h"
 #include "Stats.h"       /*  user init count  */
 #include "SysParms.h"    /*  System settings  */
-
-
-/*   V A R I A B L E   D E C L A R A T I O N S    */
-
-
-/* -------------------  " L o c a l "   V a r i a b l e s  -------------------- */
-/* These variables are declared static to hide them from other routines,    */
-/* and to let us use simple names without fear of conflict from other routines. */
 
 
 /*  p r o g _ t r a v e l _ c o d e :
@@ -59,8 +49,6 @@
      #define  STEP_FWD        1         / *  Advance to the "next" step  * /
      #define  STEP_BACK       2         / *  Backup to the "previous" step * /
    ................................................................... */
-
-
 
 
 
@@ -278,8 +266,4 @@ void do_hc_prog_mode_user_io( void )
      }    /* end of do_pc_prog_mode_user_io */
 
 
-
-
 /*  end of file  */
-
-

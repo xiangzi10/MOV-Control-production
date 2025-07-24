@@ -7,8 +7,6 @@
 /*  iterative main loop that runs the entire system.                       */
 /* *********************************************************************** */
 
-#define  FILE_Main_C
-
 #include "MyDefs.h"
 
 #include "Display_public.h"
@@ -20,10 +18,8 @@
 #include "Watchdog_public.h"
 
 #include "ActivityLog.h"
-//#include "aif_FilterCtrlBd.h"
-#include "mvcMovCom.h"
-
 #include "Analog.h"
+#include "bbBitBangUart.h"
 #include "CookMode.h"
 #include "dataLog.h"
 #include "DcProg.h"      //  Data Comm programming mode
@@ -45,6 +41,7 @@
 #include "McDInfoMode.h"    //  McDonald's Info mode
 #include "Misc.h"
 #include "Msgs.h"
+#include "mvcMovCom.h"
 #include "om_OilMgmt.h"
 #include "OutpCtrl.h"
 #include "ProdProg.h"    //  Product Programming routines
@@ -61,17 +58,14 @@
 #include "SpProg.h"      //  Special Programming mode
 #include "Stats.h"
 #include "SysParms.h"
-#include "TechMfg.h"     //  Tech mode, Mfg mode
 #include "StatMode.h"    //  Statistics reporting mode
 #include "sv_SplitVatUserIo.h"    //  Normal user-io routines (ie not error, not programming)
+#include "TechMfg.h"     //  Tech mode, Mfg mode
+#include "Text.h"
 #include "tk_TimeKeeper.h"
 #include "usbReflashMode.h"
-#include "bbBitBangUart.h"
-#include "mvcMovCom.h"
-#include "Text.h"
 
-extern uint8_t leftPromptUserPolish;
-extern uint8_t rightPromptUserPolish;
+// Variables:
 
 //  p w r _ u p _ d e l a y ,   t m r 
 //  This flag and timer keep the outputs off, etc., during the first few seconds after power up,
@@ -102,21 +96,12 @@ const char graffiti[] = "Judy Hollie Jenna:-)";
 uint16_t main_loop_cnt;           //  Incr by main loop; reset each second by timer interrupt
 uint16_t main_loops_per_sec;      //  Updated by timer interrupt routine once each second
 
-  
 uint8_t	bothVatsAreOff;
 uint8_t	prevBothVatsAreOff;
 
 /* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
 /* ++++++++++++++++++++++++++++++++++++++++++++   C o d e S e g   ++++++++++++++++++++++++++++++++++++++++++++++ */
-
 /* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-
-void	prompt_user_polish(uint8_t	lr_side );
-void blink_yes_no_btn_leds( vat_data_type *this_vat );
-
-extern  		 uint8_t	gSDCardEjected;
 
 
 //-----------------------------------------------------------------------------------------------------------
@@ -143,7 +128,7 @@ void check_pwr_up_activations( void )
 	prog_menu_depth = 1;
 	prog_menu_stack[0].prog_mode = 12;
 	prog_menu_stack[0].prog_step = 5;
-	right_vat.virtual_on_off_switch = 1;
+	right_vat.virtual_on_off_switch = VIRTUAL_SW_ON;
 // >>> DEBUG, cjv. */
 		
 	//  M f g   M o d e ?
@@ -211,9 +196,9 @@ void legacyMain( void )
 	//  Same thing for Speaker Volume: always reset to primary volume on HARD power up
 	use_second_spkr_vol = FALSE;
 	//  For now, on hard power up, start with both sides OFF
-	left_vat.virtual_on_off_switch = 0;
+	left_vat.virtual_on_off_switch = VIRTUAL_SW_OFF;
 	left_vat.fryer_on_off_mode = fm_FRYER_OFF;
-	right_vat.virtual_on_off_switch = 0;
+	right_vat.virtual_on_off_switch = VIRTUAL_SW_OFF;
 	right_vat.fryer_on_off_mode = fm_FRYER_OFF;
 	
 	//  P w r   U p   D e l a y
@@ -915,8 +900,8 @@ void legacyMain( void )
 			if ( prog_mode_active == MFG_MODE )
 			{    //  NOTE: EA mode says "ignore pwr sw"...
 				prog_mode_active = 0;
-				left_vat.virtual_on_off_switch = 0;
-				right_vat.virtual_on_off_switch = 0;
+				left_vat.virtual_on_off_switch = VIRTUAL_SW_OFF;
+				right_vat.virtual_on_off_switch = VIRTUAL_SW_OFF;
 			}
 			//  Secondly, if either the UP or DOWN button is pressed right now,
 			//  we'll activate Mfg Mode, and keep both sides "OFF" internally.
@@ -927,8 +912,8 @@ void legacyMain( void )
 				prog_step = 0;
 				prog_menu_depth = 0;     //  (Not activated via a menu)
 				prog_mode_active = MFG_MODE;
-				left_vat.virtual_on_off_switch = 0;
-				right_vat.virtual_on_off_switch = 0;
+				left_vat.virtual_on_off_switch = VIRTUAL_SW_OFF;
+				right_vat.virtual_on_off_switch = VIRTUAL_SW_OFF;
 			}
 
 			//  ---  INTERRUPT FILTER OPERATION  ---
@@ -946,7 +931,7 @@ void legacyMain( void )
 				BIT_CLEAR( (*this_vat).outp_ctrl_data, fm_DRAIN_VALVE_OPEN );
 
 				//  Force this vat to -OFF- mode while we're at it
-				(*this_vat).virtual_on_off_switch = 0;
+				(*this_vat).virtual_on_off_switch = VIRTUAL_SW_OFF;
 			}
 
 			//  ---  ACKNOWLEDGE ERROR CODE? ---
@@ -963,7 +948,7 @@ void legacyMain( void )
 				//  Load up the disp_tmr so we immediately do -OFF- part of display
 				(*this_vat).disp_tmr = (3*16);    // 3 seconds
 				//  Force to -OFF- mode, as described above
-				(*this_vat).virtual_on_off_switch = 0;
+				(*this_vat).virtual_on_off_switch = VIRTUAL_SW_OFF;
 			}
 
 			//  ---  EXIT FILTER MENU?  ---
@@ -973,14 +958,14 @@ void legacyMain( void )
 			else if ( (*this_vat).filter_menu_code > 0 )
 			{
 				(*this_vat).filter_menu_code = 0;
-				(*this_vat).virtual_on_off_switch = 0;
+				(*this_vat).virtual_on_off_switch = VIRTUAL_SW_OFF;
 				start_song( cancel_song );
 			}
 			
 			//  ---  ON ==> OFF  ---
 			//  Next: Must be regular operation.  Toggle OFF must always work.
 			//  If virtual pwr switch is "on", toggle it "off".
-			else if ((*this_vat).virtual_on_off_switch != 0 )
+			else if ((*this_vat).virtual_on_off_switch != VIRTUAL_SW_OFF )
 			{
 				if ( ((new_key == LEFT_ON_OFF_KEY) && (left_side.any_alarm_or_eoc_right_now))
 						|| ((new_key == RIGHT_ON_OFF_KEY) && (right_side.any_alarm_or_eoc_right_now)) )
@@ -994,7 +979,7 @@ void legacyMain( void )
 				else 
 				{
 					//  Else turn this vat off
-					(*this_vat).virtual_on_off_switch = 0;
+					(*this_vat).virtual_on_off_switch = VIRTUAL_SW_OFF;
 					start_song( turn_off_song );
 
 					//  A d v a n c e d   P r o g   F e a t u r e s ?
@@ -1042,7 +1027,7 @@ void legacyMain( void )
 				if ( key_is_pressed(LEFT_TMR1_KEY) || key_is_pressed(RIGHT_TMR1_KEY) )
 					prog_advanced_features_active = TRUE;
 
-				(*this_vat).virtual_on_off_switch = 1;
+				(*this_vat).virtual_on_off_switch = VIRTUAL_SW_ON;
 				//  Sound the 5-beep startup song
 				start_song( pwr_up_intro_song );
 			}
@@ -1327,129 +1312,6 @@ void legacyMain( void )
 										  	sys2.my_alt_device_id );			 
 		
 		
-		/* Commented out for now, will be replaced with software Tim is developing...  cjv.
-
-			// ...................... C o m m   I n t e r f a c e s .......................
-
-			//  W h a t   I n t e r f a c e   D o   W e   R e a l l y   W a n t ?
-			//  We will accept special override requests from current user-io routines.
-			//  Otherwise, if no request is made, we'll pick what sys settings indicate.
-
-			//  If currently doing Modbus/LonWorks, and nothing received for X seconds,
-			//  then momentarily spend a little time trying to see if an MMC is plugged on.
-			//  If no luck with MMC, we'll go back to trying Modbus/LonWorks.
-			//  Else if MMC detected, stick with MMC for as long as we continue to detect it.
-			if ( (sys2.comm_interface == CI_MODBUS) && (co_active_comm_interface == CI_MODBUS) )
-					{
-					//  Currently doing LonWorks.  But if no char rcvd for > 60 seconds, and we
-					//  are not in Mfg Mode, then switch over to trying MMC card for next 5 seconds.
-					if ( (comm_secs_since_byte_rcvd > 60) && (prog_mode_active != MFG_MODE) )
-						{
-						//  Modbus but "No Activity" -- try seeing if MMC memory card present
-						co_req_comm_interface = CI_MEMORY_CARD;
-						co_try_memory_card_detect_secs = 5;
-						}
-					else {
-						//  "Active" Modbus -- keep requesting it (or in Mfg mode -- stay on LonWorks)
-						co_req_comm_interface = CI_MODBUS;
-						co_try_memory_card_detect_secs = 0;
-						}
-					}
-			//  Else if set for RS-232, start requesting immediately.  Without this special handling
-			//  an MMC system with card installed will not switch over unless reset, or card removed.
-			else if ( sys2.comm_interface == CI_RS232 )
-					{
-					co_req_comm_interface = CI_RS232;
-					}
-
-			//  Else if currently trying memory card and "autodetect" trial time
-			//  still not expired, then keep doing memory card.
-			else if ( co_try_memory_card_detect_secs > 0 )
-					{
-					co_req_comm_interface = CI_MEMORY_CARD;
-					}
-			//  Else if we are currently doing the memory card interface and we have a
-			//  memory card detected, then keep doing memory card (even if set for Modbus).
-			else if ( (co_active_comm_interface == CI_MEMORY_CARD)
-								&& (mc_memory_card_present_yn == YN_YES) )
-					{
-					co_req_comm_interface = CI_MEMORY_CARD;
-					}
-
-
-			//  Else just request whatever the programmed interface is
-			else {
-					co_req_comm_interface = sys2.comm_interface;
-					}
-					
-			//  R u n   * A c t i v e *   I n t e r f a c e
-			//  Call whatever interface is presently active.  Each interface must monitor
-			//  the "co_req_comm_interface" variable.  If req_intfc != active_intfc, the
-			//  active interface must automatically begin a shutdown procedure and
-			//  deactivate itself (back to active_intfc = OFF)
-			if ( co_active_comm_interface == CI_RS232 )
-					rs_run_rs232_interface();
-			else if ( co_active_comm_interface == CI_MODBUS )
-					mb_run_modbus_interface();
-
-			else if ( co_active_comm_interface == CI_MEMORY_CARD )
-					mc_run_memory_card_interface();
-
-			else co_active_comm_interface = CI_OFF;
-
-			//  A c t i v a t e   a   n e w   i n t e r f a c e ?
-			//  If active interface is presently OFF, but co_req_comm_interface specifies
-			//  some setting other than OFF, we need to activate the new comm interface.
-			if ( (co_active_comm_interface == CI_OFF) && (co_req_comm_interface != CI_OFF) )
-					{
-					if ( co_req_comm_interface == CI_RS232 )
-						rs_activate_rs232_interface();
-					else if ( co_req_comm_interface == CI_MODBUS )
-						mb_activate_modbus_interface();
-					else if ( co_req_comm_interface == CI_MEMORY_CARD )
-						mc_activate_memory_card_interface();
-					Always reset *application* when starting new interface
-					co_active_comm_application = CI_OFF;
-					}
-
-			// ..................... C o m m   A p p l i c a t i o n s ....................
-			//  Applications are things like Datalog, Print a Report, Save/Load settings.
-			//  If we have an active interface, see if we have an application to run.
-			if ( co_active_comm_interface != CI_OFF )
-					{
-					//  A u t o - a c t i v a t e / d e a c t i v a t e   D a t a l o g g i n g ?
-					//  If sys2.datalog_format_code specifies some datalogging function, and
-					//  we currently have no active comm application, then start datalogging.
-					if ( (co_active_comm_application == CAPP_OFF) 
-						&& (sys2.datalog_format_code != DFC_OFF)
-						&& ((co_active_comm_interface == CI_RS232)
-								|| (co_active_comm_interface == CI_MEMORY_CARD)) )
-						{
-						dl_start_datalog_application();
-						}
-					else if ( (co_active_comm_application == CAPP_DATALOG) 
-								&& ( (sys2.datalog_format_code == DFC_OFF) 
-									|| ((co_active_comm_interface != CI_RS232)
-											&& (co_active_comm_interface != CI_MEMORY_CARD)) ) )
-						{
-						dl_stop_datalog_application();
-						}
-					//  R u n   * A c t i v e *   A p p l i c a t i o n
-					//  Application stays active until it deactivates itself, or until some
-					//  other application is stored in the "active application" variable.  
-					//  There is no "user io req" or "req application" feature for
-					//  applications, and no "shutdown" process when changing applications.
-					if ( co_active_comm_application == CAPP_DATALOG )
-						dl_call_datalog_application();
-					else if ( co_active_comm_application == CAPP_REPORT )
-						rp_call_report_application();
-					else co_active_comm_application = CAPP_OFF;
-					}
-
-			// ----------------------------------------------------------------------------
-	
-*/     
-
 		/*   U p d a t e   D i s p l a y   B u f f e r s ?            */
 		/* Periodically, we need to update the display driver buffers */
 		if ( need_disp_update )
@@ -1496,8 +1358,4 @@ void legacyMain( void )
 }
         
 
-
-
 /*  End of File  */
-
-

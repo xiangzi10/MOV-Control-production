@@ -2,7 +2,7 @@
  * SetPoints.h
  *
  *  Created on: Jun 16, 2014
- *      Author: Greg
+ *      Author: Greg Smith
  */
 
 #ifndef SETPOINTS_H_

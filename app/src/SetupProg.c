@@ -5,59 +5,36 @@
 /*  This file provides "Special Program" (configuration) mode.             */
 /* *********************************************************************** */
 
-#define  FILE_SetupProg_c
-
-
-
 #include "MyDefs.h"
-#include "FryrMode.h"
 
-#include "SysParms.h"    /*  System settings  */
-
-#include "Products.h"    /*  Product record definitions -- for total init  */
-
-#include "Stats.h"       /*  user init count  */
-
-
-#include "KeyInp.h"
-#include "SpkrCtrl.h"
-#include "OutpCtrl.h"    /*  We call the "update_heat_led" routine  */
-#include "HeatCtrl.h"    /*  Need definitions for MIN, MAX limits on PC settings  */
-
-#include "Put.h"
 #include "Display_public.h"
-#include "Display.h"
-#include "Msgs.h"
-
-#include "Misc.h"
-#include "DataEntr.h"    /*  Data entry routines...  */
-#include "DefXXXXX.h"    /*  Default and Customer-specific settings  */
-#include "CookMode.h"
-
-#include "Prog.h"        /*  "prog_mode_active" variable & definitions;  prog_step vars, etc.  */
-#include "ProgMenu.h"    //  Push-and-hold to exit, etc.
-
-#include "Filter.h"
-
-#include "pw_Passwords.h"
-
-#include "tk_TimeKeeper.h"
 
 #include "Analog.h"
-
-//#include "aif_FilterCtrlBd.h"
-#include "mvcMovCom.h"
-
+#include "CookMode.h"
+#include "DataEntr.h"    /*  Data entry routines...  */
+#include "DefXXXXX.h"    /*  Default and Customer-specific settings  */
+#include "Display.h"
 #include "Errors.h"
-
+#include "Filter.h"
+#include "FryrMode.h"
+#include "HeatCtrl.h"    /*  Need definitions for MIN, MAX limits on PC settings  */
+#include "KeyInp.h"
+#include "Misc.h"
+#include "Msgs.h"
+#include "mvcMovCom.h"
+#include "OutpCtrl.h"    /*  We call the "update_heat_led" routine  */
+#include "Products.h"    /*  Product record definitions -- for total init  */
+#include "Prog.h"        /*  "prog_mode_active" variable & definitions;  prog_step vars, etc.  */
+#include "ProgMenu.h"    //  Push-and-hold to exit, etc.
+#include "Put.h"
+#include "pw_Passwords.h"
 #include "Songs.h"
+#include "SpkrCtrl.h"
+#include "SpProg.h"
+#include "Stats.h"       /*  user init count  */
+#include "SysParms.h"    /*  System settings  */
 #include "Text.h"
-
-/*  E X T E R N A L   R O U T I N E S   */
-
-extern void do_second_language_step( void );
-extern void do_second_spkr_vol_step( void );
-extern void do_quick_config_step( void );
+#include "tk_TimeKeeper.h"
 
 
 /* -------------------  " L o c a l "   V a r i a b l e s  -------------------- */
@@ -104,11 +81,7 @@ extern void do_quick_config_step( void );
  *  we have saved an unnecessary write to our limited-write-cycles eeprom chip.  */
 #define SP_SYS_SAVE_DELAY_16THS  (3*16)
 
-
-
 #define SP_PROG_STEP_KEY_REPEAT  MEDIUM_KEY_REPEAT
-
-
 
 
 //---------------------------------------------------------------------------------------
@@ -742,11 +715,7 @@ void do_setup_mode_user_io( void )
 	}
 
 
-}    // end of do_sp_prog_mode_user_io
-
-
+}    // end of do_setup_mode_user_io
 
 
 /*  end of file  */
-
-

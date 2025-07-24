@@ -6,8 +6,6 @@
 //  bootloader in ROM, then closes files, turns off outputs, etc., & jumps to the bootloader menu.
 // ************************************************************************************************
 
-#define  FILE_usbReflashMode_c
-
 // CMSIS includes
 #include <stm32f2xx.h>
 
@@ -23,69 +21,34 @@
 #include <queue.h>
 #include <semphr.h>
 
-#include "LovBoard.h"
-//#include "board.h"
-
-// hcc FAT File System includes
-//#include "hcc/src/api/api_fat.h"
-//#include "hcc/src/api/api_mdriver_mst.h"    // usb mass storage driver includes
-//#include "hcc/src/api/api_mdriver_mmcsd.h"  // sdio driver includes
-
-//#include "protos.h"
-
-
-//#include "BackupDomain.h"
-
 #include "MyDefs.h"
 
-#include "FryrMode.h"
-
-#include "SysParms.h"    /*  System settings  */
-
-#include "Products.h"    /*  Product record definitions -- for total init  */
-
-#include "Stats.h"       /*  user init count  */
-
-#include "KeyInp.h"
-#include "SpkrCtrl.h"
-#include "OutpCtrl.h"    /*  We call the "update_heat_led" routine  */
-
-#include "om_OilMgmt.h"
-
-#include "Put.h"
-#include "Display.h"
-#include "Misc.h"
-
-#include "DataLog.h"     /*  Data logger definitions  */
-#include "repReport.h"
-//#include "Rs232.h"
-// #include "Rs485.h"
-
-#include "DefXXXXX.h"    /*  Default and Customer-specific settings  */
-#include "CookMode.h"
-
-#include "ActivityLog.h"
-
-#include "Prog.h"        /*  "prog_mode_active" variable & definitions;  prog_step vars, etc.  */
-
-//#include "dmDotMatrix.h"
-#include "DataEntr.h"     /*  Data entry routines...  */
-#include "Msgs.h"
-
-//#include "fmFunctionMenuIo.h"
-
-#include "PwrOnOff.h"
-
-//#include "cmCookMenu.h"		//  <-- just to get eeFileIo to include ok
-#include "eeFileIo.h"
-
-// #include "watchdog.h"
-
+#include "sysApi.h"
 #include "Watchdog_public.h"
 
+#include "ActivityLog.h"
+#include "CookMode.h"
+#include "DataEntr.h"     /*  Data entry routines...  */
+#include "DataLog.h"     /*  Data logger definitions  */
+#include "DefXXXXX.h"    /*  Default and Customer-specific settings  */
+#include "Display.h"
+#include "eeFileIo.h"
+#include "FryrMode.h"
+#include "KeyInp.h"
+#include "LovBoard.h"
+#include "Misc.h"
+#include "Msgs.h"
+#include "om_OilMgmt.h"
+#include "OutpCtrl.h"    /*  We call the "update_heat_led" routine  */
+#include "Products.h"    /*  Product record definitions -- for total init  */
+#include "Prog.h"        /*  "prog_mode_active" variable & definitions;  prog_step vars, etc.  */
+#include "PwrOnOff.h"
+#include "Put.h"
+#include "repReport.h"
 #include "Songs.h"
-
-#include "sysApi.h"
+#include "SpkrCtrl.h"
+#include "Stats.h"       /*  user init count  */
+#include "SysParms.h"    /*  System settings  */
 
 
 //  These symbols are defined in the Linker Config file
@@ -96,18 +59,11 @@ extern uint32_t MY_VECTOR_TABLE[];
 #define I_AM_STANDALONE_APP (&MY_VECTOR_TABLE==&HARD_RESET_VECTOR_TABLE)
 
 
-
 //*************************************************************************************************
-//
-//											L O C A L   V A R I A B L E S
-//
+//							L O C A L   V A R I A B L E S
 //*************************************************************************************************
-
-
 
 #define DL_PROG_STEP_KEY_REPEAT  MEDIUM_KEY_REPEAT
-
-
 
 
 //  U S B   R E M O V E   O P T I O N    ("Remove" option directly from USB Menu)
@@ -118,8 +74,6 @@ extern uint32_t MY_VECTOR_TABLE[];
 
 // #define	EXIT_PROG_MODE		99    <-- defined in prog.h
 
-
-
 //*************************************************************************************************
 //
 //					F U N C T I O N S   D E F I N E D   I N   T H I S   M O D U L E
@@ -129,19 +83,13 @@ extern uint32_t MY_VECTOR_TABLE[];
 //  PUBLIC FUNCTIONS
 void usbDoReflashModeUserIo( void );
 
-
 //  PRIVATE FUNCTIONS
 static void doBootloaderPendingScreen( void );
 static void doCantReflashScreen( void );
 
-
 //*************************************************************************************************
-//
-//		 									P U B L I C   F U N C T I O N S
-//
+//								P U B L I C   F U N C T I O N S
 //*************************************************************************************************
-
-
 
 //-------------------------------------------------------------------------------------------------
 //  u s b D o R e f l a s h M o d e U s e r I o
@@ -260,14 +208,9 @@ void usbDoReflashModeUserIo( void )
 }    // end of do_dc_prog_mode_user_io
 
 
-
 //*************************************************************************************************
-//
-//		 									P R I V A T E   F U N C T I O N S
-//
+//								P R I V A T E   F U N C T I O N S
 //*************************************************************************************************
-
-
 
 //-------------------------------------------------------------------------------------------------
 //  d o   B o o t l o a d e r   P e n d i n g   S c r e e n
@@ -437,12 +380,7 @@ static void doCantReflashScreen( void )
 		prog_step = refl_BOOTLOADER_PENDING_SCREEN;
 		prog_substep = 0;
 	}
-
-
 }
 
 
-
 //  end of file
-
-

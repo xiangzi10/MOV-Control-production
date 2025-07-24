@@ -1,8 +1,8 @@
 /*
-//  Task_LEDFlasher.c                 (c) Henny Penny Corp. - Eaton, OH - 2011
+//  Task_LEDFlasher.c          (c) Henny Penny Corp. - Eaton, OH - 2011-2025
 // ***************************************************************************
 //
-//  Project:   Tiger Control - ARM - Bootloader
+//  Project:   MOV Control - ARM - Bootloader
 //  Author:    Harold Ritter, Henny Penny Corporation
 //  Processor: ST Micro, STM32F205ZGT7
 //  Language:  C
@@ -30,9 +30,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-// CMSIS includes
-// #include <stm32f2xx.h>
-
 // OpenRTOS includes
 #include <FreeRTOS.h>
 #include <task.h>
@@ -44,13 +41,6 @@
 #include "Task_LEDFlasher.h"
 #include "LEDFlasher_public.h"
 
-// hcc FAT File System and disk device driver includes
-//#include "hcc/src/api/api_fat.h"
-
-// application includes
-//#include "../Board.h"
-//#include "../Protos.h"
-//#include "../Vars.h"
 
 xTaskHandle LedFlashHandle;
 
@@ -93,3 +83,5 @@ portTickType xLastWakeTime;
   	// must delete itself befor it executes its return instruction
   	vTaskDelete(NULL);
 }
+
+// end of file

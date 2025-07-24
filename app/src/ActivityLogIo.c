@@ -7,12 +7,9 @@
 
 #define  FILE_ActivityLogIo_C
 
-#include "Display_public.h"
-
 #include "MyDefs.h"
 
-//#include "aif_FilterCtrlBd.h"
-#include "mvcMovCom.h"
+#include "Display_public.h"
 
 #include "ActivityLog.h"
 #include "Display.h"
@@ -20,6 +17,7 @@
 #include "KeyInp.h"
 #include "Misc.h"        /*  "Press and hold to Exit" routines...  */
 #include "Msgs.h"
+#include "mvcMovCom.h"
 #include "Products.h"
 #include "Prog.h"        /*  prog_mode_active code and definitions; prog_step vars, etc.  */
 #include "Put.h"
@@ -91,15 +89,8 @@ char  aio_log_x_msg3[8];
 
 
 /* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
 /* +++++++++++++++++++++++++++++   C o d e S e g   +++++++++++++++++++++++++++++++++++ */
-
 /* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-// #pragma function=banked
-
-// #pragma codeseg( ActivityLogIo_Code )
-
 
 // --------------------------------------------------------------------------------------
 //  s e t _ m s g 2 _ t o _ s h o w _ t m r _ a n d _ b t n _ n u m 

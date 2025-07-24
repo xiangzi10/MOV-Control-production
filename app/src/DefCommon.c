@@ -6,23 +6,17 @@
 /*  one customer to another.  ALL targets will include this DefCommon.C.   */
 /* *********************************************************************** */
 
-
-
 #include "MyDefs.h"
-#include "FryrMode.h"
-#include "SysParms.h"    /*  Definitions for Language Code, Oven Type, etc  */
 
-#include "Products.h"    /*  Product record and interval definitions  */
-
-#include "CookMode.h"    /*  Default "cook mode operation" #defines.  */
-
-#include "SpkrCtrl.h"
-
-#include "KeyInp.h"
-
-#include "Display.h"
-
+#include "CookMode.h"     /*  Default "cook mode operation" #defines.  */
 #include "dataLog.h"
+#include "Display.h"
+#include "FryrMode.h"
+#include "KeyInp.h"
+#include "Products.h"     /*  Product record and interval definitions  */
+#include "SpkrCtrl.h"
+#include "SysParms.h"     /*  Definitions for Language Code, Oven Type, etc  */
+
 
 /*   V A R I A B L E   D E C L A R A T I O N S    */
 
@@ -250,5 +244,3 @@ const int16_t max_deep_clean_setpt_tmp_f = 195;
 const int16_t default_deep_clean_setpt_tmp_f = 195;
 
 /* end of file */
-
-

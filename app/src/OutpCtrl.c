@@ -6,44 +6,36 @@
 /*  outputs to the air heaters, radiant heaters, rotor, and fan.           */
 /* *********************************************************************** */
 
-#define  FILE_OutpCtrl_C
-
 #include "MyDefs.h"
-#include "LegacyMain.h"
-#include "FryrMode.h"    /*  Log Idle/Preheat/Cook/Hold times...  */
-#include "Products.h"    /*  Product's definitions needed for Stats...  */
-#include "SysParms.h"
-#include "Analog.h"      /*  Current temperatures  */
-#include "Display_public.h"
-#include "Display.h"     /*  Routine below takes care of the heat led  */
-#include "Stats.h"       /*  Stats values, hours log, etc  */
-#include "Defxxxxx.h"    /*  Max operating temperatures -- could be unit specific  */
-#include "Errors.h"      /*  Error status flags  */
-#include "DigInp.h"      /*  Digital inputs -- interlock monitors, etc.  */
-// #include "IDGasCtl.h"    /*  Induced Draft Gas control routines  */
-#include "HeatCtrl.h"    /*  Heat output on/off control routines  */
-#include "PwrOnOff.h"
-#include "CookMode.h"
-#include "om_OilMgmt.h"
-//#include "aif_FilterCtrlBd.h"
-#include "mvcMovCom.h"
 
-#include "Prog.h"
-#include "SpkrCtrl.h"
-#include "Misc.h"
-#include "ActivityLog.h"
 #include "DeafSupport_public.h"
+#include "Display_public.h"
 #include "SPI1_public.h"
 
-#include "OutpCtrl.h"
+#include "ActivityLog.h"
+#include "Analog.h"      // Current temperatures
 #include "bbbitBangUart.h"
-
-/* TT code: include header */
-#include "GatewayDataCollector.h"
-
-//  ======================= data type will hand over to gateway ============================================
-
+#include "CookMode.h"
+#include "Defxxxxx.h"    // Max operating temperatures -- could be unit specific
+#include "DigInp.h"      // Digital inputs -- interlock monitors, etc.
+#include "Display.h"     // Routine below takes care of the heat led
+#include "Errors.h"      // Error status flags
+#include "FryrMode.h"    // Log Idle/Preheat/Cook/Hold times...
+#include "GatewayDataCollector.h" // TT code.
+#include "HeatCtrl.h"    // Heat output on/off control routines
+#include "LegacyMain.h"
+#include "Misc.h"
+#include "mvcMovCom.h"
+#include "om_OilMgmt.h"
+#include "OutpCtrl.h"
+#include "Products.h"    // Product's definitions needed for Stats...
+#include "Prog.h"
+#include "PwrOnOff.h"
 #include "Songs.h"
+#include "SpkrCtrl.h"
+#include "Stats.h"       // Stats values, hours log, etc
+#include "SysParms.h"
+
 
 /*   V A R I A B L E   D E C L A R A T I O N S    */
 /*  These variables are used for the actual interrupt-driven  */
@@ -217,8 +209,6 @@ uint16_t oc_draft_fan_on_clk_10hz;
  *  actual hardware/chip connection order of the outputs.  */
 
 uint8_t  outp_drvr_chip_return_data;
-
-
 uint8_t  outp_300hz_cnt;
 
 
@@ -260,9 +250,7 @@ uint8_t  ocDataLogShutdownOk;
 
 
 /* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
 /* ++++++++++++++++++++++++++++++++++++++++++++   C o d e S e g   ++++++++++++++++++++++++++++++++++++++++++++++ */
-
 /* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
 
 
@@ -447,7 +435,6 @@ static void keep_left_vat_heat_sys_disabled( void )
 	BIT_CLEAR( left_vat.outp_ctrl_data, fm_HEAT_OUTPS );
 }
                                                  
-
 
 //---------------------------------------------------------------------------------------
 //  c o n t r o l _ e l e c _ h e a t _ s y s 
@@ -1216,7 +1203,6 @@ static void control_gas_heat_sys( vat_data_type *this_vat )
      }
 
 
-
 // --------------------------------------------------------------------------------------
 //  u p d _ o u t p s _ l e d s     (both sides)      (Update Outputs LED's)
 //
@@ -1323,7 +1309,6 @@ void upd_outps_leds( void )
           }
 
      }
-
 
 
 //---------------------------------------------------------------------------------------
@@ -1690,7 +1675,6 @@ void oc_monitor_recovery_test( vat_data_type *this_vat )
      }
 
 
- 
 // --------------------------------------------------------------------------------------
 //  o c _ r e s e t _ h e a t _ f a i l u r e _ v a r s   (called from "ack sys err")
 //
@@ -2025,7 +2009,6 @@ void perform_outp_ctrl( void )
 }
 
 
-
 // --------------------------------------------------------------------------------------
 //  u p d a t e _ d r a i n _ m o t o r _ s t a t e _ m a c h i n e _ 1 0 h z
 //
@@ -2313,9 +2296,4 @@ void update_io_board_outp_drvrs_300hz( void )
 }
 
 
-
-
-
 /*  end of file  */
-
-

@@ -6,7 +6,6 @@
 /*  shared among various operating modes, etc.                             */
 /* *********************************************************************** */
 
-//#define  FILE_Misc_H
 #ifndef MISC_H
 #define MISC_H
 
@@ -70,15 +69,12 @@ extern uint8_t  language_code;
 //  Always reset to FALSE on a hard power up.
 extern uint8_t  use_second_language;
 
-
 //  s p e a k e r _ v o l
 //  Run-time selectable speaker volume, based on primary or secondary spkr vol setting
 
 extern uint8_t  spkr_vol;
 
 extern uint8_t  use_second_spkr_vol;
-
-
 
 
 /*  t m p _ i n f o _ d i s p _ c o d e
@@ -128,46 +124,24 @@ extern uint8_t  user_polish_confirm_timer;
 #define CHECKVALUE_PLACEHOLDER (0xABCD)      //  Did not want all 0's or all F's
 
 
-
 // ====================  F U N C T I O N   P R O T O T Y P E S  =========================
 
-
-// #pragma function=non_banked
-  
-// >>> NOTE: Calcd Checkvalue must be NON-BANKED due to assy language stack/return  
-
-   
 /*  G e n e r i c   " C h e c k V a l u e "   c a l c u l a t i o n   */
-
 uint16_t calcd_checkvalue( void *start_ptr, uint16_t num_bytes );
-
 uint16_t calcd_checkvalue2( void *start_ptr2, uint16_t num_bytes2);
 
-
 /*   y = m * x + b   f o r m u l a   s u p p o r t   */
-
 void calc_int_mx_b_parms( int_mx_b_type *mx_b_ptr );
-
 int16_t int_mx_b_calc( int16_t input_x, int_mx_b_type *mx_b_ptr );
 
-
-
 /*  G e n e r a l   U s e   */
-
 int16_t degf_to_degc( int16_t tmpf );
-
 int16_t degc_to_degf( int16_t tmpf );
-
 int16_t ofs_degf_to_degc( int16_t ofs_f );
-
 int16_t ofs_degc_to_degf( int16_t ofs_c );
-
-
-// #pragma function=default
 
 
 #endif // MISC_H
 
+
 /*  end of file  */
-
-

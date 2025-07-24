@@ -9,28 +9,27 @@
 
 #define  FILE_CookMode_C
 
-
 #include "MyDefs.h"
-#include "Products.h"    /*  Product definitions & routines  */
-#include "FryrMode.h"    /*  Fryer Mode (Melt, Cook, Standby-Idle, Filter)  */
-#include "SysParms.h"    /*  System configuration settings  */
-#include "Stats.h"       /*  Cook counts, etc  */
-#include "Analog.h"      /*  Current temperatures -- monitor "ready" status  */
-#include "OutpCtrl.h"    /*  Air and Radiant heaters, Rotor, and Fan control  */
-#include "DefXXXXX.h"    /*  Default and Customer-specific settings  */
-#include "Display.h"     /*  Re-synch the blink timer when we hit alarms or eoc...  */
-#include "Filter.h"      /*  Filter status variables, cycle accumulator, etc.  */
-#include "Misc.h"      
-#include "tk_TimeKeeper.h"
-#include "spkrctrl.h"
-#include "ActivityLog.h"
-//#include "mb_ModBusIo.h"
-#include "stdlib.h"
-#include "CookMode.h"
 
 #include "mbModbusPacketHandler_public.h"
 
+#include "ActivityLog.h"
+#include "Analog.h"        /*  Current temperatures -- monitor "ready" status  */
+#include "CookMode.h"
+#include "DefXXXXX.h"      /*  Default and Customer-specific settings  */
+#include "Display.h"       /*  Re-synch the blink timer when we hit alarms or eoc...  */
+#include "Filter.h"        /*  Filter status variables, cycle accumulator, etc.  */
+#include "FryrMode.h"      /*  Fryer Mode (Melt, Cook, Standby-Idle, Filter)  */
 #include "GatewayDataCollector.h"
+#include "Misc.h"
+#include "OutpCtrl.h"      /*  Air and Radiant heaters, Rotor, and Fan control  */
+#include "Products.h"      /*  Product definitions & routines  */
+#include "spkrctrl.h"
+#include "Stats.h"         /*  Cook counts, etc  */
+#include "stdlib.h"
+#include "SysParms.h"      /*  System configuration settings  */
+#include "tk_TimeKeeper.h"
+
 
 // ------------------------------- C O O K   M O D E   v a r i a b l e s -----------------------------------
 //  These "cm_" (cook mode) variables are used throughout the general "cook" mode of the fryer (ie not in
@@ -190,15 +189,8 @@ prod_type *prod_ptr;
 
 
 /* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
 /* ++++++++++++++++++++++++++++++++++++++++++++   C o d e S e g   ++++++++++++++++++++++++++++++++++++++++++++++ */
-
 /* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-// #pragma codeseg( CookMode_Code )
-
-// #pragma function=banked
- 
 
 // --------------------------------------------------------------------------------------
 //  s e t p t s _ m a t c h ,   s e t p t s _ d o n t _ m a t c h

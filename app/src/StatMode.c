@@ -5,50 +5,31 @@
 /*  This file provides Statistics viewing mode.                            */
 /* *********************************************************************** */
 
-#define  FILE_StatMode_C
-
-
 #include "MyDefs.h"
-#include "FryrMode.h"
-#include "SysParms.h"
-#include "Products.h"
-#include "Stats.h"
-
-#include "Defxxxxx.h"
-
-#include "KeyInp.h"
-#include "SpkrCtrl.h"
-
-#include "Put.h"
 
 #include "Display_public.h"
-#include "Display.h"
-
-#include "Msgs.h"
-
-#include "Misc.h" 
 
 #include "Analog.h"      //  Analog inputs, calibration, etc.
-
-#include "OutpCtrl.h"    //  update_outputs_leds() routine
-
-#include "Errors.h"
-
-#include "Prog.h"        //  prog_mode_active code and definitions; prog_step vars, etc.
-#include "ProgMenu.h"   
-
-#include "tk_TimeKeeper.h"
-
 #include "CookMode.h"
-
-// #include "ALogELogIo.h"
-
+#include "Defxxxxx.h"
+#include "Display.h"
+#include "Errors.h"
+#include "FryrMode.h"
+#include "KeyInp.h"
+#include "Misc.h" 
+#include "Msgs.h"
+#include "OutpCtrl.h"    //  update_outputs_leds() routine
+#include "Products.h"
+#include "Prog.h"        //  prog_mode_active code and definitions; prog_step vars, etc.
+#include "ProgMenu.h"
+#include "Put.h"
 #include "pw_Passwords.h"
-
 #include "Songs.h"
-
+#include "SpkrCtrl.h"
 #include "StatMode.h"
-
+#include "Stats.h"
+#include "SysParms.h"
+#include "tk_TimeKeeper.h"
 
 
 /* ---------------- V A R I A B L E   D E C L A R A T I O N S --------------- */
@@ -77,16 +58,12 @@
    ................................................................... */
 
 
-
-
 /*  " L o c a l "   V a r i a b l e s  */
 /* These variablesa are declared static to hide them from other   */
 /* routines, and to let us use simple names without fear of conflict */
 /* from other routines.                                              */
 
 #define STATS_SAVE_DELAY_16THS  16
-
-
 
 
 /*-----------------------------------------------------------------------------
@@ -1086,8 +1063,4 @@ void do_stats_mode_user_io( void )
 #undef ST
 
 
-
-
 //  end of file
-
-

@@ -205,8 +205,6 @@ extern msg_mgr_type *msg_mgr_ptr;      //  set left or right by disp_msg();
 
 /* ----------------  M e s s a g i n g   R o u t i n e s  ---------------- */
 
-// #pragma function=banked
-
 void pu_init0_msg_sys( void );
 
 void reset_all_msg_disp( void );

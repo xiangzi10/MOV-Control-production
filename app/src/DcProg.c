@@ -7,48 +7,36 @@
 
 #define  FILE_DcProg_c
 
-
 #include "MyDefs.h"
+
 #include "Display_public.h"
-#include "SysParms.h"    /*  System settings  */
-
-#include "Products.h"    /*  Product record definitions -- for total init  */
-
-#include "Stats.h"       /*  user init count  */
-
-
-#include "KeyInp.h"
-#include "SpkrCtrl.h"
-#include "OutpCtrl.h"    /*  We call the "update_heat_led" routine  */
-#include "Put.h"
-#include "Display.h"
-#include "Misc.h"
-#include "DataEntr.h"     /*  Data entry routines...  */
-
-#include "DefXXXXX.h"    /*  Default and Customer-specific settings  */
-#include "CookMode.h"
-
-#include "api_fs_err.h"
-
-#include "dlDataLogContent.h"
-
-// #include "rp_ReportIo.h"
-//#include "mb_ModBusIo.h"
-
-#include "Prog.h"        /*  "prog_mode_active" variable & definitions;  prog_step vars, etc.  */
-#include "ProgMenu.h"    //  Push-and-hold to exit, etc.
-#include "dataLog.h"
-#include "repReport.h"
-#include "ActivityLog.h"
-#include "Msgs.h"
-
 #include "Rs232_public.h"
 
+#include "ActivityLog.h"
+#include "api_fs_err.h"
+#include "CookMode.h"
+#include "DataEntr.h"     // Data entry routines...
+#include "dataLog.h"
 #include "DcProg.h"
+#include "DefXXXXX.h"     // Default and Customer-specific settings
+#include "Display.h"
+#include "dlDataLogContent.h"
 #include "HPInfoMode.h"
-
+#include "KeyInp.h"
+#include "Misc.h"
+#include "Msgs.h"
+#include "OutpCtrl.h"     // We call the "update_heat_led" routine
+#include "Products.h"     // Product record definitions -- for total init
+#include "Prog.h"         // "prog_mode_active" variable & definitions; prog_step vars, etc.
+#include "ProgMenu.h"     // Push-and-hold to exit, etc.
+#include "Put.h"
+#include "repReport.h"
 #include "Songs.h"
+#include "SpkrCtrl.h"
+#include "Stats.h"        // user init count
+#include "SysParms.h"     // System settings
 #include "Text.h"
+
 
 /*   V A R I A B L E   D E C L A R A T I O N S    */
 
@@ -1102,17 +1090,6 @@ void do_dc_prog_mode_user_io( void )
 	case DC+11:		// View USB status.
 		prog_substep = showUSBInfo(prog_substep);	
 */
-/*				 
-				if ( co_active_comm_interface == CI_MEMORY_CARD )
-						mc_show_memory_card_status();
-					else if ( co_active_comm_interface == CI_MODBUS )
-						mb_show_modbus_status();
-					else if ( co_active_comm_application == CAPP_REPORT )
-						rp_show_report_status( );
-					else if ( co_active_comm_application == CAPP_DATALOG )
-						dl_show_datalog_comm_status( );
-					else show_comm_off_status();
-*/
 //		break;
 
 	case DC+11:		// Enable/Disable LonWorks.
@@ -1210,5 +1187,3 @@ void do_dc_prog_mode_user_io( void )
 }
 
 //  end of file
-
-

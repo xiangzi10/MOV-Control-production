@@ -5,46 +5,22 @@
 /*  This file supplies the Fryer Mode state routines and definitions,      */
 /* *********************************************************************** */
 
-#define  FILE_FryrMode_C
-
-
-
 #include "MyDefs.h"
 
+#include "Analog.h"       /*  Current temperatures -- monitor "ready" status  */
+#include "CookMode.h"     /*  Cook mode routines (timing cook cycles, etc.)  */
+#include "DefXXXXX.h"     /*  Default and Customer-specific settings  */
+#include "Errors.h"       /*  Product database definitions  */
+#include "Filter.h"       /*  Filter status and tracking variables...  */
 #include "FryrMode.h"
-
-#include "SysParms.h"    /*  System configuration settings  */
-
-#include "Products.h"    /*  Product database definitions  */
-
-#include "Errors.h"      /*  Product database definitions  */
-
-
-#include "Analog.h"      /*  Current temperatures -- monitor "ready" status  */
-
+#include "HeatCtrl.h"     /*  Heat output control  */
 #include "om_OilMgmt.h"
-
-#include "OutpCtrl.h"    /*  Heat output control  */
-
-#include "om_OilMgmt.h"
-
-#include "HeatCtrl.h"    /*  Heat output control  */
-
-#include "SpkrCtrl.h"    /*  Some modes generate sound on transitions  */
-
-#include "DefXXXXX.h"    /*  Default and Customer-specific settings  */
-
-#include "Stats.h"       /*  RAM fade counts, etc.  */
-
-#include "CookMode.h"    /*  Cook mode routines (timing cook cycles, etc.)  */
-
-#include "Filter.h"      /*  Filter status and tracking variables...  */
-
+#include "OutpCtrl.h"     /*  Heat output control  */
+#include "Products.h"     /*  Product database definitions  */
 #include "Songs.h"
-
-
-
-
+#include "SpkrCtrl.h"     /*  Some modes generate sound on transitions  */
+#include "Stats.h"        /*  RAM fade counts, etc.  */
+#include "SysParms.h"     /*  System configuration settings  */
 
 
 /*   V A R I A B L E   D E C L A R A T I O N S    */
@@ -63,8 +39,6 @@ vat_data_type right_vat __attribute__((section(".battBup_noinit")));
 //  in a group are assigned the same pre-selected product.
 cook_group_type left_side __attribute__((section(".battBup_noinit")));
 cook_group_type right_side __attribute__((section(".battBup_noinit")));
-
-
 
 
 /*---------------------------------------------------------------------------------------
@@ -617,12 +591,4 @@ void fm_keep_left_vat_disabled( void )
      }
 
 
-
-
-
-
-
-
 /*  end of file  */
-
-

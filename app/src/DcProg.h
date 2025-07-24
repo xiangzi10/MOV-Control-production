@@ -21,5 +21,3 @@ void handleUSBUnmount( void );
 #endif // DCPROG_H
 
 /*  end of file  */
-
-

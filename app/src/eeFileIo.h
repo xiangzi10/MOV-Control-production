@@ -11,11 +11,6 @@
 #include "Stats.h"
 #include "SysParms.h"
 
-// dddddddddddddddddddddddddddddd  D A T A   S T R U C T U R E S  ddddddddddddddddddddddddddddddddd
-
-
-
-
 // ccccccccccccccccccccccccccccccccccc  C O N S T A N T S  cccccccccccccccccccccccccccccccccccccccc
 
 //  Address of first product.  Each product allocated 64 bytes
@@ -199,29 +194,19 @@ extern int	activityFileWriteHccResult;
 //
 //  Displays low-level "hidden" variables relating to the Activity Log.
 // ------------------------------------------------------------------------------------------------
-void eeShowActivityFileDiagnosticInfo( void );
 
-
-extern uint32_t eeAddrOfProd( uint8_t prodIndex );
+//void eeShowActivityFileDiagnosticInfo( void );
+// extern uint32_t eeAddrOfProd( uint8_t prodIndex );
 
 extern uint8_t openEepromFile(void);
-
 extern uint8_t openActivityFile(void);
-
 extern uint8_t eeReadFile_EepromDat( void *memPtr,  uint32_t fileOffset,  uint16_t numBytes );
-
 extern uint8_t eeWriteFile_EepromDat( void *memPtr,  uint32_t fileOffset,  uint16_t numBytes );
-
 extern uint8_t eeReadFile_ActivityDat( void *memPtr,  uint32_t fileOffset,  uint16_t numBytes );
-
 extern uint8_t eeWriteFile_ActivityDat( void *memPtr,  uint32_t fileOffset,  uint16_t numBytes );
-
 extern void eeUpdateSdMemoryCardStatus( void );
-
 extern void eeOpenOrCreateEepromAndActivityFiles( void );
-
 extern void eeFilesMonitor1Hz( void );
-
 extern void eeCloseAllFiles( void );
 
 #endif // EEFILEIO_H_

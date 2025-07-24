@@ -1,8 +1,3 @@
-
-
-
-
-
 /* *********************************************************************** */
 /*                                                                         */
 /*                           K e y I n p . C                               */
@@ -13,14 +8,12 @@
 /*  routines.                                                              */
 /* *********************************************************************** */
 
-
-#define  FILE_KeyInp_C
-
-
 #include "MyDefs.h"
-#include "SpkrCtrl.h"    // Key Beep sequencing...
-#include "KeyInp.h"
+
 #include "KeyInput_public.h"
+
+#include "KeyInp.h"
+#include "SpkrCtrl.h"    // Key Beep sequencing...
 
 
 //  S u p p o r t   f o r   o l d   D O W N   K E Y   /   U P   K E Y   l a y o u t
@@ -41,7 +34,6 @@
 
 uint8_t up_arrow_keycode;
 uint8_t down_arrow_keycode;
-
 
 
 //  Note: constants which define "last_product_key", "first_right_side_product_key", etc., are defined
@@ -235,24 +227,14 @@ static uint32_t KeyCodeBitsSample;
                               // mod function using an "AND 0x07", etc.
 
 static uint8_t nkp_buf_in;   // Index of the last keycode we put into the buffer.
-
 static uint8_t nkp_buf_out;  // Index of the last keycode we took out of buffer.
 
 static uint8_t new_key_press_buf[NKP_BUF_SZ];
 
 
-
 /* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
 /* ++++++++++++++++++++++++++++++++++++++++++++   C o d e S e g   ++++++++++++++++++++++++++++++++++++++++++++++ */
-
 /* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-// #pragma codeseg( KeyInp_Code )
-
-// #pragma function=non_banked
-
-
 
 //---------------------------------------------------------------------------------------
 //  r e s e t _ k e y _ b u f ( )
@@ -302,11 +284,6 @@ void pu_init0_key_input_sys( void )
 	//  we call the "scan_key_inputs" routine.
 	key_scan_cnt = 0;
 }
-
-
-
-
-
 
 
 //-----------------------------------------------------------------------------------------------------------------
@@ -383,7 +360,6 @@ uint8_t newKeyPressed;
 }	
 
 
-
 //-----------------------------------------------------------------------------
 //  s c a n _ k e y _ i n p s _ 5 0 h z
 //
@@ -392,12 +368,9 @@ uint8_t newKeyPressed;
 //  New key presses are automatically added to the "new key press" key buffer.
 //-----------------------------------------------------------------------------  
 
-
 // >>> Pass this routine the KEYS_USED_ON_THIS_PROJECT mask.
 // >>> Return if a new key was pressed.
 // >>> if a new key was pressed, set KeyBeepSeq = kbs_WAIT_USER_IO_TOP; in the application.
-
-
 
 void scan_key_inps_50hz( void )
 {
@@ -504,8 +477,6 @@ uint8_t key_is_pressed( uint8_t keyCode )
    else
       return( FALSE );
 }
-
-
 
 
 //-----------------------------------------------------------------------------------------------------------
@@ -640,7 +611,4 @@ uint8_t get_repeat_key( void )
 }
 
 
-
 /*  end of file  */
-
-

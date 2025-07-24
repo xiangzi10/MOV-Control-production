@@ -2,43 +2,32 @@
 //
 //												r e p R e p o r t . c
 //
-//
 //-------------------------------------------------------------------------------------------------
 
 #include <string.h>
 
 #include "MyDefs.h"
-#include "SysParms.h"
-#include "tk_TimeKeeper.h"
-#include "Analog.h"
-#include "DigInp.h"
+
 #include "ActivityLog.h"
 #include "ActivityLogIo.h"
-
-// #include "ALogELogIo.h"
-
+#include "Analog.h"
+#include "CookMode.h"
+#include "DataLog.h"
+#include "DefXxxxx.h"
+#include "DigInp.h"
+#include "Errors.h"
+#include "HPInfoMode.h"
+#include "mvcMovCom.h"
 #include "OutpCtrl.h"
 #include "Products.h"
-#include "CookMode.h"
-
-// #include "omOilMgmt.h"
-
-// #include "opmOperatingMode.h"				//  Melt Mode, Cook Mode, etc.
-
-#include "PwrOnOff.h"
-#include "Errors.h"
 #include "Put.h"
-#include "DefXxxxx.h"
+#include "PwrOnOff.h"
 #include "repReport.h"
 #include "spkrCtrl.h"
 #include "stats.h"
-#include "DataLog.h"
-//#include "aif_FilterCtrlBd.h"
-#include "mvcMovCom.h"
-
-#include "HPInfoMode.h"
-
+#include "SysParms.h"
 #include "Text.h"
+#include "tk_TimeKeeper.h"
 
 // Column offset for formatting information.
 #define INFO_OFFSET 45
@@ -149,9 +138,7 @@ prod_type *report_prod_ptr;
 
 //  Public routines
 void repInitSummaryReport( uint16_t requestedReportType );
-
 uint8_t repIncludesActivityLog( uint16_t requestedReportType );
-
 uint16_t repWriteNextReportItem( char* cPtr );
 
 //  Private Routines
@@ -171,13 +158,11 @@ static void writeNextFooterItem( void );
 static void advanceToNextReportState( void );
 
 
-
 //*************************************************************************************************
 //
 //									A P P L I C A T I O N   R O U T I N E S
 //
 //*************************************************************************************************
-
 
 
 //  r e p   I n i t   S u m m a r y   R e p o r t
@@ -2455,13 +2440,4 @@ static void writeNextFooterItem( void )
 }
 
 
-
-
-// =================================================================================================
-//
-//            O N L Y   D O C U M E N T A T I O N   B E L O W   T H I S   L I N E !
-//
-//       N O   C O D E   O R   D E C L A R A T I O N S   B E Y O N D   T H I S   P O I N T !
-//
-// =================================================================================================
-
+// end of file

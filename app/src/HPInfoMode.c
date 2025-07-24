@@ -9,71 +9,50 @@
 
 #include <stdio.h>
 
+#include "api_fat.h" // hcc FAT File System includes
+
 #include "MyDefs.h"
-#include "FryrMode.h"
-#include "SysParms.h"
-#include "Products.h"
-#include "Defxxxxx.h"
 
-#include "KeyInp.h"
-#include "Put.h"
 #include "Display_public.h"
-#include "Display.h"
-#include "SpkrCtrl.h"
-#include "SetPoints.h"
-
-#include "OutpCtrl.h"    /*  Current requested setpoint temperature...  */
-#include "HeatCtrl.h"
-
-#include "Misc.h"
-
-#include "Analog.h"      /*  Current temperatures  */
-#include "DigInp.h"     /*  Digital Inputs  */
-#include "PwrOnOff.h"
-
-//#include "dl_DataLogIo.h"
-
-#include "StatMode.h"
-
-#include "Prog.h"
-#include "ProgMenu.h"    //  Push-and-hold to exit, etc.
-
-//#include "aif_FilterCtrlBd.h"
-#include "mvcMovCom.h"
-
-#include "ActivityLog.h"
-#include "ActivityLogIo.h"
-
-#include "tk_TimeKeeper.h"
-
-#include "Stats.h"
-#include "Errors.h"
-#include "pw_passwords.h"
-#include "Msgs.h"
-#include "CookMode.h"
-
-#include "om_OilMgmt.h"
-
-// #include "mb_ModBusIo.h"
-
-// #include "rp_ReportIo.h"
-#include "repReport.h"
-
-#include "HPInfoMode.h"
-
 #include "mbModbusCom_public.h"
 #include "mbModbusPacketHandler_public.h"
 
-#include "DcProg.h"
-
-#include "api_fat.h" // hcc FAT File System includes
-
-#include "LovBoard.h"
+#include "ActivityLog.h"
+#include "ActivityLogIo.h"
+#include "Analog.h"           //  Current temperatures
 #include "bbbitBangUart.h"
+#include "CookMode.h"
+#include "Defxxxxx.h"
+#include "DigInp.h"           //  Digital Inputs
+#include "Display.h"
+#include "Errors.h"
+#include "Filter.h"
+#include "FryrMode.h"
+#include "HeatCtrl.h"
+#include "HPInfoMode.h"
+#include "KeyInp.h"
+#include "LovBoard.h"
+#include "Misc.h"
+#include "Msgs.h"
 #include "mvcMovCom.h"
-
+#include "om_OilMgmt.h"
+#include "OutpCtrl.h"         //  Current requested setpoint temperature...
+#include "Products.h"
+#include "Prog.h"
+#include "ProgMenu.h"         //  Push-and-hold to exit, etc.
+#include "PwrOnOff.h"
+#include "pw_passwords.h"
+#include "Put.h"
+#include "repReport.h"
+#include "SetPoints.h"
 #include "Songs.h"
+#include "SpkrCtrl.h"
+#include "StatMode.h"
+#include "Stats.h"
+#include "SysParms.h"
 #include "Text.h"
+#include "tk_TimeKeeper.h"
+
 
 /*   V A R I A B L E   D E C L A R A T I O N S    */
 void show_mov_com_info( const uint8_t nav_mode );
@@ -145,7 +124,6 @@ static void do_two_btn_info_mode_intro( void )
 	/*  Don't take keys from buffer -- we'll let user "type ahead" if he wants...  */
 
 }
-
 
 
 // --------------------------------------------------------------------------------------
@@ -259,8 +237,6 @@ static void do_info_list_navigation_key_handler( const uint8_t max_substep, cons
 	//  and are passed back to the caller for handling.
 
 }
-
-
 
 
 /*-----------------------------------------------------------------------------
@@ -960,8 +936,6 @@ void show_daily_stats_info( void )      // <<< ONLY SUPPORTING HP NAVIGATION AT 
 
 	new_key = 0;
 }
-
-
 
 
 /*-----------------------------------------------------------------------------
@@ -1941,8 +1915,6 @@ void show_last_load_info( uint8_t ll_mode )     //  'L' = last load on left side
 }  // end of routine
 
 
-
-
 /*-----------------------------------------------------------------------------
 *  s h o w _ i o _ b o a r d _ i n p s _ i n f o
 *
@@ -2396,6 +2368,7 @@ const uint8_t left_side_visible )
 
 
 }
+
 
 /*-----------------------------------------------------------------------------
 *  s h o w _ g a s _ h e a t _ o u t p s _ i n f o
@@ -2874,8 +2847,6 @@ static void show_cpu_tmp_and_cpu_info( void )
 	new_key = 0;
 
 }
-
-
 
 
 /*-----------------------------------------------------------------------------
@@ -4020,6 +3991,4 @@ void show_mov_com_info( const uint8_t nav_mode )
 
 }
 
-//  end of file 
-
-
+//  end of file

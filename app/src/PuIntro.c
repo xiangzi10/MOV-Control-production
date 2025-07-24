@@ -5,26 +5,26 @@
 /*  This file supplies the Power Up Introduction routines.                 */
 /* *********************************************************************** */
 
-#define  FILE_PuIntro_C
-
 #include "MyDefs.h"
-#include "FryrMode.h"
-#include "SysParms.h"
-#include "KeyInp.h"
-#include "OutpCtrl.h"    //  update_outputs_leds() routine
-#include "Put.h"
+
 #include "Display_public.h"
-#include "Display.h"
-#include "Msgs.h"
-#include "SpkrCtrl.h"
-#include "DefXXXXX.h"    /*  Default and customer-specific settings, etc.  */
+
 #include "Analog.h"
+#include "DefXXXXX.h"     /*  Default and customer-specific settings, etc.  */
+#include "Display.h"
+#include "FryrMode.h"
+#include "KeyInp.h"
 #include "Misc.h"
+#include "Msgs.h"
+#include "OutpCtrl.h"     //  update_outputs_leds() routine
 #include "Prog.h"
 #include "PuIntro.h"
-
+#include "Put.h"
 #include "Songs.h"
+#include "SpkrCtrl.h"
+#include "SysParms.h"
 #include "Text.h"
+
 
 //  p w r _ u p _ i n t r o _ c o d e 
 //  Essentially, the current step and substep of intro mode. 
@@ -56,7 +56,7 @@ uint8_t  pwr_up_intro_sys_init_flag;  /*  0 ==>  No init performed  */
 *  This routine briefly turns all led displays on.
 *-----------------------------------------------------------------------------*/
 static void do_pwr_up_all_on_display( void )
-     {
+{
      /*  I n t r o ?   Did we just start this step?  */
      if ( pwr_up_intro_subcode == 0 )
           {
@@ -93,10 +93,7 @@ static void do_pwr_up_all_on_display( void )
      //  Fixed time for the "ALL ON" display
      if ( global_disp_tmr == 0 )
           pwr_up_intro_subcode = 99;          
-
-     
-     }
-
+}
 
 
 /*-----------------------------------------------------------------------------
@@ -355,7 +352,4 @@ void do_pwr_up_intro_user_io( void )
      }    /* end of do_pwr_up_intro_user_io */
 
 
-
 /*  end of file  */
-
-

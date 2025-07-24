@@ -254,28 +254,10 @@ extern uint8_t prog_prod_num;
 *  we have saved an unnecessary write to our limited-write-cycles eeprom chip.  */
 #define PROG_SYS_SAVE_DELAY_16THS  (3*16)
 
-
-
-
-// #pragma memory = default
-
 /* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
 
 
-
-
-
-
-
-
-
-
 /* =====================  F U N C T I O N   P R O T O T Y P E S  ==================== */
-
-
-// #pragma function=banked
-
-
 
 /*-----------------------------------------------------------------------------
 *  p r o g _ s y s _ c t r l _ p o s i t i o n _ i d
@@ -283,6 +265,7 @@ extern uint8_t prog_prod_num;
 *  This routine is based on prog_sys_numeric_byte_var but modified for the control
 *  id position.
 *-----------------------------------------------------------------------------*/
+
 void prog_sys_ctrl_position_id( void );       /*  ID message pointer  */
 
 /*---------------------------------------------------------------------------------------------------------------------
@@ -399,7 +382,6 @@ void prog_sys_list_var( uint8_t  *sys_var_ptr,            /*  Pointer to the sys
                         const char  *sys_var_id_msg_ptr );   /*  Parameter ID message  */
 
 
-
 //-----------------------------------------------------------------------------------------------------------
 //  p r o g _ s y s _ m i s c _ o p t i o n 
 //
@@ -415,7 +397,6 @@ void prog_sys_misc_option_opt0_or_opt1(
                      const char  *opt0_text8_ptr,      //  Option text for bit = 0
                      const char  *opt1_text8_ptr,      //  Option text for bit = 1
                      const char  *sys_var_id_msg_ptr); //  Parameter ID message
-
 
 
 //-----------------------------------------------------------------------------------------------------------
@@ -434,7 +415,6 @@ void prog_sys_fryer_type_bit_opt0_or_opt1(
                      const char  *opt0_text8_ptr,      //  Option text for bit = 0
                      const char  *opt1_text8_ptr,      //  Option text for bit = 1
                      const char  *sys_var_id_msg_ptr); //  Parameter ID message
-
 
 
 //---------------------------------------------------------------------------------------
@@ -462,6 +442,7 @@ void prog_drain_valve_options( void );
 *  p r o g _ f r y e r _ s e r i a l _ n u m
 *
 *-----------------------------------------------------------------------------*/
+
 void prog_fryer_serial_num( void );
 
 
@@ -470,14 +451,12 @@ void prog_fryer_serial_num( void );
  *
  *  This rtn gives the user the option to perform a System init (Sp Prog mode) or Total init (Tech/Mfg).
  *---------------------------------------------------------------------------------------------------------------- */
+
 uint8_t do_sys_or_total_init_step( const uint8_t init_type );     /*  'S' = System Init (retain stats information)  */
                                                             /*  'T' = Total Init (factory init -- reset stats)  */
 
 
-// #pragma function=default
-
 #endif // PROG_H
 
+
 /*  end of file  */
-
-

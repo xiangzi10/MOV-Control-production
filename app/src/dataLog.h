@@ -9,9 +9,7 @@
 #define DATALOG_H
 
 
-
 #define dl_FILENAME_LENGTH (50)	// path and filename for datalog file (50+nul)
-
 
 
 //  Data Log Output identifies where the output data goes:
@@ -185,15 +183,11 @@ extern DataLogInfo  dataLogInfo;
 extern uint8_t  timeToCallDataLog10Hz;
 
 
-
-
-
 // *************************************************************************************************
 //
 //								A P P L I C A T I O N   R O U T I N E S
 //
 // *************************************************************************************************
-
 
 // ------------------------------------------------------------------------------------------------
 //  d l   D a t a   L o g   P o w e r   U p   I n i t
@@ -204,7 +198,6 @@ extern uint8_t  timeToCallDataLog10Hz;
 //  takes care of initializing as needed.
 // ------------------------------------------------------------------------------------------------
 void dlDataLogPowerUpInit( void );
-
 
 
 // ------------------------------------------------------------------------------------------------
@@ -226,7 +219,6 @@ void dlDataLogPowerUpInit( void );
 void dlRequestDataLogRestart( void );
 
 
-
 // ------------------------------------------------------------------------------------------------
 //  d l   R e s e t   D a t a   L o g   T i m e   S t a m p
 //  Resets the variables that manage the timestamp for the Lab-type data logging modes.
@@ -234,7 +226,6 @@ void dlRequestDataLogRestart( void );
 //  at the moment we stop a cook cycle, or recover to ready range after a cook cycle, etc.
 // ------------------------------------------------------------------------------------------------
 void dlResetDataLogTimeStamp( void );
-
 
 
 // ------------------------------------------------------------------------------------------------
@@ -268,7 +259,6 @@ void dlDataLogTimerInterrupt10Hz( void );
 void dlRunDataLogStateMachine10Hz( void );
 
 
-
 // ------------------------------------------------------------------------------------------------
 //  d l   A c t i v a t e   U s b   U n m o u n t
 //  Activates the USB unmount timer, which in turn tells the data logging routines that we want
@@ -287,7 +277,6 @@ void dlRunDataLogStateMachine10Hz( void );
 void dlActivateUsbUnmount( void );
 
 
-
 // ------------------------------------------------------------------------------------------------
 //  d l   C a n c e l   U s b   U n m o u n t
 //  Cancels the unmount opportunity timer.  If we are in the datalogging "OFF" state, but
@@ -296,7 +285,6 @@ void dlActivateUsbUnmount( void );
 //  writing data to the flash drive.
 // ------------------------------------------------------------------------------------------------
 void dlCancelUsbUnmount( void );
-
 
 
 // ------------------------------------------------------------------------------------------------
@@ -311,13 +299,11 @@ void dlCancelUsbUnmount( void );
 void dlPrintReportToUsb( uint8_t reportType, uint16_t activityLogEventCount );
 
 
-
 // ------------------------------------------------------------------------------------------------
 //  d l   C a n c e l   U s b   R e p o r t
 //  This routine cancels a pending or in-progress USB override report
 // ------------------------------------------------------------------------------------------------
 void dlCancelUsbReport( void );
-
 
 
 // ------------------------------------------------------------------------------------------------
@@ -330,14 +316,12 @@ void dlCancelUsbReport( void );
 void dlPrintReportToCurrentOutput( uint8_t reportType, uint16_t activityLogEventCount );
 
 
-
 // ------------------------------------------------------------------------------------------------
 //  d l   C a n c e l   C u r r e n t   O u t p u t   R e p o r t
 //  This routine cancels a pending or in-progress override report.  The request flags are simply
 //  reset to FALSE, regardless of the current output and whether or not data logging is on.
 // ------------------------------------------------------------------------------------------------
 void dlCancelCurrentOutputReport( void );
-
 
 
 // ------------------------------------------------------------------------------------------------
@@ -368,8 +352,8 @@ void dlCancelCurrentOutputReport( void );
 //  no unreported events to print, or that the data log system is turned off, or perhaps it is
 //  enabled but is presently unable to log data because no USB drive present, etc.
 // ------------------------------------------------------------------------------------------------
-
 DataLogReportStatus	dlGetReportStatus( void );
+
 
 // ------------------------------------------------------------------------------------------------
 //  d l   R e s e t   R e p o r t   S t a t u s
@@ -381,7 +365,6 @@ DataLogReportStatus	dlGetReportStatus( void );
 // ------------------------------------------------------------------------------------------------
 
 void  dlResetReportStatus( void );
-
 
 
 #endif   // include guard

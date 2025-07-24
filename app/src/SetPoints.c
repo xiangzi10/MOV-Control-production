@@ -9,25 +9,22 @@
 
 #include "MyDefs.h"
 
+#include "Display_public.h"
+
 #include "api_fat.h"
 #include "dataLog.h"
 #include "DcProg.h"
 #include "Defxxxxx.h"
 #include "Display.h"
-#include "Display_public.h"
-//#include "HpCommonDefs.h"
 #include "KeyInp.h"
 #include "Msgs.h"
 #include "Prog.h"
 #include "Put.h"
-#include "XmlTagHandlers.h"
 #include "SetPoints.h"
-//#include "Songs.h"
-//#include "Strings.h"
 #include "SpkrCtrl.h"
 #include "TaskSetPointTransferMgr.h"
 #include "xmlParse.h"
-
+#include "XmlTagHandlers.h"
 
 #define TWO_SEC_16THS (2 * 16)
 #define SIX_SEC_16THS (6 * 16)
@@ -92,14 +89,6 @@ void usbInfoMenuHandler(void)
 		prog_tmr = 32;
 
 		infoModeProgSubstep = 0;
-//GJS Restore this line when done debugging:		prog_substep++;
-
-//GJS Remove following line when done debugging:
-//		prog_substep = 3;
-
-//GJS		dcrep_substep = 0;  // set up for reports
-//		v2_msg_code = 0;
-//GJS		xmlStatus = xsc_OK;
 		prog_substep++;
 	}
 
@@ -109,8 +98,6 @@ void usbInfoMenuHandler(void)
 		if ( prog_substep > (USB_INFO_INIT+1) ) BIT_SET( misc_leds, UP_ARROW_LED );
 		if ( prog_substep < (NUM_USBINFOMENUSTEP-2) ) BIT_SET( misc_leds, DOWN_ARROW_LED );
 		if ( prog_substep == USB_INFO_SHOW_CRC ) BIT_SET( misc_leds, DOWN_ARROW_LED );
-		
-		//BIT_SET(misc_leds, DOWN_ARROW_LED + UP_ARROW_LED);
 	}
 
 	if (prog_substep == USB_INFO_UNMOUNT_DRIVE)  // Unmount disk
@@ -612,4 +599,6 @@ void displayCRC(void)
 	// to read the file before the CRC will be calculated.
 	crc > 0 ? put_xdig32(crc) : put_text("  RD FIRST"); 
 }
+
+
 /*  end of file  */

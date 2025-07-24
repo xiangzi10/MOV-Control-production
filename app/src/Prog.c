@@ -6,17 +6,11 @@
 /*  may be used by any of the "programming" routines.                      */
 /* *********************************************************************** */
 
-#define  FILE_Prog_c
-
-
 #include "MyDefs.h"
 
 #include "Display_public.h"
 
 #include "ActivityLog.h"
-//#include "aif_FilterCtrlBd.h"
-#include "mvcMovCom.h"
-
 #include "Analog.h"
 #include "CookMode.h"    /*  Init cook state if initialized...  */
 #include "DataEntr.h"     /*  Data entry routines  */
@@ -30,6 +24,7 @@
 #include "KeyInp.h"
 #include "Misc.h"        /*  Temp variables, etc.  */
 #include "Msgs.h"
+#include "mvcMovCom.h"
 #include "om_OilMgmt.h"
 #include "OutpCtrl.h"
 #include "Products.h"    /*  Product records, etc  */
@@ -1768,8 +1763,4 @@ void prog_sys_ctrl_position_id( void )       /*  ID message pointer  */
 }
 
 
-
-
 /*  end of file  */
-
-

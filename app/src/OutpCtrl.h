@@ -239,8 +239,6 @@ extern uint8_t ocDataLogShutdownOk;
  *  N O T E :  This routine only needs to be called when the "need_display_update" flag is TRUE.
  * ----------------------------------------------------------------------------------------------------------------- */
 
-// #pragma function=banked
-
 void ocActivateSystemShutdownRequest( void );
 
 void ocContinueSystemShutdownRequest( void );

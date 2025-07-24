@@ -600,16 +600,12 @@ extern alog_wr_cache_t alog_wr_cache;	// __attribute__((section("aLogBattBup_noi
 
 #define log_MENU_EXIT_TO_BOOTLOADER 176	// 177		//  Subcodes not used.
 
-
+// -----------------------------------------------------------------------------------------------------
 //  F u n c t i o n   P r o t o t y p e s
-
-// #pragma function=banked
+// -----------------------------------------------------------------------------------------------------
 
 void al_pu_init0_activity_log( void );     //  Called BEFORE timer interrupts enabled (ASAP)
-
 void al_pu_init1_activity_log( void );     //  Called AFTER timer interrupts enabled
-
-
 
 // -----------------------------------------------------------------------------------------------------
 // alog_fetch_event_from_file()
@@ -661,7 +657,6 @@ void alog_add_to_activity_log_cook_tmr_event( cook_group_type *left_right_side, 
 void al_reset_activity_log( void );
 
 
-
 // --------------------------------------------------------------------------------------
 //  a l o g _ c a l l _ a c t i v i t y _ l o g _ m a n a g e r
 //
@@ -670,10 +665,6 @@ void al_reset_activity_log( void );
 //  and interfaces with the eeprom routines, as necessary.
 // --------------------------------------------------------------------------------------
 void alog_call_activity_log_manager( void );
-
-
-
-// #pragma function=default
 
 
 #endif // ACTIVITYLOG_H

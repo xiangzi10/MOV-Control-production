@@ -25,7 +25,6 @@ extern uint8_t  pwr_up_intro_code;         //  1 = "init";  2..n = display steps
 extern uint8_t  pwr_up_intro_sys_init_flag;  /*  0 ==>  No init performed  */
 
 
-
 /*  F U N C T I O N   P R O T O T Y P E S   */
 
 /*-----------------------------------------------------------------------------
@@ -38,4 +37,3 @@ void do_pwr_up_intro_user_io( void );
 #endif // PUINTRO_H
 
 /*  end of file  */
-

@@ -1,22 +1,20 @@
 // dlDataLogContent.c
 
 #include <stdint.h>
-
 #include "MyDefs.h"
+
 #include "ActivityLog.h"
 #include "ActivityLogIO.h"
-//#include "aif_FilterCtrlBd.h"
-#include "mvcMovCom.h"
-
 #include "Analog.h"
 #include "CookMode.h"
+#include "dlDataLogContent.h"
 #include "FryrMode.h"
+#include "mvcMovCom.h"
+#include "om_OilMgmt.h"
 #include "Put.h"
 #include "SysParms.h"
-#include "dlDataLogContent.h"
-#include "om_OilMgmt.h"
 
-// uint16_t	datalog_time_ref_secs;
+
 int16_t	dlog_temp_int;
 
 //  C S V   T r a c k i n g   V a r i a b l e s
@@ -102,7 +100,7 @@ uint16_t writeLabDataLabels( char *destPtr )
 }
 
 // ------------------------------------------------------------------------------------------------
-//
+// put_detailed_rtd_tmp_f
 // ------------------------------------------------------------------------------------------------
 
 static void put_detailed_rtd_tmp_f( uint8_t rtd_num )
@@ -123,7 +121,7 @@ static void put_detailed_rtd_tmp_f( uint8_t rtd_num )
 }
 
 // ------------------------------------------------------------------------------------------------
-//
+// put_rate_of_rise_f
 // ------------------------------------------------------------------------------------------------
 
 static void put_rate_of_rise_f( uint8_t left_right )    // 'L'eft or 'R'ight slow deg-per-sec
@@ -165,7 +163,7 @@ static void put_rate_of_rise_f( uint8_t left_right )    // 'L'eft or 'R'ight slo
 }
 
 // ------------------------------------------------------------------------------------------------
-//
+// put_heat_on_off
 // ------------------------------------------------------------------------------------------------
 
 static void put_heat_on_off( uint8_t left_right )    // 'L'eft or 'R'ight
@@ -185,7 +183,7 @@ static void put_heat_on_off( uint8_t left_right )    // 'L'eft or 'R'ight
 }
 
 // ------------------------------------------------------------------------------------------------
-//
+// put_cook_tmr_secs
 // ------------------------------------------------------------------------------------------------
 
 //  Print the cook timer for whatever is being tracked by "Last Load" on Left or Right side

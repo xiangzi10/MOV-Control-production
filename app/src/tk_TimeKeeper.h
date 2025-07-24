@@ -6,7 +6,8 @@
 /*  with the DS1302 time keeper.                                           */
 /* *********************************************************************** */
 
-
+#ifndef TK_TIMEKEEPER_H_
+#define TK_TIMEKEEPER_H_
 
 extern const char tod_day_text3[7][4];
 extern const char tod_month_text3[13][4];
@@ -48,15 +49,8 @@ extern const char tod_month_text3[13][4];
 #define TK_MAX_VALID_CDATE  36525   //  Dec 31, 2199  (or close to it)
 
 
-// bbbbbbbbbbbbbbbbbbbbbbbbbbb  B A T T E R Y - B A C K E D   R A M  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-
-// __attribute__((section(".battBup_noinit")))
-
-
-
-
 // vvvvvvvvvvvvvvvvvvvvvvvv  V O L A T I L E   R A M   V A R I A B L E S  vvvvvvvvvvvvvvvvvvvvvvvvv
-	  
+
 
 //  c d a t e    ("compressed date" -- century day)
 //  A "cdate" value is a way of representing a year/month/date as "number of days since
@@ -73,8 +67,6 @@ extern const char tod_month_text3[13][4];
 //  only be able to hold about 18 hours worth of time in a 16-bit word.  Consequently,
 //  we will store the time value to the nearest two seconds (rather than to the nearest 
 //  second) in order to fit a full day into a single 16-bit variable.
-
-
 
 
 //  " t o d "   v a r i a b l e s
@@ -170,56 +162,36 @@ extern uint8_t tod_need_to_upd_timekeeper_yn;
 
 //  Function prototypes:
 
-// #pragma function=banked
-
 void tk_pu_init0_tod_and_timekeeper( void );
-
 void tod_check_tod_date_and_time( void );
-
 void get_tod_from_timekeeper( void );
-
 void send_tod_to_timekeeper( void );
 
-
 uint8_t days_in_month( const uint8_t month, const uint8_t year );     // month 1..12, year 0..99 (2000..2099)
-
 uint8_t cdate_day_of_the_week( uint16_t cdate );
 
 void conv_ymd_to_cdate( const year_month_date_t  ymd_date,  uint16_t *cdate_ptr );
-
 void conv_cdate_to_ymd( uint16_t cdate,  year_month_date_t *ymd_ptr );
-
 void conv_hms_to_ctime( const hour_min_sec_t  hms_time,  uint16_t *ctime_ptr );
-
 void conv_ctime_to_hms( const uint16_t  ctime_time,  hour_min_sec_t  *hms_ptr ); 
-
 
 //  - - - - -  I N C / D E C   R O U T I N E S  - - - - -
 //  Set Date and Time -- Inc/Dec routines (for Mfg Modes)
 void prog_tod_date_var( const uint8_t tod_var );    // 'Y' = tod_year;  'M' = tod_month;  'D' = tod_date
-
 void prog_tod_time_var( const uint8_t tod_var );    // 'H' = tod_hours;  'M' = tod_minutes;
-
-
 
 //  - - - - -  K E Y P A D   E N T R Y   R O U T I N E S  - - - - -
 //  Set Date and Time -- Keypad entry
 
-// >>> These 4 routines are specific to LOV, not supported by Tiger code.  cjv.
-
 void tk_prog_tod_date_value( void );
-
 void tk_prog_tod_24hr_time_value( void );
-
 void tk_prog_tod_am_pm_time_value( void );
-
 void tk_prog_sys_auto_dst_adj( void );
-
 
 void tkDoClockSetModeUserIo( void );
 
-// #pragma function=default
 
-//  end of file 
+#endif // TK_TIMEKEEPER_H_
 
-                          
+
+//  end of file

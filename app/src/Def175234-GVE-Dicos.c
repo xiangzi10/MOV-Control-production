@@ -14,24 +14,19 @@
 /*  have to re-link to produce a new custom version.                       */
 /* *********************************************************************** */
 
-
-
 #include "MyDefs.h"
-#include "FryrMode.h"
-#include "SysParms.h"    /*  Definitions for Language Code, Oven Type, etc  */
-
-#include "Products.h"    /*  Product record and interval definitions  */
-
-#include "CookMode.h"    /*  Default "cook mode operation" #defines.  */
-
-#include "SpkrCtrl.h"
-
-#include "KeyInp.h"
 
 #include "Display_public.h"
-#include "Display.h"
 
-#include "DefXxxxx.h"
+#include "CookMode.H"     /*  Default "cook mode operation" #defines.  */
+#include "DefXxxxx.H"
+#include "Display.H"
+#include "FryrMode.H"
+#include "KeyInp.H"
+#include "Products.H"     /*  Product record and int16_terval definitions  */
+#include "SpkrCtrl.H"
+#include "SysParms.H"     /*  Definitions for Language Code, Oven Type, etc  */
+
 
 /*   V A R I A B L E   D E C L A R A T I O N S    */
 
@@ -1126,5 +1121,3 @@ const uint8_t default_split_vat_quick_config = 2;
 
 
 /* end of file */
-
-

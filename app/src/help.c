@@ -7,14 +7,14 @@
 /*  mode, special program mode, etc.), using these shared variables.       */
 /* *********************************************************************** */
 
-#define FILE_Help_C
-
 #include "MyDefs.h"
+
+#include "Display.h"
+#include "Help.h"
 #include "KeyInp.h"
 #include "Put.h"
-#include "Display.h"
 #include "SpkrCtrl.h"
-#include "Help.h"
+
 
 /* ------------------- L E D   H E L P   S Y S T E M --------------------- */
 
@@ -55,79 +55,19 @@
 *  may also be used with the led_help_tmr.
 *  */
 
-uint8_t led_help_tmr;          /*  Main-loop managed tmr -- stops at 0.      */
+// uint8_t led_help_tmr;          /*  Main-loop managed tmr -- stops at 0.      */
                                /*  Decrements at "need display update" rate. */
-
 
 
 /*  These State & SubState variables may be used in       */
 /*  any way that the currently-active module sees fit...  */
-uint8_t led_help_state;
-
-// uint8_t led_help_substate; >>> not currently used. cjv.
-
-
-
-
-
-
-
-/* --------------- G E N E R A L   H E L P   S Y S T E M ----------------- */
-
-/*  >>> This section not really implemented yet --     */
-/*   later on, we might have some context-sensitive    */
-/*  "Help" messages -- either on demand, or automatic. */
-
-/*  Active?  Viewing Help messages?  */
-// extern uint8_t  help_display_code;
-
-/*  (HDC = Help Display Code)  */
-// #define  HDC_INACTIVE         0         /*  0 ==>  Help system not currently active...  */
-
-// #define  HDC_MAX_VALUE  0     /*  Validity check of help_display_code  */
-
-
-/*  E X T E R N A L   V A R I A B L E S  */
-
-
-/*  E X T E R N A L   R O U T I N E S   */
-
-
-/*  T E X T   a n d   M E S S A G E S  */
-
-
-
-/* Sounds / Song playing */
-
-
-
-
-
-/*   V A R I A B L E   D E C L A R A T I O N S    */
-
-
-
-
-
-
-/*  " L o c a l "   V a r i a b l e s  */
-/* These variables are declared static to hide them from other   */
-/* routines, and to let us use simple names without fear of conflict */
-/* from other routines.                                              */
-
+// uint8_t led_help_state;
 
 
 
 /* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
 /* ++++++++++++++++++++++++++++++++++++++++++++   C o d e S e g   ++++++++++++++++++++++++++++++++++++++++++++++ */
-
 /* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-// #pragma codeseg( Help_Code )
-
-
-// #pragma function=banked
 
 /* ++++++++++++++++++++++++++++++++++++++++++++++
 
@@ -139,13 +79,4 @@ uint8_t led_help_state;
 
    ++++++++++++++++++++++++++++++++++++++++++++++ */
 
-
-
-
-
-
-
-
 /*  end of file  */
-
-

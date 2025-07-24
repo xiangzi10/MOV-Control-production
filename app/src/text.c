@@ -7,16 +7,12 @@
 /*                                                                         */
 /* *********************************************************************** */
 
-
-#define  FILE_Text_C
-
-
 #include "MyDefs.h"
-#include "SysParms.h"    /* Language support  */
-#include "Products.h"
 
-#include "Put.h"
 #include "Display.h"
+#include "Products.h"
+#include "Put.h"
+#include "SysParms.h"    /* Language support  */
 
 
 /*    T E X T   D E F I N I T I O N S          */
@@ -477,8 +473,6 @@ const char lcoded_invalid_text8[MAX_LCODE+1][9]=
 //               { " OFF",    " OFF",    " OFF",    " OFF",    " OFF",    " OFF",    " OFF",    " OFF"  };
 
 
-
-// #pragma memory=default
 // ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 
@@ -487,7 +481,4 @@ const char lcoded_edit_text4[MAX_LCODE+1][5]=
    { "EDIT",    "EDIT",    "EDIT",     "EDIT",    "EDIT",   "EDIT",   "EDIT",   "EDIT" };
 
 
-
 /*  end of file  */
-
-

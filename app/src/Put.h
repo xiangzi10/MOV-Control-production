@@ -8,8 +8,6 @@
 //
 // **********************************************************************************************************
 
-// #define  FILE_Put_H
-
 #ifndef PUT_H
 #define PUT_H
 
@@ -58,9 +56,6 @@ extern const char f4_dec_digits_text2[16][3];
 
 
 //  F u n c t i o n   P r o t o t y p e s
-
-// #pragma function=non_banked
-
 
 void bin_to_ascii_2dig( void );
 void bin_to_ascii_3dig( void );
@@ -119,10 +114,6 @@ void center_justify_text( char *field_ptr, uint8_t field_width );
 
 void put_xdig32( uint32_t uintNumber );
 
-// #pragma function=default
-
 #endif // PUT_H
 
 /*  end of file  */
-
-
