@@ -490,9 +490,6 @@ typedef struct
 #define PROD_ABBREV_NUM_CHARS  3   /*  NOTE: Abbrev is NOT handled as a STRING!  No "terminating \0" at end...  */
 #define PROD_ABBREV_MAX_CHAR  (PROD_ABBREV_NUM_CHARS-1)
 
-//#define PROD_REC_NUM_INTVLS 10
-//#define PROD_REC_MAX_INTVL  (PROD_REC_NUM_INTVLS-1)
-
 #ifdef  McDONALDS_MOV
 	#define PROD_REC_NUM_ALARMS 2		// Original McD LOV/MOV has only two alarms
 #else
@@ -513,13 +510,6 @@ typedef struct
 
 
 #pragma pack(1)
-
-/*   I N T E R V A L   */
-typedef struct
-{
-	uint16_t secs;      //  Cook timer seconds -- start of this intvl (i.e. 180 seconds displayed as 3:00)
-	int16_t oil_tmp_setpt_f;  //  Pot temperature setpoint -- Fahrenheit  // was int
-} interval_type;
 
 //   P R O D U C T   R E C O R D
 typedef struct
@@ -546,16 +536,6 @@ typedef struct
 	uint16_t  cook_secs;              //  Cook time duration (in pure seconds)
 
 	int16_t   oil_tmp_setpt_f;        //  Pot temperature regulating setpoint -- Fahrenheit
-
-
-/* These replace cook_secs and oil_tmp_setpt_f.
-
-	// Intervals
-	uint8_t num_of_intvls; 			// Number of intervals programmed. 0 = none.  1 = only intvl[0].  etc.
-
-	interval_type intvl[PROD_REC_NUM_INTVLS]; 	// Intervals array.
-
-*/
 
 	uint8_t  load_comp;              //  Load Compensation factor
 
@@ -643,9 +623,6 @@ typedef struct
 		uint8_t           load_anticip_secs;
 		uint8_t           cooking_pc_factor;
 	} cook_settings[8];
-
-//	const char num_of_intvls;	
-//	const interval_type intvl[PROD_REC_NUM_INTVLS];
 	
 } prod_init_type;
 
