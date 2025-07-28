@@ -307,7 +307,7 @@ extern const char enter_quantity_msg[];
 
 extern const char fan_sw_stuck_closed_error_msg[];
 extern const char fill_from_pan_yes_no_msg[];
-//extern const char filling_msg[];
+extern const char filling_msg[];
 extern const char filling_stop_msg[];
 extern const char filter_in_use_msg[];
 extern const char filter_menu_title_msg[];

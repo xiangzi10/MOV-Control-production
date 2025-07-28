@@ -22,6 +22,7 @@
 #include "Analog.h"           //  Current temperatures
 #include "bbbitBangUart.h"
 #include "CookMode.h"
+#include "DcProg.h"
 #include "Defxxxxx.h"
 #include "DigInp.h"           //  Digital Inputs
 #include "Display.h"

@@ -573,21 +573,6 @@ static void showReportIsPrinting( uint8_t report )
 	}  // end of switch statement
 }	
 
-static void showDataLogIsOff( void )
-{
-	//  D i s p l a y s
-	if ( need_disp_update )
-	{
-		put_ptr = &main_disp.digit[0];
-		disp_info_step_id();
-		put_text( "REPORTS" );
-		put_ptr = &main_disp.digit[8];
-		put_text( "DLOG OFF" );
-	}	
-
-	//  K E Y   H A N D L E R
-	//  No keys handled locally -- all keys passed back to caller
-}	
 
 /*	-----------------------------------------------------------------------------
  * Display USB errors in right display.

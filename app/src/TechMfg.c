@@ -3560,7 +3560,7 @@ void testUSBDrive (void)
 		if (result == F_NO_ERROR)
 		{
 			// Create file always.  File handle will be 0 if file can not be created.
-			if ( TestFileHandle = f_open(fileName,"w+") )
+			if (( TestFileHandle = f_open(fileName,"w+"))) // Extra () is to confirm assignment "=" vs. "==".
 			{
 				// Write test text to file and check size.
 				if ((f_write(filebuf, 1, sizeof(filebuf), TestFileHandle)) == sizeof(filebuf))

@@ -21,6 +21,7 @@
 #include "FryrMode.h"
 #include "LegacyMain.h"
 #include "Misc.h"
+#include "OutpCtrl.h"
 #include "Products.h"
 #include "Prog.h"
 #include "PwrOnOff.h"
