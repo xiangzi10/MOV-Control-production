@@ -1736,5 +1736,3 @@ void force_fast_tmp_updates( void )
 
 
 /*  end of file  */
-
-
