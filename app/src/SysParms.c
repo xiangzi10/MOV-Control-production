@@ -404,7 +404,12 @@ void init_quick_config_settings( uint8_t q )         //  Index into Quick Config
 	// Range check product index.  Valid values are 0-29 for MOV.  The index could have been assigned an empty
 	// product value of 0xFF.  If out of range use the first product's setpoint.
 	if (prodIndex > MAX_PROD_INDEX) prodIndex = 0;
+
+#ifdef COOK_INTERVALS_SUPPORTED
+	sys3.left_vat_cook_tmp_setpt_f = prod[prodIndex].intvl[0].oil_tmp_setpt_f;
+#else
 	sys3.left_vat_cook_tmp_setpt_f = prod[prodIndex].oil_tmp_setpt_f;
+#endif
 
 	//  VALIDATION: On new unit or after reflash we might be doing an auto-init at 1st pwr up.
 	//  At this point, product info might not yet be valid in the prod RAM array.
@@ -426,7 +431,12 @@ void init_quick_config_settings( uint8_t q )         //  Index into Quick Config
 	// Range check product index.  Valid values are 0-29 for MOV.  The index could have been assigned an empty
 	// product value of 0xFF.  If out of range use the first product's setpoint.
 	if (prodIndex > MAX_PROD_INDEX) prodIndex = 0;
+
+#ifdef COOK_INTERVALS_SUPPORTED
+	sys3.right_vat_cook_tmp_setpt_f = prod[prodIndex].intvl[0].oil_tmp_setpt_f;
+#else
 	sys3.right_vat_cook_tmp_setpt_f = prod[prodIndex].oil_tmp_setpt_f;
+#endif
 
 	//  VALIDATION: On new unit or after reflash we might be doing an auto-init at 1st pwr up.
 	//  At this point, product info might not yet be valid in the prod RAM array.
@@ -731,14 +741,7 @@ void init_sys_settings_and_save( void )
 	sys2.begin_new_day_ctime = default_begin_new_day_ctime; 
 	sys3.global_filter_time = default_global_filter_time;
 
-
-	//  C o m m u n i c a t i o n s
-	//     sys2.comm_interface = default_comm_interface;     //  Default is LonWorks for all fryers
-
-	//     sys2.datalog_format_code = default_datalog_format_code;
-	//     sys2.datalog_trigger_code = default_datalog_trigger_code;
-	//     sys2.datalog_auto_period_secs = default_datalog_auto_period_secs;
-
+	// Data Logging settings.
 	sys2.dataLoggingEnabled = default_dataLoggingEnabled;	
 	sys2.dataLogOutputTo = default_dataLogOutputTo;     
 	sys2.dataLogContent = default_dataLogContent;		

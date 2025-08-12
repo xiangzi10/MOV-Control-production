@@ -213,9 +213,11 @@ static void set_prod_lcoded_name_and_abbrev( prod_type *prod_ptr, uint8_t prod_n
 //  follow this routine with a call to "finish_prod_edit_and_save()".
 // --------------------------------------------------------------------------------------
 void init_prod_record( prod_type *prod_ptr, uint8_t prod_num )
-
-     {
+{
      uint8_t  i;
+#ifdef COOK_INTERVALS_SUPPORTED
+     uint8_t  j;
+#endif
      
      //  First, see if there IS any init data for this product.  
      prod_init_ptr = prod_default_data_ptr[prod_num];
@@ -258,8 +260,42 @@ void init_prod_record( prod_type *prod_ptr, uint8_t prod_num )
           else i = 0;                             //  NonUS Elec = [4], NonUS Gas = [5], etc.
           if ( sys1.fryer_type & ft_GAS ) i++;    
           
+#ifdef COOK_INTERVALS_SUPPORTED
+          //  N u m b e r   o f   I n t e r v a l s
+          //  Get the number of intervals.  Validation of "num_of_intvls" is handled later: If the init
+          //  record says here that it has 10 intvls for us, for example, but the product record can only
+          //  hold 4 intvls, then we will set "num_of_intvls" to 10 here, but only copy the first 4 into the
+          //  product record during the initialization copy loop.  We *will* later loop 10 times through,
+          //  in order to step the "def_ptr" past the 10 intvls that are supposedly defined in the default
+          //  product record.  After the copy loop, however, we will set "num_of_intvls" in the product
+          //  record to 4 -- the actual number of intvls in the record.
+          prod_ptr->num_of_intvls = prod_init_ptr->num_of_intvls;
+
+          //  I n t e r v a l   S e t t i n g s
+          //  If any intervals are defined, go get them...
+          if (prod_ptr->num_of_intvls > 0)
+          {
+             //  Loop through as many times as init record specifies...
+             for (j = 0;j < prod_ptr->num_of_intvls;j++)
+             {
+                //  ...but copy no more than MAX_INTVL intervals
+                if (j <= PROD_REC_MAX_INTVL)
+                {
+                   prod_ptr->intvl[j] = prod_init_ptr->cook_settings[i].intvl[j];						// <-- Needs fixed to point within product init record.  Use i. cjv.
+                }
+             }
+             //  Now go back and validate the number of intervals (see comments above)
+             if (prod_ptr->num_of_intvls > PROD_REC_NUM_INTVLS)
+             {
+                prod_ptr->num_of_intvls = PROD_REC_NUM_INTVLS;
+             }
+          }
+
+#else // 1 interval only.
           (*prod_ptr).cook_secs = (*prod_init_ptr).cook_settings[i].cook_secs;
           (*prod_ptr).oil_tmp_setpt_f = (*prod_init_ptr).cook_settings[i].oil_tmp_setpt_f;
+#endif
+
           (*prod_ptr).load_comp = (*prod_init_ptr).cook_settings[i].load_comp;
           (*prod_ptr).load_comp_ofs_f = (*prod_init_ptr).cook_settings[i].load_comp_ofs_f;
           (*prod_ptr).load_anticip_secs = (*prod_init_ptr).cook_settings[i].load_anticip_secs;
@@ -363,7 +399,12 @@ void update_vat_setpts( void )
 	{
 		pnum = 0;		// If invalid product or no product assigned (0xFF), default to product[0].
 	}
+
+#ifdef COOK_INTERVALS_SUPPORTED
+	sys3.left_vat_cook_tmp_setpt_f = prod[pnum].intvl[0].oil_tmp_setpt_f;
+#else // 1 interval only.
 	sys3.left_vat_cook_tmp_setpt_f = prod[pnum].oil_tmp_setpt_f;
+#endif
 
 	// RIGHT *VAT*
 	// If split vat: right vat tmp always comes from right *side*.
@@ -386,7 +427,12 @@ void update_vat_setpts( void )
 	{
 		pnum = 0;		// If invalid product or no product assigned (0xFF), default to product[0].
 	}
+
+#ifdef COOK_INTERVALS_SUPPORTED
+	sys3.right_vat_cook_tmp_setpt_f = prod[pnum].intvl[0].oil_tmp_setpt_f;
+#else // 1 interval only.
 	sys3.right_vat_cook_tmp_setpt_f = prod[pnum].oil_tmp_setpt_f;
+#endif
 
 	finish_sys3_edit_and_save(3*16);		// Finish the official edit of the sys3 record.
 

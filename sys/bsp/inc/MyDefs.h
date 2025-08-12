@@ -490,6 +490,11 @@ typedef struct
 #define PROD_ABBREV_NUM_CHARS  3   /*  NOTE: Abbrev is NOT handled as a STRING!  No "terminating \0" at end...  */
 #define PROD_ABBREV_MAX_CHAR  (PROD_ABBREV_NUM_CHARS-1)
 
+#ifdef COOK_INTERVALS_SUPPORTED
+#define PROD_REC_NUM_INTVLS 10
+#define PROD_REC_MAX_INTVL  (PROD_REC_NUM_INTVLS-1)
+#endif
+
 #ifdef  McDONALDS_MOV
 	#define PROD_REC_NUM_ALARMS 2		// Original McD LOV/MOV has only two alarms
 #else
@@ -511,6 +516,14 @@ typedef struct
 
 #pragma pack(1)
 
+#ifdef COOK_INTERVALS_SUPPORTED
+typedef struct
+{
+	uint16_t secs; //  Cook timer seconds -- start of this intvl (i.e. 180 seconds displayed as 3:00)
+	int16_t oil_tmp_setpt_f; //  Pot temperature setpoint -- Fahrenheit  // was int
+} interval_type;
+#endif
+
 //   P R O D U C T   R E C O R D
 typedef struct
 {
@@ -530,12 +543,20 @@ typedef struct
 	uint8_t  name_was_edited;        //  If user has customized name, we won't overwrite it
 	//  with default name when changing languages
 
+#ifdef COOK_INTERVALS_SUPPORTED
+
+	uint8_t num_of_intvls; 			// Number of intervals programmed. 0 = none.  1 = only intvl[0].  etc.
+	interval_type intvl[PROD_REC_NUM_INTVLS]; 	// Intervals array.
+
+#else // 1 interval only.
+
 	//  C o o k   S e t t i n g s
 	//  These settings are generally different for gas/elec, and for different world zones
 	//  Cook time and temperature
 	uint16_t  cook_secs;              //  Cook time duration (in pure seconds)
-
 	int16_t   oil_tmp_setpt_f;        //  Pot temperature regulating setpoint -- Fahrenheit
+
+#endif // COOK_INTERVALS_SUPPORTED
 
 	uint8_t  load_comp;              //  Load Compensation factor
 
@@ -610,14 +631,21 @@ typedef struct
 		uint8_t            aif_disable;
 		uint8_t            quantity_input_required;
 	} core_settings;
+
+#ifdef COOK_INTERVALS_SUPPORTED
+	uint8_t num_of_intvls;
+#endif
 	
 	struct
 	{
 		//  Array with multiple elements 
 		// (US-elec, US-gas, Europe-elec, Europe-gas, nonUS-elec, nonUS-gas, etc.)
-		
+#ifdef COOK_INTERVALS_SUPPORTED
+		interval_type intvl[PROD_REC_NUM_INTVLS];
+#else
 		uint16_t          cook_secs;
 		int16_t           oil_tmp_setpt_f;
+#endif
 		uint8_t           load_comp;
 		signed char       load_comp_ofs_f;
 		uint8_t           load_anticip_secs;

@@ -437,8 +437,6 @@ extern const char prod_select_start_now_msg[];
 extern const char prog_abbrev_msg[];
 extern const char prog_aif_disable_yes_no_msg[];
 extern const char prog_assign_btn_msg[];
-extern const char prog_cook_secs_msg[];
-extern const char prog_cook_tmp_msg[];
 extern const char prog_cooking_pc_factor_msg[];
 extern const char prog_fryer_serial_num_msg[];
 extern const char prog_load_anticip_secs_msg[];
@@ -454,6 +452,16 @@ extern const char prog_quantity_input_required_msg[];
 extern const char prog_spkr_tone_msg[];
 extern const char prog_spkr_vol_msg[];
 extern const char prog_usage_pwd_msg[];
+
+#ifdef COOK_INTERVALS_SUPPORTED // Multiple intervals possible.
+extern const char prog_first_intvl_time_msg[];
+extern const char prog_chained_intvl_time_msg[];
+extern const char prog_intvl_tmp_msg[];
+#else // only 1 interval ever.
+extern const char prog_cook_secs_msg[];
+extern const char prog_cook_tmp_msg[];
+#endif
+
 extern const char pw_accept_new_code_msg[];
 extern const char pw_cancel_new_code_msg[];
 extern const char pw_change_mgr_code_msg[];

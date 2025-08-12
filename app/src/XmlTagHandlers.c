@@ -2,9 +2,9 @@
 //  readWriteSetpts.c                          (c) 2012 Henny Penny Corp. - Eaton, OH
 // ***************************************************************************
 //
-//  PROJECT:   Zebra Control - HC11
+//  PROJECT:   MOV Control - ARM
 //  AUTHOR:    Tim Landwehr/Bob Stirling, Henny Penny Corporation
-//  PROCESSOR: Motorola 68HC11E1
+//  PROCESSOR: STM32F205ZGT
 //
 // ***************************************************************************
 //
@@ -273,7 +273,12 @@ XmlStatus product_finish( void )
 	// nothing was received from XML file.
 	if (loadCompReferenceF != 0) // loadCompReferenceF is initialized to zero, then range checked when received. 
 	{
-		prog_prod.load_comp_ofs_f = loadCompReferenceF - prog_prod.oil_tmp_setpt_f;		
+#ifdef COOK_INTERVALS_SUPPORTED
+     // Calculate load comp offset using the programmed product's first interval set point temperature.
+		prog_prod.load_comp_ofs_f = loadCompReferenceF - prog_prod.intvl[0].oil_tmp_setpt_f;
+#else
+		prog_prod.load_comp_ofs_f = loadCompReferenceF - prog_prod.oil_tmp_setpt_f;
+#endif
 	}		
 
 	
@@ -427,7 +432,12 @@ XmlStatus product_cook_timeSecs_setValue( char* text )
       }    
       else
       {
-          prog_prod.cook_secs = cookTimeSecs;    
+#ifdef COOK_INTERVALS_SUPPORTED
+    	  // Set product's interval time values.
+    	  prog_prod.intvl[0].secs = cookTimeSecs;
+#else
+    	  prog_prod.cook_secs = cookTimeSecs;
+#endif
       }    
    }
    return (resultCode);
@@ -453,7 +463,12 @@ XmlStatus product_cook_tmpF_setValue( char* text )
       }    
       else
       {
-          prog_prod.oil_tmp_setpt_f = cookTmpF;    
+#ifdef COOK_INTERVALS_SUPPORTED
+    	  // Set the product's interval cook set point.
+    	  prog_prod.intvl[0].oil_tmp_setpt_f = cookTmpF;
+#else
+    	  prog_prod.oil_tmp_setpt_f = cookTmpF;
+#endif
       }    
    }
    return (resultCode);
@@ -477,17 +492,20 @@ XmlStatus product_alarm_timeSecs_setValue( char* text )
 
    if (resultCode == xsc_OK)
    {
-      if ((alarmSecs > prog_prod.cook_secs) || (alarmSecs < 0))   //can't have alarms outside the total cook time
-      {
+#ifdef COOK_INTERVALS_SUPPORTED
+	  // Check alarms against the programmed product's interval cook time.
+	  if ((alarmSecs > prog_prod.intvl[0].secs) || (alarmSecs < 0))   //can't have alarms outside the total cook time
+#else
+	  if ((alarmSecs > prog_prod.cook_secs) || (alarmSecs < 0))   //can't have alarms outside the total cook time
+#endif
+	  {
             resultCode = xsc_NUMBER_OUT_OF_RANGE; 
       }    
       else
       {
          prog_prod.alarm[alarmIndex].secs = alarmSecs;
          alarmIndex++;
-         //prog_prod.alarm[prog_prod.num_of_alarms].secs = alarmSecs;
-         //prog_prod.num_of_alarms++;    
-      }    
+       }
    }
    return (resultCode);
 }
@@ -1058,11 +1076,24 @@ uint32_t write_setpoints_info(char *buffer, FN_FILE *fileSetPoints)
 		put_ptr = buffer;
 		
       xmlWriteMarkupStartTag( nid_PRODUCT_COOKSECS, &put_ptr );
+
+#ifdef COOK_INTERVALS_SUPPORTED
+      // Add in product interval cook timer setpoint(s).
+      xmlWriteContentUint( prod[prodIndex].intvl[0].secs, 0,  &put_ptr );
+#else
       xmlWriteContentUint( prod[prodIndex].cook_secs, 0,  &put_ptr );
+#endif
+
       xmlWriteMarkupEndTag( nid_PRODUCT_COOKSECS, &put_ptr );
 
       xmlWriteMarkupStartTag( nid_PRODUCT_OILTEMPSETPTF, &put_ptr );
+#ifdef COOK_INTERVALS_SUPPORTED
+      // Add in product interval cook temperature setpoint(s).
+      xmlWriteContentUint( prod[prodIndex].intvl[0].oil_tmp_setpt_f, 0,  & put_ptr );
+#else
       xmlWriteContentUint( prod[prodIndex].oil_tmp_setpt_f, 0,  & put_ptr );
+#endif
+
       xmlWriteMarkupEndTag( nid_PRODUCT_OILTEMPSETPTF, &put_ptr );
       put_text( sCRLF );
 
@@ -1104,7 +1135,12 @@ uint32_t write_setpoints_info(char *buffer, FN_FILE *fileSetPoints)
 		put_ptr = buffer;		
 		
       xmlWriteMarkupStartTag( nid_PRODUCT_LOADCOMPOFSF, &put_ptr );
+#ifdef COOK_INTERVALS_SUPPORTED
+      // Add in load comp reference value based on interval temperature set point.
+      xmlWriteContentUint( (prod[prodIndex].intvl[0].oil_tmp_setpt_f + prod[prodIndex].load_comp_ofs_f), 0,  &put_ptr );
+#else
       xmlWriteContentUint( (prod[prodIndex].oil_tmp_setpt_f + prod[prodIndex].load_comp_ofs_f), 0,  &put_ptr );
+#endif
       xmlWriteMarkupEndTag( nid_PRODUCT_LOADCOMPOFSF, &put_ptr );
 
       put_text( sCRLF );

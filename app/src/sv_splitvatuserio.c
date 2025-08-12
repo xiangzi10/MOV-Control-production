@@ -1996,7 +1996,11 @@ static void do_indiv_cook_tmr_user_io( vat_data_type *this_vat, cook_group_type 
 					//  the "set dedicated" rtn changes the other side's dedicated product as well.
 					if ( ((*vat_ptr).cooking_cnt > 0)
 							&& setpts_dont_match( (*vat_ptr).cook_tmp_setpt_f,
-								prod[cm_prod_select_pending_prod_num].oil_tmp_setpt_f ) )
+#ifdef COOK_INTERVALS_SUPPORTED
+							   prod[cm_prod_select_pending_prod_num].intvl[0].oil_tmp_setpt_f ) )
+#else
+							   prod[cm_prod_select_pending_prod_num].oil_tmp_setpt_f ) )
+#endif
 					{
 						//  Can't change to a new temperature if currently cooking products
 						//  at the old temperature -- reject...
@@ -2069,11 +2073,14 @@ static void do_indiv_cook_tmr_user_io( vat_data_type *this_vat, cook_group_type 
 					do_bad_key_sound();
 				}
 #endif
-
-				else if ( ((*this_side).tmr_mode == TM_MULTI) 
-						&& (cm_prod_select_pending) 
-						&& setpts_match((*this_vat).cook_tmp_setpt_f,
-							prod[cm_prod_select_pending_prod_num].oil_tmp_setpt_f) )
+				else if ( ((*this_side).tmr_mode == TM_MULTI) &&
+						  (cm_prod_select_pending) &&
+						  setpts_match((*this_vat).cook_tmp_setpt_f,
+#ifdef COOK_INTERVALS_SUPPORTED
+						  prod[cm_prod_select_pending_prod_num].intvl[0].oil_tmp_setpt_f) )
+#else
+						  prod[cm_prod_select_pending_prod_num].oil_tmp_setpt_f) )
+#endif
 				{
 					//  If this cycle was started while "Filter Now?" displayed,
 					//  decline the filter (just like pushing NO button first...)
@@ -2580,7 +2587,11 @@ static void do_split_vat_cook_mode_user_io( vat_data_type *this_vat, cook_group_
 				//  Else show the pending product name
 				else if ( ((*this_side).tmr_mode == TM_MULTI)
 						&& setpts_match((*this_vat).cook_tmp_setpt_f,
-							prod[cm_prod_select_pending_prod_num].oil_tmp_setpt_f) )
+#ifdef COOK_INTERVALS_SUPPORTED
+						prod[cm_prod_select_pending_prod_num].intvl[0].oil_tmp_setpt_f) )
+#else
+						prod[cm_prod_select_pending_prod_num].oil_tmp_setpt_f) )
+#endif
 				{
 					memcpy( (*this_vat).disp8_ptr,
 					&prod[cm_prod_select_pending_prod_num].name, 8 );
@@ -2817,7 +2828,12 @@ static void do_full_vat_cook_mode_user_io( void )
 				}
 				else if ( (left_side.tmr_mode == TM_MULTI)
 						&& setpts_match(right_vat.cook_tmp_setpt_f,
-							prod[cm_prod_select_pending_prod_num].oil_tmp_setpt_f) )
+#ifdef COOK_INTERVALS_SUPPORTED
+						prod[cm_prod_select_pending_prod_num].intvl[0].oil_tmp_setpt_f) )
+#else
+						prod[cm_prod_select_pending_prod_num].oil_tmp_setpt_f) )
+#endif
+
 				{
 					memcpy( &main_disp.digit[0], 
 					&prod[cm_prod_select_pending_prod_num].name, 8 );
@@ -2840,9 +2856,13 @@ static void do_full_vat_cook_mode_user_io( void )
 						(*msg_mgr_ptr).signal_code = 0; 
 					}
 				}
-				else if ( (right_side.tmr_mode == TM_MULTI)
-						&& setpts_match(right_vat.cook_tmp_setpt_f,
-							prod[cm_prod_select_pending_prod_num].oil_tmp_setpt_f) )
+				else if ( (right_side.tmr_mode == TM_MULTI) &&
+						  setpts_match(right_vat.cook_tmp_setpt_f,
+#ifdef COOK_INTERVALS_SUPPORTED
+						  prod[cm_prod_select_pending_prod_num].intvl[0].oil_tmp_setpt_f) )
+#else
+						  prod[cm_prod_select_pending_prod_num].oil_tmp_setpt_f) )
+#endif
 				{
 					// >>> WOULD BE NICE TO CENTER THIS
 					memcpy( &main_disp.digit[8], 
@@ -4120,7 +4140,12 @@ void do_normal_user_io( void )
 		}
 		else {
 			prod_ptr = &prod[ prod_num ];
+
+#ifdef COOK_INTERVALS_SUPPORTED
+			if ( (*prod_ptr).intvl[0].secs > 0 )
+#else
 			if ( (*prod_ptr).cook_secs > 0 )
+#endif
 			{
 				cm_prod_select_pending = TRUE;
 				cm_prod_select_pending_prod_btn_num = new_key - 1; // Conv key #1..10 to index 0..9

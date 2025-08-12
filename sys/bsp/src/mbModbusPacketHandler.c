@@ -679,11 +679,20 @@ static uint8_t _set_vat_menu_configuration( void )
 
 		// do not use two NUL terminator, throw away packet[15]
 
+#ifdef COOK_INTERVALS_SUPPORTED
+		// Cook Time
+		mb_prod.intvl[0].secs = (uint16_t)(((modbus.packet.data[16])<<8) + modbus.packet.data[17]);
+
+		// Vat Set Temperature
+		mb_prod.intvl[0].oil_tmp_setpt_f = ((uint16_t)((modbus.packet.data[18])<<8) + modbus.packet.data[19])/16;
+
+#else
 		// Cook Time 
 		mb_prod.cook_secs = (uint16_t)(((modbus.packet.data[16])<<8) + modbus.packet.data[17]);
 		
 		// Vat Set Temperature
 		mb_prod.oil_tmp_setpt_f = ((uint16_t)((modbus.packet.data[18])<<8) + modbus.packet.data[19])/16;
+#endif
 		
 		// Duty Time 1 (seconds)
 		mb_prod.alarm[0].secs = (uint16_t)((modbus.packet.data[20])<<8) + modbus.packet.data[21];
@@ -716,9 +725,15 @@ static uint8_t _set_vat_menu_configuration( void )
 		
 		mb_prod.load_anticip_secs = modbus.packet.data[36];
 		
+#ifdef COOK_INTERVALS_SUPPORTED
+		// Load Compensation Ref Temp: SetPt 360, LCref 350  ==>  offset = -10   (350-360)
+		mb_prod.load_comp_ofs_f = ( ((uint16_t)((modbus.packet.data[37])<<8) + modbus.packet.data[38]) / 16)
+											- (int)(mb_prod.intvl[0].oil_tmp_setpt_f);
+#else
 		// Load Compensation Ref Temp: SetPt 360, LCref 350  ==>  offset = -10   (350-360)
 		mb_prod.load_comp_ofs_f = ( ((uint16_t)((modbus.packet.data[37])<<8) + modbus.packet.data[38]) / 16)
 											- (int)mb_prod.oil_tmp_setpt_f;
+#endif
 		
 		// AIF Enable
 		if (modbus.packet.data[39])

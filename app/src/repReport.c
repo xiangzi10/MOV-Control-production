@@ -707,10 +707,17 @@ static void writeNextProductItem( void )
 			put_ptr += PROD_NAME_NUM_CHARS;
 			put_text( "  " );
 
+#ifdef COOK_INTERVALS_SUPPORTED
+			put_time_xx_xx( (*report_prod_ptr).intvl[0].secs );
+			put_text( "  " );
+
+			put_tmp_value_ext( (*report_prod_ptr).intvl[0].oil_tmp_setpt_f );
+#else // 1 interval only.
 			put_time_xx_xx( (*report_prod_ptr).cook_secs );
 			put_text( "  " );
 
 			put_tmp_value_ext( (*report_prod_ptr).oil_tmp_setpt_f );
+#endif
 			put_text( "  " );
 
 			memcpy( put_ptr, (*report_prod_ptr).abbrev, PROD_ABBREV_NUM_CHARS );
@@ -737,8 +744,14 @@ static void writeNextProductItem( void )
 			put_3dig( (*report_prod_ptr).load_comp, ZBLANK_YES );
 			put_text( "  " );
 
+#ifdef COOK_INTERVALS_SUPPORTED
+			put_tmp_value_ext( (*report_prod_ptr).intvl[0].oil_tmp_setpt_f
+									  + (*report_prod_ptr).load_comp_ofs_f );
+
+#else // 1 interval only.
 			put_tmp_value_ext( (*report_prod_ptr).oil_tmp_setpt_f
 									  + (*report_prod_ptr).load_comp_ofs_f );
+#endif
 			put_text( "  " );
 
 			put_3dig( (*report_prod_ptr).load_anticip_secs, ZBLANK_YES );

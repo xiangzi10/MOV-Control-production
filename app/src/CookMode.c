@@ -7,8 +7,6 @@
 /*  cooking process.  This module controls all cooking related steps.      */
 /* *********************************************************************** */
 
-#define  FILE_CookMode_C
-
 #include "MyDefs.h"
 
 #include "mbModbusPacketHandler_public.h"
@@ -247,12 +245,17 @@ static char setpts_dont_match( int16_t temp1f, int16_t temp2f )
 void cm_set_dedicated_mode( cook_group_type *this_side, uint8_t prod_btn_num )
      {
      uint8_t prod_num;
-     int16_t  new_cook_tmp_setpt_f;
+     int16_t new_cook_tmp_setpt_f;
      uint8_t temp_byte;
 
      //  First, determine what product has been assigned to this button          
      prod_num = sys3.prod_btn_assign[prod_btn_num];
+
+#ifdef COOK_INTERVALS_SUPPORTED
+     new_cook_tmp_setpt_f = prod[prod_num].intvl[0].oil_tmp_setpt_f;
+#else
      new_cook_tmp_setpt_f = prod[prod_num].oil_tmp_setpt_f;
+#endif
 
      //  Update the tmr_mode in the left_side/right_side data structure
      if ( (sys1.fryer_type & ft_SPLIT_VAT) && (this_side == &left_side) )
@@ -278,7 +281,12 @@ void cm_set_dedicated_mode( cook_group_type *this_side, uint8_t prod_btn_num )
           if ( !(sys1.fryer_type & ft_SPLIT_VAT) && (sys3.right_side_tmr_mode == TM_DEDICATED) )
                {
                temp_byte = sys3.prod_btn_assign[sys3.right_side_dedicated_prod_btn_num];
+
+#ifdef COOK_INTERVALS_SUPPORTED
+               if ( setpts_dont_match(prod[temp_byte].intvl[0].oil_tmp_setpt_f,new_cook_tmp_setpt_f) )
+#else
                if ( setpts_dont_match(prod[temp_byte].oil_tmp_setpt_f,new_cook_tmp_setpt_f) )
+#endif
                     {
                     right_side.dedicated_prod_btn_num = prod_btn_num;
                     sys3.right_side_dedicated_prod_btn_num = prod_btn_num;
@@ -306,7 +314,12 @@ void cm_set_dedicated_mode( cook_group_type *this_side, uint8_t prod_btn_num )
           if ( !(sys1.fryer_type & ft_SPLIT_VAT) && (sys3.left_side_tmr_mode == TM_DEDICATED) )
                {
                temp_byte = sys3.prod_btn_assign[sys3.left_side_dedicated_prod_btn_num];
+
+#ifdef COOK_INTERVALS_SUPPORTED
+               if ( setpts_dont_match(prod[temp_byte].intvl[0].oil_tmp_setpt_f,new_cook_tmp_setpt_f) )
+#else
                if ( setpts_dont_match(prod[temp_byte].oil_tmp_setpt_f,new_cook_tmp_setpt_f) )
+#endif
                     {
                     left_side.dedicated_prod_btn_num = prod_btn_num;
                     sys3.left_side_dedicated_prod_btn_num = prod_btn_num;
@@ -382,14 +395,24 @@ void cm_validate_dedicated_prods_info( void )
           //  Product looks good -- make sure vat temperature matches prod temperature
           else if ( sys1.fryer_type & ft_SPLIT_VAT )
                {    //  SPLIT VAT -- left side timers belong to left vat
-               if ( sys3.left_vat_cook_tmp_setpt_f != prod[prod_num].oil_tmp_setpt_f )
+#ifdef COOK_INTERVALS_SUPPORTED
+        	   // Check left vat's set point against product's first interval set point.
+        	   if ( sys3.left_vat_cook_tmp_setpt_f != prod[prod_num].intvl[0].oil_tmp_setpt_f )
+#else
+        	   if ( sys3.left_vat_cook_tmp_setpt_f != prod[prod_num].oil_tmp_setpt_f )
+#endif
                     {
                     //  Setpoint changed? Simply re-dedicate to get things back in order.
                     cm_set_dedicated_mode( &left_side, sys3.left_side_dedicated_prod_btn_num );
                     }
                }
           else {    //  FULL VAT -- left side timers belong to right vat
+#ifdef COOK_INTERVALS_SUPPORTED
+        	   // Check right vat's set point against product's first interval set point.
+        	   if ( sys3.right_vat_cook_tmp_setpt_f != prod[prod_num].intvl[0].oil_tmp_setpt_f )
+#else
                if ( sys3.right_vat_cook_tmp_setpt_f != prod[prod_num].oil_tmp_setpt_f )
+#endif
                     {
                     //  Setpoint changed? Simply re-dedicate to get things back in order.
                     //  On full vat, this will also assure right side compatible with left.
@@ -410,7 +433,12 @@ void cm_validate_dedicated_prods_info( void )
                }
           //  Product looks good -- make sure vat temperature matches prod temperature
           //  (Note: right-side timers always belong to right vat, regardless split or full)
+#ifdef COOK_INTERVALS_SUPPORTED
+          // Compare right vat against product's interval 1 temperature set point.
+          else if ( sys3.right_vat_cook_tmp_setpt_f != prod[prod_num].intvl[0].oil_tmp_setpt_f )
+#else
           else if ( sys3.right_vat_cook_tmp_setpt_f != prod[prod_num].oil_tmp_setpt_f )
+#endif
                {
                //  Setpoint changed? Simply re-dedicate to get things back in order.
                cm_set_dedicated_mode( &right_side, sys3.right_side_dedicated_prod_btn_num );
@@ -892,8 +920,13 @@ static void update_ready_status_codes_1hz( vat_data_type *this_vat )
                //  Else look up the prod assigned to this button, get setpt tmp, evaluate
                int16_t prod_setpt_tmp_f;
      
+#ifdef COOK_INTERVALS_SUPPORTED
+               // Get product's interval 1 set point.
+               prod_setpt_tmp_f = prod[p].intvl[0].oil_tmp_setpt_f;
+#else
                prod_setpt_tmp_f = prod[p].oil_tmp_setpt_f;
-          
+#endif
+
                //  If present temp is IN ready range for prod[i] (assigned to btn b), 
                //  keep its "seconds since ready" held at 0.
                if ( ((*this_vat).oil_tmp_f >= (prod_setpt_tmp_f - READY_RANGE_BELOW_F))
@@ -965,8 +998,14 @@ void cm_start_cook_cycle( cook_group_type *this_side, uint8_t tmr_num, uint8_t p
      //  F i l t e r   c y c l e s
      //  Accrue filter use at the start of the cook cycle.  If we later cancel early or change to
      //  a different product, we will remove these counts from the filter usage accumulators.
-     if ( prod[prod_num].cook_secs > 0 ) 
+#ifdef COOK_INTERVALS_SUPPORTED
+     if ( prod[prod_num].intvl[0].secs > 0 )
+#else
+     if ( prod[prod_num].cook_secs > 0 )
+#endif
+     {
           cook_start_add_to_filter_use( (prod[prod_num].product_flags & PRODUCT_FLAG_AIF_DISABLE), (*this_side).vat_ptr );
+     }
 
      //  L a s t   L o a d   S t a t s
      //  Update "most recent" cook index for overall, and for left or right side.
@@ -981,7 +1020,14 @@ void cm_start_cook_cycle( cook_group_type *this_side, uint8_t tmr_num, uint8_t p
      //  Note what product.  Also do this if we change products during cooking.
      rt_last_load[tmr_posn].prod_num = prod_num;
      rt_last_load[tmr_posn].btn_num = prod_btn_num;
+
+#ifdef COOK_INTERVALS_SUPPORTED
+     // Get product's interval 1 set point.
+     rt_last_load[tmr_posn].prog_cook_secs = prod[prod_num].intvl[0].secs;
+#else
      rt_last_load[tmr_posn].prog_cook_secs = prod[prod_num].cook_secs;
+#endif
+
      //  How long has it been since this product was in Ready Range?
      rt_last_load[tmr_posn].secs_since_ready = (*((*this_side).vat_ptr)).secs_since_ready_for_btn[prod_btn_num];
      //  The heat on seconds will be accumulated by the stats routine!
@@ -1090,7 +1136,13 @@ void cm_stop_cook_cycle( cook_group_type *this_side, uint8_t tmr_num )
 
      //  L a s t   L o a d   I n f o
      //  We have a dedicated "last load" record for each of the four timer positions
+#ifdef COOK_INTERVALS_SUPPORTED
+     // Get product's interval 1 set point.
+     rt_last_load[tmr_posn].prog_cook_secs = (*prod_ptr).intvl[0].secs;
+#else
      rt_last_load[tmr_posn].prog_cook_secs = (*prod_ptr).cook_secs;
+#endif
+
      //  Final substate, Elapsed time, Time remaining, Min/Max temperatures
      rt_last_load[tmr_posn].elapsed_real_secs = ((*cook_tmr_ptr).cooking_clk_16hz_real_time + 0x08) >> 4;
      rt_last_load[tmr_posn].cook_substate = (*cook_tmr_ptr).cook_substate;
@@ -1109,7 +1161,12 @@ void cm_stop_cook_cycle( cook_group_type *this_side, uint8_t tmr_num )
      //  We counted filter use on this product as soon as we started it.  If user 
      //  cancelled cooking in the "just started cooking" phase, we DON'T want to
      //  count this cycle -- take counts back out!  Else accrue another "cook end" count.
-     if ( (*prod_ptr).cook_secs != 0 )
+
+#ifdef COOK_INTERVALS_SUPPORTED
+	 if ( (*prod_ptr).intvl[0].secs != 0 )
+#else
+	 if ( (*prod_ptr).cook_secs != 0 )
+#endif
           {
           if ( stop_code == 'a' )
                {
@@ -1210,8 +1267,14 @@ void cm_change_prod_while_cooking( cook_group_type *this_side, uint8_t tmr_num,
      //  Filter Cycles
      //  We counted filter use on this product as soon as we started it.
      //  We need to take those counts back out!
+#ifdef COOK_INTERVALS_SUPPORTED
+     if ( (*prod_ptr).intvl[0].secs != 0 )
+#else
      if ( (*prod_ptr).cook_secs != 0 )
-          remove_from_filter_use( (*prod_ptr).product_flags & PRODUCT_FLAG_AIF_DISABLE, (*this_side).vat_ptr );
+#endif
+     {
+        remove_from_filter_use( (*prod_ptr).product_flags & PRODUCT_FLAG_AIF_DISABLE, (*this_side).vat_ptr );
+     }
 
      //  N e w   P r o d u c t
      //  Switch over to the COOKING state.  The init code in the "do_xxx_cooking_state()" 
@@ -1223,9 +1286,15 @@ void cm_change_prod_while_cooking( cook_group_type *this_side, uint8_t tmr_num,
      //  R e v i s e   t h e   C o o k   T i m e r 
      //  Need to reload countdown seconds with new prod's programmed time,
      //  minus the elapsed seconds we had from the previous cook cycle.
+#ifdef COOK_INTERVALS_SUPPORTED
+     if ( (*prod_ptr).intvl[0].secs > (*cook_tmr_ptr).cooking_tmr.elapsed_secs )
+          (*cook_tmr_ptr).cooking_tmr.secs = (*prod_ptr).intvl[0].secs - (*cook_tmr_ptr).cooking_tmr.elapsed_secs;
+     else (*cook_tmr_ptr).cooking_tmr.secs = 0;   //  <== New prod cook time is less than elapsed time
+#else
      if ( (*prod_ptr).cook_secs > (*cook_tmr_ptr).cooking_tmr.elapsed_secs )
           (*cook_tmr_ptr).cooking_tmr.secs = (*prod_ptr).cook_secs - (*cook_tmr_ptr).cooking_tmr.elapsed_secs;
      else (*cook_tmr_ptr).cooking_tmr.secs = 0;   //  <== New prod cook time is less than elapsed time
+#endif
 
      //  Start the cook timer running again
      (*cook_tmr_ptr).cooking_tmr.status = TMR_RUNNING;
@@ -1233,14 +1302,24 @@ void cm_change_prod_while_cooking( cook_group_type *this_side, uint8_t tmr_num,
      //  F i l t e r   c y c l e s
      //  Accrue filter use at the start of the cook cycle.  If we later cancel early or change to
      //  a different product, we will remove these counts from the filter usage accumulators.
-     if ( (*prod_ptr).cook_secs > 0 ) 
-          cook_start_add_to_filter_use( (*prod_ptr).product_flags & PRODUCT_FLAG_AIF_DISABLE, (*this_side).vat_ptr );
+#ifdef COOK_INTERVALS_SUPPORTED
+     if ( (*prod_ptr).intvl[0].secs > 0 )
+#else
+     if ( (*prod_ptr).cook_secs > 0 )
+#endif
+     {
+        cook_start_add_to_filter_use( (*prod_ptr).product_flags & PRODUCT_FLAG_AIF_DISABLE, (*this_side).vat_ptr );
+     }
 
      //  L a s t   L o a d
      //  Note what product.  Also do this if we change products during cooking.
      rt_last_load[tmr_posn].prod_num = new_prod_num;
      rt_last_load[tmr_posn].btn_num = new_prod_btn_num;
+#ifdef COOK_INTERVALS_SUPPORTED
+     rt_last_load[tmr_posn].prog_cook_secs = (*prod_ptr).intvl[0].secs;
+#else
      rt_last_load[tmr_posn].prog_cook_secs = (*prod_ptr).cook_secs;
+#endif
 
      //  Log "Product Changed while Cooking" into the Activity Log (log shows NEW time remaining)
      alog_add_to_activity_log_cook_tmr_event( this_side, log_PROD_CHANGED_COOKING,
@@ -1429,7 +1508,11 @@ static void do_cooking_state( cook_group_type *this_side, uint8_t tmr_num )
           (*cook_tmr_ptr).cooking_tmr.status = 0;  
           (*cook_tmr_ptr).lc_adj_ticks_per_sec = 100;   //  Start with "true" time
 
+#ifdef COOK_INTERVALS_SUPPORTED
+          (*cook_tmr_ptr).cooking_tmr.secs = (*prod_ptr).intvl[0].secs;
+#else
           (*cook_tmr_ptr).cooking_tmr.secs = (*prod_ptr).cook_secs;
+#endif
           (*cook_tmr_ptr).cooking_tmr.elapsed_secs = 0;
           (*cook_tmr_ptr).cooking_tmr.ticks = 99;
           (*cook_tmr_ptr).cooking_tmr.new_ss_flag = TRUE;
@@ -1586,10 +1669,18 @@ static void do_cooking_state( cook_group_type *this_side, uint8_t tmr_num )
 #endif
                //  L o a d   C o m p e n s a t i o n
                //  calculate new value for "lc_adj_ticks_per_sec" 
-               //  How far below LC Reference?  (i.e. +5 ==> oil tmp is 5ï¿½F below LC Ref)               
+               //  How far below LC Reference?  (i.e. +5 ==> oil tmp is 5°F below LC Ref)
+#ifdef COOK_INTERVALS_SUPPORTED
+               // Get product's interval 1 set point to be used to calculate load comp. reference.
+               (*cook_tmr_ptr).deg_f_below_lc_ref =
+                         ((*prod_ptr).intvl[0].oil_tmp_setpt_f + (*prod_ptr).load_comp_ofs_f)
+                                   - (*((*this_side).vat_ptr)).oil_tmp_f;
+#else
                (*cook_tmr_ptr).deg_f_below_lc_ref = 
                          ((*prod_ptr).oil_tmp_setpt_f + (*prod_ptr).load_comp_ofs_f)
                                    - (*((*this_side).vat_ptr)).oil_tmp_f;
+#endif
+
                //  Calculate ticks-per-second for this deg-below-ref value                    
                (*cook_tmr_ptr).lc_adj_ticks_per_sec = 
                         calcd_lc_ticks_per_sec( (*prod_ptr).load_comp, (*cook_tmr_ptr).deg_f_below_lc_ref );

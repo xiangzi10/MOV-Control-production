@@ -1323,6 +1323,85 @@ const char prog_name_msg[] =
 			END_MSG
 		};
 
+#ifdef COOK_INTERVALS_SUPPORTED
+
+const char prog_first_intvl_time_msg[] =
+{
+	/*  Time Setting "XXXX"                 */
+	/*    1.b _ _ _ _ _ _ _ _ _ b X X:X X   */
+	/*   9 characters available for legend  */
+
+	CLR
+
+	/*   "xxxxxxxxx"   */
+	IF FRENCH
+	"TEMPS"
+	ELSE_IF GERMAN
+	"KOCHZEIT"
+	ELSE_IF SPANISH
+	"TIEMPO"
+	ELSE_IF PORTUGUESE
+	"TEMPO"
+	ELSE_IF RUSSIAN
+	"\xC2\xD0\xC5\xCC\xC3\xCE\xD2\xC2"
+	ELSE
+	"COOK TIME"
+	END_IF
+
+	PAUSE_one_sec
+	REPEAT_MSG
+	END_MSG
+};
+
+const char prog_chained_intvl_time_msg[] =
+{
+	//  Interval number 1..10 in the msg_sub_digit[0] and [1] digits.
+	CLR
+
+	/*   "xxxxxxxxx"   */
+	IF FRENCH
+	"ETAP" SUB_0 SUB_1 " A"
+	ELSE_IF GERMAN
+	"KOCH" SUB_0 SUB_1 " AT"
+	ELSE_IF SPANISH
+	"PASO" SUB_0 SUB_1 "  A"
+	ELSE_IF PORTUGUESE
+	"PASSO" SUB_0 SUB_1 " A"
+	ELSE_IF RUSSIAN
+	"\xD8\xC0\xC3" SUB_0 SUB_1 " \xCD\xC0"
+	ELSE
+	"STEP" SUB_0 SUB_1 " AT"
+	END_IF
+
+	END_MSG
+};
+
+const char prog_intvl_tmp_msg[] =
+{
+	/*  Temperature Setting "XXX°F"         */
+	/*    I.b _ _ _ _ _ _ _ _ b X X X ° F   */
+	/*  8 characters available for legend   */
+
+	CLR
+
+	/*   "xxxxxxxx"   */
+	IF FRENCH
+	"TEMPER."      // "la température" (temperature)
+	ELSE_IF GERMAN
+	"HEITZEN"
+	ELSE_IF SPANISH
+	"TEMP"
+	ELSE_IF RUSSIAN
+	"\xD2\xC5\xCC\xCF-\xD0\xC0"
+	ELSE
+	"TEMP"
+	END_IF
+
+	END_MSG
+};
+
+#else // Non interval messages.  i.e. only 1 interval ever.
+
 const char prog_cook_secs_msg[] =
 		{
 		//  8 characters available for legend
@@ -1384,6 +1463,7 @@ const char prog_cook_tmp_msg[] =
 
 			END_MSG
 		};
+#endif // END OF COOK_INTERVALS_SUPPORTED.
 
 const char prog_abbrev_msg[] =
 		{

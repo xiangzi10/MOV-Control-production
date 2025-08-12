@@ -1446,11 +1446,18 @@ uint8_t setRegisters(uint8_t * firstAddressInPacketPtr, uint16_t _reg_id, uint8_
 			if ( *(dataPtr + 10) == 0) mb_prod.abbrev[2] = ' ';
 			else mb_prod.abbrev[2] = *(dataPtr + 10);
 
+#ifdef COOK_INTERVALS_SUPPORTED
+			// Add in product interval (cook time and cook set point) values.
+			// Cook Time
+			mb_prod.intvl[0].secs = (uint16_t)((*(dataPtr + 11)<<8) + *(dataPtr + 12));
+			// Vat Set Temperature
+			mb_prod.intvl[0].oil_tmp_setpt_f = ((uint16_t)(*(dataPtr + 13)<<8) + *(dataPtr + 14));
+#else
 			// Cook Time
 			mb_prod.cook_secs = (uint16_t)((*(dataPtr + 11)<<8) + *(dataPtr + 12));
-
 			// Vat Set Temperature
 			mb_prod.oil_tmp_setpt_f = ((uint16_t)(*(dataPtr + 13)<<8) + *(dataPtr + 14));
+#endif
 
 			// Duty Time 1 (seconds)
 			mb_prod.alarm[0].secs = (uint16_t)(*(dataPtr + 15)<<8) + *(dataPtr + 16);
@@ -1474,9 +1481,16 @@ uint8_t setRegisters(uint8_t * firstAddressInPacketPtr, uint16_t _reg_id, uint8_
 			// Stretch Time (Load Compensation)
 			mb_prod.load_comp = *(dataPtr + 24);
 
+#ifdef COOK_INTERVALS_SUPPORTED
+			// Add in load comp. reference based on interval 1 set point.
+			// Load Compensation Ref Temp: SetPt 360, LCref 350  ==>  offset = -10   (350-360)
+			mb_prod.load_comp_ofs_f = ( ((uint16_t)(*(dataPtr + 25)<<8) + *(dataPtr + 26)))
+												- (int)mb_prod.intvl[0].oil_tmp_setpt_f;
+#else
 			// Load Compensation Ref Temp: SetPt 360, LCref 350  ==>  offset = -10   (350-360)
 			mb_prod.load_comp_ofs_f = ( ((uint16_t)(*(dataPtr + 25)<<8) + *(dataPtr + 26)))
 												- (int)mb_prod.oil_tmp_setpt_f;
+#endif
 
 			// Load Anticipation Time
 			mb_prod.load_anticip_secs = *(dataPtr + 27);
@@ -2145,6 +2159,17 @@ uint16_t TempUInt16;
 	*(destPtr+10) = prod[prodIndex].abbrev[2];
 	*(destPtr+11) = 0;
 
+#ifdef COOK_INTERVALS_SUPPORTED
+    // Add in product interval 1's cook temperature and time setpoint(s).
+	// Cook time.
+	*(destPtr+12) = HIGH_BYTE(prod[prodIndex].intvl[0].secs);
+	*(destPtr+13) = LOW_BYTE(prod[prodIndex].intvl[0].secs);
+
+	// Vat Set Temperature
+	TempUInt16 = prod[prodIndex].intvl[0].oil_tmp_setpt_f * 16;
+	*(destPtr+14) = HIGH_BYTE(TempUInt16);
+	*(destPtr+15) = LOW_BYTE(TempUInt16);
+#else
 	// Cook time.
 	*(destPtr+12) = HIGH_BYTE(prod[prodIndex].cook_secs);
 	*(destPtr+13) = LOW_BYTE(prod[prodIndex].cook_secs);
@@ -2153,6 +2178,7 @@ uint16_t TempUInt16;
 	TempUInt16 = prod[prodIndex].oil_tmp_setpt_f * 16;
 	*(destPtr+14) = HIGH_BYTE(TempUInt16);
 	*(destPtr+15) = LOW_BYTE(TempUInt16);
+#endif
 
 	// Duty Time 1 (seconds)
 	*(destPtr+16) = HIGH_BYTE(prod[prodIndex].alarm[0].secs);
@@ -2192,9 +2218,15 @@ uint16_t TempUInt16;
 	*(destPtr+32) = prod[prodIndex].load_anticip_secs;
 
 	// Load Compensation Ref Temp
+#ifdef COOK_INTERVALS_SUPPORTED
+    // Use product's interval 1's cook temperature setpoint to calculate load comp. reference.
+	TempUInt16 = (prod[prodIndex].intvl[0].oil_tmp_setpt_f + prod[prodIndex].load_comp_ofs_f) * 16;
+#else
 	TempUInt16 = (prod[prodIndex].oil_tmp_setpt_f + prod[prodIndex].load_comp_ofs_f) * 16;
+#endif
 	*(destPtr+33) = HIGH_BYTE(TempUInt16);
 	*(destPtr+34) = LOW_BYTE(TempUInt16);	
+
 	
 	// AIF Enable
 	*(destPtr+35) = (prod[prodIndex].product_flags & PRODUCT_FLAG_AIF_DISABLE) ? TRUE : FALSE;

@@ -232,12 +232,7 @@ extern const int16_t  default_idle_tmp_setpt_f;
 extern const int16_t  default_idle_tmp_setpt_c;
 
 
-//  C o m m u n i c a t i o n s
-//extern const uint8_t  default_comm_interface;
-//extern const uint8_t  default_datalog_format_code;
-//extern const uint8_t  default_datalog_trigger_code;
-//extern const uint8_t  default_datalog_auto_period_secs;
-
+// Data Logging.
 extern const uint8_t  default_dataLoggingEnabled;
 extern const DataLogOutputTo  default_dataLogOutputTo;
 extern const DataLogContent  default_dataLogContent;   			//  Selects data content.
@@ -253,6 +248,10 @@ extern const int16_t  max_setpt_tmp_f;
 extern const int16_t  min_setpt_tmp_f;
 extern const int16_t  max_setpt_tmp_c;
 extern const int16_t  min_setpt_tmp_c;
+
+#ifdef COOK_INTERVALS_SUPPORTED
+extern const uint16_t max_intvl_secs;
+#endif
 
 extern const uint16_t  max_cook_secs;
 
@@ -321,16 +320,15 @@ extern const int16_t default_deep_clean_setpt_tmp_f;
 *  look like... and would consequently choke on the following definitions.
 *  */
 
-//#ifdef FILE_Products_H
-// >>> The LOV has products.c and h so include these externs.
+extern const prod_type   empty_prod;
 
-	extern const prod_type   empty_prod;
-  	extern const alarm_type  empty_alarm;
+#ifdef COOK_INTERVALS_SUPPORTED
+extern const interval_type empty_intvl;
+#endif
 
-  	extern const prod_init_type* const prod_default_data_ptr[NUM_PRODS];
+extern const alarm_type  empty_alarm;
 
-//#endif
-
+extern const prod_init_type* const prod_default_data_ptr[NUM_PRODS];
 
 extern const quick_config_type quick_config[];
 
