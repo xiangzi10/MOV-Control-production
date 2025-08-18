@@ -7,26 +7,15 @@
 /*                                                                         */
 /* *********************************************************************** */
 
-
-#define  FILE_Text_C
-
-
 #include "MyDefs.h"
-#include "SysParms.h"    /* Language support  */
-#include "Products.h"
 
-#include "Put.h"
 #include "Display.h"
-
-
-
-
-/*   V A R I A B L E   D E C L A R A T I O N S    */
-
+#include "Products.h"
+#include "Put.h"
+#include "SysParms.h"    /* Language support  */
 
 
 /*    T E X T   D E F I N I T I O N S          */
-
 
 /* General use: */
 
@@ -36,9 +25,6 @@
 
 
 // +++++++++++++++++++++++++++++ c o n s t s e g   T e x t _ C o n s t ++++++++++++++++++++++++++++++++++++++
-
-// #pragma memory=constseg(Text_Const)
-
 
 /*  A n a l o g   I n p u t   S t a t u s   V a l u e s   */
 /* This text array must match the defined AINP_XXX status codes. */
@@ -400,7 +386,7 @@ const char lcoded_caution_text8[MAX_LCODE+1][9] =    //  ie "Caution" or "Warnin
                   "VARNING ",   //  Swedish       (warning)
                   "\xC2\xCD\xC8\xCC\xC0\xCD\xC8\xC5" }; //  Russian
 
-
+/* Not currently used.  cjv.
 const char lcoded_clogged_text8[MAX_LCODE+1][9] =     //  filter pad clogged
                {  " CLOGGED",   //  English
                   " OBSTRUE",   //  French        <--- Babelfish  2008.04.15
@@ -411,6 +397,7 @@ const char lcoded_clogged_text8[MAX_LCODE+1][9] =     //  filter pad clogged
                   " CLOGGED",   //  Swedish
                   "\xC7\xC0\xCA\xD3\xCF\xCE\xD0 " }; //  Russian <-- Babelfish 2009.12.14 "3AKYnOPEHO" --> abbrev "3AKYnOP"
                                                      //            (where "n" = "pi" = Russian letter for "P" sound)
+*/
 
 const char lcoded_left_text2[MAX_LCODE+1][3] =        //  Left (i.e. left side, vs. right)
                {  "L ",       //  English
@@ -486,8 +473,6 @@ const char lcoded_invalid_text8[MAX_LCODE+1][9]=
 //               { " OFF",    " OFF",    " OFF",    " OFF",    " OFF",    " OFF",    " OFF",    " OFF"  };
 
 
-
-// #pragma memory=default
 // ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 
@@ -496,7 +481,4 @@ const char lcoded_edit_text4[MAX_LCODE+1][5]=
    { "EDIT",    "EDIT",    "EDIT",     "EDIT",    "EDIT",   "EDIT",   "EDIT",   "EDIT" };
 
 
-
 /*  end of file  */
-
-

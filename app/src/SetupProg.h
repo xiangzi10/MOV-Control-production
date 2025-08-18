@@ -5,19 +5,12 @@
 /*  This file provides "Special Program" (configuration) mode.             */
 /* *********************************************************************** */
 
-#define  FILE_SetupProg_h
-
-
+#ifndef SETUP_PROG_H_
+#define SETUP_PROG_H_
 
 //  F u n c t i o n   P r o t o t y p e s
-
-// #pragma function=banked
-
 void do_setup_mode_user_io( void );
 
-// #pragma function=default
-                        
+#endif // SETUP_PROG_H_                        
                          
 /*  end of file  */
-
-

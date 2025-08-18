@@ -49,14 +49,13 @@
 *  may also be used with the led_help_tmr.
 *  */
 
-extern uint8_t led_help_tmr;  /*  Main-loop managed tmr -- stops at 0.      */
+//extern uint8_t led_help_tmr;  /*  Main-loop managed tmr -- stops at 0.      */
 										/*  Decrements at "need display update" rate. */
 
 /*  These State & SubState variables may be used in       */
 /*  any way that the currently-active module sees fit...  */
-extern uint8_t led_help_state;
+//extern uint8_t led_help_state;
 
-// extern uint8_t led_help_substate; >>> not currently used.
 
 #endif // HELP_H
 

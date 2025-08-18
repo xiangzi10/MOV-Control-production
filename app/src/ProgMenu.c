@@ -4,41 +4,34 @@
 //
 // **************************************************************************************
 
-#define  FILE_ProgMenu_C
-
 #include "MyDefs.h"
-#include "FryrMode.h"
-#include "SysParms.h"    /*  System settings  */
-#include "Products.h"    /*  Product record definitions -- for total init  */
-#include "Stats.h"       /*  user init count  */
-#include "DigInp.h"      // burn-in jumper access
-#include "KeyInp.h"
-#include "SpkrCtrl.h"
-#include "OutpCtrl.h"    /*  We call the "update_heat_led" routine  */
-#include "Put.h"
-#include "Display_public.h"
-#include "Display.h"
-#include "Msgs.h"
-#include "Misc.h"
-#include "DefXXXXX.h"    /*  Default and Customer-specific settings  */
-#include "Prog.h"        /*  "prog_mode_active" variable & definitions;  prog_step vars, etc.  */
-// #include "ActivityLog.h"
-#include "pw_Passwords.h"
-#include "HPInfoMode.h"
-#include "om_OilMgmt.h"       //  just to use "blink_yes_no_btn_leds()" routine
-#include "DataEntr.h"
-#include "ProgMenu.h"
 
+#include "Display_public.h"
 #include "mbModbusCom_public.h"
 #include "mbModbusPacketHandler_public.h"
 
-// >>> Can find no instances of prog_menu_text anywhere in code ???  cjv.
+#include "DataEntr.h"
+#include "DefXXXXX.h"     /*  Default and Customer-specific settings  */
+#include "DigInp.h"       // burn-in jumper access
+#include "Display.h"
+#include "FryrMode.h"
+#include "HPInfoMode.h"
+#include "KeyInp.h"
+#include "Misc.h"
+#include "Msgs.h"
+#include "om_OilMgmt.h"   // just to use "blink_yes_no_btn_leds()" routine
+#include "OutpCtrl.h"     /*  We call the "update_heat_led" routine  */
+#include "Products.h"     /*  Product record definitions -- for total init  */
+#include "Prog.h"         /*  "prog_mode_active" variable & definitions; prog_step vars, etc.  */
+#include "ProgMenu.h"
+#include "Put.h"
+#include "pw_Passwords.h"
+#include "Songs.h"
+#include "SpkrCtrl.h"
+#include "Stats.h"        /*  user init count  */
+#include "SysParms.h"     /*  System settings  */
+#include "Text.h"
 
-//  p r o g _ m e n u _ t e x t
-//  These general-use character arrays can be used by the current programming mode 
-//  or programming menu to implement a two-phase menu item: e.g. "TOTAL" / "COOKS".
-//  Timing and display is up to actual menu routine.
-// char prog_menu_text[2][8];  //  8-characters -- NOT null-terminated
 
 /*  Program modes "press and hold" operations...
  *  We need to press and hold the PROG button for a second or so to activate the programming menu,
@@ -78,129 +71,17 @@ ProgMenuStack prog_menu_stack[10];
 
 uint8_t prog_menu_depth;
 
-
-//  =============================  S O N G S ,   T E X T ,   M E S S A G E S  ===============================
-
-//  W a r n i n g s   D i s a b l e d 
-//  Normally, each of these "xxxx_xxx[]" definitions generates a warning message "Warning[27]: Size of extern
-//  object 'xxxx_xxx' unknown".  We'll disable warnings momentarily -- just for the extern const song, message,
-//  and text declarations here -- then enable warnings again below. 
-// #pragma warnings=off 
-
-//  ----------------- M e s s a g e s -----------------------
-// #pragma memory=constseg(Msgs_Const)
-  
-extern const char level_x_pending_msg[];
-extern const char level_x_pwd_msg[];
-extern const char level_x_prog_intro_msg[];
-
-extern const char level1_menu_prod_prog_msg[];
-extern const char level1_menu_aif_clock_msg[];
-extern const char level1_menu_deep_clean_msg[];
-extern const char level1_menu_fryer_setup_msg[];
-
-extern const char level2_menu_prod_comp_msg[];
-extern const char level2_menu_e_log_msg[];
-extern const char level2_menu_passwords_msg[];
-extern const char level2_menu_alert_tone_msg[];
-extern const char level2_menu_filter_after_msg[];
-extern const char level2_menu_filter_time_msg[];
-
-extern const char password_prog_mode_intro_msg[];
-extern const char setup_pwd_msg[];
-extern const char prog_usage_pwd_msg[];
-extern const char password_prog_mode_modify_yes_no_msg[];
-extern const char password_prog_mode_new_password_msg[];
-extern const char password_prog_mode_confirm_msg[];
- 
-extern const char alert_tone_prog_mode_intro_msg[];
-extern const char prog_spkr_tone_msg[];
-extern const char prog_spkr_vol_msg[];
-
-extern const char aif_blocked_enable_disable_msg[];
-extern const char aif_blocked_disabled_exit_msg[];
-
-extern const char deep_clean_msg[];
-extern const char static_yes_no_msg[];
-extern const char deep_clean_left_right_msg[];
-extern const char deep_clean_cant_activate_msg[];
-
-extern const char tech_resets_mode_intro_msg[];
-extern const char reset_recovery_fault_msg[];
-extern const char reset_passwords_msg[];
-
-// #pragma memory=default
-
-
-//  -------------------- S o n g s --------------------------
-// #pragma memory=constseg(Songs_Const)
-
-extern const song_type  p_h_prog_1st_beep[];
-extern const song_type  p_h_prog_level2_song[];
-extern const song_type  p_h_prog_level3_song[];
-
-extern const song_type  good_event_song[];
-extern const song_type  medium_beep_song[];
-
-extern const song_type  auto_exit_warning_song[];
-extern const song_type  general_exit_song[];
-
-extern const song_type  data_entry_accept_song[];
-extern const song_type  bad_entry_song[];
-extern const song_type  cancel_song[];
-
-// #pragma memory=default
-
- 
-//  --------------------- T e x t ---------------------------
-// #pragma memory=constseg(Text_Const)
-
-extern const char lcoded_enabled_text8[MAX_LCODE+1][9];
-extern const char lcoded_disabled_text8[MAX_LCODE+1][9];
-extern const char lcoded_day_of_the_week_text3[MAX_LCODE+1][8][4];
-extern const char lcoded_hours_text3[MAX_LCODE+1][4];
-
-// #pragma memory=default
-
- 
-//  W a r n i n g s   E n a b l e d 
-//  Warnings back on (subject to "-w" command line option)
-// #pragma warnings=default      
-
-//  =========================================================================================================
- 
- 
 #define SYS_SAVE_DELAY_16THS (3*16)
-
 
 
 //  ProgMenu definitions for prog_step:
 
 #define  PM_LEVEL_1_PENDING   1    //  Show "LEVEL 1" until user releases button, or until Level 2 activated
-
 #define  PM_LEVEL_1_PASSWORD  2    //  User has released PROG button -- time for user to enter Level 1 password
-
 #define  PM_LEVEL_2_PENDING   3    //  User *still* holding PROG button -- "LEVEL 2" has been activated
-
 #define  PM_LEVEL_2_PASSWORD  4    //  User has released PROG button -- time for user to enter Level 2 password
-
 #define  PM_LEVEL_3_PENDING   5    //  User *still* holding PROG button -- "LEVEL 3" has been activated
-
 #define  PM_LEVEL_3_PASSWORD  6    //  User has released PROG button -- time for user to enter Level 3 password
-
-
-
-// ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-
-// ++++++++++++++++++++++++++++++++++   C o d e S e g   +++++++++++++++++++++++++++++++++
-
-// ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-
-
-// #pragma function=banked
-
-
-// #pragma codeseg( ProgMenu_Code )
 
 
 //---------------------------------------------------------------------------------------
@@ -219,7 +100,6 @@ void blink_yes_no_btn_leds( vat_data_type *this_vat )
           else BIT_CLEAR( misc_leds, (*this_vat).no_btn_led );
           }
      }
-
 
 
 //---------------------------------------------------------------------------------------
@@ -248,13 +128,6 @@ void do_err_log_info_mode_user_io( void )
           new_key = 0;
           }
      } 
-
-
-
-
-
-
-
 
 
 //-----------------------------------------------------------------------------
@@ -306,9 +179,6 @@ void return_to_previous_prog_mode( void )
           }
 
      }
-
-
-
 
 
 //-----------------------------------------------------------------------------
@@ -437,12 +307,8 @@ void monitor_prog_p_h_function( void )
                //  Buttons have been *released*!  But user did not hold long enough to do anything!
                prog_p_h_code = 0;       //  Simply de-activate the "push and hold" code 
                }     
-
           }
-
-
      }
-
 
 
 /* *******************************************************************************************
@@ -467,7 +333,6 @@ void activate_prog_menu_level_2( void )
      prog_substep = 0;
      }
 ********************************************************************************************* */
-
 
 
 //---------------------------------------------------------------------------------------
@@ -681,7 +546,6 @@ void do_clean_out_activation_user_io( void )
           }
      
      }
-
 
 
 //---------------------------------------------------------------------------------------
@@ -1191,9 +1055,6 @@ void do_aif_clk_prog_user_io( void )
           }
      
      }
-
-
-
 
 
 //---------------------------------------------------------------------------------------
@@ -1786,8 +1647,6 @@ void do_alert_tone_prog_mode_user_io( void )
      }
 
 
-
-
 //---------------------------------------------------------------------------------------
 //  d o _ t e c h _ r e s e t s _ m o d e _ u s e r _ i o
 //
@@ -2032,7 +1891,6 @@ static void do_level_1_pending_step( void )
      }
 
 
-
 //---------------------------------------------------------------------------------------
 //  d o _ l e v e l _ 2 _ p e n d i n g _ s t e p
 //
@@ -2087,7 +1945,6 @@ static void do_level_2_pending_step( void )
      }
 
 
-
 //---------------------------------------------------------------------------------------
 //  d o _ l e v e l _ 3 _ p e n d i n g _ s t e p
 //
@@ -2136,9 +1993,6 @@ static void do_level_3_pending_step( void )
           }
 
      }
-
-
-
 
 
 //---------------------------------------------------------------------------------------
@@ -2342,7 +2196,6 @@ void do_level_x_activation_user_io( void )
      }
 
 
-
 //---------------------------------------------------------------------------------------
 // d o _ l e v e l _ 1 _ p r o g _ m e n u _ u s e r _ i o
 //
@@ -2512,7 +2365,6 @@ void do_level_1_prog_menu_user_io( void )
      } 
 
 
- 
 //---------------------------------------------------------------------------------------
 // d o _ l e v e l _ 2 _ p r o g _ m e n u _ u s e r _ i o
 //
@@ -2761,12 +2613,9 @@ void do_level_2_prog_menu_user_io( void )
           prog_mode_active = FALSE;
           start_song( general_exit_song );
           }
-
-
 }
 
 
- 
 //---------------------------------------------------------------------------------------
 // d o _ l e v e l _ 3 _ p r o g _ m e n u _ u s e r _ i o
 //
@@ -2962,14 +2811,7 @@ void do_level_3_prog_menu_user_io( void )
           prog_mode_active = FALSE;
           start_song( general_exit_song );
           }
-     
      } 
 
 
-
-
-
-//  end of file 
-
-
-
+//  end of file

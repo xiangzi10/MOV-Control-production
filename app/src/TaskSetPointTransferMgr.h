@@ -67,6 +67,7 @@ struct SetPointMgrOptions
 	char *fileBuf;
 };
 
+// Function prototypes:
 void setPointTransferManagerInit(struct SetPointMgrOptions *options);
 void readSetPointsFile(char const * const names[]);
 void writeSetPointsFile(char const * const names[]);

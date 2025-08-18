@@ -13,26 +13,24 @@
 #include "MyDefs.h"
 
 #include "ActivityLog.h"
-//#include "aif_FilterCtrlBd.h"
-#include "mvcMovCom.h"
-
 #include "DefXXXXX.h"
 #include "DigInp.h"
 #include "eeFileIo.h"
 #include "Errors.h"
 #include "FryrMode.h"
+#include "GatewayDataCollector.h"  // TT code.
 #include "KeyInp.h"
 #include "LegacyMain.h"
 #include "Misc.h"
+#include "mvcMovCom.h"
 #include "OutpCtrl.h"
 #include "Products.h"
-#include "Prog.h"        /*  Check for Mfg Mode error exemptions  */
+#include "Prog.h"         /*  Check for Mfg Mode error exemptions  */
+#include "PwrOnOff.h"
+#include "Songs.h"
 #include "SpkrCtrl.h"
 #include "Stats.h"
 #include "SysParms.h"
-
-/* TT code: include header */
-#include "GatewayDataCollector.h"
 
 
 //  This flag is set (in a timer interrupt routine) at a predetermined rate
@@ -69,35 +67,6 @@ uint16_t secs_since_comm_err_ackd;      // Only one flag -- global error
 
 //uint8_t  err_rotary_valve_failed_yna;     //  Rotary valve failed, not useable
 
-/*  e x t e r n a l   v a r i a b l e s  */
-
-/*  The high limits are defined in the DEFxxxxx.C (custom settings) file,  */
-/*  so that the trip limits can be lowered for special "low temp" units.   */
-/*  (ie units that can only be programmed to 250ï¿½F, for example, should    */
-/*  have a comparably-lowered software high limit value.)                  */
-
-
-/*  =========  S O N G S ,   T E X T ,   M E S S A G E S  ==========  */
-
-/*  -------------- W a r n i n g s   D i s a b l e d ---------------  */
-/*  Normally, each of these "xxxx_xxx[]" definitions generates a      */
-/*  "Warning[27]: Size of extern object 'xxxx_xxx' unknown" message.  */
-/*  We'll disable warnings momentarily -- just for the extern const   */
-/*  song/text/message externs -- then enable warnings again below.    */
-// #pragma warnings=off 
-
-//  T e x t 
-
-//  M e s s a g e s
-
-//  S o u n d s   /   S o n g   p l a y i n g
-extern const song_type error_siren_song[];
-
-// #pragma warnings=default      
-/*       Warnings back on (subject to "-w" command line option)       */
-/*  ================================================================  */
-
-
 
 
 /*   V A R I A B L E   D E C L A R A T I O N S    */
@@ -122,20 +91,12 @@ extern const song_type error_siren_song[];
 //  left_vat.oil_tmp_too_hot_cnt, right_vat.oil_tmp_too_hot_cnt declared in FryrMode.h
  
 
-
 static  uint8_t i;
 
 
 /* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
 /* ++++++++++++++++++++++++++++++++++++++++++++   C o d e S e g   ++++++++++++++++++++++++++++++++++++++++++++++ */
-
 /* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-// #pragma codeseg( Errors_Code )
-
-// #pragma function=banked
-
 
 //---------------------------------------------------------------------------------------
 //  e r r _ c o d e _ t e x t 8
@@ -221,7 +182,6 @@ static void pu_init0_vat_err_checking_sys( vat_data_type *this_vat )
 	//  Reset the low-level tracking variables
 	this_vat->oil_tmp_too_hot_cnt = 0;
 }
-
 
 
 //---------------------------------------------------------------------------------------
@@ -352,7 +312,6 @@ void tot_reset_err_checking_sys( void )
 //  the audible error siren.  In addition, some error codes (latched errors) are 
 //  manually reset here when they are acknowledged. 
 //---------------------------------------------------------------------------------------
-
 void ack_sys_err_code( vat_data_type *this_vat )
 {
 	//  !!! NOTE !!!
@@ -585,7 +544,7 @@ void check_for_sys_errs_1hz( vat_data_type *this_vat )
 		//  (Maybe high limit tripped because user was dry-firing?)
 		if ( prog_mode_active != MFG_MODE )
 		{
-			this_vat->virtual_on_off_switch = 0;
+			this_vat->virtual_on_off_switch = VIRTUAL_SW_OFF;
 			this_vat->is_pot_filled_code = ipf_NEED_CONFIRMATION;
 		}
 	}
@@ -1044,10 +1003,6 @@ void disable_left_side_sys_errs( void )
 	//  Keep all left-vat error flags reset
 	tot_reset_vat_err_checking_sys( &left_vat );
 }
-
-
      
 
 //  end of file
-
-

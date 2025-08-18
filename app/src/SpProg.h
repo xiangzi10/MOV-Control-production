@@ -5,19 +5,16 @@
 //  This file provides "Special Program" (configuration) mode.
 // ***********************************************************************
 
-#define  FILE_SpProg_h
-
-
+#ifndef SP_PROG_H_
+#define SP_PROG_H_
 
 //  F u n c t i o n   P r o t o t y p e s
 
-// #pragma function=banked
-
+void do_quick_config_step( void );
+void do_second_language_step( void );
 void do_sp_prog_mode_user_io( void );
 
-// #pragma function=default
-                        
-                         
+#endif // SP_PROG_H_
+
+
 /*  end of file  */
-
-

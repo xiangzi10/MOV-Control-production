@@ -6,27 +6,19 @@
 /*  heat outputs, including the various heat control algorithms.           */
 /* *********************************************************************** */
 
-#define  FILE_HeatCtrl_C
-
-
 #include "MyDefs.h"
-#include "FryrMode.h"
-#include "Products.h"    /*  Product's definitions needed for Stats...  */
-#include "SysParms.h"
+
 #include "Analog.h"      /*  Current temperatures  */
-#include "Display.h"     /*  Routine below takes care of the heat led  */
-#include "Stats.h"       /*  Stats values, hours log, etc  */
-#include "Defxxxxx.h"    /*  Max operating temperatures, default settings, etc. */
-                         /*     -- could be model or gas/electric specific      */
-#include "OutpCtrl.h"    /*  Output Control definitions... */
 #include "CookMode.h"    /*  Output Control definitions... */
-#include "Misc.h"        /*  temporary variables  */
+#include "Defxxxxx.h"    /*  Max operating temperatures, default settings, etc. */
+#include "Display.h"     /*  Routine below takes care of the heat led  */
+#include "FryrMode.h"
 #include "HeatCtrl.h"
-
-
-
-/*   E X T E R N A L   V A R I A B L E S   */
-
+#include "Misc.h"        /*  temporary variables  */
+#include "OutpCtrl.h"    /*  Output Control definitions... */
+#include "Products.h"    /*  Product's definitions needed for Stats...  */
+#include "Stats.h"       /*  Stats values, hours log, etc  */
+#include "SysParms.h"
 
 
 /*   V A R I A B L E   D E C L A R A T I O N S    */
@@ -43,16 +35,10 @@ uint8_t  hc_cooking_rise_adj;       //  Degrees of tmp that we'll credit for 1ï¿
                                     //   and pot tmp = 340, we'll use working tmp of 340+20 = 360...  
 uint16_t  hc_pulse_cycle_10ths;     //  10ths of a second total on/off cycle time  
 
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
 
+/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
 /* ++++++++++++++++++++++++++++++++++++++++++++   C o d e S e g   ++++++++++++++++++++++++++++++++++++++++++++++ */
-
 /* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-// #pragma codeseg( HeatCtrl_Code )
-
-// #pragma function=banked
-
 
 /*-----------------------------------------------------------------------------
 *  p u _ i n i t _ h e a t _ c t r l _ s y s 
@@ -84,8 +70,6 @@ void pu_init0_heat_ctrl_sys( void )
 }
 
 
-
-
 /*-----------------------------------------------------------------------------
 *  w a n t _ h e a t _ o u t p _ o f f
 *
@@ -110,7 +94,6 @@ void want_heat_outp_off( vat_data_type *this_vat )
 	}
 	//  Else the heat output is already OFF...
 }
-
 
 
 /*-----------------------------------------------------------------------------
@@ -143,7 +126,6 @@ void want_heat_outp_on( vat_data_type *this_vat )
 	}
 	//  Else the heat output is already ON... leave it on
 }
-
 
 
 /*---------------------------------------------------------------------------------------------------------------
@@ -227,7 +209,6 @@ void calc_hc_working_tmp( vat_data_type *this_vat )
 
 	/*  Now have our "working temp" value as a simple [16i:0f] integer!  */
 }
-
 
 
 /*-----------------------------------------------------------------------------
@@ -362,7 +343,6 @@ void calc_hc_on_and_off_times( vat_data_type *this_vat )
      }
 
 
-
 /*-----------------------------------------------------------------------------
 *  d o _ m e l t _ h e a t _ c o n t r o l
 *
@@ -378,7 +358,6 @@ void calc_hc_on_and_off_times( vat_data_type *this_vat )
 *  "do_safety_override_heat_ctrl()" when errors do arise.
 *
 *-----------------------------------------------------------------------------*/
-
 
 /*  M E L T :   h e a t _ c t r l _ s t a t e s  */
 #define  MELT_WAIT_HEAT_SYSTEM_READY  1
@@ -565,9 +544,6 @@ void do_melt_heat_ctrl( vat_data_type *this_vat )
      }   /*  end of do_melt_heat_ctrl()  */
 
 
-
-
-
 /*-----------------------------------------------------------------------------
 *  d o _ c o o k _ h e a t _ c o n t r o l
 *
@@ -583,7 +559,6 @@ void do_melt_heat_ctrl( vat_data_type *this_vat )
 *  "do_safety_override_heat_ctrl()" when errors do arise.
 *
 *-----------------------------------------------------------------------------*/
-
 
 /*  C O O K :   h e a t _ c t r l _ s t a t e s  */
 #define  COOK_KEEP_HEAT_OFF           1      /*  Special state to keep heat off for abnormal tmp, etc.  */
@@ -601,10 +576,8 @@ void do_melt_heat_ctrl( vat_data_type *this_vat )
 #define  COOK_PID_HEAT_OFF            9      /*  PID -- heat off mode */
 
 
-
 /*  This constant determines how frequently we recalculate the ON/OFF times  */
 #define  ON_OFF_RECALC_16THS  16   /*  recalulate once per second...  */
-
 
 #define  ELEC_LOAD_ANTICIP_OVER_LIMIT_F  5   /*  Apply load anticipation heat even when we are up to 5 deg F over setpoint. */
 #define  GAS_LOAD_ANTICIP_OVER_LIMIT_F  15   /*  Apply load anticipation heat even when we are up to 15 deg F over setpoint. */
@@ -950,6 +923,7 @@ void do_cook_heat_ctrl( vat_data_type *this_vat )
           }
 
      }
+
      
 /*-----------------------------------------------------------------------------
 *  d o _ s t a n d b y _ h e a t _ c o n t r o l
@@ -973,13 +947,11 @@ void do_cook_heat_ctrl( vat_data_type *this_vat )
 *
 *-----------------------------------------------------------------------------*/
 
-
 //  Thermostat Control Parameters:
 //  NOTE: Since the comparisons are >='s, one or the other of these MUST be non-zero.
 
 #define STANDBY_OVER_SETPT_F   1             /*  Heat stays on until tmp >= (setpt+1)  */
 #define STANDBY_UNDER_SETPT_F  1             /*  Heat back off until tmp <= (setpt-1)  */
-
 
 //  S T A N D B Y / I D L E :   h e a t _ c t r l _ s t a t e s
 #define  STANDBY_TSTAT_ON_WAIT_READY     1   /*  Need heat -- enabling gas system, wait for ready  */
@@ -1364,8 +1336,6 @@ void do_energy_save_heat_ctrl( vat_data_type *this_vat )
      }   //  end of do_energy_save_heat_ctrl()
      
      
-
-
 /*--------------------------------------------------------------------------------------------------------------
  *  d o _ c l e a n _ o u t _ h e a t _ c o n t r o l
  *
@@ -1550,7 +1520,6 @@ void do_clean_out_heat_ctrl( vat_data_type *this_vat )
      }   /*  end of do_clean_out_heat_ctrl()  */
 
 
-
 /*-----------------------------------------------------------------------------
 *  d o _ k e e p _ h e a t _ t o t a l l y _ o f f _ h e a t _ c t r l
 *
@@ -1589,7 +1558,6 @@ void do_keep_heat_totally_off_heat_ctrl( vat_data_type *this_vat )
      }
      
      
-
 /*---------------------------------------------------------------------------------------
 *  d o _ k e e p _ m a i n _ h e a t _ o f f _ b u t _ e n a b l e d _ h e a t _ c t r l
 *
@@ -1624,71 +1592,4 @@ void do_keep_main_heat_off_but_enabled_heat_ctrl( vat_data_type *this_vat )
      }
      
 
-#if 0		// >>> NOT USED BY MOV -- CAN DELETE
-/*---------------------------------------------------------------------------------------
-*  d o _ v e r y _ l o w _ m a i n _ h e a t _ e n a b l e d _ h e a t _ c t r l
-*
-*  This routine takes care of controlling the heat output (ie the bit in
-*  the oc_outp_ctrl_data byte) so as to keep the main heat on at a very low rate.
-*
-*  This heating is performed while refilling the vat after filtering, before we 
-*  even detect that the oil has reached the main temperature probe.  
-*
-*  This routine will keep the "heat system" ENABLED (ie req to keep gas pilot on),
-*  but will keep the main heat output OFF while here.
-*
-*--------------------------------------------------------------------------------------*/
-
-void do_very_low_main_heat_enabled_heat_ctrl( vat_data_type *this_vat )
-     {
-     //  Init?  Did we just switch to "override" heat control
-     if ( (*this_vat).heat_ctrl_state == 0 )
-          {
-          //  Dummy states...
-          (*this_vat).heat_ctrl_state = 1;
-          (*this_vat).heat_ctrl_substate = 0;
-          }
-
-     //  On Gas fryers, keep the fan and pilot flame on 
-     //  (on Elec, make sure the primary contactor is on)
-     (*this_vat).req_heat_system_enable = TRUE;
-
-     //  Zero-out the "PC Control" stuff -- so data logging value shows "0"...
-     (*this_vat).hc_rate_of_rise_adj_active = FALSE;
-     (*this_vat).hc_working_tmp_f = 0;
-
-     //  If oil_tmp reading above some hardcoded limit (or not ready to use), 
-     //  keep the heat output off...
-     if ( ((*this_vat).oil_tmp_f > 300) || ((*this_vat).heat_ready_to_use == FALSE) )
-          {
-          want_heat_outp_off( this_vat );
-          }
-
-     //  Else if heat is currently on, turn it off when we hit pulse On-time limit
-     else if ( ((*this_vat).outp_ctrl_data & fm_HEAT_ON) 
-               && ((*this_vat).heat_on_clk_10hz >= (10*sys2.low_heat_on_secs)) )
-          {
-          want_heat_outp_off( this_vat );
-          }
-
-     //  Else if heat is currently off, turn it on when we hit pulse Off-time limit
-     //  (Unless programmed On-time is == 0 -- then we never turn on)
-     else if ( !((*this_vat).outp_ctrl_data & fm_HEAT_ON) 
-               && ((*this_vat).heat_off_clk_10hz >= (10*sys2.low_heat_off_secs))
-               && (sys2.low_heat_on_secs > 0) )
-          {
-          want_heat_outp_on( this_vat );
-          }
-     //  Otherwise, leave heat on or off -- whatever it presently is...
-     //  (Eventually we will hit programmed On/Off time and toggle again)
-
-     }
-     
-#endif
-
-
-
-
 /*  end of file  */
-
-

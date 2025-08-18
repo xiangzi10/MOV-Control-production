@@ -5,8 +5,6 @@
 /*  This file supplies the general-use Data Entry outines.                 */
 /* *********************************************************************** */
 
-// #define  FILE_DataEntr_H
-
 #ifndef DATAENTR_H
 #define DATAENTR_H
 
@@ -153,9 +151,6 @@ extern uint8_t  de_got_new_value;
 extern uint8_t  de_exit_key;
 
 
-
-
-
 // >>> ==================================================================================
 //  These are only needed to support the old "INC / DEC" style of data entry
 
@@ -182,19 +177,11 @@ extern uint8_t  de_repeat_inc_dec;      /*  repeat inc/dec: 0, 1, or 5  */
 // ======================================================================================
 
 
-
-
-// #pragma function=banked
-
-
 /* ***************************************************************************
 *       
 *       G E N E R A L   P A R A M E T E R   P R O G R A M M I N G
 *
 **************************************************************************** */
-
-
- 
 
 //---------------------------------------------------------------------------------------
 //  d o _ t e x t _ d a t a _ e n t r y 
@@ -209,7 +196,6 @@ extern uint8_t  de_repeat_inc_dec;      /*  repeat inc/dec: 0, 1, or 5  */
 //
 //---------------------------------------------------------------------------------------
 void do_text_data_entry( void );
-
 
 
 //---------------------------------------------------------------------------------------
@@ -248,7 +234,7 @@ void do_text_data_entry( void );
 //
 //---------------------------------------------------------------------------------------
 void do_numeric_data_entry( uint8_t numeric_format );  
-                                                    
+
 
 //---------------------------------------------------------------------------------------
 //  d o _ o p t i o n _ s e l e c t _ d a t a _ e n t r y 
@@ -270,8 +256,6 @@ void do_numeric_data_entry( uint8_t numeric_format );
 void do_option_select_data_entry( void );
 
 
-
-
 // >>> ==================================================================================
 
 int16_t next_mult_of_5( int16_t orig_value );
@@ -284,14 +268,8 @@ int16_t prev_mult_of_10( int16_t orig_value );
 
 void do_inc_dec_numeric_data_entry( void );
 
-
 // ======================================================================================
-
-
-// #pragma function=default
 
 #endif // DATAENTR_H
 
 /*  end of file  */
-
-

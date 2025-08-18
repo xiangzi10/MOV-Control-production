@@ -80,13 +80,6 @@
 #define  TONE(F)  ( F / SPKR_TONE_TABLE_STEP_HZ )
 
 
-
-
-
-
-
-
-
 /*  U s e r   P r o g r a m m e d   V o l u m e   a n d   T o n e
  *
  *  The user may program in a "default" value for volume and tone (frequency).  
@@ -378,40 +371,22 @@ extern uint8_t  song_repeat_tmr_16hz;
 // extern uint8_t  song_repeat_event_cnt;
 
 
-
-
-
 /*   F U N C T I O N   P R O T O T Y P E S   */
 
-// #pragma function=banked
+void pu_init0_spkr_sys( void );
+void start_song( const song_type *song_ptr );
+void do_bad_key_sound( void );
+void do_menu_activate_sound( void );
+void do_menu_choice_sound( void );
+void do_menu_exit_sound( void );
+void do_menu2_activate_sound( void );
+void do_menu2_exit_sound( void );
+void chirp( void );
+void pip( void );
+void PerformSpeakerControl50Hz( void );
 
-extern void pu_init0_spkr_sys( void );
-
-extern void start_song( const song_type *song_ptr );
-
-extern void do_bad_key_sound( void );
-
-extern void do_menu_activate_sound( void );
-
-extern void do_menu_choice_sound( void );
-
-extern void do_menu_exit_sound( void );
-
-extern void do_menu2_activate_sound( void );
-
-extern void do_menu2_exit_sound( void );
-
-extern void chirp( void );
-
-extern void pip( void );
-
-extern void PerformSpeakerControl50Hz( void );
-
-// #pragma function=default
-
-
-
-/*  end of file  */
 
 #endif // SPKRCTRL_H
 
+
+/*  end of file  */

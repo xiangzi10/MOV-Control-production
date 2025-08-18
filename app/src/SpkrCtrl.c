@@ -4,10 +4,7 @@
 *
 *  This file contains the information about the speaker interface, etc.
 *
-*
 ***************************************************************************** */
-
-#define FILE_SpkrCtrl_C
 
 #include <stdint.h>
 
@@ -18,6 +15,9 @@
 #include "Misc.h"        //  Run-time value of spkr_vol (primary or secondary vol)
 #include "SpkrCtrl.h"
 #include "SysParms.h"    /*  User-defined Volume and Tone settings  */
+
+
+// Variables:
 
 uint8_t  disp_io_req_spkr_tone;  //  User Io routine sets to non-zero tone value to
                                  //   indicate he wants the speaker ON.
@@ -102,17 +102,6 @@ uint8_t  song_repeat_tmr_16hz;
  *  further attending from the application level code.   */
 
 
-/* +++++++++++++++++++++++++++++++++++++++++++   C o n s t S e g   +++++++++++++++++++++++++++++++++++++++++++++ */
-
-// #pragma memory=constseg(Songs_Const)
-
-
-
-
-
-
-
-
 /* ----------------  G e n e r a l   U s e   B e e p s ,   e t c .  ---------------- */
 
 const song_type bad_key_song[] = 
@@ -177,42 +166,12 @@ const song_type attention_song[] =
 	{ 0,  3 }				//  <-- Play 3 times   
 };      
 
-const song_type check_jib_song[] =
-{ 
-	{ 5, TONE(1500) },
-	{ 2, 0 },
-	{ 5, TONE(1000) },
-	{ 2, 0 },
-	{ 5, TONE(1500) },
-	{ 0,  0 }    
-};
-
-
 const song_type start_now_song[] =        // User forgot to hit timer button to start cook cycle
 { 
 	{ 2, TONE(1500) },
 	{ 4, 0 },
 	{ 0,  2 }				//  <--- two quick beeps
 };
-
-
-
-const song_type closing_drain_valve_song[] =
-{ 
-	{  3, TONE(1300) },
-	{  3, 0 },
-	{  3, TONE(1100) },
-	{  40, 0 },
-	{  0, 4 }          	//  play 4 times
-};
-
-const song_type lower_elements_reminder_song[] =        // User must lower elements before we'll close drain
-{ 
-	{ 2, TONE(1500) },
-	{ 2, 0 },
-	{ 0,  4 }         	//  <--- Four beeps
-};
-
 
 const song_type long_beep_song[] =      /*  2 second duration  */
 { 
@@ -315,18 +274,6 @@ const song_type menu_choice_song[] =
 	{ 0, 0 }  
 };
                                                
-
-const song_type manual_prog_complete_song[] =     /*  1/4 second duration  */
-{ 
-	{  3, GOOD_KEY_TONE },   /*  No delay at start of song  */
-	{  3, 0 },
-	{  3, GOOD_KEY_TONE },
-	{  3, 0 },
-	{  3, GOOD_KEY_TONE },
-	{  0, 0 }     
-};
-
-
 /* ----------------  G e n e r a l   U s e   B e e p s ,   e t c .  ---------------- */
 
 const song_type error_siren_song[] =
@@ -349,7 +296,6 @@ const song_type error_siren_song[] =
 	{ 1,  TONE(2000) },
 	{ 0,  5 }         	//  <-- Autorepeat: play pattern 5 times, then done.
 };
-
 
 
 /*  P r o g r a m m i n g   S o n g s  */
@@ -478,21 +424,6 @@ const song_type filter_mode_song[] =         /*  Hi-Lo-Hi-Lo-Hi-Lo  */
 };
 
 
-const song_type filter_err_song[] =         //  A long series of fast beeps
-{ 
-	{ 3,  TONE(1500) },
-	{ 3,  0 },
-	{ 0, 15 }        			//  <-- Play through 15 times
-};
-
-const song_type change_filter_pad_reminder_song[] = 
-{ 
-	{ 3,  TONE(1500) },
-	{ 3,  0 },
-	{ 3,  TONE(1500) },
-	{ 0,  0 }   
-};
-
 const song_type open_purge_valve_song[] =                              /*  Prompting to open purge valve  */
                                  { { 14, TONE(750) },   // Near "G5"
                                    { 2,  0 },
@@ -532,15 +463,6 @@ const song_type standby_idle_exit_song[] =  /*  Idle mode exit: LOW-MED-HI  */
 	{ 3,  0 },
 	{ 3, TONE(1500) },
 	{ 0,  0 }    
-};
-
-
-/*  S p e c i a l   P r o g r a m   M o d e   S o n g s  */
-
-const song_type user_defined_tone_vol_sample_song[] =
-{ 
-	{ 50, USER_DEF_TONE },
-	{  0, 0 }     
 };
 
 
@@ -592,13 +514,6 @@ const song_type cook_quantity_alert_song[] =                 /*  Prompting for u
 };
 
 
-// bbbbbbbbbbbbbbbbbbbbbbbbbbb  B A T T E R Y - B A C K E D   R A M  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-
-// __attribute__((section(".battBup_noinit")))
-
-
-
-
 // vvvvvvvvvvvvvvvvvvvvvvvv  V O L A T I L E   R A M   V A R I A B L E S  vvvvvvvvvvvvvvvvvvvvvvvvv
 
 //  L o w   L e v e l   S p e a k e r   C o n t r o l   V a r i a b l e s
@@ -618,10 +533,6 @@ const song_type cook_quantity_alert_song[] =                 /*  Prompting for u
 //  This only needed for chirp/warble feature
 // uint8_t  SpeakerEffectTmr; 	//  Counts down at 50Hz from 255 to 0 with continuouse rollover.
 											//  Used as a bit/timing reference for the audio effects.
-
-
-
-
 
 
 //  NOTES:  The tone-code "0" is used in song definitions (below) to indicate periods where the
@@ -775,7 +686,6 @@ void start_song( const song_type *SongPtr )
 }
 
 
-
 // ------------------------------------------------------------------------------------------------
 //  d o _ b a d _ k e y _ s o u n d   (custom "start_song" routine)
 //
@@ -817,6 +727,7 @@ void do_menu_exit_sound( void )
 	start_song( menu_exit_song );
 }
 
+
 /*-----------------------------------------------------------------------------
 *  d o _ m e n u _ c h o i c e _ s o u n d 
 *
@@ -852,8 +763,6 @@ void do_menu2_exit_sound( void )
 {
 	start_song( menu2_exit_song );
 }
-
-
 
 
 /*-----------------------------------------------------------------------------
@@ -1013,8 +922,4 @@ void PerformSpeakerControl50Hz( void )
 }
 
 
-
 /*  end of file  */
-
-
-

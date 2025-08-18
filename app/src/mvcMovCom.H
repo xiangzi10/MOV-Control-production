@@ -11,7 +11,6 @@
 #define FILE_mvcMovCom_H
 
 
-
 //  M o v C o m    --    B i t - b a n g e d   C o m m u n i c a t i o n s
 //  This module implements the control-to-control, bit-banged communications
 //  system for the MOV open fryers.  On an LOV fryer, all controls communicate
@@ -491,10 +490,6 @@
 
 
 
-
-
-//#pragma  memory=dataseg(mvcMovCom_Ram)
-                             
 #define  mvc_MAX_PACKET_SIZE  20
 
 typedef struct
@@ -534,7 +529,7 @@ typedef struct
 //  packet with a bad checksum is received, we still have a copy of the previous
 //  MCP packet (i.e. the last "good" mcp packet).
 //
-extern mvcPacket_t  mvcMasterControlPacket	__attribute__((section(".battBup_noinit")));
+// extern mvcPacket_t  mvcMasterControlPacket	__attribute__((section(".battBup_noinit")));
 
 #define  mcp_MASTER_CONTROL_PACKET_TYPE 0xA1  //  Signature "1010" in top half, Type = '0001'
 
@@ -581,6 +576,7 @@ enum eMASTER_CONTROL_PACKET_CONTENT
 //  5 ==> Ctrl #3 Left Vat.  6 ==> Ctrl #3 Right vat.
 //  7 ==> Ctrl #4 Left Vat.  8 ==> Ctrl #4 Right vat.
 //  9 ==> Extra Device
+
 extern uint8_t  mvcFilterUserVatId;
 
 
@@ -591,7 +587,7 @@ extern uint8_t  mvcFilterUserVatId;
 //  and when the flag goes TRUE the high level code should copy the mvcRcvdPacket into
 //  its own packet variable and clear the flag.
 
-extern uint8_t      mvcPacketRcvdFlag	__attribute__((section(".battBup_noinit")));   //  TRUE ==> newly received packet available in mvcRcvd
+// extern uint8_t      mvcPacketRcvdFlag	__attribute__((section(".battBup_noinit")));   //  TRUE ==> newly received packet available in mvcRcvd
 
 extern mvcPacket_t  mvcRcvdPacket	   __attribute__((section(".battBup_noinit")));	    //  Copy of the packet just received.
 
@@ -607,7 +603,7 @@ extern mvcPacket_t  mvcRcvdPacket	   __attribute__((section(".battBup_noinit")))
 //  packet with another, the high level code should immediately clear the queued flag,
 //  then copy the new packet into the "send" packet, then set the queued flag again.
 
-extern uint8_t      mvcPacketQueuedFlag	__attribute__((section(".battBup_noinit")));   //  TRUE ==> packet in "send packet" waiting for xmit
+// extern uint8_t      mvcPacketQueuedFlag	__attribute__((section(".battBup_noinit")));   //  TRUE ==> packet in "send packet" waiting for xmit
 
 extern mvcPacket_t  mvcQueuedPacket			__attribute__((section(".battBup_noinit")));    //  Copy of the packet queued to be sent
 
@@ -615,17 +611,17 @@ extern mvcPacket_t  mvcQueuedPacket			__attribute__((section(".battBup_noinit"))
 //  L o w   L e v e l   V a r i a b l e s ,   B u f f e r s
 //  These are the low-level transmit and receive packets and state machines
 
-//  Packet Statistics
-extern uint16_t   mvcPacketOverrunCnt;			//__attribute__((section(".battBup_noinit")));   //  New packet rcvd before prev packet retrieved
-extern uint16_t   mvcPacketBadSigOrLengthCnt;//__attribute__((section(".battBup_noinit")));   //  data[0] not 1010xxxx, or length < 4, or length mismatch
-extern uint16_t   mvcPacketTooBigCnt;			//__attribute__((section(".battBup_noinit")));   //  packet longer than we have room to store
-extern uint16_t   mvcPacketBadChksumCnt;		//__attribute__((section(".battBup_noinit")));   //  bad checksum
-extern uint16_t   mvcPacketGoodCnt;				//__attribute__((section(".battBup_noinit")));   //  looked good -- passed on to higher level
+//  Packet Statistics (Public)
+extern uint16_t   mvcPacketOverrunCnt;        //  New packet rcvd before prev packet retrieved
+extern uint16_t   mvcPacketBadSigOrLengthCnt; //  data[0] not 1010xxxx, or length < 4, or length mismatch
+extern uint16_t   mvcPacketTooBigCnt;         //  packet longer than we have room to store
+extern uint16_t   mvcPacketBadChksumCnt;      //  bad checksum
+extern uint16_t   mvcPacketGoodCnt;           //  looked good -- passed on to higher level
 
 
 //  These are the working buffers that we receive directly into or transmit from
 
-extern mvcPacket_t  mvcIncomingPacket	__attribute__((section(".battBup_noinit")));
+//extern mvcPacket_t  mvcIncomingPacket	__attribute__((section(".battBup_noinit")));
 
 extern uint8_t      mvcIncomingPacketStatus	__attribute__((section(".battBup_noinit")));
 #define ips_INIT        0
@@ -633,12 +629,9 @@ extern uint8_t      mvcIncomingPacketStatus	__attribute__((section(".battBup_noi
 #define ips_IDLE_READY  2     //  Packet gap complete. Rcv packet buffer is empty and idle.
 #define ips_RECEIVING   3     //  Currently receiving a packet
 
-extern uint8_t    mvcIncomingPacketByteCnt	__attribute__((section(".battBup_noinit")));
+// extern uint8_t    mvcIncomingPacketByteCnt	__attribute__((section(".battBup_noinit")));
 
-
-
-
-extern mvcPacket_t  mvcOutgoingPacket        __attribute__((section(".battBup_noinit")));
+// extern mvcPacket_t  mvcOutgoingPacket        __attribute__((section(".battBup_noinit")));
 
 extern uint8_t      mvcOutgoingPacketStatus	__attribute__((section(".battBup_noinit")));
 #define ops_INIT        0
@@ -646,7 +639,7 @@ extern uint8_t      mvcOutgoingPacketStatus	__attribute__((section(".battBup_noi
 #define ops_IDLE_READY  2     //  Packet gap complete -- ready for a packet to send
 #define ops_SENDING     3     //  Packet is currently being transmitted
 
-extern uint8_t      mvcOutgoingBytesSent		__attribute__((section(".battBup_noinit")));
+//extern uint8_t      mvcOutgoingBytesSent		__attribute__((section(".battBup_noinit")));
 
 // Timers for tracking length of time since a control received a packet.
 extern uint16_t	mvcReceivedPacketClk16Hz;			// Rcvd a packet for processing.
@@ -675,7 +668,6 @@ extern uint8_t		mvcPacketProcessedInfoFlag;
 #define MVC_INFO_BAD_PACKET_PROCESSED 		2
 
 
-
 //---------------------------------------------------------------------------------------
 // mvcResetMovComStats()
 //
@@ -691,7 +683,6 @@ void mvcResetMovComStats( void );
 //  This function performs pwr-up initialization of the Mov Com communications system.
 //  
 //---------------------------------------------------------------------------------------
-
 void mvcPwrUpInit0MovCom( void );
 
 
@@ -724,9 +715,7 @@ void mvcPwrUpInit0MovCom( void );
 //  300 Hz isr), so this routine could be called at a slower rate as long as it can
 //  keep up with the rate new characters are received.
 //---------------------------------------------------------------------------------------
-
 void mvcRunMovComStateMachine300Hz_isr( void );
-
 
 
 //---------------------------------------------------------------------------------------
@@ -738,13 +727,9 @@ void mvcRunMovComStateMachine300Hz_isr( void );
 //  next control in the ring.
 //
 //---------------------------------------------------------------------------------------
-
 void mvcRunMovComSystem( void );
 
 
+#endif // FILE_mvcMovCom_H
 
-
-#endif
 /*  end of file  */
-
-

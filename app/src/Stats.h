@@ -309,9 +309,6 @@ typedef struct      //  * N O T E *   Size must stay at 255 bytes or less!!!
 *  to their own data segment.
 *  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
 
-// #pragma memory=dataseg(Stats_NVRam)
-
-
 
 /* ************************************************************************* */
 /* ***********************   S T A T I S T I C S   ************************* */
@@ -550,32 +547,18 @@ extern uint8_t  rt_right_err_event_global __attribute__((section(".battBup_noini
 /* ++++++++++  e n d   o f   S t a t s N V R a m   d a t a s e g  +++++++++++ */
 
 
-
-
 //  F u n c t i o n   P r o t o t y p e s
 
-// #pragma function=banked
-
 void st_pu_init0_stats_manager( void );
-
-// void st_add_item_to_error_log( uint8_t left_right_vat, uint8_t e_code, uint8_t e_subcode );
-
 void st_update_cook_cycle_stats( const uint8_t prod_btn_num, const uint8_t stop_code,
                                  const uint8_t left_right_vat, const uint8_t tmr_posn );
-
 void st_reset_usage_data( void );
-
 void st_reset_all_stats_and_save( void );
-
 void st_finish_stats_updates_and_save( int16_t save_delay_secs );
-
 void st_call_stats_manager( void );
 
 
-// #pragma function=default
-
 #endif // STATS_H
 
+
 /* end of file */
-
-

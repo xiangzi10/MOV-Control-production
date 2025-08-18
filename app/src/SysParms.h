@@ -8,8 +8,6 @@
 /*  (fetch from and save into eeprom, validate checksum, etc).             */
 /* *********************************************************************** */
 
-// #define  FILE_SysParms_H
-
 #ifndef SYSPARMS_H
 #define SYSPARMS_H
 
@@ -339,15 +337,9 @@ typedef struct
      } sys3_type;
 
 
-
-
 /* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
 /* ++++++++++++++++++++++++++++++++++++++++++   D a t a S e g   ++++++++++++++++++++++++++++++++++++++++++++++++ */
-
 /* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-// #pragma memory = dataseg( SysParms_NVRam )
 
 //  s y s 1 ,   s y s 2 ,   s y s 3
 //  These are the data structures that hold the system calibration and configuration
@@ -356,13 +348,8 @@ typedef struct
 extern uint8_t sys_settings_available;     //  Set FALSE at pwr up.  Set TRUE during pwr up
                                         //  sequence after we've loaded sys records into RAM
 extern sys1_type  sys1 __attribute__((section(".battBup_noinit")));
-
 extern sys2_type  sys2 __attribute__((section(".battBup_noinit")));
-
 extern sys3_type  sys3 __attribute__((section(".battBup_noinit")));
-
-
-
 
 
 //  s y s _ r e c o r d _ v a t _ c o n f i g _ i t e m _ c h a n g e d
@@ -411,16 +398,11 @@ extern uint8_t  sys_data_total_loss_yn __attribute__((section(".battBup_noinit")
                                         //  Sys gets auto-init, flag is just for error reporting.
 
 
-
-// #pragma memory = default
-
 /* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
 
 
 
 extern const char sys_world_zone_text8[wz_MAX_VALUE+1][9];
-
-
 
 
 /* --------------  F U N C T I O N   P R O T O T Y P E S  ------------------- */
@@ -438,29 +420,18 @@ uint16_t calcd_sys3_checkvalue( sys3_type *sys3_record_ptr );
 void finish_sys1_edit_and_save( uint8_t save_delay_16ths );
 void finish_sys2_edit_and_save( uint8_t save_delay_16ths );
 void finish_sys3_edit_and_save( uint8_t save_delay_16ths );
-
 void sys_set_USA_defaults_and_save( void );
 void sys_set_NON_USA_defaults_and_save( void );
-
 void init_quick_config_settings( uint8_t q );     //  Index into Quick Config array
-
 void init_gas_fryer_settings( void );
-
 void init_elec_fryer_settings( void );
-
 void init_split_vat_settings( void );
-
 void init_full_vat_settings( void );
-
 void init_sys_settings_and_save( void );
-
 void upgrade_sys_settings_and_save( void );
 
 
-// #pragma function=default
-
 #endif // SYSPARMS_H
 
+
 /* end of file */
-
-

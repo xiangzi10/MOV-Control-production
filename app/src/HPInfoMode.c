@@ -9,68 +9,51 @@
 
 #include <stdio.h>
 
+#include "api_fat.h" // hcc FAT File System includes
+
 #include "MyDefs.h"
-#include "FryrMode.h"
-#include "SysParms.h"
-#include "Products.h"
-#include "Defxxxxx.h"
 
-#include "KeyInp.h"
-#include "Put.h"
 #include "Display_public.h"
-#include "Display.h"
-#include "SpkrCtrl.h"
-#include "SetPoints.h"
-
-#include "OutpCtrl.h"    /*  Current requested setpoint temperature...  */
-#include "HeatCtrl.h"
-
-#include "Misc.h"
-
-#include "Analog.h"      /*  Current temperatures  */
-#include "DigInp.h"     /*  Digital Inputs  */
-#include "PwrOnOff.h"
-
-//#include "dl_DataLogIo.h"
-
-#include "StatMode.h"
-
-#include "Prog.h"
-#include "ProgMenu.h"    //  Push-and-hold to exit, etc.
-
-//#include "aif_FilterCtrlBd.h"
-#include "mvcMovCom.h"
-
-#include "ActivityLog.h"
-#include "ActivityLogIo.h"
-
-#include "tk_TimeKeeper.h"
-
-#include "Stats.h"
-#include "Errors.h"
-#include "pw_passwords.h"
-#include "Msgs.h"
-#include "CookMode.h"
-
-#include "om_OilMgmt.h"
-
-// #include "mb_ModBusIo.h"
-
-// #include "rp_ReportIo.h"
-#include "repReport.h"
-
-#include "HPInfoMode.h"
-
 #include "mbModbusCom_public.h"
 #include "mbModbusPacketHandler_public.h"
 
-#include "DcProg.h"
-
-#include "api_fat.h" // hcc FAT File System includes
-
-#include "LovBoard.h"
+#include "ActivityLog.h"
+#include "ActivityLogIo.h"
+#include "Analog.h"           //  Current temperatures
 #include "bbbitBangUart.h"
+#include "CookMode.h"
+#include "DcProg.h"
+#include "Defxxxxx.h"
+#include "DigInp.h"           //  Digital Inputs
+#include "Display.h"
+#include "Errors.h"
+#include "Filter.h"
+#include "FryrMode.h"
+#include "HeatCtrl.h"
+#include "HPInfoMode.h"
+#include "KeyInp.h"
+#include "LovBoard.h"
+#include "Misc.h"
+#include "Msgs.h"
 #include "mvcMovCom.h"
+#include "om_OilMgmt.h"
+#include "OutpCtrl.h"         //  Current requested setpoint temperature...
+#include "Products.h"
+#include "Prog.h"
+#include "ProgMenu.h"         //  Push-and-hold to exit, etc.
+#include "PwrOnOff.h"
+#include "pw_passwords.h"
+#include "Put.h"
+#include "repReport.h"
+#include "SetPoints.h"
+#include "Songs.h"
+#include "SpkrCtrl.h"
+#include "StatMode.h"
+#include "Stats.h"
+#include "SysParms.h"
+#include "Text.h"
+#include "tk_TimeKeeper.h"
+
 
 /*   V A R I A B L E   D E C L A R A T I O N S    */
 void show_mov_com_info( const uint8_t nav_mode );
@@ -83,146 +66,6 @@ typedef struct
 	char sizeLSB[5];
 	const char * sizeDesignator;
 } USBMemory;
-
-
-/*  E X T E R N A L   R O U T I N E S  */
-
-
-
-/*  E X T E R N A L   V A R I A B L E S  */
-extern const char hex_char[16];
-extern const char tech_movcom_info_msg[];
-
-//extern const char dl_format_text7[DFC_MAX_VALUE+1][8];
-
-
-
-/*  =========  S O N G S ,   T E X T ,   M E S S A G E S  ==========  */
-
-/*  -------------- W a r n i n g s   D i s a b l e d ---------------  */
-/*  Normally, each of these "xxxx_xxx[]" definitions generates a      */
-/*  "Warning[27]: Size of extern object 'xxxx_xxx' unknown" message.  */
-/*  We'll disable warnings momentarily -- just for the extern const   */
-/*  song/text/message externs -- then enable warnings again below.    */
-// #pragma warnings=off 
-
-//  S o n g s
-extern const song_type  general_exit_song[];
-extern const song_type  info_mode_entry_song[];
-extern const song_type  short_beep_song[];
-extern const song_type  medium_beep_song[];
-
-extern const song_type  good_event_song[];
-
-extern const song_type  menu_intro_song[];
-extern const song_type  menu_exit_song[];
-extern const song_type  menu_choice_song[];
-
-extern const song_type  cancel_song[];
-
-extern const song_type  lower_elements_reminder_song[];
-
-
-//  T e x t
-extern const char lcoded_yes_text4[MAX_LCODE+1][5];
-extern const char lcoded_no_text4[MAX_LCODE+1][5];
-extern const char lcoded_left_text2[MAX_LCODE+1][3];
-extern const char lcoded_right_text2[MAX_LCODE+1][3];
-
-//  M e s s a g e s 
-extern const char use_panel_lights_msg[];    //  Selector valve diagnostic mode
-
-extern const char mcinfo_e_log_intro_msg[];
-
-extern const char mcinfo_last_load_xx_intro_msg[];
-extern const char mcinfo_last_load_product_msg[];
-extern const char mcinfo_last_load_started_msg[];
-extern const char mcinfo_last_load_actual_time_msg[];
-extern const char mcinfo_last_load_prog_time_msg[];
-extern const char mcinfo_last_load_max_temp_msg[];
-extern const char mcinfo_last_load_min_temp_msg[];
-extern const char mcinfo_last_load_average_temp_msg[];
-extern const char mcinfo_last_load_heat_on_msg[];
-extern const char mcinfo_last_load_ready_msg[];
-
-extern const char mcinfo_volume_label_msg[];
-
-extern const char show_lonworks_info_msg[];
-extern const char showUSBMemory_msg[];
-
-extern const char stats_error_log_msg[];
-
-extern const char tech_ad_ch_x_msg[];
-extern const char tech_dig_inputs_msg[];
-extern const char tech_heat_outputs_test_msg[];
-extern const char tech_aif_info_msg[];
-
-extern const char stats_last_load_msg[];
-
-extern const char stats_daily_stats_msg[];
-
-extern const char stats_review_usage_msg[];
-extern const char stats_reset_usage_pwd_msg[];
-extern const char stats_usage_was_reset_msg[];
-
-extern const char canceled_msg[];
-
-extern const char heating_elements_must_be_down_msg[];
-
-
-// #pragma warnings=default      
-/*       Warnings back on (subject to "-w" command line option)       */
-/*  ================================================================  */
-
-
-
-
-
-/*  Other information variables  */
-
-
-
-
-/*  =========  S O N G S ,   T E X T ,   M E S S A G E S  ==========  */
-
-/*  -------------- W a r n i n g s   D i s a b l e d ---------------  */
-/*  Normally, each of these "xxxx_xxx[]" definitions generates a      */
-/*  "Warning[27]: Size of extern object 'xxxx_xxx' unknown" message.  */
-/*  We'll disable warnings momentarily -- just for the extern const   */
-/*  song/text/message externs -- then enable warnings again below.    */
-// #pragma warnings=off 
-
-
-/*   S o n g s    */
-
-
-/*   T e x t  (language coded text)   */
-
-
-/*   M e s s a g e s   */
-
-
-/*   O p t i o n s   M e n u   M e s s a g e s     */
-
-
-
-// #pragma warnings=default      
-/*       Warnings back on (subject to "-w" command line option)       */
-/*  ================================================================  */
-
-
-
-
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* ++++++++++++++++++++++++++++++++++++++++++++   C o d e S e g   ++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-// #pragma codeseg( TwoBtnInfoMode_Code )
-
-// #pragma function=banked
 
 
 /*---------------------------------------------------------------------------------------------------------------
@@ -282,7 +125,6 @@ static void do_two_btn_info_mode_intro( void )
 	/*  Don't take keys from buffer -- we'll let user "type ahead" if he wants...  */
 
 }
-
 
 
 // --------------------------------------------------------------------------------------
@@ -396,8 +238,6 @@ static void do_info_list_navigation_key_handler( const uint8_t max_substep, cons
 	//  and are passed back to the caller for handling.
 
 }
-
-
 
 
 /*-----------------------------------------------------------------------------
@@ -1097,8 +937,6 @@ void show_daily_stats_info( void )      // <<< ONLY SUPPORTING HP NAVIGATION AT 
 
 	new_key = 0;
 }
-
-
 
 
 /*-----------------------------------------------------------------------------
@@ -2078,8 +1916,6 @@ void show_last_load_info( uint8_t ll_mode )     //  'L' = last load on left side
 }  // end of routine
 
 
-
-
 /*-----------------------------------------------------------------------------
 *  s h o w _ i o _ b o a r d _ i n p s _ i n f o
 *
@@ -2533,6 +2369,7 @@ const uint8_t left_side_visible )
 
 
 }
+
 
 /*-----------------------------------------------------------------------------
 *  s h o w _ g a s _ h e a t _ o u t p s _ i n f o
@@ -3011,8 +2848,6 @@ static void show_cpu_tmp_and_cpu_info( void )
 	new_key = 0;
 
 }
-
-
 
 
 /*-----------------------------------------------------------------------------
@@ -4157,6 +3992,4 @@ void show_mov_com_info( const uint8_t nav_mode )
 
 }
 
-//  end of file 
-
-
+//  end of file

@@ -5,4 +5,4 @@
 
 void vMainTask(void *pvParameters);
 
-#endif
+#endif // TASK_MAIN_LOOP_H

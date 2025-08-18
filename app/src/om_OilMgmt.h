@@ -12,7 +12,7 @@
 #define OM_OILMGMT_H
 
 //  V a r i a b l e s 
-//  Most variables are vat-dependent an are declared in the vat data structures.
+//  Most variables are vat-dependent and are declared in the vat data structures.
 
 
 //  "Auto Filter: states (incl "Get Mgr" states)

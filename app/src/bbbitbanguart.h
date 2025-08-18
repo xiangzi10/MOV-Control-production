@@ -87,9 +87,6 @@
 
 
 
-//#pragma  memory=dataseg(bbBitBangUart_Ram)
-
-
 // **************************************************************************************
 // **************  H I G H   L E V E L   A C C E S S   V A R I A B L E S  ***************
 // **************************************************************************************
@@ -286,15 +283,6 @@ extern uint8_t  bb_ring_comm_outp_data;
 
 
 
-//#pragma memory = default
-
-
-
-
-//#pragma function=banked
-
-
-
 //---------------------------------------------------------------------------------------
 //  b b P w r U p I n i t 0 B i t B a n g U a r t s   (call before timer interrupts enabled)
 //
@@ -303,7 +291,6 @@ extern uint8_t  bb_ring_comm_outp_data;
 //---------------------------------------------------------------------------------------
 
 void bbPwrUpInit0BitBangUarts( void );
-
 
 
 //---------------------------------------------------------------------------------------
@@ -347,13 +334,5 @@ uint8_t bbReadRcvDataReg( bbUart_t *Uart );
 void bbRunBitBangUartStateMachine300Hz_isr( bbUart_t *Uart );
 
 
-
-
-//#pragma function=default
-
-
-
 #endif
 /*  end of file  */
-
-

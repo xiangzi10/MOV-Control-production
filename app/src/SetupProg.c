@@ -5,147 +5,36 @@
 /*  This file provides "Special Program" (configuration) mode.             */
 /* *********************************************************************** */
 
-#define  FILE_SetupProg_c
-
-
-
 #include "MyDefs.h"
-#include "FryrMode.h"
 
-#include "SysParms.h"    /*  System settings  */
-
-#include "Products.h"    /*  Product record definitions -- for total init  */
-
-#include "Stats.h"       /*  user init count  */
-
-
-#include "KeyInp.h"
-#include "SpkrCtrl.h"
-#include "OutpCtrl.h"    /*  We call the "update_heat_led" routine  */
-#include "HeatCtrl.h"    /*  Need definitions for MIN, MAX limits on PC settings  */
-
-#include "Put.h"
 #include "Display_public.h"
-#include "Display.h"
-#include "Msgs.h"
-
-#include "Misc.h"
-#include "DataEntr.h"    /*  Data entry routines...  */
-#include "DefXXXXX.h"    /*  Default and Customer-specific settings  */
-#include "CookMode.h"
-
-#include "Prog.h"        /*  "prog_mode_active" variable & definitions;  prog_step vars, etc.  */
-#include "ProgMenu.h"    //  Push-and-hold to exit, etc.
-
-#include "Filter.h"
-
-#include "pw_Passwords.h"
-
-#include "tk_TimeKeeper.h"
 
 #include "Analog.h"
-
-//#include "aif_FilterCtrlBd.h"
-#include "mvcMovCom.h"
-
+#include "CookMode.h"
+#include "DataEntr.h"    /*  Data entry routines...  */
+#include "DefXXXXX.h"    /*  Default and Customer-specific settings  */
+#include "Display.h"
 #include "Errors.h"
-
-/*  E X T E R N A L   V A R I A B L E S  */
-
-
-
-/*  E X T E R N A L   R O U T I N E S   */
-
-extern void do_second_language_step( void );
-
-extern void do_second_spkr_vol_step( void );
-
-extern void do_quick_config_step( void );
-
-
-/*  =========  S O N G S ,   T E X T ,   M E S S A G E S  ==========  */
-
-/*  -------------- W a r n i n g s   D i s a b l e d ---------------  */
-/*  Normally, each of these "xxxx_xxx[]" definitions generates a      */
-/*  "Warning[27]: Size of extern object 'xxxx_xxx' unknown" message.  */
-/*  We'll disable warnings momentarily -- just for the extern const   */
-/*  song/text/message externs -- then enable warnings again below.    */
-// #pragma warnings=off 
-
-/*   S o n g s    */
-extern const song_type  general_exit_song[];
-extern const song_type  menu_exit_song[];
-extern const song_type  user_defined_tone_vol_sample_song[];
-extern const song_type  medium_beep_song[];
-extern const song_type  good_event_song[];
-
-/*   T e x t   */
-extern const char lcoded_12hr_text6[MAX_LCODE+1][7];
-extern const char lcoded_24hr_text6[MAX_LCODE+1][7];
-
-extern const char lcoded_mmddyy_text8[MAX_LCODE+1][9];
-extern const char lcoded_ddmmyy_text8[MAX_LCODE+1][9];
-
-extern const char lcoded_elec_text7[MAX_LCODE+1][8];
-extern const char lcoded_gas_text3[MAX_LCODE+1][4];
-
-extern const char lcoded_full_text6[MAX_LCODE+1][7];
-extern const char lcoded_split_text8[MAX_LCODE+1][9];
-
-extern const char lcoded_jib_text8[MAX_LCODE+1][9];
-extern const char lcoded_bulk_text8[MAX_LCODE+1][9];
-
-extern const char lcoded_yes_text4[MAX_LCODE+1][5];
-extern const char lcoded_no_text4[MAX_LCODE+1][5];
-
-
-/*   M e s s a g e s   */
-
-extern const char setup_mode_intro_msg[];
-
-extern const char setup_pwd_msg[];
-
-extern const char setup_misc_24hr_clock_msg[];
-extern const char setup_misc_ddmmyy_date_msg[];
-
-extern const char setup_deg_f_c_msg[];
-extern const char setup_language_msg[];
-extern const char setup_world_zone_msg[];
-
-extern const char setup_fryer_split_full_msg[];
-
-extern const char setup_fryer_gas_elec_msg[];
-
-// extern const char setup_fryer_bulk_jib_msg[];
-extern const char setup_fryer_bulk_supply_msg[];
-extern const char setup_fryer_bulk_dispose_msg[];
-
-extern const char setup_global_filter_cycles_msg[];
-
-extern const char sp_melt_cycle_option_msg[];
-
-extern const char sp_polish_secs_msg[];
-
-extern const char setup_complete_msg[];
-
-extern const char yes_no_then_blanks_short_msg[];
-extern const char canceled_msg[];
-
-// #pragma warnings=default      
-/*       Warnings back on (subject to "-w" command line option)       */
-/*  ================================================================  */
-
-
-
-
-
-
-
-
-/*   V A R I A B L E   D E C L A R A T I O N S    */
-
-
-
+#include "Filter.h"
+#include "FryrMode.h"
+#include "HeatCtrl.h"    /*  Need definitions for MIN, MAX limits on PC settings  */
+#include "KeyInp.h"
+#include "Misc.h"
+#include "Msgs.h"
+#include "mvcMovCom.h"
+#include "OutpCtrl.h"    /*  We call the "update_heat_led" routine  */
+#include "Products.h"    /*  Product record definitions -- for total init  */
+#include "Prog.h"        /*  "prog_mode_active" variable & definitions;  prog_step vars, etc.  */
+#include "ProgMenu.h"    //  Push-and-hold to exit, etc.
+#include "Put.h"
+#include "pw_Passwords.h"
+#include "Songs.h"
+#include "SpkrCtrl.h"
+#include "SpProg.h"
+#include "Stats.h"       /*  user init count  */
+#include "SysParms.h"    /*  System settings  */
+#include "Text.h"
+#include "tk_TimeKeeper.h"
 
 
 /* -------------------  " L o c a l "   V a r i a b l e s  -------------------- */
@@ -192,25 +81,7 @@ extern const char canceled_msg[];
  *  we have saved an unnecessary write to our limited-write-cycles eeprom chip.  */
 #define SP_SYS_SAVE_DELAY_16THS  (3*16)
 
-
-
 #define SP_PROG_STEP_KEY_REPEAT  MEDIUM_KEY_REPEAT
-
-
-
-
-
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* ++++++++++++++++++++++++++++++++++++++++++++   C o d e S e g   ++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-// #pragma codeseg( SetupProg_Code )
-
-// #pragma function=banked
-
 
 
 //---------------------------------------------------------------------------------------
@@ -844,11 +715,7 @@ void do_setup_mode_user_io( void )
 	}
 
 
-}    // end of do_sp_prog_mode_user_io
-
-
+}    // end of do_setup_mode_user_io
 
 
 /*  end of file  */
-
-

@@ -22,136 +22,15 @@
 #include "Prog.h"
 #include "ProgMenu.h"    //  Push-and-hold to exit, etc.
 #include "tk_TimeKeeper.h"
+#include "Songs.h"
 #include "Stats.h"
 #include "HPInfoMode.h"
 #include "Msgs.h"
 #include "pw_Passwords.h"
 #include "McDInfoMode.h"
+#include "Text.h"
 
 
-/*  E X T E R N A L   R O U T I N E S  */
-
-
-/*  E X T E R N A L   V A R I A B L E S  */
-extern const char hex_char[16];
-
-//extern const char dl_format_text7[DFC_MAX_VALUE+1][8];
-
-/*  =========  S O N G S ,   T E X T ,   M E S S A G E S  ==========  */
-
-/*  -------------- W a r n i n g s   D i s a b l e d ---------------  */
-/*  Normally, each of these "xxxx_xxx[]" definitions generates a      */
-/*  "Warning[27]: Size of extern object 'xxxx_xxx' unknown" message.  */
-/*  We'll disable warnings momentarily -- just for the extern const   */
-/*  song/text/message externs -- then enable warnings again below.    */
-// #pragma warnings=off 
-
-//  S o n g s
-extern const song_type  general_exit_song[];
-extern const song_type  info_mode_entry_song[];
-extern const song_type  pip_song[];
-extern const song_type  short_beep_song[];
-extern const song_type  medium_beep_song[];
-
-extern const song_type  good_event_song[];
-extern const song_type  cancel_song[];
-
-
-//  T e x t
-extern const char lcoded_day_of_the_week_text3[MAX_LCODE+1][8][4];   //  Last slot used for "Mon-Fri" abbrev
-
-extern const char lcoded_left_text2[MAX_LCODE+1][3];
-extern const char lcoded_right_text2[MAX_LCODE+1][3];
-
-extern const char lcoded_yes_text4[MAX_LCODE+1][5];
-extern const char lcoded_no_text4[MAX_LCODE+1][5];
-
-//  M e s s a g e s 
-extern const char tech_ad_ch_x_msg[];
-extern const char tech_dig_inputs_msg[];
-extern const char tech_heat_outputs_test_msg[];
-extern const char tech_oil_mgmt_outputs_msg[];
-
-extern const char mcinfo_intro_msg[];
-extern const char mcinfo_filter_stats_msg[];
-extern const char mcinfo_review_usage_msg[];
-extern const char mcinfo_last_load_x_msg[];
-
-extern const char mcinfo_filter_stats_intro_msg[];
-extern const char mcinfo_filtered_msg[];
-extern const char mcinfo_filter_bypassed_msg[];
-extern const char mcinfo_filter_average_msg[];
-
-extern const char mcinfo_review_usage_intro_msg[];
-extern const char mcinfo_on_hours_msg[];
-
-extern const char mcinfo_usage_since_msg[];
-extern const char mcinfo_total_cooks_msg[];
-extern const char mcinfo_quit_cooks_msg[];
-extern const char mcinfo_reset_usage_yes_no_msg[];
-extern const char mcinfo_reset_usage_enter_code_msg[];
-
-// #pragma warnings=default      
-/*       Warnings back on (subject to "-w" command line option)       */
-/*  ================================================================  */
-
-
-
-
-
-/*  Other information variables  */
-
-
-
-
-/*  =========  S O N G S ,   T E X T ,   M E S S A G E S  ==========  */
-
-/*  -------------- W a r n i n g s   D i s a b l e d ---------------  */
-/*  Normally, each of these "xxxx_xxx[]" definitions generates a      */
-/*  "Warning[27]: Size of extern object 'xxxx_xxx' unknown" message.  */
-/*  We'll disable warnings momentarily -- just for the extern const   */
-/*  song/text/message externs -- then enable warnings again below.    */
-// #pragma warnings=off 
-
-
-/*   S o n g s    */
-
-
-/*   T e x t  (language coded text)   */
-
-
-/*   M e s s a g e s   */
-
-
-/*   O p t i o n s   M e n u   M e s s a g e s     */
-
-
-
-// #pragma warnings=default      
-/*       Warnings back on (subject to "-w" command line option)       */
-/*  ================================================================  */
-
-
-
-
-
-/*   V A R I A B L E   D E C L A R A T I O N S    */
-
-
-
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* ++++++++++++++++++++++++++++++++++++++++++++   C o d e S e g   ++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-// #pragma codeseg( McDInfoMode_Code )
-
-// #pragma function=banked
-
-
- 
 //---------------------------------------------------------------------------------------
 //  d o _ f i l t e r _ i n f o _ m o d e _ u s e r _ i o
 //

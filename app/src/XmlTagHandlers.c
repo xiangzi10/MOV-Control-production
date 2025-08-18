@@ -37,22 +37,12 @@
 
 #include "Defxxxxx.h"
 #include "Display.h"
-//#include "HpCommonDefs.h" //>>> Greg's version of MyDefs.h.
 #include "Products.h"
 #include "ProdProg.h"
 #include "Prog.h"
 #include "Put.h"
-#include "XmlTagHandlers.h"
 #include "xmlParse.h"
-
-#if 0
-//#include "ExtCom.h"      /*  External Communications  */
-#include "MyDefs.H"
-#include "tk_TimeKeeper.H"
-#include "sysParms.H"
-#include "spkrctrl.h"
-
-#endif
+#include "XmlTagHandlers.h"
 
 #ifdef DEBUG_
 	#define BACKDOOR_CHECKSUM_ENABLED (TRUE)
@@ -93,11 +83,6 @@ uint8_t menuChange;
 uint8_t menuBuffer[NUM_PROD_BTNS]; // <-- Currently only used for reading in temporary product button assignments.
 uint8_t buttonIndex;
 #define INVALID_BTN 0xFF
-
-//#pragma codeseg( ReadWriteSetpts_Code )
-
-//#pragma function=banked
-
 
 // ......................................................................................
 
@@ -755,8 +740,6 @@ XmlStatus checkSum_setValue( char* textPtr )
 }
 
 
-//#pragma memory=constseg(XML_Const)
-
 //  X M L   N O D E S 
 //  Every node in the xml tree definition must have a node id (index) and must appear in the
 //  xmlNodeInfo table.  Nodes which don't appear here will be treated as "unknown" objects,
@@ -972,13 +955,6 @@ XmlNodeInfo const movNodeInfoTable[] =
 
 };
 
-//#pragma memory=default
-
-
-
-
-
-
 
 /*   V A R I A B L E   D E C L A R A T I O N S    */
 
@@ -989,15 +965,9 @@ XmlNodeInfo const movNodeInfoTable[] =
 /*  from other routines.                                               */
 
 
-
-
-
 /* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
 /* ++++++++++++++++++++++++++++++++++++++++++++   C o d e S e g   ++++++++++++++++++++++++++++++++++++++++++++++ */
-
 /* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
 
 /*------------------------------------------------------------------------------------------------------------------
 *   w r i t e _ s e t p o i n t s _ i n f o

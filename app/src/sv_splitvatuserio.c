@@ -15,9 +15,6 @@
 #include "Display_public.h"
 
 #include "ActivityLog.h"
-#include "mvcMovCom.h"
-
-
 #include "CookMode.h"
 #include "DataEntr.h"
 #include "DefXXXXX.h"    /*  Default values, programming limits, etc  */
@@ -26,11 +23,13 @@
 #include "Errors.h"
 #include "Filter.h"
 #include "FryrMode.h"
+#include "GatewayDataCollector.h"	// TT code.
 #include "HeatCtrl.h"
 #include "KeyInp.h"
 #include "LegacyMain.h"
 #include "Misc.h"
 #include "Msgs.h"
+#include "mvcMovCom.h"
 #include "om_OilMgmt.h"
 #include "OutpCtrl.h"    /*  Current requested setpoint temperature...  */
 #include "Products.h"
@@ -38,185 +37,18 @@
 #include "ProgMenu.h"    //  push-and-hold to activate Level 1 or 2, or Info Mode
 #include "Put.h"
 #include "PwrOnOff.h"
+#include "Songs.h"
 #include "SpkrCtrl.h"
 #include "Stats.h"
 #include "sv_SplitVatUserIo.h"
 #include "SysParms.h"
+#include "Text.h"
 #include "tk_TimeKeeper.h"
 
-/* TT code: include header */
-#include "GatewayDataCollector.h"
-
-/*  E X T E R N A L   V A R I A B L E S  */
-
-extern const char hex_char[16];
-
-// extern const uint16_t prod_leds_tbl[10];
 
 /*  Other information variables  */
 
 uint8_t lr_filter_key;
-
-
-/*  =========  S O N G S ,   T E X T ,   M E S S A G E S  ==========  */
-
-/*  -------------- W a r n i n g s   D i s a b l e d ---------------  */
-/*  Normally, each of these "xxxx_xxx[]" definitions generates a      */
-/*  "Warning[27]: Size of extern object 'xxxx_xxx' unknown" message.  */
-/*  We'll disable warnings momentarily -- just for the extern const   */
-/*  song/text/message externs -- then enable warnings again below.    */
-// #pragma warnings=off 
-
-
-/*   S o n g s    */
-extern const song_type  long_beep_song[];
-extern const song_type  medium_beep_song[];
-extern const song_type  short_beep_song[];
-extern const song_type  good_event_song[];
-extern const song_type  good_entry_song[];
-
-extern const song_type  start_now_song[];
-extern const song_type  cancel_song[];
-
-extern const song_type  filter_mode_song[];
-extern const song_type  bad_entry_song[];
-extern const song_type  error_siren_song[];
-
-extern const song_type  cook_quantity_alert_song[];
-extern const song_type open_purge_valve_song[];
-
-
-/*   T e x t  (language coded text)   */
-extern const char lcoded_alarm_text4[MAX_LCODE+1][5];
-extern const char lcoded_cook_eoc_text4[MAX_LCODE+1][5];
-extern const char lcoded_qt_eoc_text4[MAX_LCODE+1][5];
-
-extern const char lcode_key_text8[MAX_LCODE+1][9];
-extern const char lcoded_vat_is_off_text8[MAX_LCODE+1][9];
-extern const char lcoded_recovery_text4[MAX_LCODE+1][5];
-extern const char ready_msg_text[MAX_LCODE+1][5];
-#ifndef KFC_MOV
-extern const char lcoded_low_temp_1_text8[MAX_LCODE+1][9];
-extern const char lcoded_low_temp_2_text8[MAX_LCODE+1][9];
-#endif
-
-extern const char lcoded_elec_text7[MAX_LCODE+1][8];
-extern const char lcoded_gas_text3[MAX_LCODE+1][4];
-extern const char lcoded_split_text8[MAX_LCODE+1][9];
-extern const char lcoded_full_text6[MAX_LCODE+1][7];
-
-extern const char lcoded_hours_text3[MAX_LCODE+1][4];
-
-
-/*   M e s s a g e s   */
-extern const char  henny_penny_slower_intro_msg[];
-extern const char  henny_penny_faster_intro_msg[];
-
-extern const char	 menu_item_usr_polish_msg[];
-extern const char  prod_select_start_now_msg[];
-extern const char  a_to_d_failure_error_msg[];
-
-extern const char  comm_failed_error_msg[];
-
-extern const char  inputs_failure_error_msg[];
-
-extern const char  cpu_too_hot_error_msg[];
-
-extern const char  mech_high_limit_error_gas_msg[];
-extern const char  mech_high_limit_error_elec_s100_msg[];   // Series 100
-extern const char  mech_high_limit_error_elec_s200_msg[];   // Series 200
-
-extern const char  recovery_fault_error_msg[];
-extern const char  recovery_fault_call_service_error_msg[];
-extern const char  recovery_fault_reminder_msg[];
-
-extern const char  gas_heat_failure_error_msg[];
-extern const char  elec_heat_failure_error_msg[];
-
-extern const char  elements_are_up_error_msg[];
-
-extern const char  fan_sw_stuck_closed_error_msg[];
-extern const char  no_draft_error_msg[];
-extern const char  ignition_failure_error_msg[];
-
-extern const char  ask_filter_now_yes_no_msg[];
-extern const char  filter_in_use_msg[];
-
-extern const char  drain_jumper_missing_error_msg[];
-extern const char  drain_open_error_msg[];
-
-extern const char  drain_open_error_msg[];
-
-extern const char  keep_off_until_filled_msg[];
-
-extern const char  is_pot_filled_yes_no_with_beeps_msg[];
-
-extern const char  oil_tmp_sensor_error_msg[];
-
-extern const char  oil_tmp_too_hot_error_msg[];
-
-extern const char  oil_level_sensor_error_msg[];
-
-extern const char  sys_data_total_loss_error_msg[];
-
-extern const char  prod_data_total_loss_error_msg[];
-
-extern const char  unknown_error_msg[];
-
-extern const char  info_filter_rem_msg[];
-
-extern const char drain_is_open_msg[];
-
-extern const char melt_mode_msg[];
-extern const char melt_exit_at_xxx_msg[];
-
-extern const char melt_confirm_exit_yes_no_msg[];
-
-extern const char activate_idle_yes_no_msg[];
-extern const char idle_mode_msg[];
-
-extern const char static_yes_no_msg[];
-extern const char yes_no_then_blanks_msg[];
-
-
-extern const char cooking_msg[];
-extern const char cook_eoc_msg[];
-
-extern const char prod_0_msg[];
-extern const char prod_i_msg[];
-
-extern const char enter_quantity_msg[];
-
-// Clean out mode messages:
-//extern const char clean_out_oil_removed_yes_no_msg[];
-//extern const char clean_out_must_drain_oil_first_msg[];
-//extern const char clean_out_ask_solution_added_msg[];
-//extern const char clean_out_ask_start_clean_msg[];
-//extern const char clean_out_cleaning_msg[];
-//extern const char clean_out_ask_quit_msg[];
-//extern const char clean_out_cleaning_done_msg[];
-//extern const char clean_out_remove_solution_msg[];
-extern const char ask_vat_empty_msg[];
-//extern const char ask_scrub_complete_msg[];
-extern const char ask_drain_pan_ready_msg[];
-extern const char open_manual_drain_yes_msg[];
-extern const char open_manual_drain_msg[];
-extern const char clean_out_rinse_msg[];
-extern const char clean_out_ask_rinse_complete_msg[];
-extern const char ask_vat_dry_msg[];
-extern const char close_manual_drain_msg[];
-extern const char close_manual_drain_yes_msg[];
-
-
-extern const char open_purge_valve_msg[];
-
-// #pragma warnings=default      
-/*       Warnings back on (subject to "-w" command line option)       */
-/*  ================================================================  */
-
-
-void	prompt_user_polish(uint8_t side);
-
 
 
 /*   V A R I A B L E   D E C L A R A T I O N S    */
@@ -253,7 +85,7 @@ uint8_t sv_cook_quantity_tmr_16hz;
 enum eDisplayPopupSide
 {
   NO_POPUP_DISPLAY_SIDE = 0,
-   LEFT_SIDE_ONLY,
+  LEFT_SIDE_ONLY,
   RIGHT_SIDE_ONLY,
   LEFT_THEN_RIGHT_SIDE,
   RIGHT_THEN_LEFT_SIDE,
@@ -263,7 +95,6 @@ uint8_t sv_cook_qty_input_side;
 uint8_t sv_cook_qty_timer_started_index;
 
 #endif   //COOK_QUANTITY_ENABLED
-
 
 
 /*  P r e s s   a n d   H o l d   t o   E x i t   M e l t   o r   C a n c e l   C o o k . . .
@@ -286,63 +117,22 @@ uint8_t sv_cook_qty_timer_started_index;
 #define  P_H_CANCEL_16THS  16           //  Normal: Press and hold 1 second to kill cook cycle
 
 
-
 /*  q t _ m i n u t e s 
 *  This variable simply assists in the quality timer displays.  */
 uint8_t  qt_minutes;
 
-
 uint8_t    prod_btn_num;
-
-/*  e r r o r _ r e p o r t i n g _ s t e p
-*  The "error_reporting_step" variable indicates what step of the error reporting we are on.
-*  error_reporting_step = 0 is the "initialize" step -- we have a brand new error to report.  
-*  error_reporting_step = 1 is where we are displaying the error message and have the speaker on,
-*  to alert the user to a "new" error.  Once the user has acknowledged the error, we go to step 2 
-*  (the "acknowledged" step), and remain there until the error disappears or until a new, 
-*  higher-priority error occurs.
-*
-*  (We don't actually do the following, but...)
-*  . The user-io arbitrator in the main loop can choose the priority of the error-reporting user io by 
-*  . checking the value of error_reporting_step.  For example, new errors can interrupt most any other mode
-*  . by checking for "(system_error_code) && (error_reporting_step < 2)" before the checks for program mode, 
-*  . tech mode, etc.  Acknowledged errors can be pushed to a lower priority -- ie just above normal display mode --
-*  . by testing for "(system_error_code) && (error_reporting_step >= 2)".   By managing things this way, we can
-*  . let new errors interrupt tech mode or program mode, etc, until the user pushes a button to acknowledge them,
-*  . then they fade into the background again (program mode is resumed, etc), until the user exits program mode
-*  . and returns to normal operation.  */
-
-// extern uint8_t  error_report_step;
-
-// extern uint8_t  error_report_substep;
-
-
-
-
-/*  Note: various error_reporting_step values may be used in the "unacknowledged" error condition --
-*  to cycle through error sounds and speaker pause periods, etc.  */
-
-
-
-// static  uint8_t  i; >>> declared but never referenced.  cjv.
-
-
 
 
 #define  REMINDER_DELAY_SECS  (4)      //  Hold off for 4 seconds after cook start, after info display, etc.
-
 #define  FILTER_TONES_SLOW_REPEAT_SECS  (10*60)   //  Repeat every 10 minutes if no cook cycles...
-
 #define  FILTER_TONES_YES_NO_REPEAT_SECS  (10)   //  Repeat every 10 seconds until user responds Yes/No
 
 
-//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-//+++++++++++++++++++++++++++++++++   C o d e S e g   +++++++++++++++++++++++++++++++++++
-//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// --------------------------------------------------------------------------------------
+//   F u n c t i o n   P r o t o t y p e s
+// --------------------------------------------------------------------------------------
 
-// #pragma codeseg( SplitVatUserIo_Code )
-
-/*   F u n c t i o n   P r o t o t y p e s   */
 #if COOK_QUANTITY_ENABLED
 void sv_enter_cook_quantity( cook_group_type *this_side );
 void sv_init_cook_quantity_state( uint8_t tmr_num, prod_type * prod_ptr );
@@ -499,7 +289,7 @@ void do_filter_prompt_user_io( vat_data_type *this_vat )
 
       // >>> First attempt at MOV.  Turn off.
       // Vat is turned off for filter operation.
-      //(*this_vat).virtual_on_off_switch = 0;
+      //(*this_vat).virtual_on_off_switch = VIRTUAL_SW_OFF;
 
       // >>> Current attempt.  Enter auto filter.
 
@@ -625,9 +415,6 @@ void do_filter_prompt_user_io( vat_data_type *this_vat )
 //       (*this_vat).filter_disp_active = FALSE;
 
 }
-
-
-
 
 
 /*-----------------------------------------------------------------------------
@@ -1066,6 +853,7 @@ static void activate_next_tmp_btn_disp_step( void )
 	set_blink_tmr( 0xFF );
 }
 
+
 //---------------------------------------------------------------------------------------
 //  a c t i v a t e _ n e x t _ i n f o _ b t n _ d i s p _ s t e p
 //
@@ -1178,8 +966,6 @@ static void activate_next_filter_btn_disp_step( void )
 }
 
 
-
-
 // **************************************************************************************
 // **************************************************************************************
 //                      E R R O R   M O D E   R O U T I N E S
@@ -1217,7 +1003,7 @@ static void do_confirm_pot_filled_io( vat_data_type *this_vat )
 			{
 				//  Turning OFF will also cancel this display
 				//  (This display routine called only when vat is on...)
-				(*this_vat).virtual_on_off_switch = 0;
+				(*this_vat).virtual_on_off_switch = VIRTUAL_SW_OFF;
 			}
 		}
 	}
@@ -1337,7 +1123,6 @@ static void do_recovery_fault_reminder_io( vat_data_type *this_vat )
 }
 
 
-
 /*-----------------------------------------------------------------------------
 *  p l a y _ e r r _ s i r e n
 *
@@ -1357,7 +1142,6 @@ void play_err_siren( void )
 		song_repeat_tmr_16hz = (15<<4);
 	}
 }
-
 
 
 /*-------------------------------------------------------------------------------------------------------------
@@ -1603,7 +1387,6 @@ static void do_err_code_io( vat_data_type *this_vat )
 }
 
 
-
 /*-----------------------------------------------------------------------------
 *  d o _ e r r _ m o d e _ u s e r _ i o
 *
@@ -1639,8 +1422,6 @@ void do_err_mode_user_io( vat_data_type *this_vat )
 		do_recovery_fault_reminder_io( this_vat );
 	else do_err_code_io( this_vat );
 }
-
-
 
 
 // **************************************************************************************
@@ -1693,6 +1474,7 @@ void prompt_user_to_open_manual_drain( vat_data_type *this_vat )
           }
 
      }
+
 
 //---------------------------------------------------------------------------------------
 //  p r o m p t _ u s e r _ t o _ c l o s e _ m a n u a l _ d r a i n
@@ -1814,7 +1596,6 @@ static void do_split_vat_melt_exit_confirm_user_io( vat_data_type *this_vat )
 		new_key = 0;
 	}
 }
-
 
 
 /*-----------------------------------------------------------------------------
@@ -1965,7 +1746,6 @@ static void do_split_vat_melt_mode_user_io( vat_data_type *this_vat )
 }  /*  end of "do_melt_mode_user_io" routine  */
 
 
-
 /*-----------------------------------------------------------------------------
 *  d o _ f u l l _ v a t _ m e l t _ m o d e _ u s e r _ i o
 *
@@ -2108,9 +1888,6 @@ static void do_full_vat_melt_mode_user_io( void )
 
 	
 }  /*  end of "do_melt_mode_user_io" routine  */
-
-
-
 
 
 //---------------------------------------------------------------------------------------
@@ -3479,7 +3256,6 @@ static void do_split_vat_pwr_up_intro_disp( vat_data_type *this_vat )
 }  /*  end of "do_filter_mode_user_io" routine  */
 
 
-
 /*-----------------------------------------------------------------------------
 *  d o _ f u l l _ v a t _ p w r _ u p _ i n t r o _ d i s p
 *
@@ -3726,6 +3502,7 @@ static void do_full_vat_pwr_off_mode_user_io( void )
 
 }
 
+
 //---------------------------------------------------------------------------------------
 //  do_confirm_user_wants_polish
 //
@@ -3790,13 +3567,11 @@ void do_confirm_user_wants_polish(vat_data_type* this_vat)
 }
 
 
-
 // **************************************************************************************
 // **************************************************************************************
 //                        U S E R - I O   M A I N   B L O C K
 // **************************************************************************************
 // **************************************************************************************
-
 
 
 //---------------------------------------------------------------------------------------
@@ -3931,7 +3706,6 @@ static void do_split_vat_one_side_user_io( vat_data_type *this_vat, cook_group_t
 		else put_text( "INV. FM" );
 	}
 }
-
 
 
 //---------------------------------------------------------------------------------------
@@ -4695,8 +4469,6 @@ void do_normal_user_io( void )
 }   //  end of do_split_vat_user_io
 
 
-
-
 #if COOK_QUANTITY_ENABLED
 /*-----------------------------------------------------------------------------------------------------------
  *  s v _ e n t e r _ c o o k _ q u a n t i t y
@@ -4975,4 +4747,3 @@ void sv_init_cook_quantity_state( uint8_t tmr_num, prod_type * prod_ptr )
 #endif   //COOK_QUANTITY_ENABLED.
 
 //  end of file
-

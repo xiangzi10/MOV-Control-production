@@ -7,19 +7,12 @@
 /*                                                                         */
 /* *********************************************************************** */
 
-// #define FILE_Products_H
-
 #ifndef PRODUCTS_H
 #define PRODUCTS_H
 
 /* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
 /* ++++++++++++++++++++++++++++++++++++++++++   D a t a S e g   ++++++++++++++++++++++++++++++++++++++++++++++++ */
-
 /* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-// #pragma memory = dataseg( Products_NVRam )
-
 
 //  P r o d u c t   A r r a y
 //  We keep a RAM copy of all product records stored in the serial EEPROM.  This greatly
@@ -71,18 +64,10 @@ extern uint8_t  prod_validity_check_tmr_16hz;   //  16 hz countdown, stops at 0
 
 extern uint8_t  prod_data_total_loss_yn[NUM_PRODS] __attribute__((section(".battBup_noinit")));   //  YES ==>  lost both copies of prod 
 
-
-// #pragma memory = default
-
 /* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
 
 
-
-
-
 /* --------------  F U N C T I O N   P R O T O T Y P E S  ------------------- */
-
-// #pragma function=banked
 
 uint16_t calcd_prod_checkvalue( prod_type *prod_ptr );
 
@@ -129,10 +114,8 @@ void pu_init1_load_prod_settings( void );
 
 void call_prod_manager( void );
 
-// #pragma function=default
 
 #endif // PRODUCTS_H
 
+
 /* end of file */
-
-

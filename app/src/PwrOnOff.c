@@ -6,79 +6,26 @@
 /*  being powered even when the power switch is in the OFF position, etc.  */
 /* *********************************************************************** */
 
-#define  FILE_PwrOnOff_C
-
-
-
 #include "MyDefs.h"
-#include "LegacyMain.h"
-#include "FryrMode.h"
-#include "Products.h"
-#include "DigInp.h"
-#include "OutpCtrl.h"    /*  Heat output control  */
-#include "SpkrCtrl.h"    /*  Some modes generate sound on transitions  */
-#include "DefXXXXX.h"    /*  Default and Customer-specific settings  */
-#include "Prog.h"        /*  Clear Prog mode on pwr down, Ability to activate prod during pwr down.  */
-#include "PuIntro.h"     /*  Activate/Deactivate pwr up intro mode  */
-#include "Filter.h"      /*  Filter status and tracking variables...  */
-#include "Errors.h"      /*  Error status variables...  */
-#include "Display.h"
-#include "KeyInp.h"
-#include "Put.h"    
-#include "Misc.h"
-#include "ProgMenu.h"
+
 #include "ActivityLog.h"
+#include "DefXXXXX.h"    /*  Default and Customer-specific settings  */
+#include "DigInp.h"
+#include "Display.h"
+#include "Errors.h"      /*  Error status variables...  */
+#include "Filter.h"      /*  Filter status and tracking variables...  */
+#include "FryrMode.h"
+#include "KeyInp.h"
+#include "LegacyMain.h"
+#include "Misc.h"
+#include "OutpCtrl.h"    /*  Heat output control  */
+#include "Products.h"
+#include "Prog.h"        /*  Clear Prog mode on pwr down, Ability to activate prod during pwr down.  */
+#include "ProgMenu.h"
+#include "PuIntro.h"     /*  Activate/Deactivate pwr up intro mode  */
+#include "Put.h"
 #include "PwrOnOff.h"
-
-
-extern void check_pwr_up_activations( void );
-
-
-/*  E X T E R N A L   R O U T I N E S   */
-
-extern void  do_tmp_info_disp_override( void );
-extern void  activate_next_tmp_info_step( void );
-
-
-
-//  =============================  S O N G S ,   T E X T ,   M E S S A G E S  ===============================
-
-//  W a r n i n g s   D i s a b l e d 
-//  Normally, each of these "xxxx_xxx[]" definitions generates a warning message "Warning[27]: Size of extern
-//  object 'xxxx_xxx' unknown".  We'll disable warnings momentarily -- just for the extern const song, message,
-//  and text declarations here -- then enable warnings again below. 
-// #pragma warnings=off 
-
-//  ----------------- M e s s a g e s -----------------------
-// #pragma memory=constseg(Msgs_Const)
-
-
-// #pragma memory=default
-
-
-//  -------------------- S o n g s --------------------------
-// #pragma memory=constseg(Songs_Const)
-
-
-// #pragma memory=default
-
- 
-//  --------------------- T e x t ---------------------------
-// #pragma memory=constseg(Text_Const)
-
-
-// #pragma memory=default
-
- 
-//  W a r n i n g s   E n a b l e d 
-//  Warnings back on (subject to "-w" command line option)
-// #pragma warnings=default      
-
-//  =========================================================================================================
- 
-
-
-
+#include "SpkrCtrl.h"    /*  Some modes generate sound on transitions  */
 
 
 /*   V A R I A B L E   D E C L A R A T I O N S    */
@@ -89,39 +36,7 @@ uint8_t req_pwr_sw_on_off_ignore;
  *  to the opposite state: ie ON-to-OFF, or OFF-to-ON.  These values help avoid multiple transitions
  *  that could otherwise occur due to switch bounce on the power switch, etc.  */
 #define MIN_PWR_ON_16THS  (16)
-
 #define MIN_PWR_OFF_16THS (16)
-
-
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* ++++++++++++++++++++++++++++++++++++++++++   D a t a S e g   ++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-// #pragma memory = dataseg( PwrOnOff_NVRam )
-
-
-
-// #pragma memory = default
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-
-
-
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* ++++++++++++++++++++++++++++++++++++++++++++   C o d e S e g   ++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-// #pragma function=banked
-
-// #pragma codeseg( PwrOnOff_Code )
-
 
 
 /*---------------------------------------------------------------------------------------
@@ -160,8 +75,6 @@ void pu_init0_pwr_on_off_mode_ctrl( void )
      }
 
 
-
-
 /*-----------------------------------------------------------------------------------------------------------
  *  d e t e r m i n e _ p w r _ o n _ o r _ o f f 
  *
@@ -187,7 +100,7 @@ void determine_pwr_on_or_off( vat_data_type *this_vat )
 		//  If so, generate a soft power on.  Since this is only a logic change,
 		//  and we don't do any kind of hardware reset, we don't need to check
 		//  eeprom or communications first -- this won't mess them up.
-		if ( ((*this_vat).virtual_on_off_switch != 0) && ((*this_vat).pwr_on_off_tmr_16hz == 0) )
+		if ( ((*this_vat).virtual_on_off_switch != VIRTUAL_SW_OFF) && ((*this_vat).pwr_on_off_tmr_16hz == 0) )
 		{
 			//  - - -  T u r n i n g   O n  - - -
 			//  Switch to "ON" mode and start a "minimun ON state" timer
@@ -228,7 +141,7 @@ void determine_pwr_on_or_off( vat_data_type *this_vat )
 	else if ( (*this_vat).fryer_on_off_mode == fm_FRYER_ON )
 	{
 		//  Currently in ON mode: Is switch now OFF?
-		if ( ((*this_vat).virtual_on_off_switch == 0) && ((*this_vat).pwr_on_off_tmr_16hz == 0) )
+		if ( ((*this_vat).virtual_on_off_switch == VIRTUAL_SW_OFF) && ((*this_vat).pwr_on_off_tmr_16hz == 0) )
 		{
 			//  - - -  T u r n i n g   O f f  - - -
 			(*this_vat).fryer_on_off_mode = fm_FRYER_OFF;
@@ -264,8 +177,4 @@ void determine_pwr_on_or_off( vat_data_type *this_vat )
 }
 
 
-
-
 /*  end of file  */
-
-

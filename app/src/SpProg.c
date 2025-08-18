@@ -5,8 +5,6 @@
 /*  This file provides "Special Program" (configuration) mode.             */
 /* *********************************************************************** */
 
-#define  FILE_SpProg_c
-
 #include "MyDefs.h"
 
 #include "Display_public.h"
@@ -28,138 +26,11 @@
 #include "Put.h"
 #include "pw_Passwords.h"
 #include "Stats.h"       /*  user init count  */
+#include "Songs.h"
 #include "SpkrCtrl.h"
 #include "SysParms.h"    /*  System settings  */
+#include "Text.h"
 #include "tk_TimeKeeper.h"
-
-
-/*  E X T E R N A L   V A R I A B L E S  */
-extern const char lcoded_alarm_text5[];
-
-
-
-/*  E X T E R N A L   R O U T I N E S   */
-//void	finish_sys2_edit_and_save( uint8_t delay_value );
-
-
-
-
-/*  =========  S O N G S ,   T E X T ,   M E S S A G E S  ==========  */
-
-/*  -------------- W a r n i n g s   D i s a b l e d ---------------  */
-/*  Normally, each of these "xxxx_xxx[]" definitions generates a      */
-/*  "Warning[27]: Size of extern object 'xxxx_xxx' unknown" message.  */
-/*  We'll disable warnings momentarily -- just for the extern const   */
-/*  song/text/message externs -- then enable warnings again below.    */
-// #pragma warnings=off 
-
-/*   S o n g s    */
-extern const song_type  general_exit_song[];
-extern const song_type  medium_beep_song[];
-extern const song_type  menu_exit_song[];
-extern const song_type  user_defined_tone_vol_sample_song[];
-
-/*   T e x t   */
-extern const char lcode_key_text8[MAX_LCODE+1][9];     /*  "1=ENGL", "2=FREN", etc  */
-
-/*   M e s s a g e s   */
-extern const char setup_world_zone_msg[];
-
-extern const char sp_second_language_code_msg[];
-
-extern const char sp_second_spkr_vol_msg[];
-
-extern const char sp_quick_config_msg[];
-extern const char sp_quick_config_done_msg[];
-
-extern const char sp_has_add_oil_port_msg[];
-
-extern const char sp_old_down_up_layout_msg[];
-
-extern const char sp_recovery_test_limit_secs_msg[];
-
-extern const char sp_oil_drain_secs_msg[];
-extern const char sp_oil_wash_secs_msg[];
-extern const char sp_oil_fill_secs_msg[];
-extern const char sp_ok_to_skip_skim_msg[];
-
-/*
-extern const char sp_oil_rinse_secs_msg[];
-extern const char sp_oil_typ_fill_secs_msg[];
-extern const char sp_oil_fill_top_plus_x_secs_msg[];
-extern const char sp_oil_repeat_fill_secs_msg[];
-extern const char sp_rtd_air_cool_deg_f_per_sec_8f_msg[];
-extern const char sp_rtd_cold_oil_surround_deg_f_per_sec_8f_msg[];
-extern const char sp_rtd_hot_oil_surround_deg_f_per_sec_8f_msg[];
-extern const char sp_level_rtd_air_cool_deg_f_per_sec_8f_msg[];
-extern const char sp_level_rtd_oil_surround_deg_f_per_sec_8f_msg[];
-
-extern const char sp_always_ask_is_pot_filled_msg[];
-extern const char sp_heat_during_fill_enabled_msg[];
-
-extern const char sp_max_new_pad_fill_secs_msg[];
-extern const char sp_max_old_pad_fill_secs_msg[];
-extern const char sp_max_fill_to_top_secs_msg[];
-extern const char sp_fill_to_empty_pan_secs_msg[];
-extern const char sp_pan_out_changed_pad_secs_msg[];
-extern const char sp_change_filter_pad_reminder_hrs_msg[];
-extern const char sp_af_oil_tmp_x_above_min_f_msg[];
-extern const char sp_af_oil_tmp_x_above_min_hit_limit_msg[];
-*/
-
-extern const char sp_prog_mode_intro_msg[];
-
-extern const char sp_deg_f_c_msg[];
-extern const char sp_language_msg[];
-extern const char sp_sys_init_msg[];
-
-extern const char sp_split_vat_fryer_msg[];
-
-extern const char sp_rtd_delta_assert_full_msg[];
-extern const char sp_rtd_delta_assert_low_msg[];
-
-extern const char sp_melt_cycle_option_msg[];
-
-extern const char sp_valve_auto_cycle_minutes_msg[];
-
-extern const char misc_usr_polish_enabled_msg[];
-
-extern const char sp_pilot_during_filter_ok_msg[];
-extern const char sp_low_heat_on_secs_msg[];
-extern const char sp_low_heat_off_secs_msg[];
-
-extern const char misc_heat_err_enabled_msg[];
-
-extern const char sp_dispose_requires_pwd_msg[];
-
-extern const char sp_polish_secs_msg[];
-
-extern const char sp_idle_mode_enabled_msg[];
-extern const char sp_idle_btn_enabled_msg[];
-extern const char sp_idle_tmp_setpt_f_msg[];
-extern const char sp_auto_idle_minutes_msg[];
-
-extern const char dc_enableLonWorks_msg[];
-
-extern const char sp_alarm_auto_cancel_enabled_msg[];
-extern const char sp_alarm_auto_cancel_seconds_msg[];
-
-extern const char sp_deep_clean_tmp_setpt_f_msg[];
-// #pragma warnings=default      
-/*       Warnings back on (subject to "-w" command line option)       */
-/*  ================================================================  */
-
-
-
-
-
-
-
-
-/*   V A R I A B L E   D E C L A R A T I O N S    */
-
-
-
 
 
 /* -------------------  " L o c a l "   V a r i a b l e s  -------------------- */
@@ -190,11 +61,6 @@ extern const char sp_deep_clean_tmp_setpt_f_msg[];
    ................................................................... */
 
 
-
-
-
-
-
 /* ============  P R O G   K E Y   &   L E D   A S S I G N M E N T S  ============== */
 
 /*  Whenever we ask for update & save of sys settings record due to user edit of one of the parameters,
@@ -203,8 +69,6 @@ extern const char sp_deep_clean_tmp_setpt_f_msg[];
  *  or decrement of a value.  Ie if user increments or decrements again before the 3 seconds is up,
  *  we have saved an unnecessary write to our limited-write-cycles eeprom chip.  */
 #define SP_SYS_SAVE_DELAY_16THS  (3*16)
-
-
 
 #define SP_PROG_STEP_KEY_REPEAT  MEDIUM_KEY_REPEAT
 
@@ -249,7 +113,6 @@ enum eProgSteps
 	SP_DEEP_CLEAN_TMP,								//18 if McDonalds is included
 	LAST_STEP=SP_DEEP_CLEAN_TMP									//Last step
 };
-
 
 
 //---------------------------------------------------------------------------------------
@@ -417,8 +280,6 @@ void do_second_spkr_vol_step( void )
      }
 
 
-
-
 //---------------------------------------------------------------------------------------
 //  d o _ q u i c k _ c o n f i g _ s t e p
 //  This routine lets the user select a setup profile for the product buttons
@@ -526,6 +387,7 @@ void do_quick_config_step( void )
 
      } 
 
+
 /*-----------------------------------------------------------------------------
 *  d o _ a l a r m _ m a x _ t i m e _ s t e p
 *
@@ -589,8 +451,6 @@ void do_alarm_max_active_time_step( void )
           else prog_travel_code = STEP_FWD;
           }
      }
-
-
 
 
 /*-----------------------------------------------------------------------------
@@ -975,8 +835,4 @@ void do_sp_prog_mode_user_io( void )
 }    // end of do_sp_prog_mode_user_io
 
 
-
-
 /*  end of file  */
-
-

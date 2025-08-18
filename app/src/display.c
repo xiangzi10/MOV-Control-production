@@ -8,23 +8,22 @@
 /*                                                                         */
 /* *********************************************************************** */
 
-#define  FILE_Display_C
-
-
 #include "MyDefs.h"
-#include "Put.h"         /*  Data conversion routines, etc.  */
-#include "SysParms.h"    //  sys2.misc_options setting MISC_24HR_CLOCK preference
-#include "Defxxxxx.h"    /*  Product led's table defined in defxxxxx.C file...  (12-btn / 6-btn)  */
-#include "Prog.h"
-#include "Msgs.h"
-#include "KeyInp.h"
-
-#include "Display_public.h"
-#include "Display.h"     /* Display routines, data structures, etc */
 
 #include "DDrvr_public.h"
+#include "Display_public.h"
 
+#include "Defxxxxx.h"     // Product led's table defined in defxxxxx.C file...  (12-btn / 6-btn)
+#include "Display.h"      // Display routines, data structures, etc
+#include "KeyInp.h"
 #include "LovBoard.h"
+#include "Misc.h"
+#include "Msgs.h"
+#include "Prog.h"
+#include "Put.h"          // Data conversion routines, etc.
+#include "SpkrCtrl.h"
+#include "SysParms.h"     // sys2.misc_options setting MISC_24HR_CLOCK preference
+
 
 /*  M A I N   D I S P :  The "main" display is 16 digits of 14-seg alpha-numeric  */
 /*                       A colon is available after digit 1.                     */
@@ -35,7 +34,7 @@ Display main_disp;
 /*   L E D S   ( D I S C R E T E   L E D ' S )  */
 
 /*  Application specific assignments  */
-uint16_t	number_btn_leds;
+uint16_t number_btn_leds;
 uint16_t misc_leds;
 uint8_t  disp_update_tmr;		/* 8-Hz free-running timer -- Tmr ISR driven  */
 uint8_t  blink_tmr;           /* Snapshot of BlinkTmr -- at top of Main Loop */
@@ -65,40 +64,9 @@ const uint8_t  max_dec_pt_test_step = { 15 };
 const uint8_t  max_led_test_step = { 23 };    /*  max test steps supported by the routine...  */
 
 
-
-/* External Variables:*/
-
-extern uint8_t  deg_c_mode;
-
-
-
-/*  E X T E R N A L   R O U T I N E S   */
-
-extern int16_t degf_to_degc( uint16_t tmp_degf );
-
-// extern void upd_ddrvr_bufs( uint8_t interrupt_ctrl_allowed );
-
-
-
-/*  T E X T   a n d   M E S S A G E S  */
-
-
-
-/*   V A R I A B L E   D E C L A R A T I O N S    */
-
-
-
-
 /* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
 /* ++++++++++++++++++++++++++++++++++++++++++++   C o d e S e g   ++++++++++++++++++++++++++++++++++++++++++++++ */
-
 /* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-// #pragma codeseg( Display_Code )
-
-// #pragma function=banked
-
 
 /*---------------------------------------------------------------------------------------
 *  p u _ i n i t 0 _ d i s p _ s y s               (called BEFORE interrupts are enabled)
@@ -1035,5 +1003,3 @@ uint8_t moreLeds;
 
 
 /*  end of file  */
-
-

@@ -19,14 +19,10 @@
 
 #include "api_fat.h" // hcc FAT File System includes
 #include "Display_public.h"
-// #include "psp_usbh_stm32f20x_hw.h"
 #include "api_usb_host.h"
 
 #include "SafetyCircuit_public.h"
 #include "USBPower_public.h"
-
-//#include "aif_FilterCtrlBd.h"
-#include "mvcMovCom.h"
 
 #include "Analog.h"      /*  Analog inputs, calibration, etc.  */
 #include "CookMode.h"
@@ -42,6 +38,7 @@
 #include "KeyInp.h"
 #include "Misc.h"        /*  "Press and hold to Exit" routines...  */
 #include "Msgs.h"
+#include "mvcMovCom.h"
 #include "OutpCtrl.h"    /*  Output Control req setpt tmps, etc (Mfg test)  */
 #include "Products.h"
 #include "Prog.h"        /*  prog_mode_active code and definitions; prog_step vars, etc.  */
@@ -49,203 +46,26 @@
 #include "Put.h"
 #include "pw_Passwords.h"
 #include "PwrOnOff.h"
+#include "Songs.h"
 #include "SpkrCtrl.h"
+#include "SpProg.h"
 #include "Stats.h"
 #include "sv_SplitVatUserIo.h"
 #include "SysParms.h"
+#include "Text.h"
 #include "tk_TimeKeeper.h"
 
-/*  E X T E R N A L   V A R I A B L E S  */
-void	prog_sys_ctrl_position_id(void);
-extern const char hex_char[16];
-
-extern uint8_t  lowlvl_spkr_vol;
-
-
-/*  P A S S W O R D   E N T R Y    ( f o r   M F G   M O D E )
- *  Since Mfg Mode is not accessed through the normal Programming Menu, it must take care of
- *  its own password stuff.  These variables and routines are in the ProgMenu.C module.  */
-extern const uint8_t *pwd_id_msg_ptr;
-extern const uint8_t *pwd_target_ptr;
-extern uint8_t  pwd_step_fwd_back_ok;
-
-extern void do_prog_menu_pwd_entry_step( void );
-extern void do_reject_pwd_step( void );
-
-
-
 /*  E X T E R N A L   R O U T I N E S   */
+// HCC USB supporting functions: (Should use psp_usbh_synopsys_otg.h from HCC library).
 extern int synopsys_uh_hw_start ( t_usbh_unit_id unit );
 extern int synopsys_uh_hw_stop ( t_usbh_unit_id unit );
 
-extern void disp_sys_err_code_and_msg( vat_data_type *this_vat );
-extern void play_err_siren( void );
-extern void do_quick_config_step( void );
-
-
-/*
-// >>> DEBUG cjv.
-extern int stm32uh_hw_start ( void );
-extern int stm32uh_hw_stop ( void );
-*/
-
-
-
+// Function prototypes:
 void TestUSBPort( void );
 static void do_comm_intf(void );
 
 
-/*  =========  S O N G S ,   T E X T ,   M E S S A G E S  ==========  */
-
-/*  -------------- W a r n i n g s   D i s a b l e d ---------------  */
-/*  Normally, each of these "xxxx_xxx[]" definitions generates a      */
-/*  "Warning[27]: Size of extern object 'xxxx_xxx' unknown" message.  */
-/*  We'll disable warnings momentarily -- just for the extern const   */
-/*  song/text/message externs -- then enable warnings again below.    */
-// #pragma warnings=off 
-
-//  T e x t 
-extern const char lcode_key_text6[MAX_LCODE+1][7];     /*  "1=ENGL", "2=FREN", etc  */
-extern const char sys_basket_config_text6[2][7];
-extern const char lcode_key_text8[MAX_LCODE+1][9];     /*  "1=ENGL", "2=FREN", etc  */
-
-//   M e s s a g e s
-
-extern const char USB_test_msg[];
-// extern const char USB_power_msg[];
-
-extern const char tech_mode_intro_msg[];
-
-extern const char tech_software_id_msg[];
-
-extern const char tech_fryer_type_msg[];
-
-extern const char tech_rtd_i_2pt_cal_msg[];
-extern const char tech_rtd_i_ofs_cal_msg[];
-
-extern const char tech_left_safety_circuit_msg[];
-extern const char tech_right_safety_circuit_msg[];
-
-extern const char tech_left_oil_tmp_coh_msg[];
-extern const char tech_right_oil_tmp_coh_msg[];
-extern const char tech_cpu_tmp_coh_msg[];
-extern const char tech_ad_ch_x_msg[];
-
-extern const char tech_all_on_test_msg[];
-extern const char tech_seg_test_msg[];
-extern const char tech_digit_test_msg[];
-extern const char tech_dec_pt_test_msg[];
-extern const char tech_led_test_msg[];
-extern const char tech_pushbutton_test_msg[];
-
-extern const char tech_dig_inputs_msg[];
-
-extern const char tech_drain_sensor_msg[];
-
-extern const char tech_pwr_on_hours_msg[];
-extern const char tech_draft_fan_on_hours_msg[];
-extern const char tech_gas_modules_on_hours_msg[];
-extern const char tech_heat_on_hours_msg[];
-extern const char tech_melt_hours_msg[];
-extern const char tech_cook_hours_msg[];
-extern const char tech_standby_idle_hours_msg[];
-extern const char tech_filter_hours_msg[];
-
-extern const char tech_prod_usage_cnts_msg[];
-extern const char tech_cook_start_cnts_msg[];
-extern const char tech_cook_stop_cnts_msg[];
-
-extern const char tech_pwr_up_cnt_msg[];
-
-extern const char tech_pilot_try_cnt_msg[];
-extern const char tech_pilot_success_cnt_msg[];
-extern const char tech_xxxx_dropout_cnt_msg[];
-extern const char tech_reset_ign_mod_cnt_msg[];
-
-extern const char tech_error_cnt_msg[];
-
-extern const char tech_xxxx_ram_fade_cnt_msg[];
-
-extern const char tech_ram_data_trashed_cnt_msg[];
-extern const char tech_data_total_loss_cnt_msg[];
-
-extern const char tech_user_init_cnt_msg[];
-extern const char tech_auto_init_cnt_msg[];
-
-extern const char tech_reset_all_stats_id_msg[];
-extern const char tech_total_init_id_msg[];
-
-extern const char tech_error_log_msg[];
-extern const char tech_pwr_up_log_msg[];
-
-extern const char eeprom_write_error_msg[];
-
-//  manufacturing mode...
-extern const char mfg_pwd_msg[];
-
-extern const char mfg_mode_intro_msg[];
-
-extern const char mfg_calibrate_all_six_probes_msg[];
-
-extern const char mfg_left_oil_tmp_2pt_cal_msg[];
-
-extern const char mfg_right_oil_tmp_2pt_cal_msg[];
-
-extern const char mfg_audio_test_msg[];
-
-extern const char mfg_drain_and_return_valves_msg[];
-
-extern const char mfg_fryer_run_test_msg[];
-
-extern const char mfg_drain_vats_msg[];
-
-extern const char is_pot_filled_yes_no_with_beeps_msg[];
-extern const char yes_no_then_blanks_short_msg[];
-
-extern const char sp_deg_f_c_msg[];
-extern const char sp_language_msg[];
-extern const char setup_world_zone_msg[];
-
-extern const char setup_fryer_split_full_msg[];
-extern const char setup_fryer_gas_elec_msg[];
-
-extern const char sp_old_down_up_layout_msg[];
-
-extern const char heating_elements_must_be_down_msg[];
-
-
-// Sounds / Song playing
-
-extern const song_type  general_exit_song[];
-extern const song_type  menu_exit_song[];
-extern const song_type  mfg_intro_song[];
-extern const song_type  good_event_song[];
-extern const song_type  short_beep_song[];
-extern const song_type  medium_beep_song[];
-extern const song_type  cancel_song[];
-extern const song_type  query_song[];
-extern const song_type  data_entry_accept_song[];
- 
-extern const song_type  mfg_elec_assy_test_song[];
-extern const song_type  mfg_fryer_test_song[];
-extern const song_type  mfg_panel_test_song[];
-
-extern const song_type  mfg_audio_test_song[];
-
-extern const song_type  lower_elements_reminder_song[];
-
-// #pragma warnings=default      
-/*       Warnings back on (subject to "-w" command line option)       */
-/*  ================================================================  */
-
-
-
-
-
-
-
 /* ---------------- V A R I A B L E   D E C L A R A T I O N S --------------- */
-
 
 /*   T E C H   M O D E   &   M F G   T E S T   M O D E
 *
@@ -264,9 +84,6 @@ extern const song_type  lower_elements_reminder_song[];
 *  (which immediately re-initializes the product programs, etc.)
 *
 *  */
-
-
-
 
 
 /*  p r o g _ t r a v e l _ c o d e :
@@ -301,27 +118,13 @@ extern const song_type  lower_elements_reminder_song[];
 #define  MFG_GO_PANEL_TEST      8
 
 
-
-
-
 /*  " L o c a l "   V a r i a b l e s  */
 /* These variablesa are declared static to hide them from other   */
 /* routines, and to let us use simple names without fear of conflict */
 /* from other routines.                                              */
 
-
-
-
 static uint8_t  disp_test_step; /*  Display Tests test step  */
-
-// static uint8_t  outp_test_step; /*  Mfg mode Output Cycling test step  */
-
 static uint8_t  pbtn_test_key;
-
-
-
-
-
 
 
 /*  Whenever we ask for update & save of sys settings record due to user edit of one of the parameters,
@@ -331,35 +134,14 @@ static uint8_t  pbtn_test_key;
  *  we have avoided an unnecessary write to our limited-write-cycles eeprom chip.  */
 #define TECH_SYS_SAVE_DELAY_16THS  (3*16)
 
-
 /*  Same thing for stats (reset high values, hours, counts, etc.)  However, since the stats record is
  *  written to the eeprom many, many times in normal operation (every 2 hours?), we are a lot more
  *  conservative about its "avoid unnecessary writes" -- so we'll wait 15 seconds before saving...  */
 #define TECH_STATS_SAVE_DELAY_SECS  (15) 
 
-
-
 /*  Key auto-repeat rate for stepping through items... (i.e. fwd and backward)  */
 #define TECH_STEP_KEY_REPEAT  FAST_KEY_REPEAT
 #define MFG_STEP_KEY_REPEAT  FAST_KEY_REPEAT
-
-
-
-
-
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* ++++++++++++++++++++++++++++++++++++++++++   C o d e S e g   ++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-// #pragma codeseg( TechMfg_Code )
-
-// #pragma function=banked
-
-
-
 
 
 /*-----------------------------------------------------------------------------
@@ -3673,9 +3455,6 @@ int USBPowerStatus;
 		//  Navigation button leds are handled by caller.
 		BIT_SET( misc_leds, UP_ARROW_LED+DOWN_ARROW_LED );
 		BIT_SET( number_btn_leds, N1_BTN_LED );
-		
-		//  Display the ID message sequence in first 8 digits 
-		// disp_prog_step_id( USB_power_msg, 8 );
 		put_ptr = &main_disp.digit[0];
 		put_text( "USB PWR" );
 		
@@ -3781,7 +3560,7 @@ void testUSBDrive (void)
 		if (result == F_NO_ERROR)
 		{
 			// Create file always.  File handle will be 0 if file can not be created.
-			if ( TestFileHandle = f_open(fileName,"w+") )
+			if (( TestFileHandle = f_open(fileName,"w+"))) // Extra () is to confirm assignment "=" vs. "==".
 			{
 				// Write test text to file and check size.
 				if ((f_write(filebuf, 1, sizeof(filebuf), TestFileHandle)) == sizeof(filebuf))
@@ -4335,8 +4114,8 @@ void do_mfg_test_mode_user_io( void )
 
                prog_mode_active = 0;
                prog_p_h_code = 0;
-               left_vat.virtual_on_off_switch = 0;
-               right_vat.virtual_on_off_switch = 0;
+               left_vat.virtual_on_off_switch = VIRTUAL_SW_OFF;
+               right_vat.virtual_on_off_switch = VIRTUAL_SW_OFF;
                reset_key_buf();
                }
 
@@ -5101,6 +4880,5 @@ static void do_comm_intf(void )
      }
 }
 
+
 /*  end of file  */
-
-

@@ -7,9 +7,6 @@
 /*                                                                         */
 /* *********************************************************************** */
 
-#define FILE_Products_C
-
-
 #include "MyDefs.h"
 
 #include "CRC_public.h"
@@ -63,25 +60,9 @@ uint8_t  prod_data_total_loss_yn[NUM_PRODS] __attribute__((section(".battBup_noi
 
 uint8_t  prod_validity_check_tmr_16hz;   //  16 hz countdown, stops at 0
 
-/*  E X T E R N A L   V A R I A B L E S  */
-
-/*  Note: init/default values are defined as constants in the DefXXXXX.C files.  */
-
-
-
-/*  T E X T   a n d   M E S S A G E S  */
-
-
-
-
-/*   V A R I A B L E   D E C L A R A T I O N S    */
-
-
 
 /* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
 /* ++++++++++++++++++++++++++++++++++++++++++   D a t a S e g   ++++++++++++++++++++++++++++++++++++++++++++++++ */
-
 /* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
 
 //  Validity check index.  Every few seconds, we scan through the array of products
@@ -95,9 +76,7 @@ static const prod_init_type* prod_init_ptr;	//  default product pointer -- used 
 
 
 /* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
 /* ++++++++++++++++++++++++++++++++++++++++++++   C o d e S e g   ++++++++++++++++++++++++++++++++++++++++++++++ */
-
 /* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
 
 /*-----------------------------------------------------------------------------
@@ -903,7 +882,4 @@ void call_prod_manager( void )
 }
 
 
-
 /* end of file */
-
-

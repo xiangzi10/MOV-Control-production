@@ -7,31 +7,28 @@
 /*                                                                         */
 /* *********************************************************************** */
 
-#define FILE_Stats_C
-
 #include "MyDefs.h"
-#include "LegacyMain.h"
-#include "FryrMode.h"
-#include "Products.h"
-#include "SysParms.h"
-#include "DefXxxxx.h"
-#include "Analog.h"      /*  Analog inputs -- used to validate high tmps  */
-#include "Display.h"     //  "stable display right now" flag
-#include "CookMode.h"
-#include "Misc.h"
-#include "Prog.h"
-#include "Errors.h"
-#include "tk_TimeKeeper.h"    // Access to time-of-day variables
-#include "Stats.h"
-#include "eeFileIo.h"
-#include "Filter.h"
-#include "DigInp.h"
-#include "OutpCtrl.h"
-#include "PwrOnOff.h"
+
 #include "ActivityLog.h"
-
-
-/*  T E X T   a n d   M E S S A G E S  */
+#include "Analog.h"      /*  Analog inputs -- used to validate high tmps  */
+#include "CookMode.h"
+#include "DefXxxxx.h"
+#include "DigInp.h"
+#include "Display.h"     //  "stable display right now" flag
+#include "eeFileIo.h"
+#include "Errors.h"
+#include "Filter.h"
+#include "FryrMode.h"
+#include "LegacyMain.h"
+#include "Misc.h"
+#include "OutpCtrl.h"
+#include "Products.h"
+#include "Prog.h"
+#include "PwrOnOff.h"
+#include "Put.h"
+#include "Stats.h"
+#include "SysParms.h"
+#include "tk_TimeKeeper.h"    // Access to time-of-day variables
 
 
 /*  V A R I A B L E   D E C L A R A T I O N S    */
@@ -183,10 +180,6 @@ uint8_t  rt_right_err_event_global __attribute__((section(".battBup_noinit")));
 *  to their own data segment.
 *  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
 
-// #pragma memory=dataseg(Stats_NVRam)
-
-
-
 /*  " L o c a l "   V a r i a b l e s  */
 /*  These variables are declared static to hide them from other     */
 /*  routines, and to let us use simple names without fear of conflict  */
@@ -198,11 +191,8 @@ static uint8_t i;
 /* ++++++++++  e n d   o f   S t a t s N V R a m   d a t a s e g  +++++++++++ */
 
 
-
 /* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
 /* +++++++++++++++++++++++++++++++   C o d e S e g   +++++++++++++++++++++++++++++++++ */
-
 /* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
 
 
@@ -297,7 +287,6 @@ void st_add_item_to_err_log( uint8_t left_right_vat, uint8_t e_code, uint8_t e_l
      }
 
 
-
 // --------------------------------------------------------------------------------------
 //  s t _ u p d a t e _ c o o k _ c y c l e _ s t a t s
 //
@@ -386,7 +375,6 @@ void st_update_cook_cycle_stats( const uint8_t prod_btn_num, const uint8_t stop_
      stats2_status = ST_OK_UNSAVED;
 
      }
-
 
 
 /*-----------------------------------------------------------------------------
@@ -1239,7 +1227,6 @@ static void add_rt_accums_to_stats_record( void )
 }
 
 
-
 /*-----------------------------------------------------------------------------------------------------------
  *  u p g r a d e _ s t a t s _ r e c o r d _ a n d _ s a v e
  *
@@ -1602,6 +1589,4 @@ uint8_t MicroSDReadResult;
 }
 
 
-
 /* end of file */
-

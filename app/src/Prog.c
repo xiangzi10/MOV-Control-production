@@ -6,17 +6,11 @@
 /*  may be used by any of the "programming" routines.                      */
 /* *********************************************************************** */
 
-#define  FILE_Prog_c
-
-
 #include "MyDefs.h"
 
 #include "Display_public.h"
 
 #include "ActivityLog.h"
-//#include "aif_FilterCtrlBd.h"
-#include "mvcMovCom.h"
-
 #include "Analog.h"
 #include "CookMode.h"    /*  Init cook state if initialized...  */
 #include "DataEntr.h"     /*  Data entry routines  */
@@ -30,14 +24,17 @@
 #include "KeyInp.h"
 #include "Misc.h"        /*  Temp variables, etc.  */
 #include "Msgs.h"
+#include "mvcMovCom.h"
 #include "om_OilMgmt.h"
 #include "OutpCtrl.h"
 #include "Products.h"    /*  Product records, etc  */
 #include "Prog.h"
 #include "Put.h"         /*  Routines to put data into display variables  */
+#include "Songs.h"
 #include "SpkrCtrl.h"
 #include "Stats.h"       /*  Show log records, etc, for Tech and Info modes  */
 #include "SysParms.h"    /*  Multiple intervals enabled?  */
+#include "Text.h"
 #include "tk_TimeKeeper.h"
 
 
@@ -59,83 +56,6 @@ uint8_t prog_index;
 int16_t prog_tmp1_f;
 int16_t prog_tmp2_f;
 int16_t prog_tmp3_f;
-
-/*  E X T E R N A L   V A R I A B L E S  */
-
-extern const char melt_cycle_options_text8[MCO_MAX_VALUE+1][9];
-
-extern const char sys_world_zone_text8[wz_MAX_VALUE+1][9];
-
-extern const const char dc_my_ctrl_posn_id_msg[];
-
-/*  E X T E R N A L   R O U T I N E S   */
-
-
-
-/*  =========  S O N G S ,   T E X T ,   M E S S A G E S  ==========  */
-
-/*  -------------- W a r n i n g s   D i s a b l e d ---------------  */
-/*  Normally, each of these "xxxx_xxx[]" definitions generates a      */
-/*  "Warning[27]: Size of extern object 'xxxx_xxx' unknown" message.  */
-/*  We'll disable warnings momentarily -- just for the extern const   */
-/*  song/text/message externs -- then enable warnings again below.    */
-// #pragma warnings=off 
-
-/*   S o n g s    */
-extern const song_type  auto_exit_warning_song[];
-extern const song_type  short_beep_song[];
-extern const song_type  good_event_song[];
-extern const song_type  data_entry_accept_song[];
-
-/*   T e x t   */
-extern const char lcode_key_text8[MAX_LCODE+1][9];     /*  "1=ENGL", "2=FREN", etc  */
-
-extern const char lcoded_yes_text4[MAX_LCODE+1][5];    /*  "YES ", "OUI ", "YA  ", etc  */
-extern const char lcoded_no_text4[MAX_LCODE+1][5];     /*  "NO  ", "NON ", "NEIN", etc  */
-
-extern const char lcoded_off_text4[MAX_LCODE+1][5];    /*  " OFF", " xx ", " xx ", etc  */
-extern const char lcoded_on_text4[MAX_LCODE+1][5];     /*  " ON ", " xx ", " xx ", etc  */
-extern const char lcoded_edit_text4[MAX_LCODE+1][5];
-
-/*   M e s s a g e s   */
-extern const char prog_fryer_serial_num_msg[];
-
-extern const char tech_total_init_id_msg[];
-
-extern const char sp_sys_init_msg[];
-
-extern const char sp_manual_drain_valve_msg[];
-
-/*   O p t i o n s   M e n u   M e s s a g e s     */
-
-// #pragma warnings=default      
-/*       Warnings back on (subject to "-w" command line option)       */
-/*  ================================================================  */
-
-
-
-/*  Whenever we ask for update & save of sys settings record due to user edit of one of the parameters,
-*  we'll ask for 3 second delay before the system is data is actually written to eeprom -- just because
-*  the user might have more changes coming.  This avoids writing to eeprom for every single increment
-*  or decrement of a value.  Ie if user increments or decrements again before the 3 seconds is up,
-*  we have saved an unnecessary write to our limited-write-cycles eeprom chip.  */
-// Moved to Prog.h
-//#define PROG_SYS_SAVE_DELAY_16THS  (3*16)
-
-
-
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* ++++++++++++++++++++++++++++++++++++++++++++   C o d e S e g   ++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-// #pragma codeseg( Prog_Code )
-
-// #pragma function=banked
-
-
 
 
 /*---------------------------------------------------------------------------------------------------------------------
@@ -1843,8 +1763,4 @@ void prog_sys_ctrl_position_id( void )       /*  ID message pointer  */
 }
 
 
-
-
 /*  end of file  */
-
-

@@ -113,8 +113,6 @@
 //
 
 
-//#pragma memory=constseg(XML_RESULT_Const)
-
 //  Description text for the Xml Result Code enums.
 //  Each description must fill up all 16 text chars.
 //  MUST EXACTLY MATCH THE ORDER OF ENUMS IN THE xmlParse.h FILE!
@@ -188,11 +186,6 @@ const char xmlStatusText16[xsc_MAX_VALUE+1][xml_STATUS_TEXT_CHARS+1] =
       "UNKNOWN ERROR   "
 };
 
-//#pragma memory=default
-
-
-
-
 
 //  R e q u i r e d   N o d e s :
 const XmlNodeId nid_UNKNOWN = 0;
@@ -217,12 +210,6 @@ const XmlNodeId nid_HENNYPENNY = 1;
 //  this can be parsed successfully, but parser only uses the first 30 characters of the name.
 #define TAG_NAME_MAX_LENGTH 30      //  Tag name up to 30 chars (not counting NUL)
 
-
-
-
-//#pragma codeseg( XMLParse_Code )
-
-//#pragma function=banked
 
 
 //  x m l . i t e m 

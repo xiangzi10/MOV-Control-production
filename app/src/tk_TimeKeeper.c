@@ -6,29 +6,30 @@
 /*  with the DS1302 time keeper.                                           */
 /* *********************************************************************** */
 
-#define  FILE_tk_TimeKeeper_C
-
 #include "MyDefs.h"
-#include "Products.h"
 
-#include "DefXxxxx.h"
+#include "Display_public.h"
+#include "RTC_public.h"
 
 #include "ActivityLog.h"
-#include "Display_public.h"
+#include "DataEntr.h"
+#include "DefXxxxx.h"
 #include "Display.h"
 #include "KeyInp.h"
-#include "SpkrCtrl.h"
-#include "Put.h"
 #include "Misc.h"
-#include "DataEntr.h"
-#include "Prog.h"
-#include "OutpCtrl.h"
-#include "SysParms.h"
-#include "Stats.h"
 #include "Msgs.h"
+#include "OutpCtrl.h"
+#include "Products.h"
+#include "Prog.h"
 #include "ProgMenu.h"
+#include "Put.h"
+#include "Songs.h"
+#include "SpkrCtrl.h"
+#include "Stats.h"
+#include "SysParms.h"
+#include "Text.h"
 #include "tk_TimeKeeper.h"
-#include "RTC_public.h"
+
 
 // Variables:
 
@@ -146,48 +147,6 @@ uint8_t tod_req_user_set_date_and_time;
 
 // #define NOP _opc(0x01)
 
-//  =============================  S O N G S ,   T E X T ,   M E S S A G E S  ===============================
-
-//  W a r n i n g s   D i s a b l e d 
-//  Normally, each of these "xxxx_xxx[]" definitions generates a warning message "Warning[27]: Size of extern
-//  object 'xxxx_xxx' unknown".  We'll disable warnings momentarily -- just for the extern const song, message,
-//  and text declarations here -- then enable warnings again below. 
-// #pragma warnings=off 
-
-//  ----------------- M e s s a g e s -----------------------
-
-extern const char cs_set_date_and_time_intro_msg[];
-extern const char cs_hour_msg[];
-extern const char cs_minute_msg[];
-extern const char cs_month_msg[];
-extern const char cs_date_msg[];
-extern const char cs_year_msg[];
-extern const char cs_misc_24hr_clock_msg[];
-extern const char cs_auto_dst_adj_msg[];
-extern const char cs_begin_new_day_twosec_msg[];
-
-extern const char tk_set_date_xx_xx_xx_msg[];
-extern const char tk_set_time_msg[];
-
-extern const char lcoded_too_high_text8[MAX_LCODE+1][9];
-
-//  -------------------- S o n g s --------------------------
-
-extern const song_type  general_exit_song[];
-extern const song_type  menu_exit_song[];
-extern const song_type  data_entry_accept_song[];
-
- 
-//  --------------------- T e x t ---------------------------
-extern const char lcoded_mmddyy_text8[MAX_LCODE+1][9];
-extern const char lcoded_ddmmyy_text8[MAX_LCODE+1][9];
-
-
-
-//  W a r n i n g s   E n a b l e d 
-//  Warnings back on (subject to "-w" command line option)
-// #pragma warnings=default      
-
 //  These are used for Daylight Saving Time auto-adjust
 uint16_t dst_start_day;
 uint16_t dst_end_day;
@@ -196,8 +155,6 @@ uint8_t dst_active_now;
 
 
 /* +++++++++++++++++++++++++++++++++++++++++++   C o n s t S e g   +++++++++++++++++++++++++++++++++++++++++++++ */
-
-// #pragma memory=constseg(tk_TimeKeeper_Const)
 
                                       		// xx  Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec
 const uint8_t normal_year_days_in_month[] = { 0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
@@ -774,7 +731,6 @@ static void update_dstActiveNow_southernHemisphere(void)
 }
 
 
-
 // ------------------------------------------------------------------------------------------------
 //  a d j _ t o d _ f r o m _ d s t _ t o _ s t d _ t i m e
 //
@@ -1080,7 +1036,6 @@ void tk_pu_init0_tod_and_timekeeper( void )
 }
 
 
-
 // ==========================================================================================================
 //   t o d _ c h e c k _ t o d _ d a t e _ a n d _ t i m e
 //
@@ -1118,7 +1073,6 @@ void tod_check_tod_date_and_time( void )
           tod_req_user_set_date_and_time = TRUE;
           }
      }
-
 
 
 // **********************************************************************************************************
@@ -1325,7 +1279,6 @@ void conv_cdate_to_ymd( uint16_t cdate,  year_month_date_t *ymd_ptr )
      }
 
 
-
 //-----------------------------------------------------------------------------------------------------------
 //  c o n v _ h m s _ t o _ c t i m e
 //
@@ -1375,23 +1328,11 @@ void conv_ctime_to_hms( const uint16_t  twosec_time,  hour_min_sec_t  *hms_ptr )
 }
 
 
-
-
-
-
-
-
-
-
-
 // **********************************************************************************************************
 //
 //                               C l o c k   S e t   R o u t i n e s 
 //
 // **********************************************************************************************************
-
-
-
 
 // ======================================================================================
 //
@@ -1400,7 +1341,6 @@ void conv_ctime_to_hms( const uint16_t  twosec_time,  hour_min_sec_t  *hms_ptr )
 //     U S E   T H E S E   R O U T I N E S   F O R   M F G   M O D E S   O N L Y.
 //
 // ======================================================================================
-
 
 //-----------------------------------------------------------------------------------------------------------
 //  p r o g _ t o d _ d a t e  _ v a r
@@ -1549,7 +1489,6 @@ void prog_tod_date_var( const uint8_t tod_var )     // 'Y' = tod_year;  'M' = to
 
      new_key = 0;
      }
-
 
 
 //-----------------------------------------------------------------------------------------------------------
@@ -1739,8 +1678,6 @@ void prog_tod_time_var( const uint8_t tod_var )     // 'H' = tod_hours;  'M' = t
      }
 
 
-
-
 // ======================================================================================
 //
 //       T H E S E   R O U T I N E S   U S E   C A L C U L A T O R - S T Y L E
@@ -1751,7 +1688,6 @@ void prog_tod_time_var( const uint8_t tod_var )     // 'H' = tod_hours;  'M' = t
 
 const char number_keypad_char[11] =
              { ' ', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0' };  //  (slot 0 not used)
-
 
 
 //---------------------------------------------------------------------------------------
@@ -2407,218 +2343,6 @@ void tk_prog_tod_am_pm_time_value( void )
      }
 
 
-
-/* *********************************************************************************************
-
-Already commented out in HC11 LOV files. cjv.
-
-//---------------------------------------------------------------------------------------
-//  t k _ p r o g _ t o d _ a m _ p m _ t i m e _ v a l u e
-//
-//  This routine implements KEYPAD NUMERIC ENTRY for programming the time of day.
-//  All new keys are entered into the right-most display position, and all other keys
-//  are shifted left.
-//
-//---------------------------------------------------------------------------------------
-
-//  This version lets you toggle the AM/PM using left-right arrow keys on the same
-//  step where you manually key in the new HH:MM value.  This is a little nicer than
-//  the version above, where you must enter the time first, then step ahead to the
-//  next phase, where you can toggle the AM/PM using the left-right arrow keys.
-//  But, the McDonald's spec calls for operation as implemented above.
-
-void tk_prog_tod_am_pm_time_value( void )
-     {
-     static uint16_t minutes;     //  Minutes since midnight.  New value can be entered by user.
-     static uint8_t am_pm;       //  Only used if 12-Hr clock.  Ignore for 24-Hr clock.
-     static uint8_t need_to_update_tod;    // True when we need to update time-of-day variables
-     
-     //  I n i t ? 
-     if ( prog_substep == 0 )
-          {
-          reset_all_msg_disp();
-
-          //  Even in AM/PM clock mode, we work with a 24-hr clock "minutes" value     
-          minutes = tod_ctime / 30;     //  ctime = 30 ticks/minute
-          if ( minutes >= 12*60 )
-               am_pm = 'P';             //  does this correspond to AM or PM
-          else am_pm = 'A';
-
-          //  Set up for data entry / initialize
-          de_data_entry_step = de_INIT;
-          de_orig_data_value = minutes; 
-
-          need_to_update_tod = FALSE;
-
-          //  Advance past the "init" step
-          prog_substep = 1;
-          }
-     
-     //  Strategy: The time-of-day is always programmed as a pure minutes value from 
-     //  0 to 1439, which represents 0:00 to 23:59 on a 24-hour clock. However, the
-     //  value is always displayed as an AM/PM value, where the time ranges from 1:00
-     //  to 12:59.  When the user enters a new value from 1:00 to 12:59, the current
-     //  AM/PM status is used to interpret the new entry as a 24-hour clock value.
-     //  If the user enters a value from 0:00 to 0:59, or a value 13:00 or higher,
-     //  then the value entered by the user is itself interpretted as a proper
-     //  24-hour clock value.  In this case, the "minutes" variable is updated directly,
-     //  and then the AM/PM status is updated to correspond to the new value.  However,
-     //  the display will show the equivalent AM/PM value to the user.
-      
-     //  Legend display in left side
-     if ( need_disp_update )
-          {
-          //  Set the Time-of-Day
-          disp_msg( tk_set_time_msg, &main_disp.digit[0], 8 );
-          }
-
-     //  D a t a   E n t r y 
-     //  This item is programmed internally as minutes since midnight, 
-     //  but is displayed to the user as HH:MM AM or PM
-     de_low_limit = 0;
-     de_high_limit = 24*60 - 1;        //  Minutes in a day, minus 1 = 23:59
-     de_default_value = 0;
-     de_disp_ptr = &main_disp.digit[8];
-     de_disp_width = 4;
-     do_numeric_data_entry( de_TIME_VALUE );
-
-     //  D i s p l a y s
-     if ( need_disp_update )
-          {
-          //  Blink the Left Arrow/Right Arrow LEDs initially, as a clue that
-          //  the Left/Right buttons are used to toggle am/pm
-          if ( de_data_entry_step == de_UNCHANGED )
-               {
-               if ( blink_tmr & BLINK_2HZ )
-                    BIT_SET( misc_leds, LEFT_ARROW_LED+RIGHT_ARROW_LED );
-               }
-          else BIT_SET( misc_leds, LEFT_ARROW_LED+RIGHT_ARROW_LED );
-
-          //  If user is entering a new value, we need to supply Colon, 
-          //  and we need to supply AM/PM.  Data entry routine displays
-          //  the digits entered by the user.
-          if ( de_data_entry_step == de_ENTERING )
-               {
-               //  Data entry routine displays the numbers entered...
-               BIT_SET( main_disp.dec_pts, DIG9_COLON );
-               main_disp.digit[13] = am_pm;
-               main_disp.digit[14] = 'M';
-               }
-          //  Else if not currently entering a value, we override the data entry
-          //  display and show the current, "live" clock time, in AM/PM format.
-          else if ( de_data_entry_step != de_REJECTING ) 
-               {
-               minutes = tod_ctime / 30;    //  ctime = 30 ticks/minute
-               if ( minutes >= 12*60 )
-                    am_pm = 'P';   //  Grab a copy of the real-time AM/PM status
-               else am_pm = 'A';
-               //  This routine automatically converts 24-hr value to AM/PM display
-               disp_tod_hh_mm_7dig( minutes/60, minutes%60, &main_disp.digit[8] );
-               BIT_SET( main_disp.dec_pts, DIG9_COLON );
-               }
-          }
-
-     //  K e y   H a n d l e r
-     //  User can use Left/Right keys to toggle AM <--> PM
-     //  Note: we don't even bother with am-pm here, just toggle 24 hr values
-     //  (0:00..11:59) to range (12:00..23:59), and visa-versa.
-     //  The display routine will show as an AM/PM value.
-     if ( new_key == 0 )
-          {
-          //  No new keys pressed
-          }
-     else if ( (new_key == LEFT_ARROW_KEY) || (new_key == RIGHT_ARROW_KEY) )
-          {
-          if ( minutes < 12*60 )
-               {    
-               //  First half of the day toggles to second half
-               minutes += 12*60;
-               am_pm = 'P';
-               }
-          else {
-               //  Else second half of the day toggles to first half
-               minutes -= 12*60;
-               am_pm = 'A';
-               }               
-          //  Actual time-of-day update is handled below
-          need_to_update_tod = TRUE;
-          new_key = 0;
-          }
-     else {
-          do_bad_key_sound();
-          new_key = 0;
-          }
-
-     //  N e w   H H : M M   V a l u e   f r o m   D a t a   E n t r y ?
-     //  Did user enter a new HH:MM value?
-     if ( de_got_new_value )
-          {
-          minutes = de_data_entry_value;
-          //  Did user enter a value from 1:00 to 12:59?
-          //  If so, we must interpret with associated AM/PM
-          if ( (minutes >= (1*60 + 0)) && (minutes <= (12*60 + 59)) )
-               {
-               //  Convert AM/PM value to 24 Hr Clock value
-               //   12:00A to 12:59A ==> 00:00 to 00:59
-               //    1:00A to 11:59A ==> 01:00 to 11:59
-               //   12:00P to 12:59P ==> 12:00 to 12:59
-               //    1:00P to 11:59P ==> 13:00 to 23:59
-               //  First step: if "12:xx" ==> "0:xx"
-               //  Second step: if PM, add 12 hours
-               if ( minutes >= 12*60 )
-                    minutes -= 12*60;
-               if ( am_pm == 'P' )
-                    minutes += 12*60;
-               //  We now have a new value "minutes" in 24-hour mode                         
-               }
-          else {
-               //  User entered a value in 24-hour mode.  We'll keep this
-               //  value, and update the am_pm status to match.
-               if ( minutes < 12*60 )
-                    am_pm = 'A';
-               else am_pm = 'P';
-               }                    
-
-          //  Actual time-of-day update is handled below
-          need_to_update_tod = TRUE;
-          de_got_new_value = FALSE;
-          }
-
-     //  N e w   T O D   T i m e   V a l u e   to   S a v e ?
-     //  User entered a new HH:MM, or toggled the AM/PM status
-     if ( need_to_update_tod )
-          {
-          //  Update the time-of-day variables from the "minutes" variable
-          tod_ctime = minutes*30;    //  ctime = 30 ticks/minute
-
-          //  Update the tod_time.hour, .min, .sec value
-          conv_ctime_to_hms( tod_ctime, &tod_time ); 
-
-          //  Need to update the actual TimeKeeper chip (handled in Main)
-          tod_need_to_upd_timekeeper_yn = YN_YES;           
-
-          //  Reset the data entry flag -- we got the new value...
-          need_to_update_tod = FALSE;
-          }
-     
-     //  E x i t ?
-     if ( de_data_entry_step == de_EXIT )
-          {
-          prog_substep = THIS_STEP_DONE;
-          if ( de_exit_key == UP_ARROW_KEY )
-               prog_travel_code = STEP_BACK;
-          else if ( de_exit_key == RIGHT_X_KEY )
-               prog_travel_code = EXIT_THIS_MODE;
-          else prog_travel_code = STEP_FWD;
-          }
-
-
-     }
-
-**************************************************************************************** */
-
-
-
 //---------------------------------------------------------------------------------------
 //  t k _ p r o g _ s y s _ a u t o _ d s t _ a d j 
 //
@@ -2884,7 +2608,6 @@ void tk_prog_sys_begin_new_day_ctime( void )
 }
 
 
-
 //---------------------------------------------------------------------------------------
 //  t k _ d o _ c l o c k _ s e t _ m o d e _ u s e r _ i o
 //
@@ -3051,9 +2774,7 @@ void tkDoClockSetModeUserIo( void )
                start_song( general_exit_song );
                }
           }
-          
-     
      }  
 
 
-     
+// end of file

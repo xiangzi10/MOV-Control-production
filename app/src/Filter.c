@@ -5,106 +5,51 @@
 /*  This file supplies the Filter (oil filtering) monitoring routines, etc.  */
 /* ************************************************************************* */
 
-
-#define  FILE_Filter_C
-
-
 #include "MyDefs.h"
-#include "LegacyMain.h"
-#include "FryrMode.h"
-#include "Sysparms.h"
 
-#include "Prog.h"
-
-#include "Misc.h"        /*  "ones_count" routine...  */
-
-#include "tk_TimeKeeper.h"
-
-#include "SpkrCtrl.h"
-#include "Display.h"
-#include "KeyInp.h"
-#include "DataEntr.h"
-#include "Msgs.h"
-#include "Put.h"
-#include "DigInp.h"
-
-#include "Stats.h"
-#include "PwrOnOff.h"
 #include "Analog.h"
-
-#include "Products.h"
 #include "CookMode.h"
-
+#include "DataEntr.h"
 #include "DefXXXXX.h"
-#include "om_OilMgmt.h"
-
-#define  extern
+#include "DigInp.h"
+#include "Display.h"
 #include "Filter.h"
-#undef   extern
-
-
-
-/*  E X T E R N A L   V A R I A B L E S  */
-
-/*  =========  S O N G S ,   T E X T ,   M E S S A G E S  ==========  */
-
-/*  -------------- W a r n i n g s   D i s a b l e d ---------------  */
-/*  Normally, each of these "xxxx_xxx[]" definitions generates a      */
-/*  "Warning[27]: Size of extern object 'xxxx_xxx' unknown" message.  */
-/*  We'll disable warnings momentarily -- just for the extern const   */
-/*  song/text/message externs -- then enable warnings again below.    */
-// #pragma warnings=off 
-
-
-/*   S o n g s    */
-extern const song_type  filter_mode_song[];
-
-/*   T e x t  (language coded text)   */
-
-
-/*   M e s s a g e s   */
-extern const char sp_filter_sched_msg[];
-extern const char sp_filter_sched_skip_if_less_than_msg[];
-
-// #pragma warnings=default      
-/*       Warnings back on (subject to "-w" command line option)       */
-/*  ================================================================  */
-
-
-
-
+#include "FryrMode.h"
+#include "KeyInp.h"
+#include "LegacyMain.h"
+#include "Misc.h"          // "ones_count" routine...
+#include "Msgs.h"
+#include "om_OilMgmt.h"
+#include "Products.h"
+#include "Prog.h"
+#include "PwrOnOff.h"
+#include "Put.h"
+#include "Songs.h"
+#include "SpkrCtrl.h"
+#include "Stats.h"
+#include "Sysparms.h"
+#include "tk_TimeKeeper.h"
 
 
 /*   V A R I A B L E   D E C L A R A T I O N S    */
 
+//  f l _ t i m e _ t o _ m o n i t o r _ f i l t e r _ 1 h z
+//  This 1hz flag is set by the timer interrupt routine once per second.
+//  It signals the main loop to call the "fl_monitor_filter_status_1hz()" routine.
 
-uint8_t  fl_time_to_monitor_filter_1hz;
+uint8_t fl_time_to_monitor_filter_1hz;
 
-//  f l _ s e c s _ s i n c e _ f i l t e r _ t o n e s 
-//  This variable (incremented once each second by the fl_monitor_filter_status_1hz
-//  routine) can be used by user-io routines to periodically repeat the filter tones
-//  during the "filter suggested" phase.  Normally, once we reach the suggested level,
-//  the filter tones are sounded at the end of each cook cycle.  If the user is not
-//  cooking, however, the user-io routine can automatically sound the tones again
-//  every 10 minutes or so.
-uint16_t  fl_secs_since_filter_tones;  //  Incr each second by monitor_filter_status
-                                       //  NOTE: No check for rollover (not needed).
+// uint8_t fl_open_purge_valve_delay_time_1hz;
+
+uint8_t fl_DoNotDisturbPeriod;  //  TRUE ==> no "Filter Now" prompts because we are in blocked period
+                                //  ("Do Not Disturb" periods are programmed in AIF CLOCK mode.)
 
 #define SAVE_DELAY_16THS  (3*16)   //  Delay time when updating the sys filter schedule items
 
 
-
-
 /* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
 /* ++++++++++++++++++++++++++++++++++++++++++++   C o d e S e g   ++++++++++++++++++++++++++++++++++++++++++++++ */
-
 /* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-// #pragma codeseg( Filter_Code )
-
-// #pragma function=banked
-
 
 //---------------------------------------------------------------------------------------
 //  f l _ p u _ i n i t 2 _ f i l t e r _ s y s 
@@ -112,7 +57,7 @@ uint16_t  fl_secs_since_filter_tones;  //  Incr each second by monitor_filter_st
 //---------------------------------------------------------------------------------------
 
 void fl_pu_init2_filter_sys( void )
-     {
+{
      //  Validations: 
      //  - can't have more cycles ended than were started...
      if ( left_vat.cooks_ended_since_filtered > left_vat.cooks_started_since_filtered )
@@ -127,9 +72,7 @@ void fl_pu_init2_filter_sys( void )
           right_vat.cooks_ended_since_filtered = right_vat.cooks_started_since_filtered;
      if ( right_vat.cooks_when_declined > right_vat.cooks_ended_since_filtered )
           right_vat.cooks_when_declined = right_vat.cooks_ended_since_filtered;
-
-
-     }
+}
 
 
 // --------------------------------------------------------------------------------------
@@ -153,7 +96,6 @@ void reset_filter_use( vat_data_type *this_vat )
 	//  Reset the Idle timer to start again
 	this_vat->filter_clk_idle_secs = 0;
 }
-
 
 
 // --------------------------------------------------------------------------------------
@@ -248,8 +190,7 @@ static void update_filtering_needed_status( vat_data_type *this_vat )
  *---------------------------------------------------------------------------------------*/
 
 void cook_start_add_to_filter_use( uint8_t aif_disabled, vat_data_type *this_vat )
-
-     {
+{
      //  N O T E : Since we have an option to disable filter lockout, the user can continue to cook
      //  indefinitely without filtering.  This means the counts can continue to accrue beyond the
      //  programmed nomber of global filter cycles.  We will limit the accumulated count to 200 cycles,
@@ -269,9 +210,7 @@ void cook_start_add_to_filter_use( uint8_t aif_disabled, vat_data_type *this_vat
 
      //  Immediately update the filtering_needed value
      update_filtering_needed_status( this_vat );
-
-     }
-
+}
 
 
 /*---------------------------------------------------------------------------------------
@@ -284,8 +223,7 @@ void cook_start_add_to_filter_use( uint8_t aif_disabled, vat_data_type *this_vat
  *---------------------------------------------------------------------------------------*/
 
 void remove_from_filter_use( uint8_t aif_disabled, vat_data_type *this_vat )
-
-     {
+{
      //  C o o k s   S i n c e   F i l t e r
      //  NOTE: All non-zero values have the same effect: decrement accumulated count by 1.
      if ( (aif_disabled == FALSE)
@@ -294,8 +232,8 @@ void remove_from_filter_use( uint8_t aif_disabled, vat_data_type *this_vat )
 
      //  Immediately update the filter_status value
      update_filtering_needed_status( this_vat );
+}
 
-     }
 
 /*---------------------------------------------------------------------------------------
  *  c o o k _ e n d _ a d d _ t o _ f i l t e r _ u s e (  )
@@ -305,8 +243,7 @@ void remove_from_filter_use( uint8_t aif_disabled, vat_data_type *this_vat )
  *---------------------------------------------------------------------------------------*/
 
 void cook_end_add_to_filter_use( uint8_t aif_disabled, vat_data_type *this_vat )
-
-     {
+{
      //  This value is used to trigger AIF "Filter Now?" prompt.
      //  It is not used to determine "filtering_needed" status.
      if ( (aif_disabled == FALSE)
@@ -316,8 +253,7 @@ void cook_end_add_to_filter_use( uint8_t aif_disabled, vat_data_type *this_vat )
      //  Validation: can't have STOPPED more cycles than we've STARTED
      if ( (*this_vat).cooks_ended_since_filtered > (*this_vat).cooks_started_since_filtered )
           (*this_vat).cooks_ended_since_filtered = (*this_vat).cooks_started_since_filtered;
-
-     }
+}
 
 
 /*-----------------------------------------------------------------------------------------------------------
@@ -327,8 +263,8 @@ void cook_end_add_to_filter_use( uint8_t aif_disabled, vat_data_type *this_vat )
 
 static void calc_aif_filter_prompt_trigger( vat_data_type *this_vat )
 {
-     uint8_t  temp_byte;
-	  uint16_t temp_word;
+uint8_t  temp_byte;
+uint16_t temp_word;
 
      //  F i l t e r   P r o m p t   T r i g g e r 
      //  Filter cycles limit starts out at sys3.filter_global_cycles.  
@@ -352,8 +288,7 @@ static void calc_aif_filter_prompt_trigger( vat_data_type *this_vat )
 
           (*this_vat).filter_prompt_trigger = temp_word;
           }
-
-     }
+}
 
 
 //---------------------------------------------------------------------------------------
@@ -395,7 +330,6 @@ void decline_filter( vat_data_type *this_vat )
 }
 
 
-
 // --------------------------------------------------------------------------------------
 //  f i l t e r _ c y c l e s _ r e m (  )        (returns value from 0 to 99)
 //
@@ -408,8 +342,7 @@ void decline_filter( vat_data_type *this_vat )
 // --------------------------------------------------------------------------------------
 
 uint8_t filter_cycles_rem( vat_data_type *this_vat )
-
-     {
+{
      //  Note: Since we have an option to disable filter lockout, the filter cycles count
      //  can accumulate well beyond the programmed global filter cycles setting.
 
@@ -423,7 +356,7 @@ uint8_t filter_cycles_rem( vat_data_type *this_vat )
 
      //  Else calculate number of cycles left
      else return( (*this_vat).filter_prompt_trigger - (*this_vat).cooks_started_since_filtered );
-     }
+}
 
 
 //---------------------------------------------------------------------------------------
@@ -432,11 +365,12 @@ uint8_t filter_cycles_rem( vat_data_type *this_vat )
 //  This routine activates the "Filter Now? Yes No" prompt.
 //---------------------------------------------------------------------------------------
 static void activate_filter_now_yes_no_prompt( vat_data_type *this_vat )
-     {
+{
      tmp_info_disp_code = 0;
      (*this_vat).filter_prompt_code = fpc_ASK_FILTER_NOW;
      (*this_vat).filter_prompt_subcode = 0;
-     }
+}
+
 
 //---------------------------------------------------------------------------------------
 // count_another_filter_operation
@@ -567,7 +501,6 @@ void update_filterNow_prompt(vat_data_type *this_vat)
 }
 
 
-
 // --------------------------------------------------------------------------------------
 //  f l _ m o n i t o r _ f i l t e r i n g _ s t a t u s _ 1 h z
 //
@@ -584,12 +517,6 @@ void fl_monitor_filtering_status_1hz( void )
   //  This routine is always called once per second by the main loop, regardless of
   //  whether we are ON or OFF, or whether we are in Cook mode or not, and regardless
   //  of what mode Filter Tracking is set to.
-
-
-/* GJS  Does not appear to be used on MOV.
-  //  1 Hz Utility timer for User IO routines (no check for rollover)
-  fl_secs_since_filter_tones++;
-*/ 
 
 #if 0	// SHARED PURGE PROMPT MGMT IS DISABLED.  Each filter operation does its own Close/Open prompts.
   // Once a second, count down the remaining time until we need to show the "open purge
@@ -773,6 +700,5 @@ void fl_monitor_filtering_status_1hz( void )
 
 }
 
+
 //  end of file
-
-

@@ -14,21 +14,13 @@
 #define SV_SPLITVATUSERIO_H
 
 //  F u n c t i o n   P r o t o t y p e s
-
 void play_err_siren( void );       // Used by mfg mode
-
 void disp_sys_err_code_and_msg( vat_data_type *this_vat );  //  Used by mfg mode
-
 void prompt_user_to_open_manual_drain( vat_data_type *this_vat );
-
 void prompt_user_to_close_manual_drain( vat_data_type *this_vat );
-
 void do_filter_prompt_user_io( vat_data_type *this_vat );
-
 void do_normal_user_io( void );
 
 #endif // SV_SPLITVATUSERIO_H
 
 /*  end of file  */
-
-

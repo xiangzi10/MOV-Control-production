@@ -10,7 +10,6 @@ extern uint8_t TIM3UpCounter;
 #endif
 
 // Function prototypes:
-
 void TIM3_CallBack(void);
 
-#endif
+#endif // GPTIMER3_300HZ_H

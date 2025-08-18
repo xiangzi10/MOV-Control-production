@@ -1,12 +1,12 @@
 /* *********************************************************************** */
 /*                                                                         */
-/*                       p w _ P a s s w o r d s . C                       */
+/*                       p w _ P a s s w o r d s . h                       */
 /*                                                                         */
 /* *********************************************************************** */
 
-//#define  FILE_pw_Passwords_H
 #ifndef PW_PASSWORDS_H
 #define PW_PASSWORDS_H
+
 //  ------------------------------  P a s s w o r d   E n t r y  ----------------------------------
 
 //  p w d _ e n t r y _ s t e p
@@ -31,7 +31,6 @@ extern uint8_t  pw_pwd_entry_step;
 #define  PWD_DONE             5    //  Routines can test "if (pwd_entry_step >= PWD_DONE)..."
 
 
-
 //  p w d _ i d _ m s g _ p t r
 //  The routine calling for password entry services should supply a pointer to the "pwd id" message 
 //  to be displayed in the main display digits.  This is normally a static message "PROG", "TECH", etc.,
@@ -44,24 +43,15 @@ extern const char *pw_pwd_id_msg_ptr;
 extern const char *pw_pwd_target_ptr;
 
 
-
 /* =====================  F U N C T I O N   P R O T O T Y P E S  ==================== */
-
-
-// #pragma function=banked
 
 uint8_t pw_bad_pwd_data( char *pwd_ptr );
 void pw_activate_pwd_entry( uint8_t first_key_entry );
-// >>> old version void pw_do_pwd_entry( uint8_t max_pwd_digits );
 void pw_do_pwd_entry16( uint8_t password_size );
 void pw_do_pwd_entry8( char *disp8_ptr, uint8_t password_size );
 void pw_prog_sys_password_var( uint8_t pwd_type );       // 'M' for sys.mgr_password,  'T' for sys.tech_password
 
 
-// #pragma function=default
-
 #endif // PW_PASSWORDS_H
 
 /*  end of file  */
-
-

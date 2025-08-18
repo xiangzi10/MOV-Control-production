@@ -35,50 +35,24 @@ extern uint8_t prog_menu_depth;
 
 //  F u n c t i o n   P r o t o t y p e s
 
-// #pragma function=banked
- 
 void blink_yes_no_btn_leds( vat_data_type *this_vat );
-
 void do_err_log_info_mode_user_io( void );
-
 void remember_current_prog_mode( void );
 void return_to_previous_prog_mode( void );
-
 void activate_p_h_for_level_x( void );
-
 void activate_p_h_for_info_mode( void );
-
-// void activate_p_h_to_exit( void );
-
 void monitor_prog_p_h_function( void );
-
-// void activate_prog_menu_level_2( void );
-
 void do_level_x_activation_user_io( void );
-
 void do_aif_clk_prog_user_io( void );
-
 void do_clean_out_activation_user_io( void );
-
 void do_password_prog_mode_user_io( void );
-
 void do_filter_after_prog_mode( void );
-
 void do_tech_resets_mode_user_io( void );
-
 void do_alert_tone_prog_mode_user_io( void );
-
 void do_level_1_prog_menu_user_io( void );
-
 void do_level_2_prog_menu_user_io( void );
-
 void do_level_3_prog_menu_user_io( void );
-
-// #pragma function=default
 
 #endif // PROGMENU_H
 
 /*  end of file  */
-
-
-

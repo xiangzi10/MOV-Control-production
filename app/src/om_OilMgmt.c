@@ -24,6 +24,7 @@
 #include "SpkrCtrl.h"
 #include "OutpCtrl.h"
 #include "ProgMenu.h"
+#include "PwrOnOff.h"
 #include "sv_SplitVatUserIo.h"
 #include "FryrMode.h"
 #include "Msgs.h"
@@ -38,140 +39,8 @@
 #include "DataEntr.h"
 #include "om_OilMgmt.h"
 
-//  =============================  S O N G S ,   T E X T ,   M E S S A G E S  ===============================
-
-//  W a r n i n g s   D i s a b l e d 
-//  Normally, each of these "xxxx_xxx[]" definitions generates a warning message "Warning[27]: Size of extern
-//  object 'xxxx_xxx' unknown".  We'll disable warnings momentarily -- just for the extern const song, message,
-//  and text declarations here -- then enable warnings again below. 
-
-//  ----------------- M e s s a g e s -----------------------
-
-extern const char om_filter_stopped_msg[];
-extern const char om_ask_continue_xxxxxxxx_msg[];
-extern const char om_ask_quit_xxxxxxxx_msg[];
-
-extern const char ask_drain_pan_ready_msg[];
-extern const char qf_skim_reminder_msg[];
-extern const char qf_confirm_yes_no_msg[];
-extern const char mf_confirm_yes_no_msg[];
-
-extern const char is_pot_filled_yes_no_with_beeps_msg[];
-extern const char is_pot_filled_yes_no_without_beeps_msg[];
-extern const char keep_off_until_filled_msg[];
-
-extern const char filter_in_use_msg[];
-
-extern const char checking_for_permission_msg[];
-extern const char draining_msg[];
-extern const char warming_return_line_msg[];
-extern const char scrub_vat_msg[];
-extern const char ask_scrub_complete_msg[];
-extern const char ask_wash_vat_msg[];
-extern const char washing_msg[];
-extern const char open_return_valve_msg[];
-extern const char close_return_valve_msg[];
-extern const char close_purge_valve_msg[];
-extern const char open_purge_valve_msg[];
-extern const char turn_on_filter_pump_msg[];
-extern const char rinse_fill_msg[];
-extern const char open_return_valve_to_wash_msg[];
-extern const char rinsing_msg[];
-extern const char ask_rinse_again_msg[];
-extern const char open_return_valve_to_polish_msg[];
-extern const char stop_polish_msg[];
-extern const char ask_fill_vat_msg[];
-extern const char filling_msg[];
-extern const char finished_filling_msg[];
-
-extern const char polish_done_msg[];
-
-extern const char dispose_yes_no_msg[];
-// extern const char drain_pan_missing_msg[];
-extern const char insert_shuttle_msg[];
-extern const char ask_shuttle_in_place_msg[];
-extern const char ask_vat_empty_msg[];
-extern const char ask_clean_complete_msg[];
-// extern const char dispose_bulk_fill_msg[];
-extern const char dispose_manual_fill_msg[];
-
-extern const char please_wait_msg[];
-
-extern const char drain_pan_missing_quit_msg[];
-extern const char drain_to_pan_yes_no_msg[];
-
-extern const char is_there_oil_in_pan_yes_no_msg[];
-extern const char you_must_empty_pan_msg[];
-
-//  Filter Menu:
-extern const char filter_menu_title_msg[];
-extern const char menu_item_quick_filter_msg[];
-extern const char menu_item_maintenance_filter_msg[];
-extern const char menu_item_dispose_msg[];
-extern const char menu_item_drain_to_pan_msg[];
-extern const char menu_item_fill_from_pan_msg[];
-extern const char menu_item_quit_msg[];
-extern const char menu_exiting_msg[];
-extern const char ask_filter_now_yes_no_msg[];
-
-extern const char fill_from_pan_yes_no_msg[];
-//extern const char fill_from_bulk_yes_no_msg[];
-extern const char filling_stop_msg[];
-
-// Clean out mode messages:
-extern const char clean_out_oil_removed_yes_no_msg[];
-extern const char clean_out_must_drain_oil_first_msg[];
-extern const char clean_out_ask_solution_added_msg[];
-extern const char clean_out_ask_start_clean_msg[];
-extern const char clean_out_cleaning_msg[];
-extern const char clean_out_ask_quit_msg[];
-extern const char clean_out_cleaning_done_msg[];
-extern const char clean_out_remove_solution_msg[];
-extern const char clean_out_rinse_msg[];
-extern const char clean_out_ask_rinse_complete_msg[];
-extern const char ask_vat_dry_msg[];
-
-extern const char comm_failed_error_msg[];
-
-
-
-//  -------------------- S o n g s --------------------------
-extern const song_type  good_entry_song[];
-// extern const song_type  bad_entry_song[];
-extern const song_type  cancel_song[];
-
-extern const song_type  query_song[];
-
-// extern const song_type  lower_elements_reminder_song[];
-// extern const song_type  mfg_fryer_test_song[] ;
-
-extern const song_type  two_beep_song[];
-extern const song_type  short_beep_song[];
-extern const song_type  medium_beep_song[];
-extern const song_type  long_beep_song[];
-
-// extern const song_type  filter_mode_song[];
-// extern const song_type  filter_err_song[];
-
-
-extern const song_type close_purge_valve_song[];
-extern const song_type open_purge_valve_song[];
-
-
-//  --------------------- T e x t ---------------------------
-extern const char lcoded_polish_done_text4[MAX_LCODE+1][5];
-extern const char lcoded_user_polish_text8[MAX_LCODE+1][9];
-extern const char lcoded_filter_text8[MAX_LCODE+1][9];
-extern const char lcoded_dispose_text8[MAX_LCODE+1][9];
-extern const char lcoded_clean_out_text8[MAX_LCODE+1][9];
-extern const char lcoded_fill_text8[MAX_LCODE+1][9];
-extern const char lcoded_drain_text8[MAX_LCODE+1][9];
-// extern const char lcoded_clogged_text8[MAX_LCODE+1][9];
-extern const char lcoded_caution_text8[MAX_LCODE+1][9];
-
-
-
-
+#include "Songs.h"
+#include "Text.h"
 
 // FILTER PARAMETERS
 
@@ -1300,7 +1169,7 @@ void do_oil_mgmt_user_io( vat_data_type *this_vat )
  			exit_filtering_mode( this_vat );
 
  			// Turn off this vat when done.
- 			this_vat->virtual_on_off_switch = 0;
+ 			this_vat->virtual_on_off_switch = VIRTUAL_SW_OFF;
          break;
 
    	 default:
@@ -1737,7 +1606,7 @@ void do_oil_mgmt_user_io( vat_data_type *this_vat )
           else
           {
             // If not full after 6 tries, give up and turn fryer off after close return valve.
-            this_vat->virtual_on_off_switch = 0;
+            this_vat->virtual_on_off_switch = VIRTUAL_SW_OFF;
             this_vat->omm_state = qf_CLOSE_RETURN_VALVE;
             this_vat->omm_substate = 0;
           }
@@ -2456,7 +2325,7 @@ void do_oil_mgmt_user_io( vat_data_type *this_vat )
           else
           {
             // If not full after 6 tries, give up and turn fryer off after close return valve.
-            this_vat->virtual_on_off_switch = 0;
+            this_vat->virtual_on_off_switch = VIRTUAL_SW_OFF;
             this_vat->omm_state = mf_CLOSE_RETURN_VALVE;
             this_vat->omm_substate = 0;
           }
@@ -2489,7 +2358,7 @@ void do_oil_mgmt_user_io( vat_data_type *this_vat )
        	 else
        	 {
              // Turn off this vat when done.
-             (*this_vat).virtual_on_off_switch = 0;	// <-- Not sure why we turn vat off?
+             (*this_vat).virtual_on_off_switch = VIRTUAL_SW_OFF;	// <-- Not sure why we turn vat off?
 
               start_song( good_entry_song );
               exit_filtering_mode( this_vat );
@@ -2518,7 +2387,7 @@ void do_oil_mgmt_user_io( vat_data_type *this_vat )
            alog_add_to_activity_log( this_vat, log_MISC_EVENT, log_OPENED_PURGE_VALVE, 0 );
 
            // Turn off this vat when done.
-           (*this_vat).virtual_on_off_switch = 0;	// <-- Not sure why we turn vat off?
+           (*this_vat).virtual_on_off_switch = VIRTUAL_SW_OFF;	// <-- Not sure why we turn vat off?
 
            start_song( good_entry_song );
            exit_filtering_mode( this_vat );
@@ -2562,7 +2431,7 @@ void do_oil_mgmt_user_io( vat_data_type *this_vat )
         alog_add_to_activity_log( this_vat, log_OIL_MGMT, DISPOSE, 0 );
 
         //  Drain to Pan: Make sure vat is -OFF- in case it isn't already
-        (*this_vat).virtual_on_off_switch = 0;
+        (*this_vat).virtual_on_off_switch = VIRTUAL_SW_OFF;
 
         // Keeps track of whether user drained oil (or it was alreay in oil pan).
         // Used to decide if drain is left open on dispose step.
@@ -2649,7 +2518,7 @@ void do_oil_mgmt_user_io( vat_data_type *this_vat )
         if ( (*this_vat).omm_substate == 0 )
         {
           //  If we actually start draining the vat, toggle to -OFF- mode
-          (*this_vat).virtual_on_off_switch = 0;
+          (*this_vat).virtual_on_off_switch = VIRTUAL_SW_OFF;
           (*this_vat).oil_mgmt_clk_16hz = 0;
           (*this_vat).omm_substate++;
         }
@@ -2847,7 +2716,7 @@ void do_oil_mgmt_user_io( vat_data_type *this_vat )
         alog_add_to_activity_log( this_vat, log_OIL_MGMT, CLEAN_OUT, 0 );
 
         //  At this point, turn this vat off...
-        (*this_vat).virtual_on_off_switch = 0;
+        (*this_vat).virtual_on_off_switch = VIRTUAL_SW_OFF;
 
         (*this_vat).oil_mgmt_clk_16hz = 0;
         (*this_vat).omm_state++;
@@ -2906,7 +2775,7 @@ void do_oil_mgmt_user_io( vat_data_type *this_vat )
         }
 
         //  Keep in vat -OFF- state.
-        (*this_vat).virtual_on_off_switch = 0;
+        (*this_vat).virtual_on_off_switch = VIRTUAL_SW_OFF;
         break;
 
       case bo_CONFIRM_DISPOSE_YES_NO:
@@ -2941,7 +2810,7 @@ void do_oil_mgmt_user_io( vat_data_type *this_vat )
         }
 
         //  Keep in vat -OFF- state.
-        (*this_vat).virtual_on_off_switch = 0;
+        (*this_vat).virtual_on_off_switch = VIRTUAL_SW_OFF;
         break;
 
       case bo_PREPARE_TO_DRAIN:
@@ -3082,7 +2951,7 @@ void do_oil_mgmt_user_io( vat_data_type *this_vat )
         }
 
         //  Keep in vat -OFF- state.
-        (*this_vat).virtual_on_off_switch = 0;
+        (*this_vat).virtual_on_off_switch = VIRTUAL_SW_OFF;
         break;
 
       case bo_ASK_START_CLEAN_YES_NO:
@@ -3132,7 +3001,7 @@ void do_oil_mgmt_user_io( vat_data_type *this_vat )
         }
 
         //  Keep in vat -OFF- state.
-        (*this_vat).virtual_on_off_switch = 0;
+        (*this_vat).virtual_on_off_switch = VIRTUAL_SW_OFF;
         break;
 
       case bo_CLEANING:
@@ -3189,7 +3058,7 @@ void do_oil_mgmt_user_io( vat_data_type *this_vat )
 
         //  IN THE CLEANING STATE:  Turn the vat back ON, and allow heat.
         //  Heat control routine will control properly for clean out
-        (*this_vat).virtual_on_off_switch = 1;
+        (*this_vat).virtual_on_off_switch = VIRTUAL_SW_ON;
         (*this_vat).is_pot_filled_code = 0;
 
         //  After 1 hour clean-out, go to next state...
@@ -3237,7 +3106,7 @@ void do_oil_mgmt_user_io( vat_data_type *this_vat )
 
         //  IN THE CLEANING STATE:  Turn the vat back ON, and allow heat.
         //  Heat control routine will control properly for clean out
-        (*this_vat).virtual_on_off_switch = 1;
+        (*this_vat).virtual_on_off_switch = VIRTUAL_SW_ON;
         (*this_vat).is_pot_filled_code = 0;
 
         //  After 1 hour clean-out, go to next state...
@@ -3278,7 +3147,7 @@ void do_oil_mgmt_user_io( vat_data_type *this_vat )
         }
 
         //  Back to the vat -OFF- state (Not heating at this point)
-        (*this_vat).virtual_on_off_switch = 0;
+        (*this_vat).virtual_on_off_switch = VIRTUAL_SW_OFF;
         break;
 
 
@@ -3326,7 +3195,7 @@ void do_oil_mgmt_user_io( vat_data_type *this_vat )
         }
 
         //  Keep in vat -OFF- state.
-        (*this_vat).virtual_on_off_switch = 0;
+        (*this_vat).virtual_on_off_switch = VIRTUAL_SW_OFF;
         break;
 
       case bo_SHOW_COM_ERROR:
@@ -3427,7 +3296,7 @@ void do_oil_mgmt_user_io( vat_data_type *this_vat )
         }
 
         //  Keep in vat -OFF- state.
-        (*this_vat).virtual_on_off_switch = 0;
+        (*this_vat).virtual_on_off_switch = VIRTUAL_SW_OFF;
         break;
 
 
@@ -3458,7 +3327,7 @@ void do_oil_mgmt_user_io( vat_data_type *this_vat )
         }
 
         //  Keep in vat -OFF- state.
-        (*this_vat).virtual_on_off_switch = 0;
+        (*this_vat).virtual_on_off_switch = VIRTUAL_SW_OFF;
         break;
 
       case bo_ASK_VAT_DRY_YES_NO:
@@ -3488,7 +3357,7 @@ void do_oil_mgmt_user_io( vat_data_type *this_vat )
         }
 
         //  Keep in vat -OFF- state.
-        (*this_vat).virtual_on_off_switch = 0;
+        (*this_vat).virtual_on_off_switch = VIRTUAL_SW_OFF;
         break;
 
       case bo_EXIT_CLEAN_OUT:
@@ -3513,7 +3382,7 @@ void do_oil_mgmt_user_io( vat_data_type *this_vat )
         }
 
         //  Keep in vat -OFF- state.
-        (*this_vat).virtual_on_off_switch = 0;
+        (*this_vat).virtual_on_off_switch = VIRTUAL_SW_OFF;
         break;
 
       }
@@ -3608,7 +3477,7 @@ void do_oil_mgmt_user_io( vat_data_type *this_vat )
         if ( (*this_vat).omm_substate == 0 )
         {
           //  If we actually start draining the vat, toggle to -OFF- mode
-          (*this_vat).virtual_on_off_switch = 0;
+          (*this_vat).virtual_on_off_switch = VIRTUAL_SW_OFF;
           (*this_vat).oil_mgmt_clk_16hz = 0;
           (*this_vat).omm_substate++;
         }
@@ -3666,7 +3535,7 @@ void do_oil_mgmt_user_io( vat_data_type *this_vat )
 
           // Presume that vat is empty on exit from drain to pan.
           // Draining step turns it off; but, user could have turned back on by mistake.
-          (*this_vat).virtual_on_off_switch = 0;
+          (*this_vat).virtual_on_off_switch = VIRTUAL_SW_OFF;
         }
         break;
       }

@@ -184,11 +184,6 @@ extern uint8_t  err_comm_failed_yna;   //  Ring comm. network failure (display) 
 //                                             /*  before we will try to reignite again.                          */ 
 
 
-/*   F U N C T I O N   P R O T O T Y P E S   */
-
-// #pragma function=banked
-
-
 //---------------------------------------------------------------------------------------
 //  e r r _ c o d e _ t e x t 8
 //
@@ -215,6 +210,7 @@ void pu_init0_err_checking_sys( void );
 //---------------------------------------------------------------------------------------
 void tot_reset_err_checking_sys( void );
 
+
 //---------------------------------------------------------------------------------------
 //  a c k _ s y s _ e r r _ c o d e
 //
@@ -227,7 +223,6 @@ void tot_reset_err_checking_sys( void );
 //  the audible error siren.  In addition, some error codes (latched errors) are 
 //  manually reset here when they are acknowledged. 
 //---------------------------------------------------------------------------------------
-
 void ack_sys_err_code( vat_data_type *this_vat );
 
 
@@ -253,12 +248,6 @@ void check_for_sys_errs_1hz( vat_data_type *this_side );
 void disable_left_side_sys_errs( void );
 
 
-
-// #pragma function=default
-
-
 #endif // ERRORS_H
 
 /*  end of file  */
-
-

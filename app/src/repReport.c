@@ -2,41 +2,32 @@
 //
 //												r e p R e p o r t . c
 //
-//
 //-------------------------------------------------------------------------------------------------
 
 #include <string.h>
 
 #include "MyDefs.h"
-#include "SysParms.h"
-#include "tk_TimeKeeper.h"
-#include "Analog.h"
-#include "DigInp.h"
+
 #include "ActivityLog.h"
 #include "ActivityLogIo.h"
-
-// #include "ALogELogIo.h"
-
+#include "Analog.h"
+#include "CookMode.h"
+#include "DataLog.h"
+#include "DefXxxxx.h"
+#include "DigInp.h"
+#include "Errors.h"
+#include "HPInfoMode.h"
+#include "mvcMovCom.h"
 #include "OutpCtrl.h"
 #include "Products.h"
-#include "CookMode.h"
-
-// #include "omOilMgmt.h"
-
-// #include "opmOperatingMode.h"				//  Melt Mode, Cook Mode, etc.
-
-#include "PwrOnOff.h"
-#include "Errors.h"
 #include "Put.h"
-#include "DefXxxxx.h"
+#include "PwrOnOff.h"
 #include "repReport.h"
 #include "spkrCtrl.h"
 #include "stats.h"
-#include "DataLog.h"
-//#include "aif_FilterCtrlBd.h"
-#include "mvcMovCom.h"
-
-#include "HPInfoMode.h"
+#include "SysParms.h"
+#include "Text.h"
+#include "tk_TimeKeeper.h"
 
 // Column offset for formatting information.
 #define INFO_OFFSET 45
@@ -48,35 +39,6 @@
 
 #define STATS_INDENT	11
 
-// extern const char lcoded_alarm_text7[MAX_LCODE+1][ALM_MAX_VALUE+1][8];
-
-extern const char melt_cycle_options_text6[MCO_MAX_VALUE+1][7];
-
-// extern const char sys_pbtn_options_text6[PBTN_MAX_VALUE+1][7];
-
-extern const char* const sysLanguageCodeTextPtrs[MAX_LCODE+1];
-extern const uint8_t sysLanguageCodeTextWidth;
-
-// extern const char* const sysGoWhereTextPtrs[gw_MAX_VALUE+1];
-extern const uint8_t sysGoWhereTextWidth;
-
-/*   T e x t  (language coded text)   */
-extern const char lcode_key_text8[MAX_LCODE+1][9];     /*  "1=ENGL", "2=FREN", etc  */
-extern const char melt_cycle_options_text8[MCO_MAX_VALUE+1][9];
-extern const char lcoded_elec_text7[MAX_LCODE+1][8];
-extern const char lcoded_gas_text3[MAX_LCODE+1][4];
-extern const char lcoded_split_text8[MAX_LCODE+1][9];
-extern const char lcoded_full_text6[MAX_LCODE+1][7];
-// extern const char sys_auto_dst_adj_text6[AUTO_DST_MAX_VALUE+1][7];
-
-//extern const char software_id_text8[8];
-extern const char  software_release_text8[9];
-
-extern const char lcoded_12hr_text6[MAX_LCODE+1][7];
-extern const char lcoded_24hr_text6[MAX_LCODE+1][7];
-
-extern const char lcoded_mmddyy_text8[MAX_LCODE+1][9];
-extern const char lcoded_ddmmyy_text8[MAX_LCODE+1][9];
 
 //*************************************************************************************************
 //
@@ -176,9 +138,7 @@ prod_type *report_prod_ptr;
 
 //  Public routines
 void repInitSummaryReport( uint16_t requestedReportType );
-
 uint8_t repIncludesActivityLog( uint16_t requestedReportType );
-
 uint16_t repWriteNextReportItem( char* cPtr );
 
 //  Private Routines
@@ -198,13 +158,11 @@ static void writeNextFooterItem( void );
 static void advanceToNextReportState( void );
 
 
-
 //*************************************************************************************************
 //
 //									A P P L I C A T I O N   R O U T I N E S
 //
 //*************************************************************************************************
-
 
 
 //  r e p   I n i t   S u m m a r y   R e p o r t
@@ -2482,13 +2440,4 @@ static void writeNextFooterItem( void )
 }
 
 
-
-
-// =================================================================================================
-//
-//            O N L Y   D O C U M E N T A T I O N   B E L O W   T H I S   L I N E !
-//
-//       N O   C O D E   O R   D E C L A R A T I O N S   B E Y O N D   T H I S   P O I N T !
-//
-// =================================================================================================
-
+// end of file

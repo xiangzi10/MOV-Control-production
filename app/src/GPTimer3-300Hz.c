@@ -9,17 +9,15 @@
 #include "DDrvr_public.h"
 #include "GPTimer3_public.h"
 
-//#include "aif_FilterCtrlBd.h"
-#include "mvcMovCom.h"
-
 #include "Analog.h"
+#include "bbBitBangUart.h"
 #include "dataLog.h"
 #include "DigInp.h"
 #include "FryrMode.h"
 #include "KeyInp.h"
+#include "mvcMovCom.h"
 #include "OutpCtrl.h"
 #include "SpkrCtrl.h"
-#include "bbBitBangUart.h"
 
 //  The main loop will monitor the TIM3_alive and TIM5_alive flags
 //  to assure that TIM3 / TIM5 timer interrupts do not somehow get
@@ -264,4 +262,7 @@ void TIM3_CallBack(void)
    	//  tone generator or or off, setting period, etc. 
    	PerformSpeakerControl50Hz();  
    }
-}  
+}
+
+
+/*  end of file  */

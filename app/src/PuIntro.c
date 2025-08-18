@@ -5,23 +5,25 @@
 /*  This file supplies the Power Up Introduction routines.                 */
 /* *********************************************************************** */
 
-#define  FILE_PuIntro_C
-
 #include "MyDefs.h"
-#include "FryrMode.h"
-#include "SysParms.h"
-#include "KeyInp.h"
-#include "OutpCtrl.h"    //  update_outputs_leds() routine
-#include "Put.h"
+
 #include "Display_public.h"
-#include "Display.h"
-#include "Msgs.h"
-#include "SpkrCtrl.h"
-#include "DefXXXXX.h"    /*  Default and customer-specific settings, etc.  */
+
 #include "Analog.h"
+#include "DefXXXXX.h"     /*  Default and customer-specific settings, etc.  */
+#include "Display.h"
+#include "FryrMode.h"
+#include "KeyInp.h"
 #include "Misc.h"
+#include "Msgs.h"
+#include "OutpCtrl.h"     //  update_outputs_leds() routine
 #include "Prog.h"
 #include "PuIntro.h"
+#include "Put.h"
+#include "Songs.h"
+#include "SpkrCtrl.h"
+#include "SysParms.h"
+#include "Text.h"
 
 
 //  p w r _ u p _ i n t r o _ c o d e 
@@ -41,62 +43,11 @@ uint8_t  pwr_up_intro_subcode;
 
 uint8_t  pwr_up_intro_sys_init_flag;  /*  0 ==>  No init performed  */
 
-/*  E X T E R N A L   R O U T I N E S  */
-
-
-
-/*  E X T E R N A L   V A R I A B L E S  */
-
-
-
-/*  =========  S O N G S ,   T E X T ,   M E S S A G E S  ==========  */
-
-/*  -------------- W a r n i n g s   D i s a b l e d ---------------  */
-/*  Normally, each of these "xxxx_xxx[]" definitions generates a      */
-/*  "Warning[27]: Size of extern object 'xxxx_xxx' unknown" message.  */
-/*  We'll disable warnings momentarily -- just for the extern const   */
-/*  song/text/message externs -- then enable warnings again below.    */
-// #pragma warnings=off 
-
-//  M e s s a g e s
-extern const char henny_penny_slower_intro_msg[];
-extern const char sys_init_msg[];
-
-//  T e x t 
-extern const char lcoded_elec_text7[MAX_LCODE+1][8];
-extern const char lcoded_gas_text3[MAX_LCODE+1][4];
-extern const char lcoded_split_text8[MAX_LCODE+1][9];
-extern const char lcoded_full_text6[MAX_LCODE+1][7];
-
-//  S o n g s
-extern const song_type  pwr_up_intro_song[];
-extern const song_type  mfg_intro_song[];
-extern const song_type  long_beep_song[];
-
-
-// #pragma warnings=default      
-/*       Warnings back on (subject to "-w" command line option)       */
-/*  ================================================================  */
-
-
-
-
 #define  PU_ALL_ON_16THS  (32+4)   /*  All displays on for 2 seconds, then 1/4 second blank period  */
 
 #define  PU_ID_SRL_16THS     (32+4)   /*  Display Software ID 2 seconds, then 1/4 sec blank  */
 
 #define  PU_FRYER_TYPE_16THS (32+4)   /*  Display Fryer Type and Software Release Level for 2 secs, 1/4 sec blank  */
-
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* ++++++++++++++++++++++++++++++++++++++++++++   C o d e S e g   ++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-// #pragma codeseg( PuIntro_Code )
-
-// #pragma function=banked
 
 
 /*-----------------------------------------------------------------------------
@@ -105,7 +56,7 @@ extern const song_type  long_beep_song[];
 *  This routine briefly turns all led displays on.
 *-----------------------------------------------------------------------------*/
 static void do_pwr_up_all_on_display( void )
-     {
+{
      /*  I n t r o ?   Did we just start this step?  */
      if ( pwr_up_intro_subcode == 0 )
           {
@@ -142,10 +93,7 @@ static void do_pwr_up_all_on_display( void )
      //  Fixed time for the "ALL ON" display
      if ( global_disp_tmr == 0 )
           pwr_up_intro_subcode = 99;          
-
-     
-     }
-
+}
 
 
 /*-----------------------------------------------------------------------------
@@ -404,7 +352,4 @@ void do_pwr_up_intro_user_io( void )
      }    /* end of do_pwr_up_intro_user_io */
 
 
-
 /*  end of file  */
-
-

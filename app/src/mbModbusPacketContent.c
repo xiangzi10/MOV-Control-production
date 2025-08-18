@@ -12,30 +12,27 @@
 // ------------------------------------------------------------------------------------------------
 
 #include <stdint.h>
+
 #include "MyDefs.h"
 
-//#include "aif_FilterCtrlBd.h"
-#include "mvcMovCom.h"
+#include "mbModbusCom_public.h"
+#include "mbModbusPacketHandler_public.h"
 
 #include "CookMode.h"
 #include "DefXxxxx.h"
 #include "FryrMode.h"
+#include "GatewayDataCollector.h"	// TT code.
+#include "misc.h"
+#include "mvcMovCom.h"
 #include "Products.h"
+#include "ProdProg.h"
+#include "Put.h"
+#include "PwrOnOff.h"
+#include "SpkrCtrl.h"
 #include "Stats.h"
 #include "SysParms.h"
 #include "tk_TimeKeeper.h"
 
-#include "misc.h"
-#include "Put.h"
-#include "SpkrCtrl.h"
-
-#include "mbModbusPacketHandler_public.h"
-
-/* TT code */
-#include "GatewayDataCollector.h"
-#include "mbModbusCom_public.h"
-#include "ProdProg.h"
-/* TT code */
 
 //  The _data_ptr points to the source or destination bytes in the packet.
 //  The _data_size (number of bytes) is 2 for MODBUS register values, or is some
@@ -1507,10 +1504,10 @@ uint8_t setRegisters(uint8_t * firstAddressInPacketPtr, uint16_t _reg_id, uint8_
 
 		case 7:
 			if(*dataPtr == 1)
-				left_vat.virtual_on_off_switch = 0;
+				left_vat.virtual_on_off_switch = VIRTUAL_SW_OFF;
 
 			if (*(dataPtr + 1) == 1)
-				right_vat.virtual_on_off_switch = 0;
+				right_vat.virtual_on_off_switch = VIRTUAL_SW_OFF;
 
 			_num_regs = 1;
 			break;

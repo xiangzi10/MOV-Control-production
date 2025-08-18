@@ -33,8 +33,6 @@
 /*  never get overwritten (should ALWAYS remain 0).                           */
 
 
-
-
 /*  M A I N   D I S P :  The "main" display is 6 digits of 14-seg alpha-numeric  */
 /*                       A colon is available after digit 1.                     */
 /*   0. 1: 2 '3  4. 5.                                                           */
@@ -42,10 +40,7 @@
 extern Display main_disp;
 
 
-
-
 /*   L E D S   ( D I S C R E T E   L E D ' S )  */
-
 
 /*  Application specific assignments  */
 
@@ -111,7 +106,6 @@ extern uint16_t  misc_leds;
 #define  RIGHT_ON_OFF_BTN_LED 0x0001
 
 
-
 /* ========================================================================== */
 /*                                                                            */
 /*         D I S P L A Y   U P D A T E   &   B L I N K   T I M I N G          */
@@ -145,12 +139,10 @@ extern uint8_t  need_disp_update;  /* Flag: <> 0 ==> Everybody needs to update  
                                    /*  updated at the bottom of the Main Loop.   */
 
 
-
 //  g l o b a l _ d i s p _ t m r
 //  This is a utility timer that can be used by the currently active user-io routine.
 //  Generally, it is used to time display messages or sequences.
 extern uint16_t  global_disp_tmr;       /*  16 Hz countdown, stops at 0  */
-
 
 
 /* B l i n k   T i m i n g 
@@ -234,9 +226,6 @@ extern const uint8_t  max_led_test_step;        /*  max test steps supported by 
 void set_blink_tmr( uint8_t new_value );
 
 
-
-
-
 /* ========================================================================== */
 /*                                                                            */
 /*               N O R M A L   D I S P L A Y   R O U T I N E S                */
@@ -272,9 +261,6 @@ void set_blink_tmr( uint8_t new_value );
 void pu_init0_disp_sys( void );
 
 
-
-
-
 /*---------------------------------------------------------------------------------------------------------------------
 *  d o _ p r o g _ m o d e _ i n t r o
 *
@@ -283,8 +269,6 @@ void pu_init0_disp_sys( void );
 *----------------------------------------------------------------------------------------------------------------------*/
 
 void do_prog_mode_intro( const char* intro_msg_ptr );
-
-
 
 
 /*-----------------------------------------------------------------------------
@@ -321,7 +305,6 @@ void disp_info_step_id( void );
 
 /*  NOTE: These display routines DO NOT handle the decimal points or colons! */
 
-
 /*-----------------------------------------------------------------------------------------------------------
  *  d i s p _ t i m e _ x x _ x x   (Display Seconds as Minutes:Seconds) routine
  *
@@ -353,7 +336,6 @@ void disp_time_xx_xx( const uint16_t time, char *dest_ptr );
 void disp_tod_hh_mm_5dig( uint8_t hrs, uint8_t min, char *dest_ptr );
 
      
-
 //-----------------------------------------------------------------------------------------------------------
 //  d i s p _ t o d _ h h _ m m _ 7 d i g   (Display Time-of-Day Hours and Minutes) routine
 //
@@ -371,8 +353,6 @@ void disp_tod_hh_mm_5dig( uint8_t hrs, uint8_t min, char *dest_ptr );
 void disp_tod_hh_mm_7dig( uint8_t hrs, uint8_t min, char *dest_ptr );
 
 
-
-
 // **************************************************************************************
 //
 //   These routines and definitions are actually in DDrvr.C
@@ -382,21 +362,13 @@ void disp_tod_hh_mm_7dig( uint8_t hrs, uint8_t min, char *dest_ptr );
 /*  Test steps range from 0 to N (maximum) for each test -- ie dig_test_step 0 will light the first digit, etc.  */
 
 void disp_all_on_test( void );
-
-void disp_seg_test( uint8_t seg_test_step );
-
-void disp_digit_test( uint8_t dig_test_step );
-
 void disp_dec_pt_test( uint8_t dec_pt_test_step );
-
+void disp_digit_test( uint8_t dig_test_step );
 void disp_led_test( uint8_t led_test_step );
-
+void disp_seg_test( uint8_t seg_test_step );
 uint32_t TranslateLeds (uint16_t, uint16_t);
-
 uint8_t TranslateMoreLeds ( uint16_t misc );
 
 #endif //DISPLAY_H
 
 /*  end of file  */
-
-

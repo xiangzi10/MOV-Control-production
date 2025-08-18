@@ -7,12 +7,9 @@
 
 #define  FILE_ActivityLogIo_C
 
-#include "Display_public.h"
-
 #include "MyDefs.h"
 
-//#include "aif_FilterCtrlBd.h"
-#include "mvcMovCom.h"
+#include "Display_public.h"
 
 #include "ActivityLog.h"
 #include "Display.h"
@@ -20,6 +17,7 @@
 #include "KeyInp.h"
 #include "Misc.h"        /*  "Press and hold to Exit" routines...  */
 #include "Msgs.h"
+#include "mvcMovCom.h"
 #include "Products.h"
 #include "Prog.h"        /*  prog_mode_active code and definitions; prog_step vars, etc.  */
 #include "Put.h"
@@ -42,48 +40,6 @@ uint8_t  aio_log_x_deg_symbol;      //  Can't use CHAR_DEG for external outputs
 char  aio_log_x_msg1[8];
 char  aio_log_x_msg2[8];     //  NOTE: These are NOT null-terminated strings!
 char  aio_log_x_msg3[8];
-
-
-
-//  =============================  S O N G S ,   T E X T ,   M E S S A G E S  ===============================
-
-//  W a r n i n g s   D i s a b l e d 
-//  Normally, each of these "xxxx_xxx[]" definitions generates a warning message "Warning[27]: Size of extern
-//  object 'xxxx_xxx' unknown".  We'll disable warnings momentarily -- just for the extern const song, message,
-//  and text declarations here -- then enable warnings again below. 
-// #pragma warnings=off 
-
-//  ----------------- M e s s a g e s -----------------------
-// #pragma memory=constseg(Msgs_Const)
-
-extern const char stats_activity_log_msg[];
-
-// #pragma memory=default
-
-
-//  -------------------- S o n g s --------------------------
-// #pragma memory=constseg(Songs_Const)
-
-
-// #pragma memory=default
-
- 
-//  --------------------- T e x t ---------------------------
-// #pragma memory=constseg(Text_Const)
-
-// From SysParms.C
-// extern const char fryer_type_text7[ft_MAX_VALUE+1][8];
-
-// #pragma memory=default
-
- 
-//  W a r n i n g s   E n a b l e d 
-//  Warnings back on (subject to "-w" command line option)
-// #pragma warnings=default      
-
-//  =========================================================================================================
- 
- 
 
 
 
@@ -133,15 +89,8 @@ extern const char stats_activity_log_msg[];
 
 
 /* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
 /* +++++++++++++++++++++++++++++   C o d e S e g   +++++++++++++++++++++++++++++++++++ */
-
 /* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-// #pragma function=banked
-
-// #pragma codeseg( ActivityLogIo_Code )
-
 
 // --------------------------------------------------------------------------------------
 //  s e t _ m s g 2 _ t o _ s h o w _ t m r _ a n d _ b t n _ n u m 
@@ -734,16 +683,6 @@ void aio_get_log_x_activity_code_msgs_1_to_3( void )
 		}	
 		put_1dig(aio_log_x_subcode2);
 		break;
-
-		//          case log_FRYER_TYPE:
-		//               put_text( "FRYER =" );
-		//
-		//               put_ptr = &aio_log_x_msg2[0];
-		//               if ( aio_log_x_subcode1 > FRYER_MAX_VALUE )           //  Old values were bit-mapped "Fryer options"
-		//                    aio_log_x_subcode1 = aio_log_x_subcode1 & 0x07;
-		//               put_text( fryer_type_text7[aio_log_x_subcode1] );
-		//               break;
-		
 
 	case log_STATS_RESET:
 		put_text( "STATS" );

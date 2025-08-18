@@ -3,4 +3,4 @@
 
 void mbInitModbusPacketProcessing( void );
 
-#endif
+#endif // MBMODBUSPACKETHANDLER_H

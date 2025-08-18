@@ -10,60 +10,15 @@
 /*                                                                         */
 /* *********************************************************************** */
 
-#define  FILE_Put_C
-
-
 #include "MyDefs.h"
-#include "SysParms.h"    /*  System configuration settings  */
-#include "Products.h"    /*  Product record settings  */
 
 #include "Analog.h"
-
 #include "Misc.h"
-#include "tk_TimeKeeper.h"
+#include "Products.h"    /*  Product record settings  */
 #include "Put.h"         /*  Print routines, data structures, etc  */
-
-
-
-
-
-//  =============================  S O N G S ,   T E X T ,   M E S S A G E S  ===============================
-
-//  W a r n i n g s   D i s a b l e d 
-//  Normally, each of these "xxxx_xxx[]" definitions generates a warning message "Warning[27]: Size of extern
-//  object 'xxxx_xxx' unknown".  We'll disable warnings momentarily -- just for the extern const song, message,
-//  and text declarations here -- then enable warnings again below. 
-// #pragma warnings=off 
-
-//  ----------------- M e s s a g e s -----------------------
-// #pragma memory=constseg(Msgs_Const)
-
-
-// #pragma memory=default
-
-
-//  -------------------- S o n g s --------------------------
-// #pragma memory=constseg(Songs_Const)
-
-
-// #pragma memory=default
-
- 
-//  --------------------- T e x t ---------------------------
-// #pragma memory=constseg(Text_Const)
-
-extern const char ainp_status_text5[][6];
-
-// #pragma memory=default
-
- 
-//  W a r n i n g s   E n a b l e d 
-//  Warnings back on (subject to "-w" command line option)
-// #pragma warnings=default      
-
-//  =========================================================================================================
- 
- 
+#include "SysParms.h"    /*  System configuration settings  */
+#include "Text.h"
+#include "tk_TimeKeeper.h"
 
 
 /*   V A R I A B L E   D E C L A R A T I O N S    */
@@ -73,7 +28,6 @@ uint8_t  bta_sign_char;   //  Utility var for put_signed_xdig() routines...
 uint16_t bta_uns_int_value;   //  NOTE: Unsigned! actual bin_to_ascii() for UNSIGNED numbers only
 uint8_t  bta_ascii_digit[6];  //  results: digit[0]..digit[n-1] used for bin_to_ascii_ndigit.
 uint8_t  bta_zbs_options;
-
 
 const char hex_char[16] = { '0', '1', '2', '3', '4', '5', '6', '7', 
                             '8', '9', 'A', 'B', 'C', 'D', 'E', 'F' };
@@ -97,22 +51,11 @@ const char f4_dec_digits_text2[16][3] = { "00", "06", "12", "19",
                                           "25", "31", "37", "44",
                                           "50", "56", "62", "69",
                                           "75", "81", "87", "94"  };
-                               
-
-
-
 
 
 /* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
 /* ++++++++++++++++++++++++++++++++++++++++++++   C o d e S e g   ++++++++++++++++++++++++++++++++++++++++++++++ */
-
 /* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-// #pragma function=non_banked
-
-// #pragma codeseg( Put_Code )
-
 
 /*----------------------------------------------------------------------------------------------------------------
  *  b i n _ t o _ a s c i i _ 2 d i g  (Binary to Ascii 2 Digit) Function
@@ -195,7 +138,6 @@ void bin_to_ascii_4dig( void )
                     }
                }
           }     
-     
      }
      
 
@@ -233,11 +175,7 @@ void bin_to_ascii_5dig( void )
                     }
                }
           }     
-     
      }
-     
-
-
 
 
 /*-----------------------------------------------------------------------------
@@ -261,7 +199,6 @@ void put_hex( uint8_t bin_value )
      }
 
 
-
 /*-----------------------------------------------------------------------------
 *  p u t _ 1 d i g  (Put 1 Digit) Function
 *
@@ -271,13 +208,14 @@ void put_hex( uint8_t bin_value )
 *
 *-----------------------------------------------------------------------------*/
 void put_1dig( uint8_t bin_value )
-     
+
      {
      /*  Convert directly into the actual destination characters  */
      *(put_ptr+0) = '0' + bin_value;;
      put_ptr += 1;
      
      }
+
 
 /*-----------------------------------------------------------------------------
 *  p u t _ 2 d i g  (Put 2 Digit) Function
@@ -306,6 +244,7 @@ void put_2dig( uint8_t bin_value, uint8_t zbs_options )
      
      }
 
+
 /*-----------------------------------------------------------------------------
 *  p u t _ 3 d i g  (Put 3 Digit) Function
 *
@@ -333,6 +272,7 @@ void put_3dig( uint16_t bin_value, uint8_t zbs_options )
      put_ptr += 3;
      
      }
+
 
 /*-----------------------------------------------------------------------------
 *  p u t _ 4 d i g  (Put 4 Digit) Function
@@ -394,6 +334,7 @@ void put_5dig( uint16_t bin_value, uint8_t zbs_options )
 
      }
 
+
 /*-----------------------------------------------------------------------------
 *  p u t _ x d i g  (Put x Digit) Function   (Up to 5 digits total)
 *
@@ -439,6 +380,7 @@ void put_xdig( uint16_t bin_value )
 
      }
   ********************************** */
+
 
 //-----------------------------------------------------------------------------------------------------------
 //  p u t _ s i g n e d _ 2 d i g  (Put Signed 2-Digit)  
@@ -533,6 +475,7 @@ void put_signed_3dig( int16_t bin_value, uint8_t zbs_options )
      
      }
 
+
 //-----------------------------------------------------------------------------------------------------------
 //  p u t _ s i g n e d _ 4 d i g  (Put Signed 4-Digit)  
 //
@@ -583,6 +526,7 @@ void put_signed_4dig( int16_t bin_value, uint8_t zbs_options )
      put_ptr += 4;
      
      }
+
 
 //-----------------------------------------------------------------------------------------------------------
 //  p u t _ s i g n e d _ 5 d i g  (Put Signed 5-Digit)  
@@ -638,6 +582,7 @@ void put_signed_5dig( int16_t bin_value, uint8_t zbs_options )
      
      }
 
+
 /*-----------------------------------------------------------------------------
 *  p u t _ s i g n e d _ x d i g  (Put x Digit) Function   (Up to 6 digits total)
 *
@@ -661,6 +606,7 @@ void put_signed_xdig( int16_t bin_value )
      put_xdig( bin_value );
 
      }
+
 
 /*---------------------------------------------------------------------------------------------------------------
  *  p u t _ 1 2 i _ x x x          (valid range -99.xx to 999.xx)  
@@ -687,6 +633,7 @@ void put_12i_xxx( int16_t int_12i_4f )       //  Passed here as a [12i:4f] forma
 
      }     
 
+
 /*---------------------------------------------------------------------------------------------------------------
  *  p u t _ 4 f _ x x  
  *
@@ -706,7 +653,6 @@ void put_4f_xx( int16_t int_12i_4f )
      put_text( f4_dec_digits_text2[int_12i_4f & 0x0F]  );
 
      }     
-
 
 
 /*-----------------------------------------------------------------------------
@@ -795,6 +741,7 @@ void put_tod_hh_mm_6dig( uint8_t hrs, uint8_t min )
      
      put_ptr += 6;
 }
+
      
 //-----------------------------------------------------------------------------------------------------------
 //  p u t _ t o d _ h h _ m m _ s s _ 9 d i g   (Put Time-of-Day Hours Minutes Seconds) routine
@@ -890,10 +837,6 @@ void put_date_xx_xx_xx( uint16_t cdate )         //  compressed date format -- d
      }
 
 
-
-
-
-
 //-----------------------------------------------------------------------------------------------------------
 //  p u t _ t m p _ o f s    (Put Temperature Offset) routine
 //
@@ -924,7 +867,6 @@ void put_tmp_ofs( int16_t tmp_ofs_value )   //  tmp value always passed here in 
      put_ptr += 2;
 
      }
-
 
 
 //-----------------------------------------------------------------------------------------------------------
@@ -1008,7 +950,6 @@ void put_tmp_value_ext( int16_t tmp_value )   /*  tmp value always passed here i
      }
 
 
-
 /*-----------------------------------------------------------------------------
 *  p u t _ t m p _ r e a d i n g   (Put Temperature Reading) routine
 *
@@ -1066,7 +1007,6 @@ void put_tmp_reading_ext( int16_t tmp_value_degf, uint8_t ainp_status )
      }
 
 
-
 /*-----------------------------------------------------------------------------
 *  p u t _ f i l l _ c h a r     (Put Fill Character)  Function
 *
@@ -1092,7 +1032,6 @@ void put_fill_char( char fill_char, uint16_t n )
      put_ptr += n;
      
      }
-
 
 
 /*-----------------------------------------------------------------------------
@@ -1180,13 +1119,8 @@ void right_justify_text( char *field_ptr, uint8_t field_width )
                *(ptr++) = ' ';
                i--;
                } while ( i > 0 );
-   
           }
-
-
-
      }
-
 
 
 /*-----------------------------------------------------------------------------
@@ -1268,9 +1202,11 @@ void center_justify_text( char *field_ptr, uint8_t field_width )
      }
 
 
+/*-----------------------------------------------------------------------------
+*  p u t _ x d i g 3 2 ( )           (32-bit unsigned)
+*  Writes up to 10 digits at the put_ptr.
+*-----------------------------------------------------------------------------*/
 
-//  p u t _ x d i g 3 2 ( )           (32-bit unsigned)
-//  Writes up to 10 digits at the put_ptr.
 void put_xdig32( uint32_t uintNumber )
 {
    // Biggest "printed" signed 32-bit number result is  "4294967295" -- 10 chars total
@@ -1319,5 +1255,3 @@ void put_xdig32( uint32_t uintNumber )
 
 
 /*  end of file  */
-
-

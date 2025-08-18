@@ -28,88 +28,11 @@
 #include "Prog.h"        /*  prog_step, etc.; Time incr and decr routines, ...  */
 #include "ProgMenu.h"    //  Push-and-hold to exit, etc.
 #include "Put.h"
+#include "Songs.h"
 #include "SpkrCtrl.h"
 #include "SysParms.h"    /*  Multiple intervals enabled?  */
+#include "Text.h"
 
-
-
-/*  E X T E R N A L   V A R I A B L E S  */
-
-//extern const uint16_t prod_leds_tbl[12];
-
-
-/*  E X T E R N A L   R O U T I N E S   */
-
-
-
-/*  =========  S O N G S ,   T E X T ,   M E S S A G E S  ==========  */
-
-/*  -------------- W a r n i n g s   D i s a b l e d ---------------  */
-/*  Normally, each of these "xxxx_xxx[]" definitions generates a      */
-/*  "Warning[27]: Size of extern object 'xxxx_xxx' unknown" message.  */
-/*  We'll disable warnings momentarily -- just for the extern const   */
-/*  song/text/message externs -- then enable warnings again below.    */
-// #pragma warnings=off 
-
-//  ----------------- M e s s a g e s -----------------------
-// #pragma memory=constseg(Msgs_Const)
-
-extern const song_type  short_beep_song[];
-extern const song_type  general_exit_song[];
-extern const song_type  auto_exit_warning_song[];
-extern const song_type  good_entry_song[];
-extern const song_type  good_event_song[];
-extern const song_type  cancel_song[];
-
-
-extern const char lcoded_yes_text4[MAX_LCODE+1][5];
-extern const char lcoded_no_text4[MAX_LCODE+1][5];
-
-extern const char prod_prog_intro_msg[];
-extern const char prog_prod_i_msg[];
-
-extern const char select_prog_prod_msg[];
-extern const char prog_modify_yes_no_msg[];
-
-extern const char yes_no_then_blanks_msg[];
-extern const char canceled_msg[];
-
-extern const char prog_name_msg[];
-extern const char prog_cook_secs_msg[];
-extern const char prog_cook_tmp_msg[];
-extern const char prog_abbrev_msg[];
-extern const char prog_load_comp_msg[];
-extern const char prog_load_comp_ref_msg[];
-extern const char prog_load_anticip_secs_msg[];
-extern const char prog_cooking_pc_factor_msg[];
-extern const char prog_quality_secs_msg[];
-extern const char prog_aif_disable_yes_no_msg[];
-extern const char prog_assign_btn_msg[];
-#if COOK_QUANTITY_ENABLED
-extern const char prog_quantity_input_required_msg[];
-#endif
-
-
-//  -------------------- S o n g s --------------------------
-// #pragma memory=constseg(Songs_Const)
-
-extern const song_type  good_event_song[];
-
-
-//  --------------------- T e x t ---------------------------
-// #pragma memory=constseg(Text_Const)
-
-extern const char lcoded_alarm_text4[MAX_LCODE+1][5];
-extern const char lcoded_seconds_text3[MAX_LCODE+1][4];
-extern const char lcoded_hours_text3[MAX_LCODE+1][4];
-
-// #pragma memory=default
-
-
-// #pragma warnings=default      
-/*       Warnings back on (subject to "-w" command line option)       */
-/*  ================================================================  */
-                                   
 
 void do_alarm_max_active_time_step( void );
 
@@ -1713,7 +1636,6 @@ static void do_qty_input_reqd_step( void )
 /** TT code
  *  button assignment with product index and button number;
  */
-extern const song_type  bad_entry_song[];
 void remote_assign_btn_step( uint8_t prod_idx, uint8_t btn_num )
      {
 

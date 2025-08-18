@@ -5,8 +5,6 @@
 /* This file supplies the defines and externs for the cook states routine. */
 /* *********************************************************************** */
 
-// #define  FILE_CookMode_H
-
 #ifndef COOKMODE_H
 #define COOKMODE_H
 
@@ -16,8 +14,6 @@
 // ++++++++++++++++++++++++++++++++++++++++++   D a t a S e g   +++++++++++++++++++++++++++++++++++++++++++++
 
 // ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-
-// #pragma memory = dataseg( CookMode_NVRam )
 
 //  A n y   A l a r m   o r   E o c   R i g h t   N o w ?
 //  This variable summarizes whether we presently have any alarm or eoc (cook eoc or
@@ -121,18 +117,12 @@ extern uint8_t cm_new_dedication_tmr_16hz;
 //  Now declared for each side: fm_left.cook_idle_secs, fm_right.cook_idle_secs
 // extern uint16_t  cm_cook_idle_secs;    //  1 hz up-count clock -- held at 0 if below ready range
 
-
-
-// #pragma memory = default
-
 // ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 
 
 /* ---------- F u n c t i o n   P r o t o t y p e s ---------- */
 
-// #pragma function=banked
- 
 void cm_set_dedicated_mode( cook_group_type *this_side, uint8_t prod_btn_num );
 
 void cm_set_multi_mode( cook_group_type *this_side );
@@ -169,9 +159,6 @@ void keep_left_side_cook_status_disabled( void );
 void cm_summarize_cooking_status_each_side_each_vat( void );
 
 void cm_review_dedicated_prods( void );
-
-// #pragma function=default
- 
 
 #endif // COOKMODE_H
 

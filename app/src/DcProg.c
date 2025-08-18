@@ -7,105 +7,35 @@
 
 #define  FILE_DcProg_c
 
-
 #include "MyDefs.h"
+
 #include "Display_public.h"
-#include "SysParms.h"    /*  System settings  */
-
-#include "Products.h"    /*  Product record definitions -- for total init  */
-
-#include "Stats.h"       /*  user init count  */
-
-
-#include "KeyInp.h"
-#include "SpkrCtrl.h"
-#include "OutpCtrl.h"    /*  We call the "update_heat_led" routine  */
-#include "Put.h"
-#include "Display.h"
-#include "Misc.h"
-#include "DataEntr.h"     /*  Data entry routines...  */
-
-#include "DefXXXXX.h"    /*  Default and Customer-specific settings  */
-#include "CookMode.h"
-
-#include "api_fs_err.h"
-
-#include "dlDataLogContent.h"
-
-// #include "rp_ReportIo.h"
-//#include "mb_ModBusIo.h"
-
-#include "Prog.h"        /*  "prog_mode_active" variable & definitions;  prog_step vars, etc.  */
-#include "ProgMenu.h"    //  Push-and-hold to exit, etc.
-#include "dataLog.h"
-#include "repReport.h"
-#include "ActivityLog.h"
-#include "Msgs.h"
-
 #include "Rs232_public.h"
 
+#include "ActivityLog.h"
+#include "api_fs_err.h"
+#include "CookMode.h"
+#include "DataEntr.h"     // Data entry routines...
+#include "dataLog.h"
 #include "DcProg.h"
+#include "DefXXXXX.h"     // Default and Customer-specific settings
+#include "Display.h"
+#include "dlDataLogContent.h"
 #include "HPInfoMode.h"
-
-/*  E X T E R N A L   V A R I A B L E S  */
-
-
-/*  E X T E R N A L   R O U T I N E S   */
-
-
-
-/*  =========  S O N G S ,   T E X T ,   M E S S A G E S  ==========  */
-
-/*  -------------- W a r n i n g s   D i s a b l e d ---------------  */
-/*  Normally, each of these "xxxx_xxx[]" definitions generates a      */
-/*  "Warning[27]: Size of extern object 'xxxx_xxx' unknown" message.  */
-/*  We'll disable warnings momentarily -- just for the extern const   */
-/*  song/text/message externs -- then enable warnings again below.    */
-// #pragma warnings=off 
-
-/*   S o n g s    */
-extern const song_type  general_exit_song[];
-extern const song_type  menu_exit_song[];
-extern const song_type  auto_exit_warning_song[];
-extern const song_type  user_defined_tone_vol_sample_song[];
-extern const song_type  medium_beep_song[];
-extern const song_type  cancel_song[];
-
-/*   T e x t   */
-extern const char lcoded_yes_text4[MAX_LCODE+1][5];    /*  "YES ", "OUI ", "YA  ", etc  */
-extern const char lcoded_no_text4[MAX_LCODE+1][5];     /*  "NO  ", "NON ", "NEIN", etc  */
-
-extern const char lcoded_on_text4[MAX_LCODE+1][5];     /*  "ON  ", "ON  ", "ON  ", etc  */
-extern const char lcoded_off_text4[MAX_LCODE+1][5];    /*  "OFF ", "OFF ", "OFF ", etc  */
-
-/*   M e s s a g e s   */
-extern const char dc_prog_password_msg[];
-
-extern const char dc_prog_mode_intro_msg[];
-
-extern const char dc_dataLogOutput_msg[];
-extern const char dc_using_rs485_msg[];
-extern const char dc_my_ctrl_posn_id_msg[];
-extern const char dc_my_alt_device_id_msg[];
-extern const char dc_dataLoggingEnabled_msg[];
-extern const char dc_datalog_content_msg[];
-extern const char dc_datalog_trigger_msg[];
-extern const char dc_datalog_period_msg[];
-
-extern const char dc_com_stats_msg[];
-extern const char dc_autoMondayReport_msg[];
-extern const char dc_removeUSB_msg[];
-extern const char dc_ok_to_remove_usb_msg[];
-extern const char dc_enableLonWorks_msg[];
-extern const char please_wait_msg[];
-
-// #pragma warnings=default      
-/*       Warnings back on (subject to "-w" command line option)       */
-/*  ================================================================  */
-
-
-
-
+#include "KeyInp.h"
+#include "Misc.h"
+#include "Msgs.h"
+#include "OutpCtrl.h"     // We call the "update_heat_led" routine
+#include "Products.h"     // Product record definitions -- for total init
+#include "Prog.h"         // "prog_mode_active" variable & definitions; prog_step vars, etc.
+#include "ProgMenu.h"     // Push-and-hold to exit, etc.
+#include "Put.h"
+#include "repReport.h"
+#include "Songs.h"
+#include "SpkrCtrl.h"
+#include "Stats.h"        // user init count
+#include "SysParms.h"     // System settings
+#include "Text.h"
 
 
 /*   V A R I A B L E   D E C L A R A T I O N S    */
@@ -154,20 +84,8 @@ static uint16_t 	requestedEventsCount;		//  How many activity log events to repo
 
 #define DL_PROG_STEP_KEY_REPEAT  MEDIUM_KEY_REPEAT
 
-
-
 #define PROG_COMM_SAVE_DELAY (3*16)
 
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* ++++++++++++++++++++++++++++++++++++++++++++   C o d e S e g   ++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-// #pragma codeseg( DlProg_Code )
-
-// #pragma function=banked
 
 //---------------------------------------------------------------------------------------
 //  s e l e c t _ c o m m _ i n t e r f a c e
@@ -655,21 +573,6 @@ static void showReportIsPrinting( uint8_t report )
 	}  // end of switch statement
 }	
 
-static void showDataLogIsOff( void )
-{
-	//  D i s p l a y s
-	if ( need_disp_update )
-	{
-		put_ptr = &main_disp.digit[0];
-		disp_info_step_id();
-		put_text( "REPORTS" );
-		put_ptr = &main_disp.digit[8];
-		put_text( "DLOG OFF" );
-	}	
-
-	//  K E Y   H A N D L E R
-	//  No keys handled locally -- all keys passed back to caller
-}	
 
 /*	-----------------------------------------------------------------------------
  * Display USB errors in right display.
@@ -1172,17 +1075,6 @@ void do_dc_prog_mode_user_io( void )
 	case DC+11:		// View USB status.
 		prog_substep = showUSBInfo(prog_substep);	
 */
-/*				 
-				if ( co_active_comm_interface == CI_MEMORY_CARD )
-						mc_show_memory_card_status();
-					else if ( co_active_comm_interface == CI_MODBUS )
-						mb_show_modbus_status();
-					else if ( co_active_comm_application == CAPP_REPORT )
-						rp_show_report_status( );
-					else if ( co_active_comm_application == CAPP_DATALOG )
-						dl_show_datalog_comm_status( );
-					else show_comm_off_status();
-*/
 //		break;
 
 	case DC+11:		// Enable/Disable LonWorks.
@@ -1280,5 +1172,3 @@ void do_dc_prog_mode_user_io( void )
 }
 
 //  end of file
-
-

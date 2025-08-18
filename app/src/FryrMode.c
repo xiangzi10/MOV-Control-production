@@ -5,72 +5,22 @@
 /*  This file supplies the Fryer Mode state routines and definitions,      */
 /* *********************************************************************** */
 
-#define  FILE_FryrMode_C
-
-
-
 #include "MyDefs.h"
 
+#include "Analog.h"       /*  Current temperatures -- monitor "ready" status  */
+#include "CookMode.h"     /*  Cook mode routines (timing cook cycles, etc.)  */
+#include "DefXXXXX.h"     /*  Default and Customer-specific settings  */
+#include "Errors.h"       /*  Product database definitions  */
+#include "Filter.h"       /*  Filter status and tracking variables...  */
 #include "FryrMode.h"
-
-#include "SysParms.h"    /*  System configuration settings  */
-
-#include "Products.h"    /*  Product database definitions  */
-
-#include "Errors.h"      /*  Product database definitions  */
-
-
-#include "Analog.h"      /*  Current temperatures -- monitor "ready" status  */
-
+#include "HeatCtrl.h"     /*  Heat output control  */
 #include "om_OilMgmt.h"
-
-#include "OutpCtrl.h"    /*  Heat output control  */
-
-#include "om_OilMgmt.h"
-
-#include "HeatCtrl.h"    /*  Heat output control  */
-
-#include "SpkrCtrl.h"    /*  Some modes generate sound on transitions  */
-
-#include "DefXXXXX.h"    /*  Default and Customer-specific settings  */
-
-#include "Stats.h"       /*  RAM fade counts, etc.  */
-
-#include "CookMode.h"    /*  Cook mode routines (timing cook cycles, etc.)  */
-
-#include "Filter.h"      /*  Filter status and tracking variables...  */
-
-
-/*  E X T E R N A L   V A R I A B L E S  */
-
-
-/*  E X T E R N A L   R O U T I N E S   */
-
-
-
-
-/*  =========  S O N G S ,   T E X T ,   M E S S A G E S  ==========  */
-
-/*  -------------- W a r n i n g s   D i s a b l e d ---------------  */
-/*  Normally, each of these "xxxx_xxx[]" definitions generates a      */
-/*  "Warning[27]: Size of extern object 'xxxx_xxx' unknown" message.  */
-/*  We'll disable warnings momentarily -- just for the extern const   */
-/*  song/text/message externs -- then enable warnings again below.    */
-// #pragma warnings=off 
-
-extern const song_type  exit_melt_song[];
-extern const song_type  standby_idle_entry_song[];	// IDLE ADDED: 1/14/2013 JLD
-extern const song_type  standby_idle_exit_song[];    // IDLE ADDED: 1/14/2013 JLD     
-
-extern const song_type  medium_beep_song[];
-extern const song_type  long_beep_song[];
-// #pragma warnings=default      
-/*       Warnings back on (subject to "-w" command line option)       */
-/*  ================================================================  */
-
-
-
-
+#include "OutpCtrl.h"     /*  Heat output control  */
+#include "Products.h"     /*  Product database definitions  */
+#include "Songs.h"
+#include "SpkrCtrl.h"     /*  Some modes generate sound on transitions  */
+#include "Stats.h"        /*  RAM fade counts, etc.  */
+#include "SysParms.h"     /*  System configuration settings  */
 
 
 /*   V A R I A B L E   D E C L A R A T I O N S    */
@@ -89,38 +39,6 @@ vat_data_type right_vat __attribute__((section(".battBup_noinit")));
 //  in a group are assigned the same pre-selected product.
 cook_group_type left_side __attribute__((section(".battBup_noinit")));
 cook_group_type right_side __attribute__((section(".battBup_noinit")));
-
-
-
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* ++++++++++++++++++++++++++++++++++++++++++   D a t a S e g   ++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-// #pragma memory = dataseg( FryrMode_NVRam )
-/*  Note: only some of these variables really need to be in NonVolatile RAM...  */
-
-
-// #pragma memory = default
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-
-
-
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* ++++++++++++++++++++++++++++++++++++++++++++   C o d e S e g   ++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-// #pragma codeseg( FryrMode_Code )
-
-// #pragma function=banked
-
 
 
 /*---------------------------------------------------------------------------------------
@@ -673,12 +591,4 @@ void fm_keep_left_vat_disabled( void )
      }
 
 
-
-
-
-
-
-
 /*  end of file  */
-
-

@@ -24,8 +24,6 @@
 #include "fat.h"
 #include "FreeRTOSConfig.h"
 #include "FreeRTOS.h"
-//#include "HpCommonDefs.h"
-//#include "readWriteSetpts.h"
 #include "task.h"
 #include "TaskSetPointTransferMgr.h"
 #include "xmlParse.h"

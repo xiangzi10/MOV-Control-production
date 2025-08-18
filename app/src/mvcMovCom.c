@@ -10,28 +10,63 @@
 #include "MyDefs.H"
 
 #include "ActivityLog.h"
-#include "SysParms.H"
-
-#include "Misc.H"
-
-#include "KeyInp.H"
+#include "bbBitBangUart.H"
 #include "Display.H"
+#include "Filter.H"
+#include "FryrMode.H"
+#include "KeyInp.H"
+#include "Misc.H"
+#include "mvcMovCom.H"
+#include "om_OilMgmt.H"
+#include "OutpCtrl.H"
 #include "Put.H"
 #include "SpkrCtrl.H"
+#include "SysParms.H"
 
-#include "OutpCtrl.H"
 
-#include "FryrMode.H"
-#include "om_OilMgmt.H"
+// Variables:
 
-#include "bbBitBangUart.H"
+mvcPacket_t mvcMasterControlPacket __attribute__((section(".battBup_noinit")));
 
-#define  extern   /* disable externs in .H file */
-#include "mvcMovCom.H"
-#undef   extern
+uint8_t mvcFilterUserVatId;
 
-#include "Filter.H"
+uint8_t mvcPacketRcvdFlag __attribute__((section(".battBup_noinit")));
 
+mvcPacket_t mvcRcvdPacket __attribute__((section(".battBup_noinit")));
+
+uint8_t mvcPacketQueuedFlag __attribute__((section(".battBup_noinit")));
+
+mvcPacket_t mvcQueuedPacket __attribute__((section(".battBup_noinit")));
+
+//  Packet Statistics
+uint16_t mvcPacketOverrunCnt;        //  New packet rcvd before prev packet retrieved
+uint16_t mvcPacketBadSigOrLengthCnt; //  data[0] not 1010xxxx, or length < 4, or length mismatch
+uint16_t mvcPacketTooBigCnt;         //  packet longer than we have room to store
+uint16_t mvcPacketGoodCnt;           //  looked good -- passed on to higher level
+uint16_t mvcPacketBadChksumCnt;      //  bad checksum
+
+mvcPacket_t mvcIncomingPacket __attribute__((section(".battBup_noinit")));
+
+uint8_t mvcIncomingPacketStatus	__attribute__((section(".battBup_noinit")));
+uint8_t mvcIncomingPacketByteCnt __attribute__((section(".battBup_noinit")));
+
+mvcPacket_t mvcOutgoingPacket __attribute__((section(".battBup_noinit")));
+
+uint8_t mvcOutgoingPacketStatus __attribute__((section(".battBup_noinit")));
+uint8_t mvcOutgoingBytesSent __attribute__((section(".battBup_noinit")));
+
+// Timers for tracking length of time since a control received a packet.
+uint16_t mvcReceivedPacketClk16Hz;		// Rcvd a packet for processing.
+uint16_t mvcReceivedValidPacketClk16Hz;	// Processed a valid packet.
+uint16_t mvcPacketRestartClk16Hz;		// No valid packet for a while, need to regenerate one.
+uint16_t mvcRingTravelTime16ths;		// Snapshot of packet-to-packet time.
+
+uint8_t mvcCommFailed __attribute__((section(".battBup_noinit")));
+uint8_t mvcCommFailedCnt __attribute__((section(".battBup_noinit")));
+
+uint8_t	mvcPacketSentInfoFlag;		// True when packet is sent.  Info display resets to False.
+uint8_t	mvcPacketRcvdInfoFlag;		// True when packet is rcvd.  Info display resets to False.
+uint8_t	mvcPacketProcessedInfoFlag;
 
 // Without special handling, when we change our control position from X to Y, the last status value
 // we put into the packet for position X will live on until the next hard power down of the fryer.
@@ -64,7 +99,6 @@ void mvcResetMovComStats( void )
   mvcPacketRcvdInfoFlag = 0;
   mvcPacketProcessedInfoFlag = 0;
 }
-
 
 
 //---------------------------------------------------------------------------------------
@@ -510,6 +544,7 @@ static uint8_t determineFilterUserVatId(mvcPacket_t* mcpPacket)
    return filterUserVatId;
 }
 
+
 #if 0	// SHARED PURGE PROMPT MGMT IS DISABLED.  Each filter operation does its own Close/Open prompts.
 /*------------------------------------------------------------------------------------------------------
  * manageMcpPurgeValveInfo(mcpPacket)
@@ -601,7 +636,7 @@ static uint8_t manageMcpPurgeValveInfo(mvcPacket_t* mcpPacket)
 		}
 	}
 }
-#endif
+#endif // End of disable.
 
 /*------------------------------------------------------------------------------------------------------
  * processMasterControlPacket()
@@ -973,6 +1008,4 @@ void mvcRunMovComSystem( void )
 }
 
 
-
 /*  end of file  */
-

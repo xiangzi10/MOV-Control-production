@@ -4,30 +4,22 @@
 /*                                                                         */
 /* *********************************************************************** */
 
-#define  FILE_pw_Passwords_C
-
-
 #include "MyDefs.h"
-#include "SysParms.h"
-//#include "Products.h"
-#include "Prog.h"
-
-#include "Analog.h"
-#include "Defxxxxx.h"    /*  Default cook product, etc.  */
-
-#include "Misc.h"        /*  Temp variables, etc.  */
-#include "KeyInp.h"
 
 #include "Display_public.h"
-#include "Display.h"     /*  Display variables and routines  */
 
+#include "Analog.h"
+#include "Defxxxxx.h"     /*  Default cook product, etc.  */
+#include "Display.h"      /*  Display variables and routines  */
+#include "KeyInp.h"
+#include "Misc.h"         /*  Temp variables, etc.  */
 #include "Msgs.h"
-
-#include "SpkrCtrl.h"
-
-#include "Put.h"         /*  Routines to put data into display variables  */
-
+#include "Prog.h"
+#include "Put.h"          /*  Routines to put data into display variables  */
 #include "pw_Passwords.h"
+#include "Songs.h"
+#include "SpkrCtrl.h"
+#include "SysParms.h"
 
 
 // Variables:
@@ -35,64 +27,6 @@
 uint8_t  pw_pwd_entry_step;
 const char *pw_pwd_id_msg_ptr;
 const char *pw_pwd_target_ptr;
-
-//  =============================  S O N G S ,   T E X T ,   M E S S A G E S  ===============================
-
-//  W a r n i n g s   D i s a b l e d 
-//  Normally, each of these "xxxx_xxx[]" definitions generates a warning message "Warning[27]: Size of extern
-//  object 'xxxx_xxx' unknown".  We'll disable warnings momentarily -- just for the extern const song, message,
-//  and text declarations here -- then enable warnings again below. 
-// #pragma warnings=off 
-
-//  ----------------- M e s s a g e s -----------------------
-// #pragma memory=constseg(Msgs_Const)
-
-extern const char pw_enter_code_msg[];
-//extern const char pw_invalid_pwd_msg[];
-extern const char pw_invalid_pwd_8_msg[];
-extern const char pw_invalid_pwd_16_msg[];
-
-extern const char pw_change_mgr_code_msg[];
-extern const char pw_change_tech_code_msg[];
-extern const char pw_change_usage_code_msg[];
-extern const char pw_enter_new_code_msg[];
-extern const char pw_repeat_new_code_msg[];
-extern const char pw_checkmark_done_x_quit_msg[];
-extern const char pw_accept_new_code_msg[];
-extern const char pw_reject_new_code_msg[];
-extern const char pw_cancel_new_code_msg[];
-
-
-
-// #pragma memory=default
-
-
-//  -------------------- S o n g s --------------------------
-// #pragma memory=constseg(Songs_Const)
-
-extern const song_type  auto_exit_warning_song[];
-extern const song_type  short_beep_song[];
-
-extern const song_type  good_entry_song[];
-extern const song_type  bad_entry_song[];
-extern const song_type  cancel_song[];
-
-// #pragma memory=default
-
- 
-//  --------------------- T e x t ---------------------------
-// #pragma memory=constseg(Text_Const)
-
-
-// #pragma memory=default
-
- 
-//  W a r n i n g s   E n a b l e d 
-//  Warnings back on (subject to "-w" command line option)
-// #pragma warnings=default      
-
-//  =========================================================================================================
- 
 
 
 //  p w d _ e n t r y
@@ -108,19 +42,6 @@ static uint8_t  pwd_entry[9];
  *  or decrement of a value.  Ie if user increments or decrements again before the 3 seconds is up,
  *  we have saved an unnecessary write to our limited-write-cycles eeprom chip.  */
 #define PROG_SYS_SAVE_DELAY_16THS  (3*16)
-
-
-
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* ++++++++++++++++++++++++++++++++++++++++++++   C o d e S e g   ++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-// #pragma function=banked
-
-// #pragma codeseg( pw_Passwords_Code )
 
 
 /*-----------------------------------------------------------------------------------------------------------------
@@ -1036,5 +957,4 @@ void pw_prog_sys_password_var( uint8_t pwd_type )    // 'M' for sys.mgr_password
      }
 
 
-
-
+// end of file

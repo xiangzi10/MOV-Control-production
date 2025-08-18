@@ -1,9 +1,9 @@
-/*
-//  FileIO.c                          (c) Henny Penny Corp. - Eaton, OH - 2011
+// ***************************************************************************
+// eeFileIo.c                    (c) Henny Penny Corp. - Eaton, OH - 2011-2025
 // ***************************************************************************
 //
-//  Project:   Tiger Control - ARM
-//  Author:    Harold Ritter, Henny Penny Corporation
+//  Project:   MOV Control - ARM
+//  Author:    Harold Ritter, Greg Smith, Craig Vagedes
 //  Processor: ST Micro, STM32F205ZGT7
 //  Language:  C
 //
@@ -15,23 +15,15 @@
 //
 //  This code is written and compiled for the STmicro STM32F2xx family
 //  of ARM microcontrollers.  These functions address hardware specific to
-//  the STM32F205ZGT microcontroller and the Tiger Rev A Control Board.
-//
-//  See Protos.h for a complete list of functions in this module.
-//  See Vars.h for a complete list of variables global and local to this module.
-//  See Revs.h for application and module revision levels.
+//  the STM32F205ZGT microcontroller and the MOV Control Board.
 //
 // ***************************************************************************
-*/
 
 // IAR Tools library includes
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-// CMSIS includes
-//#include <stm32f20x.h>
 
 // OpenRTOS includes
 #include <FreeRTOS.h>	//wtf?
@@ -42,26 +34,15 @@
 // hcc FAT File System includes
 #include "api_fat.h"
 
+#include "MyDefs.h"
+
 #include "Watchdog_public.h"
 
 // application includes
-#include "LovBoard.h"	// Needed for DRV_A and DRV_B defines.  cjv.
-
-#include "MyDefs.h"
-
 #include "activityLog.h"
 #include "eeFileIO.h"
+#include "LovBoard.h"	// Needed for DRV_A and DRV_B defines.  cjv.
 #include "OutpCtrl.h"
-
-
-// dddddddddddddddddddddddddddddd  D A T A   S T R U C T U R E S  ddddddddddddddddddddddddddddddddd
-
-
-
-
-// ccccccccccccccccccccccccccccccccccc  C O N S T A N T S  cccccccccccccccccccccccccccccccccccccccc
-
-
 
 
 //  THESE ARE ADDRESSES (OFFSETS) WITHIN THE EEPROM.DAT FILE:
@@ -128,8 +109,6 @@ const uint32_t ee_alog_base_addr = ( 0x0010 );        //  currently 5000 records
 
 // bbbbbbbbbbbbbbbbbbbbbbbbbbb  B A T T E R Y - B A C K E D   R A M  bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 
-// __attribute__((section(".battBup_noinit")))
-
 uint8_t eeSdMemoryCardHccResult __attribute__((section(".battBup_noinit")));		//  HCC Result from last "f_checkvolume" call
 
 uint8_t eeSdMemoryCardReady __attribute__((section(".battBup_noinit")));			//  TRUE ==> card present, ready to use
@@ -184,30 +163,18 @@ uint8_t  ee_eeprom_write_error_yna;		//  YN_YES ==> some problem with writing to
 
 //  PUBLIC FUNCTIONS
 
-void eeShowActivityFileDiagnosticInfo( void );
-
-//uint32_t eeAddrOfCookMenu( uint8_t menuIndex );
-
-uint32_t eeAddrOfProd( uint8_t prodIndex );
+//void eeShowActivityFileDiagnosticInfo( void );
+//uint32_t eeAddrOfProd( uint8_t prodIndex );
 
 uint8_t openEepromFile(void);
-
 uint8_t openActivityFile(void);
-
 uint8_t eeReadFile_EepromDat( void *memPtr, uint32_t FileOffset, uint16_t numBytes );
-
 uint8_t eeWriteFile_EepromDat( void *memPtr, uint32_t FileOffset, uint16_t numBytes );
-
 uint8_t eeReadFile_ActivityDat( void *memPtr, uint32_t FileOffset, uint16_t numBytes );
-
 uint8_t eeWriteFile_ActivityDat( void *memPtr, uint32_t FileOffset, uint16_t numBytes );
-
 void eeUpdateSdMemoryCardStatus( void );
-
 void eeOpenOrCreateEepromAndActivityFiles( void );
-
 void eeFilesMonitor1Hz( void );
-
 void eeCloseAllFiles( void );
 
 
@@ -215,8 +182,6 @@ void eeCloseAllFiles( void );
 
 static uint8_t createSystemFile(F_FILE *sysfile, char *fname, uint32_t fileSize );
 static uint8_t padFileToBiggerSize( F_FILE *sysfile, uint32_t fileSizeReq );
-
-
 
 
 // ------------------------------------------------------------------------------------------------
@@ -254,21 +219,6 @@ void eeShowActivityFileDiagnosticInfo( void )
 }
 */
 
-
-
-// ------------------------------------------------------------------------------------------------
-//  e e   A d d r   O f   C o o k   M e n u
-//  Function calculates the address of cookMenu[i]
-// ------------------------------------------------------------------------------------------------
-/*
-uint32_t eeAddrOfCookMenu( uint8_t menuIndex )
-{
-	if ( menuIndex > EE_MAX_COOK_MENU_INDEX )
-		menuIndex = EE_MAX_COOK_MENU_INDEX;
-
-	return ee_addr_of_cookMenus + (menuIndex * ee_bytes_per_cookMenu);
-}
-*/
 
 // ------------------------------------------------------------------------------------------------
 //  e e   A d d r   O f   P r o d
@@ -337,8 +287,6 @@ uint8_t openEepromFile(void)
 		return 0;                     //  else eeprom file opened or created successfully.
 
 }
-
-
 
 
 uint8_t openActivityFile(void)
@@ -422,8 +370,6 @@ uint8_t openActivityFile(void)
 }
 
 
-
-
 static uint8_t createSystemFile(F_FILE *sysfile, char *fname, uint32_t fileSize )
 /*
 //  Attempts to create a system file on drive A: (MicroSD Card). A system file
@@ -481,7 +427,6 @@ static uint8_t createSystemFile(F_FILE *sysfile, char *fname, uint32_t fileSize 
 	vPortFree( buf );         	// return allocated memory to the heap
 	return status;
 }
-
 
 
 // ------------------------------------------------------------------------------------------------
@@ -554,7 +499,6 @@ static uint8_t padFileToBiggerSize( F_FILE *fileHandle, uint32_t fileSizeReq )
 }
 
 
-
 uint8_t eeReadFile_EepromDat( void *memPtr, uint32_t FileOffset, uint16_t numBytes )
 /*
 // Reads "numbytes" number of bytes from the file eeprom.dat beginning at
@@ -580,7 +524,6 @@ uint8_t eeReadFile_EepromDat( void *memPtr, uint32_t FileOffset, uint16_t numByt
 
   return 0;                     // read was successful
 }
-
 
 
 uint8_t eeWriteFile_EepromDat( void *memPtr, uint32_t FileOffset, uint16_t numBytes )
@@ -615,7 +558,6 @@ uint8_t eeWriteFile_EepromDat( void *memPtr, uint32_t FileOffset, uint16_t numBy
 }
 
 
-
 uint8_t eeReadFile_ActivityDat( void *memPtr, uint32_t FileOffset, uint16_t numBytes )
 /*
 // Reads "numbytes" number of bytes from the file Activity.dat beginning at
@@ -648,7 +590,6 @@ uint8_t eeReadFile_ActivityDat( void *memPtr, uint32_t FileOffset, uint16_t numB
 
   	return F_NO_ERROR;			// read was successful
 }
-
 
 
 uint8_t eeWriteFile_ActivityDat( void *memPtr, uint32_t FileOffset, uint16_t numBytes )
@@ -694,7 +635,6 @@ uint8_t eeWriteFile_ActivityDat( void *memPtr, uint32_t FileOffset, uint16_t num
 }
 
 
-
 // ------------------------------------------------------------------------------------------------
 //  e e   U p d a t e   S d   M e m o r y   C a r d   S t a t u s
 //  Monitors whether the uSD memory card (user for internal storage) is present or not.
@@ -726,7 +666,6 @@ void eeUpdateSdMemoryCardStatus( void )
 		eeSdMemoryCardReady = FALSE;		// drive missing, or present but with problems
 	}
 }
-
 
 
 // ------------------------------------------------------------------------------------------------
@@ -847,7 +786,6 @@ void eeFilesMonitor1Hz( void )
 
 
 }
-
 
 
 void eeCloseAllFiles( void )

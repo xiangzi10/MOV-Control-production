@@ -11,7 +11,7 @@
 //
 // ------------------------------------------------------------------------------------------------
 
-#ifndef MBMODBUSPACKETHANDLER_H			//  include guard
+#ifndef MBMODBUSPACKETHANDLER_H
 #define MBMODBUSPACKETHANDLER_H
 
 

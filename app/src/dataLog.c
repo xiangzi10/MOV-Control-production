@@ -2,7 +2,6 @@
 //
 //													d a t a L o g . c
 //
-//
 //-------------------------------------------------------------------------------------------------
 
 // IAR Tools library includes
@@ -12,9 +11,6 @@
 #include <string.h>
 #include <ctype.h>
 
-// CMSIS includes
-//#include <stm32f20x.h>
-
 // OpenRTOS includes
 #include "FreeRTOS.h"
 #include <task.h>
@@ -23,42 +19,37 @@
 
 // hcc FAT File System includes
 #include "api_fat.h"
-
-#include "LovBoard.h"
-
-// hcc FAT File System includes
 //#include "hcc/src/api/api_fat.h"
 //#include "hcc/src/api/api_mdriver_mst.h"    // usb mass storage driver includes
 //#include "hcc/src/api/api_mdriver_mmcsd.h"  // sdio driver includes
 
 #include "MyDefs.h"
-#include "prog.h"
-#include "SysParms.h"
-#include "tk_TimeKeeper.h"
-#include "Analog.h"
-#include "DigInp.h"
-#include "ActivityLog.h"
-//#include "ALogELogIo.h"
-#include "OutpCtrl.h"
-#include "Products.h"
-#include "CookMode.h"
-#include "om_OilMgmt.h"
-//#include "opmOperatingMode.h"				//  Melt Mode, Cook Mode, etc.
-#include "PwrOnOff.h"
-#include "Errors.h"
-#include "repReport.h"
+
 #include "Rs232_public.h"
-// #include "Rs485.h"
-#include "Put.h"
+
+#include "ActivityLog.h"
+#include "Analog.h"
+#include "CookMode.h"
 #include "DataLog.h"
 #include "DefXxxxx.h"
-#include "spkrCtrl.h"
-#include "FryrMode.h"
+#include "DigInp.h"
 #include "dlDataLogContent.h"
+#include "Errors.h"
+#include "FryrMode.h"
 #include "LegacyMain.h"
+#include "LovBoard.h"
+#include "om_OilMgmt.h"
+#include "OutpCtrl.h"
+#include "Products.h"
+#include "prog.h"
+#include "Put.h"
+#include "PwrOnOff.h"
+#include "repReport.h"
+#include "Songs.h"
+#include "spkrCtrl.h"
+#include "SysParms.h"
+#include "tk_TimeKeeper.h"
 
-extern const song_type usb_found_song[];
-extern const song_type usb_lost_song[];
 
 const char* const dataLogOutputTo_TextPtrs[dlout_MAX_VALUE+1] =
       { "1.USB", "2.RS232", };

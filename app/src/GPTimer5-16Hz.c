@@ -2,50 +2,53 @@
 // GPTimer5-16Hz.c
 // -----------------------------------------------------------------------------
 
-#include "MyDefs.h"
-
 #include <stdint.h>
 
-#include "ActivityLog.h"
-#include "LegacyMain.h"
-#include "CookMode.h"
-#include "FryrMode.h"
-#include "ProgMenu.h"
-#include "Prog.h"
-#include "Products.h"
-#include "SysParms.h"
-#include "SetPoints.h"
-#include "Display.h"
-#include "Misc.h"
-#include "SpkrCtrl.h"
-//#include "aif_FilterCtrlBd.h"
-#include "mvcMovCom.h"
-
-//#include "mb_ModBusIo.h"
-#include "OutpCtrl.h"
-#include "Stats.h"
-#include "Analog.h"
-#include "tk_TimeKeeper.h"
-#include "Errors.h"
-#include "Filter.h"
-#include "KeyInp.h"
-#include "om_OilMgmt.h"
-#include "dlDataLogContent.h"
-#include "DataEntr.h"
+#include "MyDefs.h"
 
 #include "GPTimer5_public.h"
-#include "eeFileIo.h"
 
-//  The main loop will monitor the TIM3_alive and TIM5_alive flags  
+#include "ActivityLog.h"
+#include "Analog.h"
+#include "CookMode.h"
+#include "DataEntr.h"
+#include "Display.h"
+#include "dlDataLogContent.h"
+#include "eeFileIo.h"
+#include "Errors.h"
+#include "Filter.h"
+#include "FryrMode.h"
+#include "KeyInp.h"
+#include "LegacyMain.h"
+#include "Misc.h"
+#include "mvcMovCom.h"
+#include "om_OilMgmt.h"
+#include "OutpCtrl.h"
+#include "Products.h"
+#include "Prog.h"
+#include "ProgMenu.h"
+#include "SetPoints.h"
+#include "SpkrCtrl.h"
+#include "Stats.h"
+#include "SysParms.h"
+#include "tk_TimeKeeper.h"
+
+
+//  The main loop will monitor the TIM3_alive and TIM5_16hz_alive flags  
 //  to assure that TIM3 / TIM5 timer interrupts do not somehow get 
-//  disabled.  These flags are SET byte ISR routines, and may  	  
+//  disabled.  These flags are SET by ISR routines, and may  	  
 //  be cleared by main loop or other validation monitoring code.    
 uint8_t TIM5_16hz_alive;
-
 uint8_t TIM5_isr_counter;     /* Utility variable to count interrupts for "div by x" rates */
 
 
-
+// ---------------------------------------------------------------------------
+// TIM5_CallBack()
+//
+// Application level call back function to the timer 5 interrupt.
+// Called by the TIM5_IRQHandler.
+// NOTE:  This function is an ISR.
+// ---------------------------------------------------------------------------
 void TIM5_CallBack(void)
 {
 	// Increment the ISR counter
@@ -56,7 +59,7 @@ void TIM5_CallBack(void)
    TIM5_16hz_alive = TRUE;
 
    // 16 Hz timers -- every interrupt
-	if ( cm_select_pending_tmr_16hz > 0 ) cm_select_pending_tmr_16hz--;
+   if ( cm_select_pending_tmr_16hz > 0 ) cm_select_pending_tmr_16hz--;
    if ( cm_new_dedication_tmr_16hz > 0 ) cm_new_dedication_tmr_16hz--;
    
    if ( left_vat.p_h_function_tmr_16hz != 0 ) left_vat.p_h_function_tmr_16hz--;
@@ -87,12 +90,10 @@ void TIM5_CallBack(void)
    
    if ( tmp_info_disp_tmr != 0 ) tmp_info_disp_tmr--;
 
-	 // User Polish mode timer
-	 if ( user_polish_confirm_timer != 0) user_polish_confirm_timer--;
+   // User Polish mode timer
+   if ( user_polish_confirm_timer != 0) user_polish_confirm_timer--;
 	 	
    if ( song_repeat_tmr_16hz > 0 ) song_repeat_tmr_16hz--;
-
-//   if ( mc_autosave_tmr_16hz > 0 ) mc_autosave_tmr_16hz--;  >>> memory card removed for time being.  cjv.
 
    /* ----------- UP-COUNT clocks ------------ */
    if ( left_vat.fryer_mode_clk_16hz < 0xFFFF ) left_vat.fryer_mode_clk_16hz++;
@@ -169,11 +170,11 @@ void TIM5_CallBack(void)
    if (mvcPacketRestartClk16Hz < 0xFFFF) mvcPacketRestartClk16Hz++;
 
 
-     // USB info message timer.
-     if (msgTmr16ths)
-     {
-         msgTmr16ths--;
-     }
+   // USB info message timer.
+   if (msgTmr16ths)
+   {
+      msgTmr16ths--;
+   }
    //  ---------------  8   H z ,   4   H z ,   2   H z ,   1   H z  ---------------
    //  16 different slots sequenced through at 16 hz.  Each slot repeats once per second.
    //  To trigger an event once per second (1 hz), put it into exactly one slot.
@@ -226,17 +227,6 @@ void TIM5_CallBack(void)
         case 2:
              //  -A- Update displays 8 times per second (8 hz)
              disp_update_tmr--;
-
-// >>> no comm or memory card routines yet.  cjv.
-
-             //  Seconds since byte has been received by communications routine
-//             if ( comm_secs_since_byte_rcvd < 255 )
-//                  comm_secs_since_byte_rcvd++;       //  byte var, times up to 4+ minutes
-
-             //  If MMC auto-detect active, decrement the opportunity timer.
-             //  When timer back to 0: if MMC not detected, go back to trying LonWorks.
-//             if ( co_try_memory_card_detect_secs > 0 )
-//                  co_try_memory_card_detect_secs--;
              break;
 
         case 3:
@@ -372,9 +362,6 @@ void TIM5_CallBack(void)
         case 13:
              //  -B- Recalc left analogs 4 times per second (4 hz)
              need_to_recalc_left_analogs = TRUE;
-
-             //  -I- Data log timestamp: incr each second (might trigger next datalog line)  (1 hz)
-             // datalog_time_ref_secs++;
              break;
 
         case 14:
@@ -389,3 +376,5 @@ void TIM5_CallBack(void)
         }
 }  
 
+
+/*  end of file  */

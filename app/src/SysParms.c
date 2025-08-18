@@ -8,9 +8,6 @@
 /*  (fetch from and save into eeprom, validate checksum, etc).             */
 /* *********************************************************************** */
 
-#define  FILE_SysParms_C
-
-
 #include "MyDefs.h"
 
 #include "GPTimer3_public.h"
@@ -18,9 +15,6 @@
 #include "mbModbusCom_public.h"
 #include "mbModbusPacketHandler_public.h"
 #include "Watchdog_public.h"
-
-//#include "aif_FilterCtrlBd.h"
-#include "mvcMovCom.h"
 
 #include "ActivityLog.h"
 #include "Analog.h"			// init_rtd_calib_data(), bad_rtd_calib_data().
@@ -32,21 +26,25 @@
 #include "filter.h" 
 #include "fryrmode.h"
 #include "LegacyMain.h"
+#include "Misc.h"
+#include "mvcMovCom.h"
+#include "om_OilMgmt.h"
 #include "OutpCtrl.h"
 #include "Products.h"    /*  Needed for stats.H...  */
 #include "Prog.h"
-#include "Stats.h"
-#include "SysParms.h"
-#include "Misc.h"
-#include "om_OilMgmt.h"
+#include "PuIntro.h"
 #include "pw_Passwords.h"
 #include "SpkrCtrl.h"
+#include "Stats.h"
+#include "SysParms.h"
+
 
 // Variables:
 
 //  s y s 1 ,   s y s 2 ,   s y s 3
 //  These are the data structures that hold the system calibration and configuration
 //  settings, passwords, operating language, temp units, filter parameters, etc.
+//  Note: init/default values are defined as constants in the DefXXXXX.C files.
 
 uint8_t sys_settings_available;    //  Set FALSE at pwr up.  Set TRUE during pwr up
                                         	//  sequence after we've loaded sys records into RAM
@@ -70,19 +68,13 @@ uint8_t  sys3_status __attribute__((section(".battBup_noinit")));
 
 #define SS_MAX_VALUE      4
 
-uint8_t 	sys_record_vat_config_item_changed __attribute__((section(".battBup_noinit")));
-uint8_t  sys_save_delay_tmr_16hz __attribute__((section(".battBup_noinit")));
+uint8_t	sys_record_vat_config_item_changed __attribute__((section(".battBup_noinit")));
+uint8_t sys_save_delay_tmr_16hz __attribute__((section(".battBup_noinit")));
 
 uint8_t  sys_validity_check_tmr_16hz;
 #define  SYS_VALIDITY_CHECK_16THS  (16)
 
 uint8_t  sys_data_total_loss_yn __attribute__((section(".battBup_noinit")));
-
-/*  E X T E R N A L   V A R I A B L E S  */
-
-/*  Note: init/default values are defined as constants in the DefXXXXX.C files.  */
-
-extern uint8_t pwr_up_intro_sys_init_flag;      /*  "init" status flag for pwr up intro routine  */
 
 
 /*  T E X T   a n d   M E S S A G E S  */
@@ -99,8 +91,6 @@ extern uint8_t pwr_up_intro_sys_init_flag;      /*  "init" status flag for pwr u
 //  "1.XXX", "2.YYY", "3.ZZZ", while the internal settings are 0 = xxx, 1 = yyy, 2 = zzz.)
 const char melt_cycle_options_text8[MCO_MAX_VALUE+1][9] =
                { "2.SOLID ",  "1.LIQUID" };
-
-
 
 // DAYLIGHT SAVING TIME
 
@@ -124,11 +114,6 @@ const uint8_t  sysAutoDstTextWidth = 8;    	//  Longest option is 8 characters
 
 const char sys_world_zone_text8[wz_MAX_VALUE+1][9] =
                { "USA     ",  "EUROPE  ", "CHINA   ", "OTHER   " };
-
-
-
-/*   V A R I A B L E   D E C L A R A T I O N S    */
-
 
 
 

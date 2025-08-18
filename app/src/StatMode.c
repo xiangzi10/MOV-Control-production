@@ -5,133 +5,31 @@
 /*  This file provides Statistics viewing mode.                            */
 /* *********************************************************************** */
 
-#define  FILE_StatMode_C
-
-
 #include "MyDefs.h"
-#include "FryrMode.h"
-#include "SysParms.h"
-#include "Products.h"
-#include "Stats.h"
-
-#include "Defxxxxx.h"
-
-#include "KeyInp.h"
-#include "SpkrCtrl.h"
-
-#include "Put.h"
 
 #include "Display_public.h"
-#include "Display.h"
-
-#include "Msgs.h"
-
-#include "Misc.h" 
 
 #include "Analog.h"      //  Analog inputs, calibration, etc.
-
-#include "OutpCtrl.h"    //  update_outputs_leds() routine
-
-#include "Errors.h"
-
-#include "Prog.h"        //  prog_mode_active code and definitions; prog_step vars, etc.
-#include "ProgMenu.h"   
-
-#include "tk_TimeKeeper.h"
-
 #include "CookMode.h"
-
-// #include "ALogELogIo.h"
-
+#include "Defxxxxx.h"
+#include "Display.h"
+#include "Errors.h"
+#include "FryrMode.h"
+#include "KeyInp.h"
+#include "Misc.h" 
+#include "Msgs.h"
+#include "OutpCtrl.h"    //  update_outputs_leds() routine
+#include "Products.h"
+#include "Prog.h"        //  prog_mode_active code and definitions; prog_step vars, etc.
+#include "ProgMenu.h"
+#include "Put.h"
 #include "pw_Passwords.h"
-
+#include "Songs.h"
+#include "SpkrCtrl.h"
 #include "StatMode.h"
-
-
-
-/*  E X T E R N A L   V A R I A B L E S  */
-
-
-
-/*  =========  S O N G S ,   T E X T ,   M E S S A G E S  ==========  */
-
-/*  -------------- W a r n i n g s   D i s a b l e d ---------------  */
-/*  Normally, each of these "xxxx_xxx[]" definitions generates a      */
-/*  "Warning[27]: Size of extern object 'xxxx_xxx' unknown" message.  */
-/*  We'll disable warnings momentarily -- just for the extern const   */
-/*  song/text/message externs -- then enable warnings again below.    */
-// #pragma warnings=off 
-
-
-
-
-/*  T E X T   a n d   M E S S A G E S  */
-
-extern const char canceled_msg[];
-
-extern const char stats_mode_intro_msg[];
-
-extern const char stats_last_reset_msg[];
-
-extern const char stats_pwr_live_hours_msg[];
-extern const char stats_draft_fan_on_hours_msg[];
-extern const char stats_gas_modules_on_hours_msg[];
-extern const char stats_heat_on_hours_msg[];
-extern const char stats_melt_hours_msg[];
-extern const char stats_cook_hours_msg[];
-extern const char stats_idle_hours_msg[];			// IDLE ADDED:  2/1/2013 JLD
-extern const char stats_filter_hours_msg[];
-// extern const char stats_filter_lockout_hours_msg[];	// REMOVED PER CJV	2/13/2013 JLD	Not used in LOV
-
-extern const char stats_highest_left_oil_tmp_msg[];
-extern const char stats_highest_right_oil_tmp_msg[];
-extern const char stats_highest_cpu_tmp_msg[];
-
-extern const char stats_prod_usage_cnts_msg[];
-extern const char stats_cook_start_cnts_msg[];
-extern const char stats_cook_stop_cnts_msg[];
-
-extern const char stats_pwr_up_cnt_msg[];
-
-extern const char stats_pilot_try_cnt_msg[];
-extern const char stats_pilot_success_cnt_msg[];
-extern const char stats_xxxx_dropout_cnt_msg[];
-extern const char stats_reset_ign_mod_cnt_msg[];
-extern const char stats_esave_hours_msg[];
-
-extern const char stats_error_cnt_msg[];
-
-extern const char stats_xxxx_ram_fade_cnt_msg[];
-
-extern const char stats_ram_data_trashed_cnt_msg[];
-extern const char stats_data_total_loss_cnt_msg[];
-
-extern const char stats_user_init_cnt_msg[];
-extern const char stats_auto_init_cnt_msg[];
-
-extern const char stats_reset_all_stats_id_msg[];
-extern const char stats_total_init_id_msg[];
-
-
-
-/* Sounds / Song playing */
-
-extern const song_type  general_exit_song[];
-extern const song_type  menu_exit_song[];
-extern const song_type  good_event_song[];
-extern const song_type  short_beep_song[];
-extern const song_type  medium_beep_song[];
-extern const song_type  cancel_song[];
-
-
-// #pragma warnings=default      
-/*       Warnings back on (subject to "-w" command line option)       */
-/*  ================================================================  */
-
-
-
-
-
+#include "Stats.h"
+#include "SysParms.h"
+#include "tk_TimeKeeper.h"
 
 
 /* ---------------- V A R I A B L E   D E C L A R A T I O N S --------------- */
@@ -160,27 +58,12 @@ extern const song_type  cancel_song[];
    ................................................................... */
 
 
-
-
 /*  " L o c a l "   V a r i a b l e s  */
 /* These variablesa are declared static to hide them from other   */
 /* routines, and to let us use simple names without fear of conflict */
 /* from other routines.                                              */
 
 #define STATS_SAVE_DELAY_16THS  16
-
-
-
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* ++++++++++++++++++++++++++++++++++++++++++   C o d e S e g   ++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-/* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
-
-// #pragma codeseg( StatsMode_Code )
-
-// #pragma function=banked
 
 
 /*-----------------------------------------------------------------------------
@@ -1180,8 +1063,4 @@ void do_stats_mode_user_io( void )
 #undef ST
 
 
-
-
 //  end of file
-
-

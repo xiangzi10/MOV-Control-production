@@ -8,6 +8,8 @@
 #ifndef DCPROG_H			//  include guard
 #define DCPROG_H
 
+#include "dataLog.h"
+
 //  F u n c t i o n   P r o t o t y p e s
 
 void do_dc_prog_mode_user_io( void );
@@ -21,5 +23,3 @@ void handleUSBUnmount( void );
 #endif // DCPROG_H
 
 /*  end of file  */
-
-
