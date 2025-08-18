@@ -87,12 +87,12 @@ int main(void)
 
 	CreateAppTasksSemsQueues(); // create all RTOS objects
 
-	// if the RTOS schedular is successful in creating the idle task it
+	// if the RTOS scheduler is successful in creating the idle task it
 	// will never return
 	vTaskStartScheduler();
 
 	// this loop is reached only if there was not enough memory on
-	// the heap for the scheduler to creat the idle task
+	// the heap for the scheduler to create the idle task
 	while(TRUE)
     ;
 }
