@@ -34,6 +34,10 @@
 
 #define FRYER_SERIAL_NUMBER_CHARS 9
 
+#ifdef COOK_INTERVALS_SUPPORTED
+#pragma pack(1)
+#endif
+
 typedef struct
 {
      uint16_t  checkvalue;        //  Checkvalue for this data block
@@ -336,6 +340,9 @@ typedef struct
 
      } sys3_type;
 
+#ifdef COOK_INTERVALS_SUPPORTED
+#pragma pack()
+#endif
 
 /* +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ */
 /* ++++++++++++++++++++++++++++++++++++++++++   D a t a S e g   ++++++++++++++++++++++++++++++++++++++++++++++++ */

@@ -14,6 +14,9 @@
 //  We have a pool of 40 products (0..39), but we only have 10 product buttons,
 //  and we only track cook counts for each of the 10 buttons.  The control panel
 //  buttons #1..#10 are indexed as 0..9 in these cook count arrays.
+#ifdef COOK_INTERVALS_SUPPORTED
+#pragma pack(1)
+#endif
 
 
 //  S t a t i s t i c s    R e c o r d s
@@ -298,6 +301,10 @@ typedef struct      //  * N O T E *   Size must stay at 255 bytes or less!!!
      err_log_type  err_log[NUM_ERR_LOG_RECS];
 
      } stats3_type;
+
+#ifdef COOK_INTERVALS_SUPPORTED
+#pragma pack()
+#endif
 
 #define CURRENT_STATS_VERSION 1
 

@@ -50,10 +50,11 @@ MEMORY
 	RAM_NOINIT (xrw)  : ORIGIN = 0x2001C000, LENGTH = 16K
 
 	/* Battery-backed RAM -- backed up with capacitor (3520 bytes)  */
-	BKP_SRAM_START (xrw)			: ORIGIN = 0x40024000, LENGTH = 0x0DC0
+	BKP_SRAM_START (xrw)			: ORIGIN = 0x40024000, LENGTH = 0x0E00
 	
+	/* Remove as not used.  cjv. */
 	/* 56 bytes used for stack dump of hard fault.  Other 8 free for debugging use. */
-	DEBUG_BKP_SRAM_START (rw)	: ORIGIN = 0x40024DC0, LENGTH = 0x40
+	/* DEBUG_BKP_SRAM_START (rw)	: ORIGIN = 0x40024DC0, LENGTH = 0x40 */
 	
 	/* Top of battery-backed RAM set aside for Activity Log cache (480 bytes)  */
 	ALOG_BKP_SRAM_START (xrw)	: ORIGIN = 0x40024E00, LENGTH = 0x1E0
@@ -192,11 +193,12 @@ SECTIONS
 		*(.battBup_noinit*)
 	} >BKP_SRAM_START
 	
-	/*  Top of battery-backed RAM set aside for debug  */
-	.debug_bkp_sram (NOLOAD) :
-	{
-		*(.debugBattBup_noinit*)
-	} >DEBUG_BKP_SRAM_START
+	/* Remove as not used.  cjv. */
+	/*  Top of battery-backed RAM set aside for debug */
+	/* .debug_bkp_sram (NOLOAD) : */
+	/* { */
+	/*	*(.debugBattBup_noinit*) */
+	/* } >DEBUG_BKP_SRAM_START */
 	
 	/*  Top of battery-backed RAM set aside for Activity Log cache (224 bytes)  */
 	.alog_bkp_sram (NOLOAD) :
@@ -224,7 +226,7 @@ SECTIONS
 }
 
 _BOOT_VARS_START = ADDR(.bootvars_sram); /* Beginning address of the bootloader variables area in RAM. */
-_DEBUG_VARS_START = ADDR(.debug_bkp_sram); /* Beginning address of debugging variables area in RAM. */
+/* _DEBUG_VARS_START = ADDR(.debug_bkp_sram); Beginning address of debugging variables area in RAM. */
 
 HARD_RESET_VECTOR_TABLE = 0x08000000;
 SOFT_APP_VECTOR_TABLE	= 0x08020000;

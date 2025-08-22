@@ -244,6 +244,209 @@ const prod_type empty_prod =
 // If Chinese was added as a language then every text message would need a new field with the
 // chinese language support.
 */
+
+// Added to make product initialization clearer.
+enum
+{
+	US_ELEC,
+	US_GAS,
+	EUROPE_ELEC,
+	EUROPE_GAS,
+	CHINA_ELEC,
+	CHINA_GAS,
+	OTHER_ELEC,
+	OTHER_GAS
+};
+
+// Popeyes China product 1.  No name has been given to product yet.  cjv.
+// All Popeyes China products have the possibility of multiple cook intervals.
+// So, no need to add cc flag COOK_INTERVALS_SUPPORTED.
+
+const prod_init_type product1_default_data =
+{
+    // char name[MAX_LCODE+1][PROD_NAME_NUM_CHARS]:
+    // English     French     CanFrench    Spanish    Portuguese   German      Swedish     Russian
+    //{ " PROD-1 ", " PROD-1 ", " PROD-1 ", " PROD-1 ", " PROD-1 ", " PROD-1 ", " PROD-1 ", " PROD-1 " },
+
+	.name =
+	{
+		[LCODE_ENGLISH] =         " PROD-1 ",
+		[LCODE_FRENCH] =          " PROD-1 ",
+		[LCODE_CANADIAN_FRENCH] = " PROD-1 ",
+		[LCODE_SPANISH] =         " PROD-1 ",
+		[LCODE_PORTUGUESE] =      " PROD-1 ",
+		[LCODE_GERMAN] =          " PROD-1 ",
+		[LCODE_SWEDISH] =         " PROD-1 ",
+		[LCODE_RUSSIAN] =         " PROD-1 ",
+	},
+
+	// char abbrev[MAX_LCODE+1][PROD_ABBREV_NUM_CHARS]:
+    //{ "P-1",      "P-1",      "P-1",      "P-1",      "P-1",      "P-1",      "P-1",      "P-1" },
+
+	.abbrev =
+	{
+		[LCODE_ENGLISH] =         "P-1",
+		[LCODE_FRENCH] =          "P-1",
+		[LCODE_CANADIAN_FRENCH] = "P-1",
+		[LCODE_SPANISH] =         "P-1",
+		[LCODE_PORTUGUESE] =      "P-1",
+		[LCODE_GERMAN] =          "P-1",
+		[LCODE_SWEDISH] =         "P-1",
+		[LCODE_RUSSIAN] =         "P-1",
+	},
+
+
+	// core_settings struct:
+    //  alarm[0],  alarm[1],  alarm[2], quality_secs, aif_disable, quantity_input_required
+    //{   {  0,      0,        0  },     (7*60 +0),    TRUE,        FALSE },
+
+	.core_settings =
+	{
+		.alarm_secs =
+		{
+			[0] = 0,
+			[1] = 0,
+			[2] = 0,
+		},
+		.quality_secs = (7*60 + 0),
+		.aif_disable = TRUE,
+		.quantity_input_required = FALSE,
+	},
+
+    .num_of_intvls = 5,
+
+    .cook_settings =
+    {
+        [US_ELEC] =
+        {
+            .intvl =
+            {
+                [0]	= {(12*60 + 0),  330},
+                [1] = {(11*60 + 55), 320},
+                [2] = {(10*60 + 0),  315},
+                [3] = {(7*60  + 0),  320},
+                [4] = {(2*60 + 0),  330},
+            },
+            .load_comp = 3,
+            .load_comp_ofs_f = 0,
+            .load_anticip_secs = 30,
+            .cooking_pc_factor = 3,
+        },
+
+		[US_GAS] =
+        {
+            .intvl =
+            {
+                [0]	= {(12*60 + 0),  330},
+                [1] = {(11*60 + 55), 320},
+                [2] = {(10*60 + 0),  315},
+                [3] = {(7*60  + 0),  320},
+                [4] = {(2*60 + 0),  330},
+            },
+            .load_comp = 3,
+            .load_comp_ofs_f = 0,
+            .load_anticip_secs = 30,
+            .cooking_pc_factor = 3,
+        },
+
+        [EUROPE_ELEC] =
+        {
+            .intvl =
+            {
+                [0]	= {(12*60 + 0),  330},
+                [1] = {(11*60 + 55), 320},
+                [2] = {(10*60 + 0),  315},
+                [3] = {(7*60  + 0),  320},
+                [4] = {(2*60 + 0),  330},
+            },
+            .load_comp = 3,
+            .load_comp_ofs_f = 0,
+            .load_anticip_secs = 30,
+            .cooking_pc_factor = 3,
+        },
+
+        [EUROPE_GAS] =
+        {
+            .intvl =
+            {
+                [0]	= {(12*60 + 0),  330},
+                [1] = {(11*60 + 55), 320},
+                [2] = {(10*60 + 0),  315},
+                [3] = {(7*60  + 0),  320},
+                [4] = {(2*60 + 0),  330},
+            },
+            .load_comp = 3,
+            .load_comp_ofs_f = 0,
+            .load_anticip_secs = 30,
+            .cooking_pc_factor = 3,
+        },
+
+        [CHINA_ELEC] =
+        {
+            .intvl =
+            {
+                [0]	= {(12*60 + 0),  330},
+                [1] = {(11*60 + 55), 320},
+                [2] = {(10*60 + 0),  315},
+                [3] = {(7*60  + 0),  320},
+                [4] = {(2*60 + 0),  330},
+            },
+            .load_comp = 3,
+            .load_comp_ofs_f = 0,
+            .load_anticip_secs = 30,
+            .cooking_pc_factor = 3,
+        },
+
+        [CHINA_GAS]
+        {
+            .intvl =
+            {
+                [0]	= {(12*60 + 0),  330},
+                [1] = {(11*60 + 55), 320},
+                [2] = {(10*60 + 0),  315},
+                [3] = {(7*60  + 0),  320},
+                [4] = {(2*60 + 0),  330},
+            },
+            .load_comp = 3,
+            .load_comp_ofs_f = 0,
+            .load_anticip_secs = 30,
+            .cooking_pc_factor = 3,
+        },
+
+        [OTHER_ELEC] =
+        {
+            .intvl =
+            {
+                [0]	= {(12*60 + 0),  330},
+                [1] = {(11*60 + 55), 320},
+                [2] = {(10*60 + 0),  315},
+                [3] = {(7*60  + 0),  320},
+                [4] = {(2*60 + 0),  330},
+            },
+            .load_comp = 3,
+            .load_comp_ofs_f = 0,
+            .load_anticip_secs = 30,
+            .cooking_pc_factor = 3,
+        },
+
+        [OTHER_GAS] =
+        {
+            .intvl =
+            {
+                [0]	= {(12*60 + 0),  330},
+                [1] = {(11*60 + 55), 320},
+                [2] = {(10*60 + 0),  315},
+                [3] = {(7*60  + 0),  320},
+                [4] = {(2*60 + 0),  330},
+            },
+            .load_comp = 3,
+            .load_comp_ofs_f = 0,
+            .load_anticip_secs = 30,
+            .cooking_pc_factor = 3,
+        },
+    }
+};
+
 const prod_init_type fries_default_data =
 {
 	// char name[MAX_LCODE+1][PROD_NAME_NUM_CHARS]:
@@ -256,14 +459,10 @@ const prod_init_type fries_default_data =
 	//  alarm[0],  alarm[1],  alarm[2], quality_secs, aif_disable, quantity_input_required
 	{   {  30,      0,        0  },     (7*60 +0),    TRUE,        FALSE },
 
-#ifdef COOK_INTERVALS_SUPPORTED
 	// Number of intervals:
 	1,
-#endif
 
 	{    //  Need cook settings for Elec and Gas for each world zone
-
-#ifdef COOK_INTERVALS_SUPPORTED // Adds {} around time and temperature product set point interval fields.
 
 			//  --- US, ELEC ---
 			//  cook_secs, oil_tmp_setpt_f, load_comp, load_comp_ofs_f, load_anticip, cooking_pc
@@ -297,41 +496,6 @@ const prod_init_type fries_default_data =
 			//  cook_secs, oil_tmp_setpt_f, load_comp, load_comp_ofs_f, load_anticip, cooking_pc
 			{   {{(3*60 +10),     335}},            3,           0,              30,          3     },
 
-#else // 1 interval only!
-		//  --- US, ELEC ---
-		//  cook_secs, oil_tmp_setpt_f, load_comp, load_comp_ofs_f, load_anticip, cooking_pc
-		{   (3*60 +10),     335,            3,           0,              30,          3     },
-
-		//  --- US, GAS ---
-		//  cook_secs, oil_tmp_setpt_f, load_comp, load_comp_ofs_f, load_anticip, cooking_pc
-		{   (3*60 +10),     335,            3,           0,              30,          3     },
-
-		//  --- Europe, ELEC ---
-		//  cook_secs, oil_tmp_setpt_f, load_comp, load_comp_ofs_f, load_anticip, cooking_pc
-		{   (3*60 +10),     335,            3,           0,              30,          3     },
-
-		//  --- Europe, GAS ---
-		//  cook_secs, oil_tmp_setpt_f, load_comp, load_comp_ofs_f, load_anticip, cooking_pc
-		{   (3*60 +10),     335,            3,           0,              30,          3     },
-
-		//  --- China, ELEC ---
-		//  cook_secs, oil_tmp_setpt_f, load_comp, load_comp_ofs_f, load_anticip, cooking_pc
-		{   (3*60 +10),     335,            3,           0,              30,          3     },
-
-		//  --- China, GAS ---
-		//  cook_secs, oil_tmp_setpt_f, load_comp, load_comp_ofs_f, load_anticip, cooking_pc
-		{   (3*60 +10),     335,            3,           0,              30,          3     },
-
-		//  --- Non-US, ELEC ---
-		//  cook_secs, oil_tmp_setpt_f, load_comp, load_comp_ofs_f, load_anticip, cooking_pc
-		{   (3*60 +10),     335,            3,           0,              30,          3     },
-
-		//  --- Non-US, GAS ---
-		//  cook_secs, oil_tmp_setpt_f, load_comp, load_comp_ofs_f, load_anticip, cooking_pc
-		{   (3*60 +10),     335,            3,           0,              30,          3     },
-#endif
-
-
 	}
 };
 
@@ -341,9 +505,8 @@ const prod_init_type fries_default_data =
 const prod_init_type* const prod_default_data_ptr[NUM_PRODS] =
 {												// Index, Product
 #define FRY 0
-		&fries_default_data,          // 0	 	 P1
-
-		0,                            // 1   	 P2
+		&product1_default_data,       // 0   	 P1
+		&fries_default_data,          // 1   	 P2
 		0,                            // 2   	 P3
 		0,                            // 3   	 P4
 		0,                            // 4   	 P5
@@ -370,15 +533,8 @@ const prod_init_type* const prod_default_data_ptr[NUM_PRODS] =
 		0,                            // 20     P21
 		0,                            // 21     P22
 		0,                            // 22     P23
-		0,                            // 23     P24
-		0,                            // 24     P25
-
-		0,                            // 25     P26
-		0,                            // 26     P27
-		0,                            // 27     P28
-		0,                            // 28     P29
-		0,                            // 29     P30
-};		                              // MOV has only 30 products.
+		0,							  // 23     P24
+};		                              // Popeyes China MOV has only 24 products.
 
 
 #define EMPTY 0xFF

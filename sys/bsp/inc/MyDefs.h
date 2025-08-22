@@ -451,7 +451,18 @@ typedef struct
 //                 P r o d u c t   R e c o r d   d e f i n i t i o n s
 
 
+// By packing the alarm-type structure, 90 bytes are saved.
+// If unpacked the alarm struct will take up 4 bytes.
+// If packed the alarm struct will take up 3 bytes.
+// There are 3 alarms per product; so, 3 bytes are saved by packing per product.
+// Since there are 30 products and 3 bytes saved per product a total of 90 bytes is saved by packing.
+// 30 products with unpacked alarms takes up 1140 bytes.
+// 30 products with packed alarms takes up 1050 bytes.
+// 1140 - 1050 = 90 bytes saved by packing alarms.
 
+#ifdef COOK_INTERVALS_SUPPORTED
+#pragma pack(1) // Trial on packing alarm_type.  cjv.  8/12/2025.
+#endif
 
 //   A L A R M S
 
@@ -491,7 +502,7 @@ typedef struct
 #define PROD_ABBREV_MAX_CHAR  (PROD_ABBREV_NUM_CHARS-1)
 
 #ifdef COOK_INTERVALS_SUPPORTED
-#define PROD_REC_NUM_INTVLS 10
+#define PROD_REC_NUM_INTVLS 5 //10
 #define PROD_REC_MAX_INTVL  (PROD_REC_NUM_INTVLS-1)
 #endif
 
@@ -513,8 +524,9 @@ typedef struct
 #define PRODUCT_FLAG_QUANTITY_INPUT_REQUIRED    0x02   // Setting this bit means the operator will be asked for a quantity when
                                                        // cooking this product. Clearing the bit means the operator will not be asked.
 
-
+#ifndef COOK_INTERVALS_SUPPORTED
 #pragma pack(1)
+#endif
 
 #ifdef COOK_INTERVALS_SUPPORTED
 typedef struct
@@ -610,7 +622,12 @@ typedef struct
 
 /*  These defines establish how many product programs we have.  */
 /*  Product #0 is used for manual mode operation.               */
-#define NUM_PRODS 30 	// RLH WAS 40!
+#ifdef COOK_INTERVALS_SUPPORTED
+#define NUM_PRODS 24 	// CJV was 30.  
+#else
+#define NUM_PRODS 30	// RLH WAS 40!
+#endif	
+
 #define MAX_PROD_INDEX (NUM_PRODS-1)
 
 
