@@ -45,11 +45,9 @@
 #include "Text.h"
 #include "tk_TimeKeeper.h"
 
-
 /*  Other information variables  */
 
 uint8_t lr_filter_key;
-
 
 /*   V A R I A B L E   D E C L A R A T I O N S    */
 
@@ -143,40 +141,40 @@ void sv_init_cook_quantity_state( uint8_t tmr_num, prod_type * prod_ptr );
 //  s e t p t s _ m a t c h ,   s e t p t s _ d o n t _ m a t c h
 //
 //  This routine should be called anytime we are comparing two setpoints or temperatures
-//  to see if they match.  Due to the mapping between °F and °C some quirks arise, and
+//  to see if they match.  Due to the mapping between �F and �C some quirks arise, and
 //  the easiest way to accomodate them is to allow any two setpoints that are within
-//  1°F of each other to be considered a match.
+//  1�F of each other to be considered a match.
 //
-//  Internally all setpoint temperatures are stored as °F values and all temperature
-//  regulation is performed in °F.  If a control is set to operate in °C mode, it is
-//  simply instructing the *display* routines to show °C values even though everything
-//  internally is still handled as °F.
+//  Internally all setpoint temperatures are stored as �F values and all temperature
+//  regulation is performed in �F.  If a control is set to operate in �C mode, it is
+//  simply instructing the *display* routines to show �C values even though everything
+//  internally is still handled as �F.
 //
-//  A problem arises due to the fact that °F <--> °C is not a one-to-one mapping in
-//  both directions.  If a fryer is in °F mode and a product is set to 350°F, then the
-//  fryer is changed to °C mode, the setpoint is shown as 177°C.  However, a different
-//  product that is programmed from scratch in °C mode as 177°C is stored internally
-//  as 351°F.  So if we compare for exact setpoint match these two products -- which
-//  both show as 177°C -- would be considered mismatched.  If cooking the first
+//  A problem arises due to the fact that �F <--> �C is not a one-to-one mapping in
+//  both directions.  If a fryer is in �F mode and a product is set to 350�F, then the 
+//  fryer is changed to �C mode, the setpoint is shown as 177�C.  However, a different
+//  product that is programmed from scratch in �C mode as 177�C is stored internally
+//  as 351�F.  So if we compare for exact setpoint match these two products -- which
+//  both show as 177�C -- would be considered mismatched.  If cooking the first
 //  product, the control would not allow the user to cook the second product.
 //
-//  An easy way around this is to simply allow a +/-1°F tolerance when comparing two
-//  setpoints.  This routine would consider 350°F and 351°F to be a setpoint match.
-//  On the other hand, 176°C maps to 349°F, and it would consider a 349°F product and
-//  a 350°F product to be a match -- even though they show two different C values:
-//  176°C and 177°C.
+//  An easy way around this is to simply allow a +/-1�F tolerance when comparing two
+//  setpoints.  This routine would consider 350�F and 351�F to be a setpoint match.
+//  On the other hand, 176�C maps to 349�F, and it would consider a 349�F product and
+//  a 350�F product to be a match -- even though they show two different C values:
+//  176�C and 177�C.
 //
 // --------------------------------------------------------------------------------------
 static char setpts_match( int16_t temp1f, int16_t temp2f )
 {
-	//  Are the two values within 1°F of each other?
+	//  Are the two values within 1�F of each other?
 	if ( (temp1f >= temp2f-1) && (temp1f <= temp2f+1) ) return( TRUE );
 	else return( FALSE );          
 }
 
 static char setpts_dont_match( int16_t temp1f, int16_t temp2f )
 {
-	//  Are the two values more than 1°F away from each other?
+	//  Are the two values more than 1�F away from each other?
 	if ( (temp1f < temp2f-1) || (temp1f > temp2f+1) ) return( TRUE );
 	else return( FALSE );          
 }
@@ -1686,7 +1684,7 @@ static void do_split_vat_melt_mode_user_io( vat_data_type *this_vat )
 		if ( need_disp_update )
 		{
 			// ------- N o r m a l   M e l t   D i s p l a y   S e q u e n c e -------
-			//  1."MELT... 123°F"   2."EXIT AT 230"
+			//  1."MELT... 123�F"   2."EXIT AT 230"   
 			if ( (*this_vat).disp_subcode == 0 )
 			{
 				//  Initialize
@@ -1694,21 +1692,21 @@ static void do_split_vat_melt_mode_user_io( vat_data_type *this_vat )
 				(*this_vat).disp_subcode = 1;
 			}
 
-			//  "Melt   123°F"  (actual tmp)
+			//  "Melt   123�F"  (actual tmp)
 			if ( (*this_vat).disp_subcode == 1 )
 			{
 				//  Put the current oil temperature into msg digits
 				put_ptr = &msg_sub_digit[0];
 				put_tmp_value( (*this_vat).oil_tmp_f );
 
-				//  Display the "Melt... 123°F..." message
+				//  Display the "Melt... 123�F..." message 
 				disp_msg( melt_mode_msg, (*this_vat).disp8_ptr, 8 );
 
 				//  See if this message is done...
 				if ( msg_is_done() ) (*this_vat).disp_subcode++;
 			}
 			
-			//  Scrolling "Exit at XXX°F" message
+			//  Scrolling "Exit at XXX�F" message 
 			else {
 				//  Message expects exit tmp value in sub[0]..[4] digits.
 				put_ptr = &msg_sub_digit[0];
@@ -1826,7 +1824,7 @@ static void do_full_vat_melt_mode_user_io( void )
 		if ( need_disp_update )
 		{
 			// ------- N o r m a l   M e l t   D i s p l a y   S e q u e n c e -------
-			//  1."MELT... 123°F"   2."EXIT AT 230"
+			//  1."MELT... 123�F"   2."EXIT AT 230"   
 			if ( right_vat.disp_subcode == 0 )
 			{
 				//  Initialize
@@ -1835,14 +1833,14 @@ static void do_full_vat_melt_mode_user_io( void )
 				right_vat.disp_subcode = 1;
 			}
 
-			//  "Melt   123°F"  (actual tmp)
+			//  "Melt   123�F"  (actual tmp)
 			if ( right_vat.disp_subcode == 1 )
 			{
 				//  Put the current oil temperature into msg digits
 				put_ptr = &msg_sub_digit[0];
 				put_tmp_value( right_vat.oil_tmp_f );
 
-				//  Display the "Melt... 123°F..." message
+				//  Display the "Melt... 123�F..." message 
 				disp_msg( melt_mode_msg, &main_disp.digit[0], 8 );
 				disp_msg( melt_mode_msg, &main_disp.digit[8], 8 );
 
@@ -1850,7 +1848,7 @@ static void do_full_vat_melt_mode_user_io( void )
 				if ( msg_is_done() ) right_vat.disp_subcode++;
 			}
 			
-			//  Scrolling "Exit at XXX°F" message
+			//  Scrolling "Exit at XXX�F" message 
 			else {
 				//  Message expects exit tmp value in sub[0]..[4] digits.
 				put_ptr = &msg_sub_digit[0];
@@ -1918,6 +1916,7 @@ static void do_indiv_cook_tmr_user_io( vat_data_type *this_vat, cook_group_type 
 	vat_ptr = (*this_side).vat_ptr;
 	cook_tmr_ptr = &( (*this_side).cook_tmr[tmr_num] );
 	prod_ptr = &prod[(*cook_tmr_ptr).prod_num];
+
 	//  NOTE: Product Button presses are monitored outside this routine, 
 	//  and generally cause a "product pending" flag and timer to be activated.
 	
@@ -1928,7 +1927,6 @@ static void do_indiv_cook_tmr_user_io( vat_data_type *this_vat, cook_group_type 
 
 	//  If Timer pushed and released quickly, a "push-and-release" function is performed.
 	//  If Timer pushed and held for some specified duration, a "push-and-hold" function is performed.
-
 	if ( (*cook_tmr_ptr).tmr_btn_activated )
 	{    
 		//  Currently monitoring a "push and hold" operation...
@@ -2194,7 +2192,6 @@ static void do_indiv_cook_tmr_user_io( vat_data_type *this_vat, cook_group_type 
 			//  Note: product LED's and beeping already taken care of (above)...
 			if ( (*cook_tmr_ptr).cook_state == CS_COOKING )  
 			{
-
 				//  COOKING: EOC -- Do End-of-cycle display... 
 				if ( (*cook_tmr_ptr).cook_substate == CS_COOKING_COOK_EOC )  
 				{
@@ -2221,7 +2218,6 @@ static void do_indiv_cook_tmr_user_io( vat_data_type *this_vat, cook_group_type 
 					//  Blink "DUTY"
 					if ( blink_tmr & BLINK_1HZ )  
 					{
-
 						memcpy( (*cook_tmr_ptr).tmr_disp_ptr, 
 						(char*) &(lcoded_alarm_text4[language_code]), 4 );
 					}
@@ -2236,14 +2232,12 @@ static void do_indiv_cook_tmr_user_io( vat_data_type *this_vat, cook_group_type 
 				else if ( (blink_tmr & BLINK_1SEC)
 						&& (cm_any_alarm_or_eoc_right_now == FALSE) )
 				{
-
 					memcpy( (*cook_tmr_ptr).tmr_disp_ptr+1, (*prod_ptr).abbrev, 3 );
 				}
 
 				//  COOKING: NOTHING SPECIAL -- just show normal time remaining... 
 				else 
 				{
-
 					disp_time_xx_xx( (*cook_tmr_ptr).cooking_tmr.secs, 
 					(*cook_tmr_ptr).tmr_disp_ptr );
 					// if ( blink_tmr & BLINK_2HZ ) 
@@ -2314,7 +2308,6 @@ static void do_indiv_cook_tmr_user_io( vat_data_type *this_vat, cook_group_type 
 					}
 				}
 
-
 				//  NOT COOKING: LOW TEMP -- Not allowed to start a cook cycle
 				// else if ( (*this_vat).low_tmp_condition )
 				//      {
@@ -2331,22 +2324,19 @@ static void do_indiv_cook_tmr_user_io( vat_data_type *this_vat, cook_group_type 
 					// >>> Leave Blank?  Other timer this side must be cooking right now
 					//  but this timer isn't.
 				}
-
-				else  //MULTI mode: Show dashes -- user must select product before cooking
-
+				else 
 				{
-					 //put_ptr= (*cook_tmr_ptr).tmr_disp_ptr;
-					 //put_text("----");
+					//  MULTI mode: Show dashes -- user must select product before cooking
+					put_ptr = (*cook_tmr_ptr).tmr_disp_ptr;
 
-
+					put_text( " ---" );  // rlh
+					//put_text( "DROP" );  // rlh
 				}
-
-
-
 			}
 		}
+		
 
-	}  //  end of "if (need_disp_update)"...
+	}  //  end of "if (need_disp_update)"... 
 
 
 
@@ -2369,7 +2359,6 @@ static void do_indiv_cook_tmr_user_io( vat_data_type *this_vat, cook_group_type 
 	{
 		//  Cancel any Tmp/Info display that might be active
 		tmp_info_disp_code = 0;
-		reset_all_msg_disp();
 
 		//  MOST Timer Button operations are monitored as "push-and-hold" actions.
 		//  Only "Stop a cook cycle while done" is handled here, at initial key press.
@@ -2582,10 +2571,9 @@ static void do_split_vat_cook_mode_user_io( vat_data_type *this_vat, cook_group_
 						&& setpts_match((*this_vat).cook_tmp_setpt_f,
 							prod[cm_prod_select_pending_prod_num].oil_tmp_setpt_f) )
 				{
-					memcpy( (*this_vat).disp8_ptr,
+					memcpy( (*this_vat).disp8_ptr, 
 					&prod[cm_prod_select_pending_prod_num].name, 8 );
 					center_justify_text( (*this_vat).disp8_ptr, 8 );
-
 				}               
 				//  Else "<<<<>>>>" to indicate this side dedicated or wrong temp
 				else 
@@ -2634,22 +2622,6 @@ static void do_split_vat_cook_mode_user_io( vat_data_type *this_vat, cook_group_
 				memcpy( (*this_vat).disp8_ptr, &prod[temp_byte].name, 8 );
 				center_justify_text( (*this_vat).disp8_ptr, 8 );
 				(*this_vat).main_disp_already_done = TRUE;
-			}
-
-			else {
-				if( (( *this_side).cooking_cnt == 0) && ((*this_side).quality_tmr_cnt == 0) )
-				{
-					memcpy( (*this_vat).disp8_ptr, (char*) &(ready_msg_text[language_code]), 8);
-					if ( blink_tmr & BLINK_1HZ ){
-						for( int i = 0; i<10 ; ++i){
-							if (sys3.prod_btn_assign[i] != 0xFF){
-
-								BIT_SET(number_btn_leds, prod_leds_tbl[i]);
-							}
-						}
-					}
-
-				}
 			}
 		}
 
@@ -2822,7 +2794,6 @@ static void do_full_vat_cook_mode_user_io( void )
 					memcpy( &main_disp.digit[0], 
 					&prod[cm_prod_select_pending_prod_num].name, 8 );
 					center_justify_text( &main_disp.digit[0], 8 );
-
 				}               
 				else 
 				{
@@ -2857,7 +2828,6 @@ static void do_full_vat_cook_mode_user_io( void )
 				right_vat.main_disp_already_done = TRUE;
 			}
 
-
 			//  R e c o v e r y   T e s t   i n   P r o g r e s s ?
 			else if ( (right_vat.recovery_test_state == rts_TIMING)
 					&& (cm_new_dedication_tmr_16hz == 0) )
@@ -2866,33 +2836,10 @@ static void do_full_vat_cook_mode_user_io( void )
 				show_recovery_time( 'R' );
 				right_vat.main_disp_already_done = TRUE;
 			}
-
-
-			else {
-				if( ( right_side.cooking_cnt == 0)
-					&& (right_side.quality_tmr_cnt == 0)
-					&& ( left_side.cooking_cnt == 0)
-					&& (left_side.quality_tmr_cnt == 0) )
-				{
-					memcpy( &main_disp.digit[0], (char*) &(ready_msg_text[language_code]), 8 );
-					memcpy( &main_disp.digit[8], (char*) &(ready_msg_text[language_code]), 8);
-
-					if ( blink_tmr & BLINK_1HZ ){
-						for( int i = 0; i<10 ; ++i){
-
-							if (sys3.prod_btn_assign[i] != 0xFF){
-
-								BIT_SET(number_btn_leds, prod_leds_tbl[i]);
-
-							}
-						}
-					}
-				}
-			}
 		}
 
-
 	}
+
 
 	//  K e y  H a n d l e r
 
@@ -3479,6 +3426,7 @@ static void do_full_vat_pwr_off_mode_user_io( void )
 		//  H a n d l e   D i s p l a y s
 		memcpy( &main_disp.digit[0], (char*) &(lcoded_vat_is_off_text8[language_code]), 8 );
 		memcpy( &main_disp.digit[8], (char*) &(lcoded_vat_is_off_text8[language_code]), 8 );
+
 		//  If we got turned off while a cook cycle is still running, blink the
 		//  -OFF- display (unless tmp has dropped below our "resume" temperature).
 		//  This could happen if power outage during cook.  We always start out
