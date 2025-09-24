@@ -2021,15 +2021,6 @@ SRL: 1.30
 Fixed incorrect AIF Disable logic from v1.24.
 Release: hp167110F_McD_1.30_MVE.hpf
 
-..........
-2025.09.22 Monday - teustache@hennypenny.com
-SRL: 1.31
-Added conditional compiles around the ready menu changes to prevent the change being applied
-to MVE and KVE software.
-Release: hp167110G_McD_1.31_MVE.hpf
-
-xxxxxxxxxxxxxxxxx
-
 REMINDERS -- STILL NEED TO ADDRESS OR INVESTIGATE
 
 >>> McDonalds setpoints appear to be from LOV and do not match prior MOV setpoints at all!
