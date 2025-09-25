@@ -2328,9 +2328,18 @@ static void do_indiv_cook_tmr_user_io( vat_data_type *this_vat, cook_group_type 
 				{
 					//  MULTI mode: Show dashes -- user must select product before cooking
 					put_ptr = (*cook_tmr_ptr).tmr_disp_ptr;
+#ifdef GVE
+					put_text(short_ready_msg_text4[language_code]);
+					for ( int i = 0; i <= MAX_PROD_BTN_NUM; i++ )
+					{
+						if ( sys3.prod_btn_assign[i] != 0xFF )
+							BIT_SET( number_btn_leds, prod_leds_tbl[i] );
+					}
+#else
+					//  MULTI mode: Show dashes -- user must select product before cooking
 
-					put_text( " ---" );  // rlh
-					//put_text( "DROP" );  // rlh
+					put_text( " ---" );
+#endif // #ifdef GVE
 				}
 			}
 		}
