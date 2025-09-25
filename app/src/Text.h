@@ -43,7 +43,8 @@ extern const char lcoded_user_polish_text8[MAX_LCODE+1][9];
 extern const char lcoded_vat_is_off_text8[MAX_LCODE+1][9];
 extern const char lcoded_yes_text4[MAX_LCODE+1][5];    /*  "YES ", "OUI ", "YA  ", etc  */
 extern const char melt_cycle_options_text8[MCO_MAX_VALUE+1][9];
-extern const char ready_msg_text[MAX_LCODE+1][5];
+extern const char ready_msg_text8[MAX_LCODE+1][9];
+extern const char short_ready_msg_text4[MAX_LCODE+1][5];
 extern const char sys_world_zone_text8[wz_MAX_VALUE+1][9];
 
 
