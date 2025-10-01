@@ -2368,6 +2368,7 @@ static void do_indiv_cook_tmr_user_io( vat_data_type *this_vat, cook_group_type 
 	{
 		//  Cancel any Tmp/Info display that might be active
 		tmp_info_disp_code = 0;
+		reset_all_msg_disp();
 
 		//  MOST Timer Button operations are monitored as "push-and-hold" actions.
 		//  Only "Stop a cook cycle while done" is handled here, at initial key press.
