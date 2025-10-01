@@ -141,40 +141,40 @@ void sv_init_cook_quantity_state( uint8_t tmr_num, prod_type * prod_ptr );
 //  s e t p t s _ m a t c h ,   s e t p t s _ d o n t _ m a t c h
 //
 //  This routine should be called anytime we are comparing two setpoints or temperatures
-//  to see if they match.  Due to the mapping between �F and �C some quirks arise, and
+//  to see if they match.  Due to the mapping between °F and °C some quirks arise, and
 //  the easiest way to accomodate them is to allow any two setpoints that are within
-//  1�F of each other to be considered a match.
+//  1°F of each other to be considered a match.
 //
-//  Internally all setpoint temperatures are stored as �F values and all temperature
-//  regulation is performed in �F.  If a control is set to operate in �C mode, it is
-//  simply instructing the *display* routines to show �C values even though everything
-//  internally is still handled as �F.
+//  Internally all setpoint temperatures are stored as °F values and all temperature
+//  regulation is performed in °F.  If a control is set to operate in °C mode, it is
+//  simply instructing the *display* routines to show °C values even though everything
+//  internally is still handled as °F.
 //
-//  A problem arises due to the fact that �F <--> �C is not a one-to-one mapping in
-//  both directions.  If a fryer is in �F mode and a product is set to 350�F, then the 
-//  fryer is changed to �C mode, the setpoint is shown as 177�C.  However, a different
-//  product that is programmed from scratch in �C mode as 177�C is stored internally
-//  as 351�F.  So if we compare for exact setpoint match these two products -- which
-//  both show as 177�C -- would be considered mismatched.  If cooking the first
+//  A problem arises due to the fact that °F <--> °C is not a one-to-one mapping in
+//  both directions.  If a fryer is in °F mode and a product is set to 350°F, then the 
+//  fryer is changed to °C mode, the setpoint is shown as 177°C.  However, a different
+//  product that is programmed from scratch in °C mode as 177°C is stored internally
+//  as 351°F.  So if we compare for exact setpoint match these two products -- which
+//  both show as 177°C -- would be considered mismatched.  If cooking the first
 //  product, the control would not allow the user to cook the second product.
 //
-//  An easy way around this is to simply allow a +/-1�F tolerance when comparing two
-//  setpoints.  This routine would consider 350�F and 351�F to be a setpoint match.
-//  On the other hand, 176�C maps to 349�F, and it would consider a 349�F product and
-//  a 350�F product to be a match -- even though they show two different C values:
-//  176�C and 177�C.
+//  An easy way around this is to simply allow a +/-1°F tolerance when comparing two
+//  setpoints.  This routine would consider 350°F and 351°F to be a setpoint match.
+//  On the other hand, 176°C maps to 349°F, and it would consider a 349°F product and
+//  a 350°F product to be a match -- even though they show two different C values:
+//  176°C and 177°C.
 //
 // --------------------------------------------------------------------------------------
 static char setpts_match( int16_t temp1f, int16_t temp2f )
 {
-	//  Are the two values within 1�F of each other?
+	//  Are the two values within 1°F of each other?
 	if ( (temp1f >= temp2f-1) && (temp1f <= temp2f+1) ) return( TRUE );
 	else return( FALSE );          
 }
 
 static char setpts_dont_match( int16_t temp1f, int16_t temp2f )
 {
-	//  Are the two values more than 1�F away from each other?
+	//  Are the two values more than 1°F away from each other?
 	if ( (temp1f < temp2f-1) || (temp1f > temp2f+1) ) return( TRUE );
 	else return( FALSE );          
 }
@@ -1684,7 +1684,7 @@ static void do_split_vat_melt_mode_user_io( vat_data_type *this_vat )
 		if ( need_disp_update )
 		{
 			// ------- N o r m a l   M e l t   D i s p l a y   S e q u e n c e -------
-			//  1."MELT... 123�F"   2."EXIT AT 230"   
+			//  1."MELT... 123°F"   2."EXIT AT 230"   
 			if ( (*this_vat).disp_subcode == 0 )
 			{
 				//  Initialize
@@ -1692,21 +1692,21 @@ static void do_split_vat_melt_mode_user_io( vat_data_type *this_vat )
 				(*this_vat).disp_subcode = 1;
 			}
 
-			//  "Melt   123�F"  (actual tmp)
+			//  "Melt   123°F"  (actual tmp)
 			if ( (*this_vat).disp_subcode == 1 )
 			{
 				//  Put the current oil temperature into msg digits
 				put_ptr = &msg_sub_digit[0];
 				put_tmp_value( (*this_vat).oil_tmp_f );
 
-				//  Display the "Melt... 123�F..." message 
+				//  Display the "Melt... 123°F..." message 
 				disp_msg( melt_mode_msg, (*this_vat).disp8_ptr, 8 );
 
 				//  See if this message is done...
 				if ( msg_is_done() ) (*this_vat).disp_subcode++;
 			}
 			
-			//  Scrolling "Exit at XXX�F" message 
+			//  Scrolling "Exit at XXX°F" message 
 			else {
 				//  Message expects exit tmp value in sub[0]..[4] digits.
 				put_ptr = &msg_sub_digit[0];
@@ -1824,7 +1824,7 @@ static void do_full_vat_melt_mode_user_io( void )
 		if ( need_disp_update )
 		{
 			// ------- N o r m a l   M e l t   D i s p l a y   S e q u e n c e -------
-			//  1."MELT... 123�F"   2."EXIT AT 230"   
+			//  1."MELT... 123°F"   2."EXIT AT 230"   
 			if ( right_vat.disp_subcode == 0 )
 			{
 				//  Initialize
@@ -1833,14 +1833,14 @@ static void do_full_vat_melt_mode_user_io( void )
 				right_vat.disp_subcode = 1;
 			}
 
-			//  "Melt   123�F"  (actual tmp)
+			//  "Melt   123°F"  (actual tmp)
 			if ( right_vat.disp_subcode == 1 )
 			{
 				//  Put the current oil temperature into msg digits
 				put_ptr = &msg_sub_digit[0];
 				put_tmp_value( right_vat.oil_tmp_f );
 
-				//  Display the "Melt... 123�F..." message 
+				//  Display the "Melt... 123°F..." message 
 				disp_msg( melt_mode_msg, &main_disp.digit[0], 8 );
 				disp_msg( melt_mode_msg, &main_disp.digit[8], 8 );
 
@@ -1848,7 +1848,7 @@ static void do_full_vat_melt_mode_user_io( void )
 				if ( msg_is_done() ) right_vat.disp_subcode++;
 			}
 			
-			//  Scrolling "Exit at XXX�F" message 
+			//  Scrolling "Exit at XXX°F" message 
 			else {
 				//  Message expects exit tmp value in sub[0]..[4] digits.
 				put_ptr = &msg_sub_digit[0];

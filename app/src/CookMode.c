@@ -1289,7 +1289,7 @@ void cm_stop_quality_tmr( cook_group_type *this_side, uint8_t tmr_num  )
 //
 //---------------------------------------------------------------------------------------
 static void do_not_cooking_state( cook_group_type *this_side, uint8_t tmr_num )
-     {
+{
      cook_tmr_ptr = &( (*this_side).cook_tmr[tmr_num] );   // t0 = Timer 1, t1 = Timer 2
 
      //  I n i t ?
