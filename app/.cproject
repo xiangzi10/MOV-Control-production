@@ -366,7 +366,7 @@
 							<option id="com.atollic.truestudio.toolchain_options.vendor.706525191" name="Vendor name" superClass="com.atollic.truestudio.toolchain_options.vendor" useByScannerDiscovery="false" value="STMicroelectronics" valueType="string"/>
 							<option id="com.atollic.truestudio.general.runtimelib.178847966" name="Runtime Library" superClass="com.atollic.truestudio.general.runtimelib" useByScannerDiscovery="false" value="com.atollic.truestudio.ld.general.clib.small" valueType="enumerated"/>
 							<targetPlatform archList="all" binaryParser="org.eclipse.cdt.core.ELF" id="com.atollic.truestudio.exe.release.toolchain.platform.394218148" isAbstract="false" name="release platform" superClass="com.atollic.truestudio.exe.release.toolchain.platform"/>
-							<builder buildPath="${workspace_loc:/app}/Release" customBuilderProperties="toolChainpathString=C:\\Program Files (x86)\\Atollic\\TrueSTUDIO for STM32 9.2.0\\ARMTools\\bin|toolChainpathType=1|com.atollic.truestudio.common_options.target.vendor=STMicroelectronics|com.atollic.truestudio.common_options.target.mcu=STM32F205ZG|" errorParsers="" id="com.atollic.truestudio.mbs.builder1.1151478262" keepEnvironmentInBuildfile="false" managedBuildOn="true" name="CDT Internal Builder" parallelBuildOn="true" parallelizationNumber="optimal" superClass="com.atollic.truestudio.mbs.builder1"/>
+							<builder buildPath="${workspace_loc:/app}/Release" customBuilderProperties="toolChainpathString=C:\\Program Files (x86)\\Atollic\\TrueSTUDIO for STM32 9.2.0\\ARMTools\\bin|com.atollic.truestudio.common_options.target.mcu=STM32F205ZG|toolChainpathType=1|com.atollic.truestudio.common_options.target.vendor=STMicroelectronics|" errorParsers="" id="com.atollic.truestudio.mbs.builder1.1151478262" keepEnvironmentInBuildfile="false" managedBuildOn="true" name="CDT Internal Builder" parallelBuildOn="true" parallelizationNumber="optimal" superClass="com.atollic.truestudio.mbs.builder1"/>
 							<tool command="arm-atollic-eabi-gcc -c" commandLinePattern="${COMMAND} ${FLAGS} ${OUTPUT_FLAG} ${OUTPUT_PREFIX}${OUTPUT} ${INPUTS}" errorParsers="org.eclipse.cdt.core.GASErrorParser" id="com.atollic.truestudio.exe.release.toolchain.as.1310734410" name="Assembler" superClass="com.atollic.truestudio.exe.release.toolchain.as">
 								<option id="com.atollic.truestudio.common_options.target.mcpu.589748187" name="Microcontroller" superClass="com.atollic.truestudio.common_options.target.mcpu" useByScannerDiscovery="false" value="STM32F205ZG" valueType="enumerated"/>
 								<option id="com.atollic.truestudio.common_options.target.endianess.1382822960" name="Endianess" superClass="com.atollic.truestudio.common_options.target.endianess" useByScannerDiscovery="false"/>
@@ -401,6 +401,7 @@
 								</option>
 								<option id="com.atollic.truestudio.gcc.symbols.defined.1545657108" name="Defined symbols" superClass="com.atollic.truestudio.gcc.symbols.defined" useByScannerDiscovery="false" valueType="definedSymbols">
 									<listOptionValue builtIn="false" value="GEN_MKT"/>
+									<listOptionValue builtIn="false" value="GVE"/>
 								</option>
 								<option id="com.atollic.truestudio.exe.release.toolchain.gcc.debug.info.993842014" name="Debug Level" superClass="com.atollic.truestudio.exe.release.toolchain.gcc.debug.info" useByScannerDiscovery="false" value="com.atollic.truestudio.gcc.debug.info.2" valueType="enumerated"/>
 								<option id="com.atollic.truestudio.exe.release.toolchain.gcc.optimization.level.1227403597" name="Optimization Level" superClass="com.atollic.truestudio.exe.release.toolchain.gcc.optimization.level" useByScannerDiscovery="false" value="com.atollic.truestudio.gcc.optimization.level.0s" valueType="enumerated"/>
@@ -517,6 +518,7 @@
 								</option>
 								<option id="com.atollic.truestudio.gcc.symbols.defined.1563283941" name="Defined symbols" superClass="com.atollic.truestudio.gcc.symbols.defined" useByScannerDiscovery="false" valueType="definedSymbols">
 									<listOptionValue builtIn="false" value="GEN_MKT"/>
+									<listOptionValue builtIn="false" value="GVE"/>
 								</option>
 								<inputType id="com.atollic.truestudio.gcc.input.1756307848" superClass="com.atollic.truestudio.gcc.input"/>
 							</tool>
@@ -741,6 +743,7 @@
 								</option>
 								<option id="com.atollic.truestudio.gcc.symbols.defined.202149293" name="Defined symbols" superClass="com.atollic.truestudio.gcc.symbols.defined" useByScannerDiscovery="false" valueType="definedSymbols">
 									<listOptionValue builtIn="false" value="GEN_MKT"/>
+									<listOptionValue builtIn="false" value="GVE"/>
 								</option>
 								<option id="com.atollic.truestudio.exe.release.toolchain.gcc.debug.info.754075409" name="Debug Level" superClass="com.atollic.truestudio.exe.release.toolchain.gcc.debug.info" useByScannerDiscovery="false" value="com.atollic.truestudio.gcc.debug.info.2" valueType="enumerated"/>
 								<option id="com.atollic.truestudio.exe.release.toolchain.gcc.optimization.level.248704697" name="Optimization Level" superClass="com.atollic.truestudio.exe.release.toolchain.gcc.optimization.level" useByScannerDiscovery="false" value="com.atollic.truestudio.gcc.optimization.level.0s" valueType="enumerated"/>
@@ -833,6 +836,8 @@
 		<configuration configurationName="Debug KFC China">
 			<resource resourceType="PROJECT" workspacePath="/app"/>
 		</configuration>
+		<configuration configurationName="KFC China"/>
+		<configuration configurationName="McD China"/>
 		<configuration configurationName="Debug GenMkt"/>
 		<configuration configurationName="GenMkt"/>
 		<configuration configurationName="Dicos"/>
@@ -865,6 +870,9 @@
 			<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId="com.atollic.truestudio.mbs.ARMToolsPerProjectProfileC"/>
 		</scannerConfigBuildInfo>
 		<scannerConfigBuildInfo instanceId="com.atollic.truestudio.configuration.release.518985489.876651117.1043755148;com.atollic.truestudio.configuration.release.518985489.876651117.1043755148.;com.atollic.truestudio.exe.release.toolchain.gcc.533474162;com.atollic.truestudio.gcc.input.1951328254">
+			<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId="com.atollic.truestudio.mbs.ARMToolsPerProjectProfileC"/>
+		</scannerConfigBuildInfo>
+		<scannerConfigBuildInfo instanceId="com.atollic.truestudio.configuration.release.518985489.876651117.1612828153.1637629180;com.atollic.truestudio.configuration.release.518985489.876651117.1612828153.1637629180.;com.atollic.truestudio.exe.release.toolchain.gcc.156017673;com.atollic.truestudio.gcc.input.915010543">
 			<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId="com.atollic.truestudio.mbs.ARMToolsPerProjectProfileC"/>
 		</scannerConfigBuildInfo>
 		<scannerConfigBuildInfo instanceId="com.atollic.truestudio.exe.debug.1798660691.980416042.1240667219;com.atollic.truestudio.exe.debug.1798660691.980416042.1240667219.;com.atollic.truestudio.exe.debug.toolchain.gcc.1050857371;com.atollic.truestudio.gcc.input.1756307848">

@@ -1982,7 +1982,6 @@ of this fryer, so "LB" used for standard prefix for all fryers.
 
 
 ..........
-
 2024.05.14 Tuesday - teustache@hennypenny.com
 Updated setpoints for DICOS China. New release: hp175234C_DICOS_1.23_GVE.hpf 
 
@@ -2022,8 +2021,15 @@ SRL: 1.30
 Fixed incorrect AIF Disable logic from v1.24.
 Release: hp167110F_McD_1.30_MVE.hpf
 
-xxxxxxxxxxxxxxxxx
-
+..........
+2025.10.01 Wednesday - teustache@hennypenny.com
+SRL: 1.31
+Refactored the ready display for GVE when fryer reaches setpoint. Wrapped this logic in
+conditional compiles to prevent the change applying to MVE/KVE.
+Releases: 
+hp167110G_McD_1.31_MVE.hpf
+hp175234E_Dicos_1.31.hpf
+hp173904F_GenMkt_1.31.hpf
 REMINDERS -- STILL NEED TO ADDRESS OR INVESTIGATE
 
 >>> McDonalds setpoints appear to be from LOV and do not match prior MOV setpoints at all!

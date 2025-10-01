@@ -25,8 +25,7 @@ const char controller_id_text8[9] = "        ";
 //  S O F T W A R E   I D E N T I F I C A T I O N
                                     //  xxxxxxxx
 											   // Final release of the test firmware was 'c'
-const char software_release_text8[9] = "1.30    ";
-
+const char software_release_text8[9] = "1.31    ";
 
 //  ^^^ NOTE: DO NOT USE LAST 2 CHARACTERS IN THE text8 ABOVE!!!
 //  We now display "SV" in last two characters if fryer is Selector Valve version.
@@ -208,7 +207,7 @@ const char software_release_text8[9] = "1.30    ";
 //Drain pan ready – поддон с фильтром на месте?
 //Open Yellow return valve – желтый кран слива горизонтально
 //Close Yellow return valve –желтый кран слива вертикально
-//Open Yellow return valve to wash vat - cжелтый кран слива горизонтально - мойка
+//Open Yellow return valve to wash vat - желтый кран слива горизонтально - мойка
 //Open Yellow return valve to polish - желтый кран слива горизонтально - полировка
 
 // rlh 12.21.2018
