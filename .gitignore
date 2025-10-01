@@ -40,5 +40,5 @@ sys/*STM32F205ZG/
 
 .vscode/
 
-Atollic settings file
+# Atollic settings file
 **/.settings/**
