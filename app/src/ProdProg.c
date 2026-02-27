@@ -2300,7 +2300,7 @@ void do_prod_prog_user_io( void )
         {
             if ( allAccessMode )
             {
-                    prog_step = ALL_ACCESS_FIRST_STEP;
+                prog_step = ALL_ACCESS_FIRST_STEP;
             }
             else if ( prog_mode_active == PROD_COMP_PROG_MODE )
             {
