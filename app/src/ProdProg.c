@@ -139,7 +139,7 @@ static void select_prog_intvl(uint8_t intvl_index)
  *  This routine should be called when an interval time value has been changed.
  *
  *  This routine examines the new time setting for the current prog interval and
- *  determines whether an adjustment to "num_of_cook_intvls" or is necessary.
+ *  determines whether an adjustment to "num_of_cook_intvls" is necessary.
  *  This routine will adjust the num_of_intvls ONLY when we are on the last interval
  *  and delete it, or when we are on the interval just past the last one and add
  *  another interval.
@@ -1849,8 +1849,6 @@ static void do_aif_disabled_step( void )
      }  
 
 
-
-
 // --------------------------------------------------------------------------------------
 //  d o _ a s s i g n _ b t n _ s t e p
 //
@@ -2086,127 +2084,127 @@ void remote_assign_btn_step( uint8_t prod_idx, uint8_t btn_num )
 *  This routine provides Product Programming mode.
 *-----------------------------------------------------------------------------*/
 void do_prod_prog_user_io( void )
-     {
-	uint8_t allAccessMode;		// Do we have access to ALL parameters? or just a subset?
+{
+    uint8_t allAccessMode; // Do we have access to ALL parameters? or just a subset?
 
-     //  I n i t ?
-     if (prog_step == 0) 
-          {
-          // >>> Can we select the most recently used product here?
-          prog_prod_num = 0;
+    //  I n i t ?
+    if (prog_step == 0)
+    {
+        // >>> Can we select the most recently used product here?
+        prog_prod_num = 0;
 
-          fetch_prog_prod();
-          
-          // Move on to the first step (password? introduction?)
-          prog_step = 1; 
-          prog_substep = 0;
-          }
+        fetch_prog_prod();
 
-	// AUTO-EXIT?
-     //  We will automatically exit from Product Program mode if no key activity is 
-     //  observed for N seconds (typ. 2 minutes).  We'll give a few warning beeps as
-     //  the timeout limit nears.  If we haven't has any keys for N seconds, this 
-     //  routine will call for exit by setting prog_step = EXIT_PROG_MODE.
-     check_prog_auto_exit();
+        // Move on to the first step (password? introduction?)
+        prog_step = 1;
+        prog_substep = 0;
+    }
 
-	// ALL ACCESS?
-	// Do we get ALL the settings in the same prog mode?
-	// Or core settings in Level 1 and advanced settings only in Level 2? (like original McD LOV)
-	if (thisSoftwareGetsProdProgAllAccess)
-	{
-		allAccessMode = TRUE;		// Some software versions always get all access
-	}
-	else									// Else hidden function -- only if you hold Checkmark in at power on.
-	{
-		allAccessMode = prog_advanced_features_active;
-	}
+    // AUTO-EXIT?
+    //  We will automatically exit from Product Program mode if no key activity is
+    //  observed for N seconds (typ. 2 minutes).  We'll give a few warning beeps as
+    //  the timeout limit nears.  If we haven't has any keys for N seconds, this
+    //  routine will call for exit by setting prog_step = EXIT_PROG_MODE.
+    check_prog_auto_exit();
 
-     //  Now call the user-io routine for the current step...
-     switch ( prog_step )
-          {
+    // ALL ACCESS?
+    // Do we get ALL the settings in the same prog mode?
+    // Or core settings in Level 1 and advanced settings only in Level 2? (like original McD LOV)
+    if (thisSoftwareGetsProdProgAllAccess)
+    {
+        allAccessMode = TRUE; // Some software versions always get all access
+    }
+    else // Else hidden function -- only if you hold Checkmark in at power on.
+    {
+        allAccessMode = prog_advanced_features_active;
+    }
+
+    //  Now call the user-io routine for the current step...
+    switch ( prog_step )
+    {
 #define PROD_PROG_INTRO_STEP 1
-          case 1:             //  Introduction message 
-               do_prog_mode_intro( prod_prog_intro_msg );
+    case 1: //  Introduction message
+        do_prog_mode_intro( prod_prog_intro_msg );
 
-               //  "X" button exits and returns to previous menu level
-               if ( new_key == RIGHT_X_KEY )
-                    {
-                    prog_substep = THIS_STEP_DONE;
-                    prog_travel_code = EXIT_THIS_MODE;
-                    new_key = 0;  // consume key
-                    }      
-               break;
+        //  "X" button exits and returns to previous menu level
+        if ( new_key == RIGHT_X_KEY )
+        {
+            prog_substep = THIS_STEP_DONE;
+            prog_travel_code = EXIT_THIS_MODE;
+            new_key = 0;  // consume key
+        }
+        break;
 
 #define SELECT_PROD_STEP  2
-          case 2:             //  Select product to program 
-               do_select_prog_prod_step();
-               break;
+    case 2: //  Select product to program
+        do_select_prog_prod_step();
+        break;
 
 #define MODIFY_YES_NO_STEP  3
-          case 3:             //  Modify? Yes/No
-               do_modify_yes_no_step();
-               break;
+    case 3: //  Modify? Yes/No
+        do_modify_yes_no_step();
+        break;
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
 
 //  PROD SELECTN mode from 1st level menu:
-#define ALL_ACCESS_FIRST_STEP 4			// Accesses all product settings in one mode.
-#define PROD_PROG_ONLY_FIRST_STEP 4		// McD First Level Product Programming -- limited settings.
+#define ALL_ACCESS_FIRST_STEP 4     // Accesses all product settings in one mode.
+#define PROD_PROG_ONLY_FIRST_STEP 4 // McD First Level Product Programming -- limited settings.
 
-          case 4:             //  Set product name
-               do_prod_name_step();
-               break;
+    case 4: //  Set product name
+        do_prod_name_step();
+        break;
 
-          case 5:             //  Interval[0] time setting
+    case 5: //  Interval[0] time setting
 #ifdef COOK_INTERVALS_SUPPORTED
-        	  do_intvl_time_step();
+        do_intvl_time_step();
 #else
-        	  do_cook_time_step();
+        do_cook_time_step();
 #endif
-        	  break;
+        break;
 
-          case 6:             //  Interval[0] temperature setting
+    case 6: //  Interval[0] temperature setting
 #ifdef COOK_INTERVALS_SUPPORTED
-        	  do_intvl_tmp_step();
+        do_intvl_tmp_step();
 #else
-        	  do_cook_tmp_step();
+        do_cook_tmp_step();
 #endif
-        	  break;
+        break;
 
-          case 7:             //  Three-letter ID displayed while cooking
-               do_prod_abbrev_step();
-               break;
+    case 7: //  Three-letter ID displayed while cooking
+        do_prod_abbrev_step();
+        break;
 
-          case 8:             //  Cook Alarm[i] time setting
-               do_alarm_time_step( 0 );
-               break;
+    case 8: //  Cook Alarm[i] time setting
+        do_alarm_time_step( 0 );
+        break;
 
-          case 9:             //  Cook Alarm[i] time setting
-               do_alarm_time_step( 1 );
-               break;
+    case 9: //  Cook Alarm[i] time setting
+        do_alarm_time_step( 1 );
+        break;
 
 #define PROD_PROG_ALARM_3_STEP 10
-	case 10:				// McD doesn't have a third alarm!  Don't allow this call!
-               do_alarm_time_step( 2 );
-         	 	break;
+    case 10: // McD doesn't have a third alarm!  Don't allow this call!
+        do_alarm_time_step( 2 );
+        break;
 
-         case 11:            //  Quality/Hold timer setting
-               do_qual_time_step();
-               break;
+    case 11: //  Quality/Hold timer setting
+        do_qual_time_step();
+        break;
 
-          case 12:
-               do_aif_disabled_step();
-               break;
+    case 12:
+        do_aif_disabled_step();
+        break;
 
-          case 13:
-               do_assign_btn_step();
-               break;
+    case 13:
+        do_assign_btn_step();
+        break;
 
 #define PROD_PROG_ONLY_LAST_STEP 13
 #if COOK_QUANTITY_ENABLED
-          case 14:
-        	   do_qty_input_reqd_step();
-        	   break;
+    case 14:
+        do_qty_input_reqd_step();
+        break;
 #undef PROD_PROG_ONLY_LAST_STEP
 #define PROD_PROG_ONLY_LAST_STEP 14
 #endif
@@ -2215,244 +2213,248 @@ void do_prod_prog_user_io( void )
 
 //  PROD COMP mode from 2nd level menu: We only loop around through these steps.
 #define PROD_COMP_ONLY_FIRST_STEP ((PROD_PROG_ONLY_LAST_STEP)+1)
-          case PROD_COMP_ONLY_FIRST_STEP:
-               do_load_comp_step();
-               break;
+    case PROD_COMP_ONLY_FIRST_STEP:
+        do_load_comp_step();
+        break;
 
-          case ((PROD_COMP_ONLY_FIRST_STEP)+1):
-               //  If the Load Comp setting is OFF, the Load Comp Ref parameter is unavailable
-               if ( prog_prod.load_comp == 0 )
-                    do_load_comp_ref_unavail_step();
-		         else
-			           do_load_comp_ref_step();
-               break;
+    case ((PROD_COMP_ONLY_FIRST_STEP)+1):
+        //  If the Load Comp setting is OFF, the Load Comp Ref parameter is unavailable
+        if ( prog_prod.load_comp == 0 )
+        {
+            do_load_comp_ref_unavail_step();
+        }
+        else
+        {
+            do_load_comp_ref_step();
+        }
+        break;
 
-          case ((PROD_COMP_ONLY_FIRST_STEP)+2):
-               do_load_anticip_secs_step();
-               break;
+    case ((PROD_COMP_ONLY_FIRST_STEP)+2):
+        do_load_anticip_secs_step();
+        break;
 
-          case ((PROD_COMP_ONLY_FIRST_STEP)+3):
-               do_cooking_pc_factor_step();
-               break;
+    case ((PROD_COMP_ONLY_FIRST_STEP)+3):
+        do_cooking_pc_factor_step();
+        break;
 
 #define PROD_COMP_ONLY_LAST_STEP ((PROD_COMP_ONLY_FIRST_STEP)+3)
 #define ALL_ACCESS_LAST_STEP ((PROD_COMP_ONLY_FIRST_STEP)+3)
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
 
-          default:  //  Else if not "EXIT" code, step is Invalid!
-               if ( prog_step != EXIT_PROG_MODE )
-		{
-                    prog_step = 0;     
-		}
-               break;
+    default:  //  Else if not "EXIT" code, step is Invalid!
+        if ( prog_step != EXIT_PROG_MODE )
+        {
+            prog_step = 0;
+        }
+        break;
 
-          }  // end of switch
+    }  // end of switch
 
 
-     //  U n h a n d l e d   K e y s ?
-     //  All routines must locally handle navigation keys.
-     //  No global handling of keys here...
-     if ( new_key != 0 )
-          {
-          do_bad_key_sound();
-          new_key = 0;
-          }
-     
+    //  U n h a n d l e d   K e y s ?
+    //  All routines must locally handle navigation keys.
+    //  No global handling of keys here...
+    if ( new_key != 0 )
+    {
+        do_bad_key_sound();
+        new_key = 0;
+    }
 
-     /* ----  D i s p a t c h e r :   C u r r e n t   S t e p   D o n e ?  ---- */
-     /*  This code watches for a signal that the current programming step is    */
-     /*  done.  When the current step IS done, this code examines the request   */
-     /*  in the "prog_travel_code" variable, and decides what the next "prog_step"   */
-     /*  value must be in order to meet that request.                           */
-     if ( prog_substep == THIS_STEP_DONE )
-          {
-          //  Reset the substep...
-          prog_substep = 0;
 
-          //  ---------------- Exit from Product Prog Mode? -------------------
-          if ( prog_travel_code == EXIT_THIS_MODE )
-               {
-               prog_step = EXIT_PROG_MODE;
-			//  (note: do_menu_exit_sound() called below by exit code)
-               }
+    /* ----  D i s p a t c h e r :   C u r r e n t   S t e p   D o n e ?  ---- */
+    /*  This code watches for a signal that the current programming step is    */
+    /*  done.  When the current step IS done, this code examines the request   */
+    /*  in the "prog_travel_code" variable, and decides what the next "prog_step"   */
+    /*  value must be in order to meet that request.                           */
+    if ( prog_substep == THIS_STEP_DONE )
+    {
+        //  Reset the substep...
+        prog_substep = 0;
 
-          //  ------------ Product just selected: Modify? Yes/No --------------
-          else if ( prog_travel_code == GO_MODIFY_YES_NO_STEP )
-               {
-               prog_step = MODIFY_YES_NO_STEP;
-               do_menu2_activate_sound();
-               }
+        //  ---------------- Exit from Product Prog Mode? -------------------
+        if ( prog_travel_code == EXIT_THIS_MODE )
+        {
+            prog_step = EXIT_PROG_MODE;
+            //  (note: do_menu_exit_sound() called below by exit code)
+        }
 
-          //  ---------------- Return to Product Selection --------------------
-          else if ( prog_travel_code == GO_SELECT_PROD_STEP )
-               {
-               //  Go back to the intro step to get the "PRODUCT SELECTN" msg
-               prog_step = PROD_PROG_INTRO_STEP;
-               // prog_step = SELECT_PROD_STEP;
-               do_menu2_exit_sound();
-               }
+        //  ------------ Product just selected: Modify? Yes/No --------------
+        else if ( prog_travel_code == GO_MODIFY_YES_NO_STEP )
+        {
+            prog_step = MODIFY_YES_NO_STEP;
+            do_menu2_activate_sound();
+        }
 
-          //  ---------------- Go to First Programming step -------------------
-          else if ( prog_travel_code == GO_PROG_FIRST_STEP )
-               {
-			if ( allAccessMode )
-			{
+        //  ---------------- Return to Product Selection --------------------
+        else if ( prog_travel_code == GO_SELECT_PROD_STEP )
+        {
+            //  Go back to the intro step to get the "PRODUCT SELECTN" msg
+            prog_step = PROD_PROG_INTRO_STEP;
+            // prog_step = SELECT_PROD_STEP;
+            do_menu2_exit_sound();
+        }
+
+        //  ---------------- Go to First Programming step -------------------
+        else if ( prog_travel_code == GO_PROG_FIRST_STEP )
+        {
+            if ( allAccessMode )
+            {
                     prog_step = ALL_ACCESS_FIRST_STEP;
-			}
-               else if ( prog_mode_active == PROD_COMP_PROG_MODE )
-			{
-				prog_step = PROD_COMP_ONLY_FIRST_STEP;
-			}
-			else
-			{
-				prog_step = PROD_PROG_ONLY_FIRST_STEP;
-			}
+            }
+            else if ( prog_mode_active == PROD_COMP_PROG_MODE )
+            {
+                prog_step = PROD_COMP_ONLY_FIRST_STEP;
+            }
+            else
+            {
+                prog_step = PROD_PROG_ONLY_FIRST_STEP;
+            }
 
-               start_song( good_event_song );
-               }
+            start_song( good_event_song );
+        }
 
-          // -------------------------- STEP BACK -----------------------------
-          else if ( prog_travel_code == STEP_BACK )
-               {
-			// ARE WE ON FIRST STEP OF A LOOP?  (Loop depends on ProdProg or ProdComp or AllAccess)
-			// Circle back around to the last step of that loop.
+        // -------------------------- STEP BACK -----------------------------
+        else if ( prog_travel_code == STEP_BACK )
+        {
+            // ARE WE ON FIRST STEP OF A LOOP?  (Loop depends on ProdProg or ProdComp or AllAccess)
+            // Circle back around to the last step of that loop.
 
-			// All Access steps through ALL available product settings.
-			if ( allAccessMode )
-                    {
-                    if ( prog_step == ALL_ACCESS_FIRST_STEP )
-				{
-                         prog_step = ALL_ACCESS_LAST_STEP;
-                    }
-				else
-               {
-               		  prog_step--;
-               }
-               } 
-			// Else if NOT all access: Which loop are we in? ProdProg or ProdComp?
-			else
-			{
-				// If on first step of ProdProg, we must be in ProdProg loop.
-				if ( prog_step == PROD_PROG_ONLY_FIRST_STEP )
-				{
-					prog_step = PROD_PROG_ONLY_LAST_STEP;
-				}
-				// Else if in first step of ProdComp, we must be in ProdComp loop.
-				else if ( prog_step == PROD_COMP_ONLY_FIRST_STEP )
-				{
-					prog_step = PROD_COMP_ONLY_LAST_STEP;
-				}
-				// Else not at start of either loop -- just back up one place wherever we are.
-				else
-				{
-					prog_step--;
-				}
-			}
-			// SPECIAL CASES:
-			// If we just landed on the Alarm #3 step of software that doesn't support it,
-			// skip over it by backing up again to the Alarm #2 step.
-			if ( (prog_step == PROD_PROG_ALARM_3_STEP) && (PROD_REC_NUM_ALARMS < 3) )
-			{
-				prog_step--;
-			}
-		}
+            // All Access steps through ALL available product settings.
+            if ( allAccessMode )
+            {
+                if ( prog_step == ALL_ACCESS_FIRST_STEP )
+                {
+                    prog_step = ALL_ACCESS_LAST_STEP;
+                }
+                else
+                {
+                    prog_step--;
+                }
+            }
+            // Else if NOT all access: Which loop are we in? ProdProg or ProdComp?
+            else
+            {
+                // If on first step of ProdProg, we must be in ProdProg loop.
+                if ( prog_step == PROD_PROG_ONLY_FIRST_STEP )
+                {
+                    prog_step = PROD_PROG_ONLY_LAST_STEP;
+                }
+                // Else if in first step of ProdComp, we must be in ProdComp loop.
+                else if ( prog_step == PROD_COMP_ONLY_FIRST_STEP )
+                {
+                    prog_step = PROD_COMP_ONLY_LAST_STEP;
+                }
+                // Else not at start of either loop -- just back up one place wherever we are.
+                else
+                {
+                    prog_step--;
+                }
+            }
+            // SPECIAL CASES:
+            // If we just landed on the Alarm #3 step of software that doesn't support it,
+            // skip over it by backing up again to the Alarm #2 step.
+            if ( (prog_step == PROD_PROG_ALARM_3_STEP) && (PROD_REC_NUM_ALARMS < 3) )
+            {
+                prog_step--;
+            }
+        }
 
-          /* ------------------------------- STEP FWD ----------------------------------- */
-		else
-                    {
-			// ARE WE ON LAST STEP OF A LOOP?  (Loop depends on ProdProg or ProdComp or AllAccess)
-			// Circle back around to the first step of that loop.
+        /* ------------------------------- STEP FWD ----------------------------------- */
+        else
+        {
+            // ARE WE ON LAST STEP OF A LOOP?  (Loop depends on ProdProg or ProdComp or AllAccess)
+            // Circle back around to the first step of that loop.
 
-			// All Access steps through ALL available product settings.
-			if ( allAccessMode )
-			{
-                    if ( prog_step == ALL_ACCESS_LAST_STEP )
-                         {
-                         prog_step = ALL_ACCESS_FIRST_STEP;
-                         //  Now is a good time to save changes
-                         if ( prog_prod_changed )
-					{
-                              save_prog_prod();
-                         }
-                    }
-				else
-                    {
-					prog_step++;
-				}
-			}
-			// Else if NOT all access: Which loop are we in? ProdProg or ProdComp?
-			else
-			{
-				// If on last step of ProdProg, we must be in ProdProg loop.
-				if ( prog_step == PROD_PROG_ONLY_LAST_STEP )
-				{
-					prog_step = PROD_PROG_ONLY_FIRST_STEP;
+            // All Access steps through ALL available product settings.
+            if ( allAccessMode )
+            {
+                if ( prog_step == ALL_ACCESS_LAST_STEP )
+                {
+                    prog_step = ALL_ACCESS_FIRST_STEP;
                     //  Now is a good time to save changes
                     if ( prog_prod_changed )
-					{
-                         save_prog_prod();
-                    }
-				}
-				// Else if on last step of ProdComp, we must be in ProdComp loop.
-				else if ( prog_step == PROD_COMP_ONLY_LAST_STEP )
                     {
-					prog_step = PROD_COMP_ONLY_FIRST_STEP;
+                        save_prog_prod();
+                    }
+                }
+                else
+                {
+                    prog_step++;
+                }
+            }
+            // Else if NOT all access: Which loop are we in? ProdProg or ProdComp?
+            else
+            {
+                // If on last step of ProdProg, we must be in ProdProg loop.
+                if ( prog_step == PROD_PROG_ONLY_LAST_STEP )
+                {
+                    prog_step = PROD_PROG_ONLY_FIRST_STEP;
                     //  Now is a good time to save changes
                     if ( prog_prod_changed )
-					{
-                         save_prog_prod();
+                    {
+                        save_prog_prod();
                     }
-				}
-				// Else not at end of either loop -- just advance one place wherever we are.
-				else
-               	{
-               		  prog_step++;
-               	}
-               } 
+                }
+                // Else if on last step of ProdComp, we must be in ProdComp loop.
+                else if ( prog_step == PROD_COMP_ONLY_LAST_STEP )
+                {
+                    prog_step = PROD_COMP_ONLY_FIRST_STEP;
+                    //  Now is a good time to save changes
+                    if ( prog_prod_changed )
+                    {
+                        save_prog_prod();
+                    }
+                }
+                // Else not at end of either loop -- just advance one place wherever we are.
+                else
+                {
+                    prog_step++;
+                }
+            }
 
-			// SPECIAL CASES:
-			// If we just landed on the Alarm #3 step of software that doesn't support it,
-			// skip over it by advancing again to the next step.
-			if ( (prog_step == PROD_PROG_ALARM_3_STEP) && (PROD_REC_NUM_ALARMS < 3) )
-			{
-				prog_step++;
-          }
-		}
-	}
+            // SPECIAL CASES:
+            // If we just landed on the Alarm #3 step of software that doesn't support it,
+            // skip over it by advancing again to the next step.
+            if ( (prog_step == PROD_PROG_ALARM_3_STEP) && (PROD_REC_NUM_ALARMS < 3) )
+            {
+                prog_step++;
+            }
+        }
+    } // End of THIS_STEP_DONE.
 
-     //  H e a t   L E D
-     if ( need_disp_update )
-	{
-          upd_outps_leds();
-	}
+    //  H e a t   L E D
+    if ( need_disp_update )
+    {
+        upd_outps_leds();
+    }
 
-     /* ----------------  E x i t   P r o g   M o d e ?  ----------------------- */
-     /*  If _prog_step == EXIT_PROG_MODE, its time to deactivate program mode!   */
-     if ( prog_step == EXIT_PROG_MODE )
-          {
-          /*  Need to save product programming record before exit?  */
-          if ( prog_prod_changed )
-		{
-               save_prog_prod();     /* saves to Ram array */
-		}
+    /* ----------------  E x i t   P r o g   M o d e ?  ----------------------- */
+    /*  If _prog_step == EXIT_PROG_MODE, its time to deactivate program mode!   */
+    if ( prog_step == EXIT_PROG_MODE )
+    {
+        /*  Need to save product programming record before exit?  */
+        if ( prog_prod_changed )
+        {
+            save_prog_prod();     /* saves to Ram array */
+        }
 
-          //  Validate our "dedicated product" settings.  If we have moved the products
-          //  around in the prod_btn_assign array, this might alter our dedicated
-          //  products.  If we have changed the setpoint temperature of a dedicated
-          //  product, this routine will update the sys vat tmp info as needed.
-          cm_validate_dedicated_prods_info();
+        //  Validate our "dedicated product" settings.  If we have moved the products
+        //  around in the prod_btn_assign array, this might alter our dedicated
+        //  products.  If we have changed the setpoint temperature of a dedicated
+        //  product, this routine will update the sys vat tmp info as needed.
+        cm_validate_dedicated_prods_info();
 
-          //  Return to the previous menu (if any)
-          return_to_previous_prog_mode();
-          do_menu_exit_sound();
+        //  Return to the previous menu (if any)
+        return_to_previous_prog_mode();
+        do_menu_exit_sound();
 
-          /*  Also -- make sure we de-activate the "press and hold PROG to Exit" stuff.
-           *  If user pressed PROG before pressing INFO -- but then exited via INFO+PROG -- 
-           *  then we need to cancel the "p&h to exit" function right now...  */
-          prog_p_h_code = 0;
-          }
-     }    /* end of do_prod_prog_user_io */
+        /*  Also -- make sure we de-activate the "press and hold PROG to Exit" stuff.
+         *  If user pressed PROG before pressing INFO -- but then exited via INFO+PROG --
+         *  then we need to cancel the "p&h to exit" function right now...  */
+        prog_p_h_code = 0;
+    }
+}    /* end of do_prod_prog_user_io */
 
 
 /*  end of file  */
