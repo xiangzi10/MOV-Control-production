@@ -2078,6 +2078,209 @@ void remote_assign_btn_step( uint8_t prod_idx, uint8_t btn_num )
      start_song( good_event_song );
      }
      
+// ----------------------------------------------------------------------------
+// DEFINES FOR PRODUCT PROGRAMMING STEPS:
+// ----------------------------------------------------------------------------
+#define PROD_PROG_INTRO_STEP 1
+#define SELECT_PROD_STEP     2
+#define MODIFY_YES_NO_STEP   3
+// First step for All Access or PROD PROG menus.
+#define PROD_NAME_STEP       4
+#define ALL_ACCESS_FIRST_STEP PROD_NAME_STEP     // Accesses all product settings in one mode.
+#define PROD_PROG_ONLY_FIRST_STEP PROD_NAME_STEP // McD 1st Level Prod Programming -- limited settings.
+#define INTVL_TIME_STEP      5
+#define INTVL_TMP_STEP       6
+#define INTVL_LAST_STEP INTVL_TMP_STEP
+#define THREE_LETTER_ID_STEP 7
+
+#define PROD_PROG_ALARM_3_STEP 10
+
+#define ASSIGN_BTN_STEP 13
+#define QTY_INPUT_STEP  14
+
+#if COOK_QUANTITY_ENABLED // Extra programming step if cook quantity cc flag enabled.
+#define PROD_PROG_ONLY_LAST_STEP QTY_INPUT_STEP
+#else
+#define PROD_PROG_ONLY_LAST_STEP ASSIGN_BTN_STEP
+#endif
+// First step for PROD COMP menu.
+#define PROD_COMP_ONLY_FIRST_STEP ((PROD_PROG_ONLY_LAST_STEP)+1)
+#define PROD_COMP_ONLY_LAST_STEP ((PROD_COMP_ONLY_FIRST_STEP)+3)
+#define ALL_ACCESS_LAST_STEP ((PROD_COMP_ONLY_FIRST_STEP)+3)
+
+// ----------------------------------------------------------------------------------
+// void step_back_with_intervals (uint8_t allAccessMode)
+//
+// Step backward through the All Access or Product Programming menus.
+//
+// Passed in parameter allAccessMode:
+// 0 - not all access.  Only Product Programming steps.
+// 1 - all access.  Both Product Programming and Comp Menus are accessable.
+//
+// NOTE:  Disable Interval support by NOT defining the COOK_INTERVALS_SUPPORTED flag.
+// ----------------------------------------------------------------------------------
+static void step_back_with_intervals (uint8_t allAccessMode)
+{
+    switch (prog_step)
+    {
+#ifdef COOK_INTERVALS_SUPPORTED
+    case INTVL_TIME_STEP:
+        // (Note: do_intvl_time_step() has already adjusted the value of
+        // product.num_of_intvls if last interval deleted or new interval added.
+
+        // If on first step of intvl[0], back up to programming step before intervals.
+        if (prog_intvl_index == 0)
+        {
+            prog_step--;
+        }
+        // Else if on first step of interval[1]-[n], step back one interval to
+        // the temperature setting of the previous interval.  i.e. time[n] -> temp[n-1].
+        else
+        {
+            // Select previous interval.
+            select_prog_intvl(prog_intvl_index - 1);
+            // And choose the temperature setting of the previous interval.
+            prog_step = INTVL_TMP_STEP;
+        }
+        break;
+#endif
+
+    case ALL_ACCESS_FIRST_STEP: // Same as PROD_PROG_ONLY_FIRST_STEP.
+        if (allAccessMode)
+        {
+            prog_step = ALL_ACCESS_LAST_STEP;
+        }
+        else
+        {
+            prog_step = PROD_PROG_ONLY_LAST_STEP;
+        }
+        break;
+
+    default:
+        prog_step--;
+        break;
+    }
+}
+
+// ----------------------------------------------------------------------------
+// void advance_forward_with_intervals (uint8_t allAccessMode)
+//
+// Function that handles advancing through Product Programming when cook
+// intervals are allowed.
+// The interval value (1,2,3,4, etc.) will persist through at least two program
+// steps:
+// As an example a product with two cook intervals:
+// prog_step         interval
+// INTVL_TIME_STEP-5    1
+// INTVL_TMP_STEP-6     1
+// INTVL_TIME_STEP-5    2 <-- dec. prog_step (6->5) for next interval.
+// INTVL_TMP_STEP-6     2
+// So, the prog_step goes forward and backward when advancing through intervals.
+// Same is true when decrementing through the intervals but in reverse.
+//
+// Passed in parameter allAccessMode:
+// 0 - not all access.  Only Product Programming steps.
+// 1 - all access.  Both Product Programming and Comp Menus are accessable.
+//
+// NOTE:  Disable Interval support by NOT defining the COOK_INTERVALS_SUPPORTED flag.
+// ----------------------------------------------------------------------------
+
+static void advance_forward_with_intervals (uint8_t allAccessMode)
+{
+    switch (prog_step)
+    {
+
+#ifdef COOK_INTERVALS_SUPPORTED
+    case (INTVL_TIME_STEP - 1):
+        // Step forward to the first interval and initialize interval handling variables.
+        select_prog_intvl(0);
+        prog_step = INTVL_TIME_STEP;
+        break;
+
+    case INTVL_TIME_STEP:
+        // (Note: do_intvl_time_step() has already adjusted the value of
+        //  product.num_of_intvls if last interval deleted or new interval added.
+        //
+        //  If NO intvls exist now, step fwd clear around to the "Select product" step.
+        //  ("Select product" step will clean up and save product record, if changed.)
+        if (prog_prod.num_of_intvls == 0)
+        {
+            prog_step = SELECT_PROD_STEP;
+        }
+        //  Else if past the last interval, move on to first step past intervals.
+        //  (Either user just passed-up the opportunity to add another
+        //  interval, or user just deleted last, but not only, interval.)
+        else if (prog_intvl_num > prog_prod.num_of_intvls)
+        {
+            // Step fwd to step immediately following interval parameters.
+            prog_step = (INTVL_LAST_STEP+1);
+        }
+        //  Else current interval does exist.  Simply advance to the next item
+        //  in this interval.  (Could have time = 0:00 if intermediate intvl).
+        else
+        {
+            prog_step++;
+        }
+        break;
+
+    // From a programming perspective what is hard to envision is that the interval value stays the same
+    // for two prog steps.
+
+    case INTVL_LAST_STEP:
+        // On the LAST INTERVAL ITEM? (ie done with this interval)
+        // If all allowed intervals are filled up, advance to step following intervals.
+        if (prog_intvl_index >= PROD_REC_MAX_INTVL)
+        {
+            //  Step fwd to parameters after interval parameters.
+            prog_step = (INTVL_LAST_STEP+1);
+        }
+        // Else circle back to start of the next interval.
+        // (note: could be going to the "add?" interval step...)
+        else
+        {
+            // Select the "next" interval.
+            select_prog_intvl(prog_intvl_index + 1);
+            prog_step = INTVL_TIME_STEP;
+        }
+        break;
+#endif
+
+    case PROD_PROG_ONLY_LAST_STEP:
+        // If ALL ACCESS then just continue advancing through menu steps.
+        if (allAccessMode)
+        {
+            prog_step++;
+        }
+        // Else in the PROD PROG ONLY menu.  Return to first step of menu.
+        // This is also a good place to validate and save product settings.
+        else
+        {
+            prog_step = PROD_PROG_ONLY_FIRST_STEP;
+            //  Now is a good time to save changes
+            if ( prog_prod_changed )
+            {
+                save_prog_prod();
+            }
+        }
+        break;
+
+    // The only way to get to this step is if in ALL ACCESS MODE, so no reason to check for it.
+    case ALL_ACCESS_LAST_STEP:
+        prog_step = ALL_ACCESS_FIRST_STEP;
+        //  Now is a good time to save changes
+        if ( prog_prod_changed )
+        {
+            save_prog_prod();
+        }
+        break;
+
+    default:
+        prog_step++;
+        break;
+
+    } // End of switch.
+}
+
 /*-----------------------------------------------------------------------------
 *  d o _ p r o d _ p r o g _ u s e r _ i o
 *
@@ -2122,8 +2325,7 @@ void do_prod_prog_user_io( void )
     //  Now call the user-io routine for the current step...
     switch ( prog_step )
     {
-#define PROD_PROG_INTRO_STEP 1
-    case 1: //  Introduction message
+    case PROD_PROG_INTRO_STEP: //  Introduction message
         do_prog_mode_intro( prod_prog_intro_msg );
 
         //  "X" button exits and returns to previous menu level
@@ -2135,27 +2337,21 @@ void do_prod_prog_user_io( void )
         }
         break;
 
-#define SELECT_PROD_STEP  2
-    case 2: //  Select product to program
+    case SELECT_PROD_STEP: //  Select product to program
         do_select_prog_prod_step();
         break;
 
-#define MODIFY_YES_NO_STEP  3
-    case 3: //  Modify? Yes/No
+    case MODIFY_YES_NO_STEP: //  Modify? Yes/No
         do_modify_yes_no_step();
         break;
 
-// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-//  PROD SELECTN mode from 1st level menu:
-#define ALL_ACCESS_FIRST_STEP 4     // Accesses all product settings in one mode.
-#define PROD_PROG_ONLY_FIRST_STEP 4 // McD First Level Product Programming -- limited settings.
-
-    case 4: //  Set product name
+    case PROD_NAME_STEP: //  Set product name
         do_prod_name_step();
         break;
 
-    case 5: //  Interval[0] time setting
+    case INTVL_TIME_STEP:
 #ifdef COOK_INTERVALS_SUPPORTED
         do_intvl_time_step();
 #else
@@ -2163,7 +2359,7 @@ void do_prod_prog_user_io( void )
 #endif
         break;
 
-    case 6: //  Interval[0] temperature setting
+    case INTVL_TMP_STEP:
 #ifdef COOK_INTERVALS_SUPPORTED
         do_intvl_tmp_step();
 #else
@@ -2171,7 +2367,7 @@ void do_prod_prog_user_io( void )
 #endif
         break;
 
-    case 7: //  Three-letter ID displayed while cooking
+    case THREE_LETTER_ID_STEP: //  Three-letter ID displayed while cooking
         do_prod_abbrev_step();
         break;
 
@@ -2183,8 +2379,7 @@ void do_prod_prog_user_io( void )
         do_alarm_time_step( 1 );
         break;
 
-#define PROD_PROG_ALARM_3_STEP 10
-    case 10: // McD doesn't have a third alarm!  Don't allow this call!
+    case PROD_PROG_ALARM_3_STEP: // McD doesn't have a third alarm!  Don't allow this call!
         do_alarm_time_step( 2 );
         break;
 
@@ -2196,23 +2391,19 @@ void do_prod_prog_user_io( void )
         do_aif_disabled_step();
         break;
 
-    case 13:
+    case ASSIGN_BTN_STEP:
         do_assign_btn_step();
         break;
 
-#define PROD_PROG_ONLY_LAST_STEP 13
 #if COOK_QUANTITY_ENABLED
-    case 14:
+    case QTY_INPUT_STEP:
         do_qty_input_reqd_step();
         break;
-#undef PROD_PROG_ONLY_LAST_STEP
-#define PROD_PROG_ONLY_LAST_STEP 14
 #endif
 
-// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
 //  PROD COMP mode from 2nd level menu: We only loop around through these steps.
-#define PROD_COMP_ONLY_FIRST_STEP ((PROD_PROG_ONLY_LAST_STEP)+1)
     case PROD_COMP_ONLY_FIRST_STEP:
         do_load_comp_step();
         break;
@@ -2237,10 +2428,7 @@ void do_prod_prog_user_io( void )
         do_cooking_pc_factor_step();
         break;
 
-#define PROD_COMP_ONLY_LAST_STEP ((PROD_COMP_ONLY_FIRST_STEP)+3)
-#define ALL_ACCESS_LAST_STEP ((PROD_COMP_ONLY_FIRST_STEP)+3)
-
-// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
     default:  //  Else if not "EXIT" code, step is Invalid!
         if ( prog_step != EXIT_PROG_MODE )
@@ -2317,40 +2505,28 @@ void do_prod_prog_user_io( void )
         // -------------------------- STEP BACK -----------------------------
         else if ( prog_travel_code == STEP_BACK )
         {
-            // ARE WE ON FIRST STEP OF A LOOP?  (Loop depends on ProdProg or ProdComp or AllAccess)
-            // Circle back around to the last step of that loop.
+            // Handle ALL ACCESS or PROD PROG MENU steps or PROD COMP MENU steps.
 
-            // All Access steps through ALL available product settings.
-            if ( allAccessMode )
+            // ALL ACCESS steps through ALL available product settings.
+            // PROD_PROG ONLY is a subset of ALL ACCESS.
+            if ( ( allAccessMode ) ||
+                 ((prog_step >= PROD_PROG_ONLY_FIRST_STEP) &&
+                  (prog_step <= PROD_PROG_ONLY_LAST_STEP)) )
             {
-                if ( prog_step == ALL_ACCESS_FIRST_STEP )
-                {
-                    prog_step = ALL_ACCESS_LAST_STEP;
-                }
-                else
-                {
-                    prog_step--;
-                }
+                step_back_with_intervals( allAccessMode );
             }
-            // Else if NOT all access: Which loop are we in? ProdProg or ProdComp?
+            // IN PROD COMP MENU AREA:
+            // Rollover from first step to last step.
+            else if ( prog_step == PROD_COMP_ONLY_FIRST_STEP )
+            {
+                prog_step = PROD_COMP_ONLY_LAST_STEP;
+            }
+            // Back up one place in PROD COMP menu.
             else
             {
-                // If on first step of ProdProg, we must be in ProdProg loop.
-                if ( prog_step == PROD_PROG_ONLY_FIRST_STEP )
-                {
-                    prog_step = PROD_PROG_ONLY_LAST_STEP;
-                }
-                // Else if in first step of ProdComp, we must be in ProdComp loop.
-                else if ( prog_step == PROD_COMP_ONLY_FIRST_STEP )
-                {
-                    prog_step = PROD_COMP_ONLY_LAST_STEP;
-                }
-                // Else not at start of either loop -- just back up one place wherever we are.
-                else
-                {
-                    prog_step--;
-                }
+                prog_step--;
             }
+
             // SPECIAL CASES:
             // If we just landed on the Alarm #3 step of software that doesn't support it,
             // skip over it by backing up again to the Alarm #2 step.
@@ -2363,54 +2539,31 @@ void do_prod_prog_user_io( void )
         /* ------------------------------- STEP FWD ----------------------------------- */
         else
         {
-            // ARE WE ON LAST STEP OF A LOOP?  (Loop depends on ProdProg or ProdComp or AllAccess)
-            // Circle back around to the first step of that loop.
+            // Handle ALL ACCESS or PROD PROG MENU steps or PROD COMP MENU steps.
 
-            // All Access steps through ALL available product settings.
-            if ( allAccessMode )
+            // ALL ACCESS steps through ALL available product settings.
+            // PROD_PROG ONLY is a subset of ALL ACCESS.
+            if ( ( allAccessMode ) ||
+                 ((prog_step >= PROD_PROG_ONLY_FIRST_STEP) &&
+                  (prog_step <= PROD_PROG_ONLY_LAST_STEP)) )
             {
-                if ( prog_step == ALL_ACCESS_LAST_STEP )
+                advance_forward_with_intervals( allAccessMode );
+            }
+            // IN PROD COMP MENU AREA:
+            // Rollover from first step to last step.
+            else if ( prog_step == PROD_COMP_ONLY_LAST_STEP )
+            {
+                prog_step = PROD_COMP_ONLY_FIRST_STEP;
+                //  Now is a good time to save changes
+                if ( prog_prod_changed )
                 {
-                    prog_step = ALL_ACCESS_FIRST_STEP;
-                    //  Now is a good time to save changes
-                    if ( prog_prod_changed )
-                    {
-                        save_prog_prod();
-                    }
-                }
-                else
-                {
-                    prog_step++;
+                    save_prog_prod();
                 }
             }
-            // Else if NOT all access: Which loop are we in? ProdProg or ProdComp?
+            // Inc one step in PROD COMP menu.
             else
             {
-                // If on last step of ProdProg, we must be in ProdProg loop.
-                if ( prog_step == PROD_PROG_ONLY_LAST_STEP )
-                {
-                    prog_step = PROD_PROG_ONLY_FIRST_STEP;
-                    //  Now is a good time to save changes
-                    if ( prog_prod_changed )
-                    {
-                        save_prog_prod();
-                    }
-                }
-                // Else if on last step of ProdComp, we must be in ProdComp loop.
-                else if ( prog_step == PROD_COMP_ONLY_LAST_STEP )
-                {
-                    prog_step = PROD_COMP_ONLY_FIRST_STEP;
-                    //  Now is a good time to save changes
-                    if ( prog_prod_changed )
-                    {
-                        save_prog_prod();
-                    }
-                }
-                // Else not at end of either loop -- just advance one place wherever we are.
-                else
-                {
-                    prog_step++;
-                }
+                prog_step++;
             }
 
             // SPECIAL CASES:
