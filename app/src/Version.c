@@ -25,7 +25,7 @@ const char controller_id_text8[9] = "        ";
 //  S O F T W A R E   I D E N T I F I C A T I O N
                                     //  xxxxxxxx
 											   // Final release of the test firmware was 'c'
-const char software_release_text8[9] = "1.30    ";
+const char software_release_text8[9] = "2.00    ";
 
 
 //  ^^^ NOTE: DO NOT USE LAST 2 CHARACTERS IN THE text8 ABOVE!!!

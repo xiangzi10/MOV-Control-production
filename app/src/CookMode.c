@@ -964,128 +964,141 @@ static void do_cooking_state( cook_group_type *this_side, uint8_t tmr_num );
  *
  *-------------------------------------------------------------------------------------------------------- */
 void cm_start_cook_cycle( cook_group_type *this_side, uint8_t tmr_num, uint8_t prod_btn_num, uint8_t prod_num )
-     {
-     static uint8_t  tmr_posn;        //  Convert to posn 0..3: LTmr1 = 0, LTmr2 = 1, RTmr1 = 2, RTmr2 = 3
-     uint8_t i;
-     
-     cook_tmr_ptr = &((*this_side).cook_tmr[tmr_num]);  // tmr_num 0 = Timer 1; tmr_num 1 = Timer 2
-     
-     if ( this_side == &left_side )   //  tmr_posn used for logging "Last Load" data
-     {
+{
+    static uint8_t  tmr_posn;        //  Convert to posn 0..3: LTmr1 = 0, LTmr2 = 1, RTmr1 = 2, RTmr2 = 3
+    uint8_t i;
+
+    cook_tmr_ptr = &((*this_side).cook_tmr[tmr_num]);  // tmr_num 0 = Timer 1; tmr_num 1 = Timer 2
+
+    if ( this_side == &left_side )   //  tmr_posn used for logging "Last Load" data
+    {
         cm_cook_side = LEFT_SIDE;
         tmr_posn = 0 + tmr_num;       //  LeftTmr1 = 0, LeftTmr2 = 1
-     }
-     else
-     {
+    }
+    else
+    {
         cm_cook_side = RIGHT_SIDE;
         tmr_posn = 2 + tmr_num;       //  RightTmr1 = 2, RightTmr2 = 3
-     }
+    }
 
-     //  Switch over to the COOKING state.  The init code in the "do_xxx_cooking_state()" 
-     //  routine will take care of loading up the cooking timer and starting it, etc.
-     (*cook_tmr_ptr).prod_btn_num = prod_btn_num;  // (Need to know btn num for stats cook cycle cnts)
-     (*cook_tmr_ptr).prod_num = prod_num;
-     (*cook_tmr_ptr).cook_state = CS_COOKING;
-     (*cook_tmr_ptr).cook_substate = 0;
+    //  Switch over to the COOKING state.  The init code in the "do_xxx_cooking_state()"
+    //  routine will take care of loading up the cooking timer and starting it, etc.
+    (*cook_tmr_ptr).prod_btn_num = prod_btn_num;  // (Need to know btn num for stats cook cycle cnts)
+    (*cook_tmr_ptr).prod_num = prod_num;
+    (*cook_tmr_ptr).cook_state = CS_COOKING;
+    (*cook_tmr_ptr).cook_substate = 0;
 
-     //  Restart the "new cook" clock (used for load anticipation, last load elapsed time)
-     (*cook_tmr_ptr).cooking_clk_16hz_real_time = 0;
-     
-     //  Cancel any hold timing that was in progress (might already be "not in use"...)
-     (*cook_tmr_ptr).quality_tmr_state = QT_NOT_IN_USE;
-     (*cook_tmr_ptr).quality_tmr_substate = 0;
+    //  Restart the "new cook" clock (used for load anticipation, last load elapsed time)
+    (*cook_tmr_ptr).cooking_clk_16hz_real_time = 0;
 
-     //  F i l t e r   c y c l e s
-     //  Accrue filter use at the start of the cook cycle.  If we later cancel early or change to
-     //  a different product, we will remove these counts from the filter usage accumulators.
+    //  Cancel any hold timing that was in progress (might already be "not in use"...)
+    (*cook_tmr_ptr).quality_tmr_state = QT_NOT_IN_USE;
+    (*cook_tmr_ptr).quality_tmr_substate = 0;
+
+// >>> Insert setting interval index and pointer cjv.
+// >>> OR put in do_cooking_state substate 0 or BOTH.  cjv. ???
+
+
+
+    //  F i l t e r   c y c l e s
+    //  Accrue filter use at the start of the cook cycle.  If we later cancel early or change to
+    //  a different product, we will remove these counts from the filter usage accumulators.
 #ifdef COOK_INTERVALS_SUPPORTED
-     if ( prod[prod_num].intvl[0].secs > 0 )
+    if ( prod[prod_num].intvl[0].secs > 0 )
 #else
-     if ( prod[prod_num].cook_secs > 0 )
+    if ( prod[prod_num].cook_secs > 0 )
 #endif
-     {
-          cook_start_add_to_filter_use( (prod[prod_num].product_flags & PRODUCT_FLAG_AIF_DISABLE), (*this_side).vat_ptr );
-     }
+    {
+        cook_start_add_to_filter_use( (prod[prod_num].product_flags & PRODUCT_FLAG_AIF_DISABLE), (*this_side).vat_ptr );
+    }
 
-     //  L a s t   L o a d   S t a t s
-     //  Update "most recent" cook index for overall, and for left or right side.
-     rt_last_load_overall_index = tmr_posn;       //  0, 1, 2, 3
-     if ( this_side == &left_side )
-          rt_last_load_left_index = tmr_posn;
-     else rt_last_load_right_index = tmr_posn;
-     
-     //  Date/Time started
-     rt_last_load[tmr_posn].started_cdate = tod_cdate;
-     rt_last_load[tmr_posn].started_ctime = tod_ctime;
-     //  Note what product.  Also do this if we change products during cooking.
-     rt_last_load[tmr_posn].prod_num = prod_num;
-     rt_last_load[tmr_posn].btn_num = prod_btn_num;
+    //  L a s t   L o a d   S t a t s
+    //  Update "most recent" cook index for overall, and for left or right side.
+    rt_last_load_overall_index = tmr_posn;       //  0, 1, 2, 3
+    if ( this_side == &left_side )
+    {
+        rt_last_load_left_index = tmr_posn;
+    }
+    else
+    {
+        rt_last_load_right_index = tmr_posn;
+    }
+
+    //  Date/Time started
+    rt_last_load[tmr_posn].started_cdate = tod_cdate;
+    rt_last_load[tmr_posn].started_ctime = tod_ctime;
+    //  Note what product.  Also do this if we change products during cooking.
+    rt_last_load[tmr_posn].prod_num = prod_num;
+    rt_last_load[tmr_posn].btn_num = prod_btn_num;
 
 #ifdef COOK_INTERVALS_SUPPORTED
-     // Get product's interval 1 set point.
-     rt_last_load[tmr_posn].prog_cook_secs = prod[prod_num].intvl[0].secs;
+    // Get product's interval 1 set point.
+    rt_last_load[tmr_posn].prog_cook_secs = prod[prod_num].intvl[0].secs;
 #else
-     rt_last_load[tmr_posn].prog_cook_secs = prod[prod_num].cook_secs;
+    rt_last_load[tmr_posn].prog_cook_secs = prod[prod_num].cook_secs;
 #endif
 
-     //  How long has it been since this product was in Ready Range?
-     rt_last_load[tmr_posn].secs_since_ready = (*((*this_side).vat_ptr)).secs_since_ready_for_btn[prod_btn_num];
-     //  The heat on seconds will be accumulated by the stats routine!
-     rt_last_load[tmr_posn].heat_on_secs = 0;
+    //  How long has it been since this product was in Ready Range?
+    rt_last_load[tmr_posn].secs_since_ready = (*((*this_side).vat_ptr)).secs_since_ready_for_btn[prod_btn_num];
+    //  The heat on seconds will be accumulated by the stats routine!
+    rt_last_load[tmr_posn].heat_on_secs = 0;
 
-     //  Avg temp & accumulators
-     rt_avg_tmp_accumulator[tmr_posn] = 0;
-     rt_avg_tmp_samples[tmr_posn] = 0;
+    //  Avg temp & accumulators
+    rt_avg_tmp_accumulator[tmr_posn] = 0;
+    rt_avg_tmp_samples[tmr_posn] = 0;
 
-     //  Min/Max tmp tracking
-     if ( (*this_side).vat_ptr == &left_vat )
-          i = LEFT_TMP;
-     else i = RIGHT_TMP;
+    //  Min/Max tmp tracking
+    if ( (*this_side).vat_ptr == &left_vat )
+    {
+        i = LEFT_TMP;
+    }
+    else
+    {
+        i = RIGHT_TMP;
+    }
 
-     if ( rtd[i].status == AINP_NORMAL )
-          {
-          rt_last_load[tmr_posn].min_tmp_f = rtd[i].user_value;
-          rt_last_load[tmr_posn].max_tmp_f = rtd[i].user_value;
-          rt_last_load[tmr_posn].avg_tmp_f = rtd[i].user_value;
-          }
-     else {
-          rt_last_load[tmr_posn].min_tmp_f = 0;   //  This won't capture real min if probe later reads good,
-          rt_last_load[tmr_posn].max_tmp_f = 0;   //  but having min=0 indicates bad probe at start...
-          rt_last_load[tmr_posn].avg_tmp_f = 0;
-          }
+    if ( rtd[i].status == AINP_NORMAL )
+    {
+        rt_last_load[tmr_posn].min_tmp_f = rtd[i].user_value;
+        rt_last_load[tmr_posn].max_tmp_f = rtd[i].user_value;
+        rt_last_load[tmr_posn].avg_tmp_f = rtd[i].user_value;
+    }
+    else
+    {
+        rt_last_load[tmr_posn].min_tmp_f = 0;   //  This won't capture real min if probe later reads good,
+        rt_last_load[tmr_posn].max_tmp_f = 0;   //  but having min=0 indicates bad probe at start...
+        rt_last_load[tmr_posn].avg_tmp_f = 0;
+    }
 
-     //  Log "Start of Cook Cycle" into the Activity Log
-     //  Note:  Added cpu temp in place of a 0 value for the time remaining.
-     alog_add_to_activity_log_cook_tmr_event( this_side, log_START_CK,
+    //  Log "Start of Cook Cycle" into the Activity Log
+    //  Note:  Added cpu temp in place of a 0 value for the time remaining.
+    alog_add_to_activity_log_cook_tmr_event( this_side, log_START_CK,
                                                tmr_num, prod_btn_num, cpu_tmp.user_value );
-     /* TT -> capture cook signal */
-     if ( this_side == &left_side )
-     {
-
-    	 ck_signal.left_side_signal = COOK_SIGNAL_START;
-    	 ck_signal.left_timer = tmr_num;
-    	 ck_signal.left_prod_num = prod_btn_num;
-     }
-     else
-     {
-
-    	 ck_signal.right_side_signal = COOK_SIGNAL_START;
-    	 ck_signal.right_timer = tmr_num;
-    	 ck_signal.right_prod_num = prod_btn_num;
-     }
+    /* TT -> capture cook signal */
+    if ( this_side == &left_side )
+    {
+        ck_signal.left_side_signal = COOK_SIGNAL_START;
+        ck_signal.left_timer = tmr_num;
+        ck_signal.left_prod_num = prod_btn_num;
+    }
+    else
+    {
+        ck_signal.right_side_signal = COOK_SIGNAL_START;
+        ck_signal.right_timer = tmr_num;
+        ck_signal.right_prod_num = prod_btn_num;
+    }
      
-     //  I n   c a s e   w e   c h a n g e   p r o d u c t s . . .
-     //  In case we change this timer to a different product during the first 30 seconds
-     //  of the cook cycle, we need to freeze a copy of the "seconds since ready" for
-     //  each product that we could change to -- ie all products for *this* basket.
+    //  I n   c a s e   w e   c h a n g e   p r o d u c t s . . .
+    //  In case we change this timer to a different product during the first 30 seconds
+    //  of the cook cycle, we need to freeze a copy of the "seconds since ready" for
+    //  each product that we could change to -- ie all products for *this* basket.
 
-     //  >>> WILL NEED TO FIGURE THIS OUT -- SAVE EACH PROD "SECONDS SINCE READY" FOR EACH TIMER?
+    //  >>> WILL NEED TO FIGURE THIS OUT -- SAVE EACH PROD "SECONDS SINCE READY" FOR EACH TIMER?
 
-     //  C a l l   t h e   S t a t e   M a c h i n e . . .
-     //  This makes sure the quality timer and other variables get loaded and start timing right away.
-     do_cooking_state( this_side, tmr_num );     
-
-     }
+    //  C a l l   t h e   S t a t e   M a c h i n e . . .
+    //  This makes sure the quality timer and other variables get loaded and start timing right away.
+    do_cooking_state( this_side, tmr_num );
+}
 
 /*-----------------------------------------------------------------------------------------------------------
  *  c m _ s t o p _ c o o k _ c y c l e ( this_side, tmr_num ) 
@@ -1486,279 +1499,289 @@ static void do_not_cooking_state( cook_group_type *this_side, uint8_t tmr_num )
 //
 //---------------------------------------------------------------------------------------
 static void do_cooking_state( cook_group_type *this_side, uint8_t tmr_num )
-     {
-     uint8_t  tmr_posn;     //  Position 0..3: LTmr1, LTmr2 RTmr1, RTmr2
-     uint8_t  i;
-  	  int16_t  TempInt16;
+{
+    uint8_t  tmr_posn;     //  Position 0..3: LTmr1, LTmr2 RTmr1, RTmr2
+    uint8_t  i;
+    int16_t  TempInt16;
 
-     cook_tmr_ptr = &( (*this_side).cook_tmr[tmr_num] );   //  tmr_num 0 = Timer 1, tmr_num 1 = Timer 2
-     prod_ptr = &prod[(*cook_tmr_ptr).prod_num];
+    cook_tmr_ptr = &( (*this_side).cook_tmr[tmr_num] ); // tmr_num: 0=Timer1, 1=Timer2.
+    prod_ptr = &prod[(*cook_tmr_ptr).prod_num];
 
-     if ( this_side == &left_side )     //  tmr_posn used for logging "Last Load" data
-          tmr_posn = 0 + tmr_num;       //  LeftTmr1 = 0, LeftTmr2 = 1
-     else tmr_posn = 2 + tmr_num;       //  RightTmr1 = 2, RightTmr2 = 3
+    if ( this_side == &left_side ) //  tmr_posn used for logging "Last Load" data
+    {
+        tmr_posn = 0 + tmr_num;    //  LeftTmr1 = 0, LeftTmr2 = 1
+    }
+    else
+    {
+        tmr_posn = 2 + tmr_num;    //  RightTmr1 = 2, RightTmr2 = 3
+    }
 
-     //  I n i t ?
-     //  See if we just arrived at this state (& need to start cook tmr, etc)
-     if ( (*cook_tmr_ptr).cook_substate == 0 )
-          {
-          //  S t a r t   C o o k   T i m e r
-          //  Load the Cook Timer with programmed interval settings.
-          //  Set Status = 0 to make sure timer is stopped during load.
-          (*cook_tmr_ptr).cooking_tmr.status = 0;  
-          (*cook_tmr_ptr).lc_adj_ticks_per_sec = 100;   //  Start with "true" time
+    //  I n i t ?
+    //  See if we just arrived at this state (& need to start cook tmr, etc)
+    if ( (*cook_tmr_ptr).cook_substate == 0 )
+    {
+        //  S t a r t   C o o k   T i m e r
+        //  Load the Cook Timer with programmed interval settings.
+        //  Set Status = 0 to make sure timer is stopped during load.
+        (*cook_tmr_ptr).cooking_tmr.status = 0;
+        (*cook_tmr_ptr).lc_adj_ticks_per_sec = 100;   //  Start with "true" time
 
 #ifdef COOK_INTERVALS_SUPPORTED
-          (*cook_tmr_ptr).cooking_tmr.secs = (*prod_ptr).intvl[0].secs;
+        (*cook_tmr_ptr).cooking_tmr.secs = (*prod_ptr).intvl[0].secs;
 #else
-          (*cook_tmr_ptr).cooking_tmr.secs = (*prod_ptr).cook_secs;
+        (*cook_tmr_ptr).cooking_tmr.secs = (*prod_ptr).cook_secs;
 #endif
-          (*cook_tmr_ptr).cooking_tmr.elapsed_secs = 0;
-          (*cook_tmr_ptr).cooking_tmr.ticks = 99;
-          (*cook_tmr_ptr).cooking_tmr.new_ss_flag = TRUE;
+        (*cook_tmr_ptr).cooking_tmr.elapsed_secs = 0;
+        (*cook_tmr_ptr).cooking_tmr.ticks = 99;
+        (*cook_tmr_ptr).cooking_tmr.new_ss_flag = TRUE;
 
-          //  Start the cook timer running
-          (*cook_tmr_ptr).cooking_tmr.status = TMR_RUNNING;
+        //  Start the cook timer running
+        (*cook_tmr_ptr).cooking_tmr.status = TMR_RUNNING;
 
-          //  Start the "Just Started" timer.  We use the Quality Timer to time the first 30 seconds
-          //  (real-time!) of the cook cycle.  After first 30 seconds, we move from the
-          //  "JUST_STARTED" substate to the "MIDDLE" substate.
-          (*cook_tmr_ptr).quality_tmr_secs = 30;
+        //  Start the "Just Started" timer.  We use the Quality Timer to time the first 30 seconds
+        //  (real-time!) of the cook cycle.  After first 30 seconds, we move from the
+        //  "JUST_STARTED" substate to the "MIDDLE" substate.
+        (*cook_tmr_ptr).quality_tmr_secs = 30;
 
-          //  Reset the alarm signal flag
-          (*cook_tmr_ptr).alarm_active = 0;
-          (*cook_tmr_ptr).alarm_active_secs = 0;
-          //(*this_side).cook_tmr[tmr_num].alarm_active_secs = 0;  // tmr_num 0 = Timer 1; tmr_num 1 = Timer 2
+        //  Reset the alarm signal flag
+        (*cook_tmr_ptr).alarm_active = 0;
+        (*cook_tmr_ptr).alarm_active_secs = 0;
 
-          //  move on past the "init" substep
-          (*cook_tmr_ptr).cook_substate = CS_COOKING_JUST_STARTED;
+        //  move on past the "init" substep
+        (*cook_tmr_ptr).cook_substate = CS_COOKING_JUST_STARTED;
 
-          _queue_event(VE_COOK_START, cook_tmr_ptr);
-			 }
+        _queue_event(VE_COOK_START, cook_tmr_ptr);
+    }
 
 
-     //  -----  A l r e a d y   i n   E O C ?  ----- 
-     if ( (*cook_tmr_ptr).cook_substate == CS_COOKING_COOK_EOC )
-          {
-          //  if already EOC, nothing more to do 
-          }
+    //  -----  A l r e a d y   i n   E O C ?  -----
+    if ( (*cook_tmr_ptr).cook_substate == CS_COOKING_COOK_EOC )
+    {
+        //  if already EOC, nothing more to do
+    }
 
-     //  -----  J u s t   n o w   h i t   0 : 0 0   /   E O C ?  ----- 
-     else if ( (*cook_tmr_ptr).cooking_tmr.secs == 0 )
-          {
-          //  Timer has hit 00:00 -- signal End-of-cycle.
-          //  Stop the cooking timer... (all done)
-          (*cook_tmr_ptr).cooking_tmr.status = 0;
-          //  Reset the alarm/eoc auto-cancel clock
-          (*cook_tmr_ptr).alarm_eoc_signal_cnt = 0;
-          //  This clock will track how long we beep done (record in "last load" info)
-          rt_eoc_clk_16hz[tmr_posn] = 0;
+    //  -----  J u s t   n o w   h i t   0 : 0 0   /   E O C ?  -----
+    else if ( (*cook_tmr_ptr).cooking_tmr.secs == 0 )
+    {
+        //  Timer has hit 00:00 -- signal End-of-cycle.
+        //  Stop the cooking timer... (all done)
+        (*cook_tmr_ptr).cooking_tmr.status = 0;
+        //  Reset the alarm/eoc auto-cancel clock
+        (*cook_tmr_ptr).alarm_eoc_signal_cnt = 0;
+        //  This clock will track how long we beep done (record in "last load" info)
+        rt_eoc_clk_16hz[tmr_posn] = 0;
 
-          //  Re-synch the blink timer (if no other alarms/eoc already in progress)
-          if ( cm_any_alarm_or_eoc_right_now == FALSE)
-               set_blink_tmr( 0 );
-          //  Cancel any alarm that might be in progress
-          (*cook_tmr_ptr).alarm_active = 0;
-     	    //(*this_side).cook_tmr[tmr_num].alarm_active_secs = 0;  // tmr_num 0 = Timer 1; tmr_num 1 = Timer 2
+        //  Re-synch the blink timer (if no other alarms/eoc already in progress)
+        if ( cm_any_alarm_or_eoc_right_now == FALSE)
+        {
+            set_blink_tmr( 0 );
+        }
+        //  Cancel any alarm that might be in progress.
+        //  The timer pointer picks one timer from left or right side based on passed in side, timer.
+        (*cook_tmr_ptr).alarm_active = 0;
 
-          //  Transition into the EOC substate
-          (*cook_tmr_ptr).cook_substate = CS_COOKING_COOK_EOC;
+        //  Transition into the EOC substate
+        (*cook_tmr_ptr).cook_substate = CS_COOKING_COOK_EOC;
 
-          // Queue Cook Cycle Complete
-          _queue_event(VE_CYCLE_COMPLETE, cook_tmr_ptr);
-          }
+        // Queue Cook Cycle Complete
+        _queue_event(VE_CYCLE_COMPLETE, cook_tmr_ptr);
+    }
 
-     //  -----  E l s e   s t i l l   a c t i v e l y   c o o k i n g . . .  -----
-     else {
-          //  Still need to do cook stuff: watch for alarms, keep up on load comp...
+    //  -----  E l s e   s t i l l   a c t i v e l y   c o o k i n g . . .  -----
+    else
+    {
+        //  Still need to do cook stuff: watch for alarms, keep up on load comp...
 
-          //  Make sure the cooking timer keeps counting down
-          (*cook_tmr_ptr).cooking_tmr.status = TMR_RUNNING;
+        //  Make sure the cooking timer keeps counting down
+        (*cook_tmr_ptr).cooking_tmr.status = TMR_RUNNING;
 
-          //  Watch for our other substate transitions...
-          if ( (*cook_tmr_ptr).cook_substate == CS_COOKING_JUST_STARTED )
-               {
-               //  During "JUST_STARTED" phase, we use Quality Timer to time the first 30 seconds real-time
-               //  of the cook cycle.  After 30 seconds, we transition to the "MIDDLE" phase of the cycle.
-               if ( (*cook_tmr_ptr).quality_tmr_secs <= 0 )
-                    {
-                    //  We just finished the "just started" phase -- looks like we're really cooking
-                    (*cook_tmr_ptr).cook_substate = CS_COOKING_MIDDLE;
-                    }
-               }
-          //  Have we hit the last 30 seconds (typical) of the cycle yet?
-          else if ( (*cook_tmr_ptr).cook_substate == CS_COOKING_MIDDLE ) 
-               {
-               //  If in "Middle" section, we transition to "Near End" when we hit 0:30 remaining
-               if ( (*cook_tmr_ptr).cooking_tmr.secs <= COOKING_NEAR_END_SECS )
-                    {
-                    (*cook_tmr_ptr).cook_substate = CS_COOKING_NEAR_END;
-                    }
-               }
-          else if ( (*cook_tmr_ptr).cook_substate == CS_COOKING_NEAR_END )
-               {
-               //  Depending on definition of "close_enough_to_consider_done_secs", we may transition
-               //  to a "last few seconds" state just before EOC.  This state will let user stop the cycle
-               //  a little early (ie 5 seconds or less remaining) with just a one-touch button press rather
-               //  than a press-and-hold-to-stop.  Also, cycles stop in this "last few seconds" will be
-               //  recorded in the stats records the same as if they made it to the "done" indication.
-               if ( (*cook_tmr_ptr).cooking_tmr.secs <= close_enough_to_consider_done_secs )
-                    {
-                    (*cook_tmr_ptr).cook_substate = CS_COOKING_LAST_FEW_SECS;
-                    }
-               }
+        //  Watch for our other substate transitions...
+        if ( (*cook_tmr_ptr).cook_substate == CS_COOKING_JUST_STARTED )
+        {
+            //  During "JUST_STARTED" phase, we use Quality Timer to time the first 30 seconds real-time
+            //  of the cook cycle.  After 30 seconds, we transition to the "MIDDLE" phase of the cycle.
+            if ( (*cook_tmr_ptr).quality_tmr_secs <= 0 )
+            {
+                //  We just finished the "just started" phase -- looks like we're really cooking
+                (*cook_tmr_ptr).cook_substate = CS_COOKING_MIDDLE;
+            }
+        }
+        //  Have we hit the last 30 seconds (typical) of the cycle yet?
+        else if ( (*cook_tmr_ptr).cook_substate == CS_COOKING_MIDDLE )
+        {
+            //  If in "Middle" section, we transition to "Near End" when we hit 0:30 remaining
+            if ( (*cook_tmr_ptr).cooking_tmr.secs <= COOKING_NEAR_END_SECS )
+            {
+                (*cook_tmr_ptr).cook_substate = CS_COOKING_NEAR_END;
+            }
+        }
+        else if ( (*cook_tmr_ptr).cook_substate == CS_COOKING_NEAR_END )
+        {
+            //  Depending on definition of "close_enough_to_consider_done_secs", we may transition
+            //  to a "last few seconds" state just before EOC.  This state will let user stop the cycle
+            //  a little early (ie 5 seconds or less remaining) with just a one-touch button press rather
+            //  than a press-and-hold-to-stop.  Also, cycles stop in this "last few seconds" will be
+            //  recorded in the stats records the same as if they made it to the "done" indication.
+            if ( (*cook_tmr_ptr).cooking_tmr.secs <= close_enough_to_consider_done_secs )
+            {
+                (*cook_tmr_ptr).cook_substate = CS_COOKING_LAST_FEW_SECS;
+            }
+        }
 
-          //  O n c e   e a c h   s e c o n d . . .  check alarms & recalc load comp...
-          //  Only need to check for a new alarm when we change to a new MM:SS.
-          //  Only need to calculate load comp adjustments once each second.
-          if ( (*cook_tmr_ptr).cooking_tmr.new_ss_flag )
-          {
-               //  First of all, reset the "new second" flag 
-               (*cook_tmr_ptr).cooking_tmr.new_ss_flag = FALSE;
-               
-               //  C o o k   A l a r m ?
-               //  See if current elapsed time matches either of our two alarms
-               //if ( ((*cook_tmr_ptr).cooking_tmr.elapsed_secs ) == (*prod_ptr).alarm[0].secs)
-               if ( ((*cook_tmr_ptr).cooking_tmr.elapsed_secs  == (*prod_ptr).alarm[0].secs)
-                              && ((*prod_ptr).alarm[0].secs != 0) ) 
-                    {
-                    (*cook_tmr_ptr).alarm_active = 1;  			//  Duty-1 Alarm
-                    (*cook_tmr_ptr).alarm_active_secs = 0xff;  // Set to 0xff so current second does not count!
-                    	  	  	  	  	  	  	  	  	  	  	  	  	  	  	//  Next time through the 1 second count bumps it!
-             	     //(*this_side).cook_tmr[tmr_num].alarm_active_secs = 0;  // tmr_num 0 = Timer 1; tmr_num 1 = Timer 2
-                    
-						  // Removed per McDonalds.
-						  //  _queue_event(VE_DUTY1, cook_tmr_ptr);
-                    
-						  (*cook_tmr_ptr).alarm_eoc_signal_cnt = 0;
-                    //  Re-synch the blink timer (if no other alarms/eoc already in progress)
-                    if ( cm_any_alarm_or_eoc_right_now == FALSE )
-                         set_blink_tmr( 0 );
-                    }
-               else if ( ((*cook_tmr_ptr).cooking_tmr.elapsed_secs == (*prod_ptr).alarm[1].secs) 
-                              && ((*prod_ptr).alarm[1].secs != 0) ) 
-                    {
-                    (*cook_tmr_ptr).alarm_active = 2;  			//  Duty-2 Alarm
-                    (*cook_tmr_ptr).alarm_active_secs = 0xff;  // Set to 0xff so current second does not count!
-  	  	  	  	  	  	  	  	  	  												//  Next time through the 1 second count bumps it!
-                    
-						  // Removed per McDonalds.
-						  //  _queue_event(VE_DUTY2, cook_tmr_ptr);
-                    
-						  (*cook_tmr_ptr).alarm_eoc_signal_cnt = 0;
-                    //  Re-synch the blink timer (if no other alarms/eoc already in progress)
-                    if ( cm_any_alarm_or_eoc_right_now == FALSE )
-                         set_blink_tmr( 0 );
-                    }
+        //  O n c e   e a c h   s e c o n d . . .  check alarms & recalc load comp...
+        //  Only need to check for a new alarm when we change to a new MM:SS.
+        //  Only need to calculate load comp adjustments once each second.
+        if ( (*cook_tmr_ptr).cooking_tmr.new_ss_flag )
+        {
+            //  First of all, reset the "new second" flag
+            (*cook_tmr_ptr).cooking_tmr.new_ss_flag = FALSE;
+
+            //  C o o k   A l a r m ?
+            //  See if current elapsed time matches either of our two alarms
+
+            if ( ((*cook_tmr_ptr).cooking_tmr.elapsed_secs  == (*prod_ptr).alarm[0].secs) &&
+                 ((*prod_ptr).alarm[0].secs != 0) )
+            {
+                (*cook_tmr_ptr).alarm_active = 1;         // Duty-1 Alarm
+                // Code below increments the alarm active seconds, so set value here to MAX,
+                // then when leaving this function alarm seconds = 0.
+                (*cook_tmr_ptr).alarm_active_secs = ALARM_ACTIVE_SECS_MAX;
+                (*cook_tmr_ptr).alarm_eoc_signal_cnt = 0;
+                //  Re-synch the blink timer (if no other alarms/eoc already in progress)
+                if ( cm_any_alarm_or_eoc_right_now == FALSE )
+                {
+                    set_blink_tmr( 0 );
+                }
+            }
+            else if ( ((*cook_tmr_ptr).cooking_tmr.elapsed_secs == (*prod_ptr).alarm[1].secs) &&
+                      ((*prod_ptr).alarm[1].secs != 0) )
+            {
+                (*cook_tmr_ptr).alarm_active = 2;         // Duty-2 Alarm
+                // Code below increments the alarm active seconds, so set value here to MAX,
+                // then when leaving this function alarm seconds = 0.
+                (*cook_tmr_ptr).alarm_active_secs = ALARM_ACTIVE_SECS_MAX;
+                (*cook_tmr_ptr).alarm_eoc_signal_cnt = 0;
+                //  Re-synch the blink timer (if no other alarms/eoc already in progress)
+                if ( cm_any_alarm_or_eoc_right_now == FALSE )
+                {
+                    set_blink_tmr( 0 );
+                }
+            }
 #ifndef McDONALDS_MOV
-               else if ( ((*cook_tmr_ptr).cooking_tmr.elapsed_secs == (*prod_ptr).alarm[2].secs)
-                              && ((*prod_ptr).alarm[2].secs != 0) )
-                    {
-                    (*cook_tmr_ptr).alarm_active = 3;  			//  Duty-3 Alarm
-                    (*cook_tmr_ptr).alarm_active_secs = 0xff;  // Set to 0xff so current second does not count!
-  	  	  	  	  	  	  	  	  	  												//  Next time through the 1 second count bumps it!
-
-						  // Removed per McDonalds.
-						  //  _queue_event(VE_DUTY2, cook_tmr_ptr);
-
-						  (*cook_tmr_ptr).alarm_eoc_signal_cnt = 0;
-                    //  Re-synch the blink timer (if no other alarms/eoc already in progress)
-                    if ( cm_any_alarm_or_eoc_right_now == FALSE )
-                         set_blink_tmr( 0 );
-                    }
+            else if ( ((*cook_tmr_ptr).cooking_tmr.elapsed_secs == (*prod_ptr).alarm[2].secs) &&
+                      ((*prod_ptr).alarm[2].secs != 0) )
+            {
+                (*cook_tmr_ptr).alarm_active = 3;         // Duty-3 Alarm
+                // Code below increments the alarm active seconds, so set value here to MAX,
+                // then when leaving this function alarm seconds = 0.
+                (*cook_tmr_ptr).alarm_active_secs = ALARM_ACTIVE_SECS_MAX;
+                (*cook_tmr_ptr).alarm_eoc_signal_cnt = 0;
+                //  Re-synch the blink timer (if no other alarms/eoc already in progress)
+                if ( cm_any_alarm_or_eoc_right_now == FALSE )
+                {
+                    set_blink_tmr( 0 );
+                }
+            }
 #endif
-               //  L o a d   C o m p e n s a t i o n
-               //  calculate new value for "lc_adj_ticks_per_sec" 
-               //  How far below LC Reference?  (i.e. +5 ==> oil tmp is 5°F below LC Ref)
+            //  L o a d   C o m p e n s a t i o n
+            //  calculate new value for "lc_adj_ticks_per_sec"
+            //  How far below LC Reference?  (i.e. +5 ==> oil tmp is 5F below LC Ref)
 #ifdef COOK_INTERVALS_SUPPORTED
-               // Get product's interval 1 set point to be used to calculate load comp. reference.
-               (*cook_tmr_ptr).deg_f_below_lc_ref =
+            // Get product's interval 1 set point to be used to calculate load comp. reference.
+            (*cook_tmr_ptr).deg_f_below_lc_ref =
                          ((*prod_ptr).intvl[0].oil_tmp_setpt_f + (*prod_ptr).load_comp_ofs_f)
                                    - (*((*this_side).vat_ptr)).oil_tmp_f;
 #else
-               (*cook_tmr_ptr).deg_f_below_lc_ref = 
+            (*cook_tmr_ptr).deg_f_below_lc_ref =
                          ((*prod_ptr).oil_tmp_setpt_f + (*prod_ptr).load_comp_ofs_f)
                                    - (*((*this_side).vat_ptr)).oil_tmp_f;
 #endif
 
-               //  Calculate ticks-per-second for this deg-below-ref value                    
-               (*cook_tmr_ptr).lc_adj_ticks_per_sec = 
+            //  Calculate ticks-per-second for this deg-below-ref value
+            (*cook_tmr_ptr).lc_adj_ticks_per_sec =
                         calcd_lc_ticks_per_sec( (*prod_ptr).load_comp, (*cook_tmr_ptr).deg_f_below_lc_ref );
 
-            	 // Check if the alarm has been on for MAX_ALARM_SECONDS. If so, cancel it!
-            	 if ( ((*cook_tmr_ptr).alarm_active == 1) ||
-            			 ((*cook_tmr_ptr).alarm_active == 2)||
-            			 ((*cook_tmr_ptr).alarm_active == 3))				//  Duty Alarm
-            	 {
-                   (*cook_tmr_ptr).alarm_active_secs++;
-            		 //(*this_side).cook_tmr[tmr_num].alarm_active_secs++;  // tmr_num 0 = Timer 1; tmr_num 1 = Timer 2
-            	 }
+            // Check if this timer's alarm is active.  If so, increment time active.
+            if ( ((*cook_tmr_ptr).alarm_active == 1) ||
+                 ((*cook_tmr_ptr).alarm_active == 2) ||
+                 ((*cook_tmr_ptr).alarm_active == 3))    //  Duty Alarm
+            {
+                // Note: allow rollover per design.  cjv.
+                (*cook_tmr_ptr).alarm_active_secs++;
+            }
 
-               /* >>> ********************************************************************
-               //  Update these for Last Load real time display of LC info while cooking
-               if ( (this_vat == &left_vat) 
-                         && (rt_last_load_left.prod_num == (*cook_tmr_ptr).prod_num) ) 
-                    {
-                    left_vat.last_load_lc_adj_ticks_per_sec = (*cook_tmr_ptr).lc_adj_ticks_per_sec;
-                    left_vat.last_load_deg_f_below_lc_ref = deg_below_lc_ref;
-                    }
-               else if ( (this_vat == &right_vat) 
-                         && (rt_last_load_right.prod_num == (*cook_tmr_ptr).prod_num) ) 
-                    {
-                    right_vat.last_load_lc_adj_ticks_per_sec = (*cook_tmr_ptr).lc_adj_ticks_per_sec;
-                    right_vat.last_load_deg_f_below_lc_ref = deg_below_lc_ref;
-
-                    }
+            /* >>> ********************************************************************
+            //  Update these for Last Load real time display of LC info while cooking
+            if ( (this_vat == &left_vat)
+                      && (rt_last_load_left.prod_num == (*cook_tmr_ptr).prod_num) )
+            {
+                left_vat.last_load_lc_adj_ticks_per_sec = (*cook_tmr_ptr).lc_adj_ticks_per_sec;
+                left_vat.last_load_deg_f_below_lc_ref = deg_below_lc_ref;
+            }
+            else if ( (this_vat == &right_vat)
+                      && (rt_last_load_right.prod_num == (*cook_tmr_ptr).prod_num) )
+            {
+                right_vat.last_load_lc_adj_ticks_per_sec = (*cook_tmr_ptr).lc_adj_ticks_per_sec;
+                right_vat.last_load_deg_f_below_lc_ref = deg_below_lc_ref;
+            }
             *************************************************************************** */
-          }  // end of "once each second"...
-     }
+        } // end of "once each second"...
+    }
 
-     //  K e e p   L a s t   L o a d   I n f o   U p d a t e d  (real-time)
-     //  Cooking substate, Elapsed time, Time remaining, Min/Max temperatures
-     rt_last_load[tmr_posn].cook_substate = (*cook_tmr_ptr).cook_substate;
-     rt_last_load[tmr_posn].elapsed_real_secs = (*cook_tmr_ptr).cooking_clk_16hz_real_time >> 4;
-     if ( rt_last_load[tmr_posn].cook_substate == CS_COOKING_COOK_EOC )
-          rt_last_load[tmr_posn].eoc_or_rem_secs = rt_eoc_clk_16hz[tmr_posn] >> 4;
-     else rt_last_load[tmr_posn].eoc_or_rem_secs = (*cook_tmr_ptr).cooking_tmr.secs;
+    //  K e e p   L a s t   L o a d   I n f o   U p d a t e d  (real-time)
+    //  Cooking substate, Elapsed time, Time remaining, Min/Max temperatures
+    rt_last_load[tmr_posn].cook_substate = (*cook_tmr_ptr).cook_substate;
+    rt_last_load[tmr_posn].elapsed_real_secs = (*cook_tmr_ptr).cooking_clk_16hz_real_time >> 4;
+    if ( rt_last_load[tmr_posn].cook_substate == CS_COOKING_COOK_EOC )
+    {
+        rt_last_load[tmr_posn].eoc_or_rem_secs = rt_eoc_clk_16hz[tmr_posn] >> 4;
+    }
+    else
+    {
+        rt_last_load[tmr_posn].eoc_or_rem_secs = (*cook_tmr_ptr).cooking_tmr.secs;
+    }
 
-     if ( (*this_side).vat_ptr == &left_vat )
-          i = LEFT_TMP;
-     else i = RIGHT_TMP;      //  What Vat/Probe belongs to this cook cycle...
-     
-     if ( rtd[i].status == AINP_NORMAL )
-          {
-          if ( rtd[i].user_value < rt_last_load[tmr_posn].min_tmp_f )
-               rt_last_load[tmr_posn].min_tmp_f = rtd[i].user_value;
-          if ( rtd[i].user_value > rt_last_load[tmr_posn].max_tmp_f )
-               rt_last_load[tmr_posn].max_tmp_f = rtd[i].user_value;
+    if ( (*this_side).vat_ptr == &left_vat )
+        i = LEFT_TMP;
+    else i = RIGHT_TMP;      //  What Vat/Probe belongs to this cook cycle...
 
-          if ( rt_need_to_update_avg_tmp[tmr_posn] && (rt_avg_tmp_samples[tmr_posn] < 3600) )
-               {
-               //  Add current temperature into the sum.  Sum has 1 fraction bit...
-               rt_avg_tmp_accumulator[tmr_posn] += (rtd[i].user_value << 1);
-               rt_avg_tmp_samples[tmr_posn]++;
-               //  Calculate the current average value -- first retaining 1 fract bit after division
-               TempInt16 = rt_avg_tmp_accumulator[tmr_posn] / rt_avg_tmp_samples[tmr_posn];
-               //  Now round and convert to a pure integer (add 1 to fract msb before shift)
-               rt_last_load[tmr_posn].avg_tmp_f = (TempInt16 + 1) >> 1;
-               rt_need_to_update_avg_tmp[tmr_posn] = FALSE;
-               }
-          }
+    if ( rtd[i].status == AINP_NORMAL )
+    {
+        if ( rtd[i].user_value < rt_last_load[tmr_posn].min_tmp_f )
+        {
+            rt_last_load[tmr_posn].min_tmp_f = rtd[i].user_value;
+        }
+        if ( rtd[i].user_value > rt_last_load[tmr_posn].max_tmp_f )
+        {
+            rt_last_load[tmr_posn].max_tmp_f = rtd[i].user_value;
+        }
+
+        if ( rt_need_to_update_avg_tmp[tmr_posn] && (rt_avg_tmp_samples[tmr_posn] < 3600) )
+        {
+            //  Add current temperature into the sum.  Sum has 1 fraction bit...
+            rt_avg_tmp_accumulator[tmr_posn] += (rtd[i].user_value << 1);
+            rt_avg_tmp_samples[tmr_posn]++;
+            //  Calculate the current average value -- first retaining 1 fract bit after division
+            TempInt16 = rt_avg_tmp_accumulator[tmr_posn] / rt_avg_tmp_samples[tmr_posn];
+            //  Now round and convert to a pure integer (add 1 to fract msb before shift)
+            rt_last_load[tmr_posn].avg_tmp_f = (TempInt16 + 1) >> 1;
+            rt_need_to_update_avg_tmp[tmr_posn] = FALSE;
+        }
+    }
 
 
-     /*  A n y t h i n g   U r g e n t ?
-      *  If we are doing an alarm right now or cook eoc, set the "urgent" flag.
-      *  Note: we need to keep setting urgent flag each pass here -- not just when we start the alarm or eoc.  */
-     if ( ( ((*cook_tmr_ptr).cook_substate == CS_COOKING_COOK_EOC) || ((*cook_tmr_ptr).alarm_active) )
-               && ( (*((*this_side).vat_ptr)).fryer_on_off_mode == fm_FRYER_ON )  )
-          {
-          (*((*this_side).vat_ptr)).fryer_mode_urgent_flag = TRUE;
-          }
+    /*  A n y t h i n g   U r g e n t ?
+     *  If we are doing an alarm right now or cook eoc, set the "urgent" flag.
+     *  Note: we need to keep setting urgent flag each pass here -- not just when we start the alarm or eoc.  */
+    if ( ( ((*cook_tmr_ptr).cook_substate == CS_COOKING_COOK_EOC) || ((*cook_tmr_ptr).alarm_active) ) &&
+         ( (*((*this_side).vat_ptr)).fryer_on_off_mode == fm_FRYER_ON )  )
+    {
+        (*((*this_side).vat_ptr)).fryer_mode_urgent_flag = TRUE;
+    }
 
-     /*  S t a t e   T r a n s i t i o n ?   */
-     /*  No automatic transitions.  Must be forced by "stop_cooking" routine.  */
-
-     }
+    /*  S t a t e   T r a n s i t i o n ?   */
+    /*  No automatic transitions.  Must be forced by "stop_cooking" routine.  */
+}
 
 
 /*---------------------------------------------------------------------------------------

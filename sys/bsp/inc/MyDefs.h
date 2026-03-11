@@ -503,7 +503,7 @@ typedef struct
 
 #ifdef COOK_INTERVALS_SUPPORTED
 #define PROD_REC_NUM_INTVLS 5 //10
-#define PROD_REC_MAX_INTVL  (PROD_REC_NUM_INTVLS-1)
+#define PROD_REC_MAX_INTVL  (PROD_REC_NUM_INTVLS-1)         // <<< ADD INDEX to define name once ported over from C8000. cjv.
 #endif
 
 #ifdef  McDONALDS_MOV
@@ -1483,16 +1483,16 @@ typedef struct
 	uint8_t                cook_state;         //  Cook State (CS_NOT_COOKING, CS_COOKING)
 	uint8_t                cook_substate;      //  Substate of the present Cook State 
 
-	cooking_tmr_type    	cooking_tmr;        //  Cooking timer, load compensated
-	int16_t                 deg_f_below_lc_ref;
+	cooking_tmr_type       cooking_tmr;        //  Cooking timer, load compensated
+	int16_t                deg_f_below_lc_ref;
 	uint8_t                lc_adj_ticks_per_sec; 
-	int16_t                 lc_accum_100th_sec_bucket;    //  Lonworks triggers VE_Timer_Update after accum XX seconds
-	uint16_t                cooking_clk_16hz_real_time;
+	int16_t                lc_accum_100th_sec_bucket;    //  Lonworks triggers VE_Timer_Update after accum XX seconds
+	uint16_t               cooking_clk_16hz_real_time;
 	uint8_t                load_anticip_heat_required;   //  TRUE: Cooking, and in 1st X secs of cook cycle
 	//  FALSE: Not Cooking, or past 1st X secs of cook
 	//  Alarms
 	uint8_t                alarm_active;       //  > 0 ==> alarm is currently active (1=Duty1, 2=Duty2, etc.)
-	uint8_t					  alarm_active_secs;
+	uint8_t                alarm_active_secs;
 	uint8_t                alarm_eoc_signal_cnt;    //  8hz upcount alarm auto-cancel clock, incr by DISPLAY rtns
 	//  Reset to 0 by cook mode rtns at start of alarm or eoc.
 
@@ -1500,7 +1500,7 @@ typedef struct
 	uint8_t                quality_tmr_prod_num;    //  Product number being timed by Quality Timer
 	uint8_t                quality_tmr_state;  //  State: Not-in-use, Timing, or EOC
 	uint8_t                quality_tmr_substate;
-	int16_t                 quality_tmr_secs;   //  Countdown seconds -- KEEPS GOING BELOW 0!
+	int16_t                quality_tmr_secs;   //  Countdown seconds -- KEEPS GOING BELOW 0!
 	// (If pwr up w/ Q Tmr running & timed out, we can see
 	//  how long ago it hit 0 -- discard if > 30 minutes past EOC?)
 
@@ -1508,18 +1508,18 @@ typedef struct
 	//  If released quickly, then "push-and-release" function performed.  Else if held
 	//  long enough, "push-and-hold" function performed.
 	uint8_t                tmr_btn;            //  Key code for corresponding Timer button
-	uint16_t                tmr_btn_led;        //  misc_leds Bit mask for Timer button LED
+	uint16_t               tmr_btn_led;        //  misc_leds Bit mask for Timer button LED
 	
 	uint8_t                tmr_btn_activated;       //  Set TRUE when we first see tmr btn has been pressed.
 	uint8_t                push_and_hold_clk_16hz;  //  Reset to 0 when we see tmr btn. Counts up at 16hz.
 
-	char                	*tmr_disp_ptr;      //  Points to 4-digit timer display
-	uint16_t                tmr_colon_leds;     //  Bit mask for main_disp.dec_pts
+	char                   *tmr_disp_ptr;      //  Points to 4-digit timer display
+	uint16_t               tmr_colon_leds;     //  Bit mask for main_disp.dec_pts
 
 } cook_tmr_type;
 
 
-
+#define ALARM_ACTIVE_SECS_MAX 0xff
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
 //

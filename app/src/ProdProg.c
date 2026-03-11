@@ -127,10 +127,10 @@ static uint8_t i;
  *----------------------------------------------------------------------------------------*/
 static void select_prog_intvl(uint8_t intvl_index)
 {
-	/* Now set the matching interval index and pointer */
-	prog_intvl_index = intvl_index;
-	prog_intvl_num = prog_intvl_index + 1;
-	prog_intvl_ptr = & (prog_prod.intvl[prog_intvl_index]);
+    // Now set the matching interval index and pointer.
+    prog_intvl_index = intvl_index;
+    prog_intvl_num = prog_intvl_index + 1;
+    prog_intvl_ptr = & (prog_prod.intvl[prog_intvl_index]);
 }
 
 /*-----------------------------------------------------------------------------
@@ -140,6 +140,7 @@ static void select_prog_intvl(uint8_t intvl_index)
  *
  *  This routine examines the new time setting for the current prog interval and
  *  determines whether an adjustment to "num_of_cook_intvls" is necessary.
+ *  num_of_cook_intvls is 1 based.  i.e. 1-n cook intervals.
  *  This routine will adjust the num_of_intvls ONLY when we are on the last interval
  *  and delete it, or when we are on the interval just past the last one and add
  *  another interval.
@@ -154,40 +155,37 @@ static void select_prog_intvl(uint8_t intvl_index)
  *-----------------------------------------------------------------------------*/
 static void check_num_of_intvls_adjust(void)
 {
+    //  Note: This routine doesn't need to know whether an interval time
+    //  increment or decrement was just done -- it simply examines the current
+    //  time setting of the current prog interval and sets num_of_intvls higher
+    //  if it appears an interval was just added, or sets the num_of_intvls
+    //  lower if last interval was just zeroed-out.
 
-	/*  Note: this routine does not need to know whether we just performed   */
-	/*  a time increment or decrement -- it simply examines the current      */
-	/*  time setting of the current prog interval and sets num_of_intvls     */
-	/*  higher if it appears we just added an interval, and sets the num_of  */
-	/*  intvls lower if we just zeroed out the last interval.                */
+    //  NOTE: This routine DOES NOT have any effect when an interval is
+    //  zeroed-out that is not the LAST DEFINED INTERVAL!  "Middle" intervals
+    //  with times set to 0:00 remain intact until the function
+    //  sort_intvls_and_delete_zeroed_intvls() is called.
 
-	/*  NOTE: This routine DOES NOT have any affect when we zero out an      */
-	/*  interval that is not the LAST DEFINED INTERVAL!  "Middle" intervals  */
-	/*  with times set to 0:00 remain intact until we call the "delete_      */
-	/*  zeroed_intvls" subtroutine.                                          */
-
-	/*  If we are on the "add?" cook interval (last int +1), see if we   */
-	/*  have a non-zero interval time & need to incr num_of_cook_intvls. */
-	if (prog_intvl_num > prog_prod.num_of_intvls)
-	{
-		if ( (*prog_intvl_ptr).secs != 0)
-		{
-			/*  Add a new interval!  */
-			prog_prod.num_of_intvls = prog_intvl_num;
-		}
-	}
-
-	/*  Else if we are on the last programmed cook interval, see if     */
-	/*  we have a zero interval time & need to decr num_of_cook_intvls. */
-	else if (prog_intvl_num == prog_prod.num_of_intvls)
-	{
-		if ( (*prog_intvl_ptr).secs == 0)
-		{
-			/*  Drop the last interval!  */
-			prog_prod.num_of_intvls = prog_intvl_num - 1;
-		}
-	}
-
+    //  If on the "add?" cook interval (last interval+1), see if this is a non-zero
+    //  interval time & if so increment num_of_cook_intvls.
+    if (prog_intvl_num > prog_prod.num_of_intvls)
+    {
+        if ( (*prog_intvl_ptr).secs != 0)
+        {
+            //  Add a new interval!
+            prog_prod.num_of_intvls = prog_intvl_num;
+        }
+    }
+    //  Else if on the last programmed cook interval, see if interval time
+    //  is zero & if so decrement num_of_cook_intvls.
+    else if (prog_intvl_num == prog_prod.num_of_intvls)
+    {
+        if ( (*prog_intvl_ptr).secs == 0)
+        {
+            //  Drop the last interval!
+            prog_prod.num_of_intvls = prog_intvl_num - 1;
+        }
+    }
 }
 
 /*-----------------------------------------------------------------------------
@@ -201,57 +199,70 @@ static void check_num_of_intvls_adjust(void)
 
 static void sort_intvls_and_delete_zeroed_intvls(void)
 {
-	interval_type temp_intvl;
+    interval_type temp_intvl;
 
-	/*  This routine will collate the intervals into descending order.  Intvls   */
-	/*  set to 0:00 will end up at the end of the list.  We will then examine    */
-	/*  the intvls and set the "prog_prod.num_of_intvls" to the correct       */
-	/*  value, which in effect then "deletes" the zeroed-out intvls.             */
+    //  This routine will collate the intervals into descending order.  Intervals
+    //  set to 0:00 will end up at the end of the list.  The intervals will then be
+    //  examined and "prog_prod.num_of_intvls" will be set to the correct
+    //  value, which in effect "deletes" the zeroed-out intervals.
 
-	/*  If we have two or more intvls, we need to check and adjust the order...  */
-	if (prog_prod.num_of_intvls >= 2)
-	{
-		/*  B U B B L E   S O R T :   "i" will be the ending index.                  */
-		/*  Each pass moves the least value to the end of the list,  so we won't     */
-		/*  need to check that last value in the next pass.  For example, if we had  */
-		/*  10 intvls, we would examine intvl[0] through intvl[9] in the first pass. */
-		/*  When the first pass is complete, we know the least value is in intvl[9], */
-		/*  so the next pass only needs to look at intvl[0] through intvl[8], etc.   */
-		for (i = (prog_prod.num_of_intvls - 1);i > 0;i--)
-		{
-			/*  "j" will be the working index.  Scan through the current list of  */
-			/*  intvls:  if intvl[j] is < intvl[j+1], then swap the two intvls.   */
-			for (j = 0;j < i;j++)
-			{
-				if (prog_prod.intvl[j].secs < prog_prod.intvl[j + 1].secs)
-				{
-					/*  Need to "swap" intvl[j] and intvl[j+1].  */
-					temp_intvl = prog_prod.intvl[j];
-					prog_prod.intvl[j] = prog_prod.intvl[j + 1];
-					prog_prod.intvl[j + 1] = temp_intvl;
-				}
-			}
-		}
-	}
+    //  If two or more intervals, need to check and adjust the order...
+    if (prog_prod.num_of_intvls >= 2)
+    {
+        //  B U B B L E   S O R T :
+        //
+        //  "i" will be the ending index.
+        //  The outer loop controls the *last index of the unsorted region*.
+        //  On each pass, the smallest interval is pushed to the end of the array.
+        //  Once an element has been placed at its correct final position, it no longer
+        //  needs to be examined on subsequent passes, so the unsorted region shrinks
+        //  from the right side.
+        //
+        //  For example, if 10 intervals, intvl[0]-[9] would be examined in the first pass.
+        //  When the first pass is complete, intvl[9] contains the least value, so the
+        //  next pass only needs to look at intvl[0]-[8], etc.
+        //  NOTE:  Since comparisons are done in pairs, only 9 checks are necessary
+        //  for a product with 10 invervals on first pass.
+        //  i.e. [0]&[1], [1]&[2], [2]&[3], ... ,[8]&[9].
+        for (i = (prog_prod.num_of_intvls - 1);i > 0;i--)
+        {
+            //  "j" will be the working index.  Scan through the current list of
+            //  intervals:  if intvl[j] is < intvl[j+1], then swap the two intervals.
+            for (j = 0;j < i;j++)
+            {
+                if (prog_prod.intvl[j].secs < prog_prod.intvl[j + 1].secs)
+                {
+                    //  Need to "swap" intvl[j] and intvl[j+1].
+                    temp_intvl = prog_prod.intvl[j];
+                    prog_prod.intvl[j] = prog_prod.intvl[j + 1];
+                    prog_prod.intvl[j + 1] = temp_intvl;
+                }
+            }
+        }
+    }
 
-	/*  C H E C K   F O R   Z E R O E D - O U T   I N T E R V A L S  */
-	/*  Intervals are now in order -- zeroed-out intvls will be at end of list. */
-	/*  Go through all existing intvls and set "num_of_intvls" as appropriate.  */
-	/*  Where intvls have been zeroed out, set entire intvl to "empty_intvl".   */
-	j = 0; /*  "j" will count the non-zero intervals...  */
-	for (i = 0;i < prog_prod.num_of_intvls;i++)
-	{
-		/*  If this interval is zeroed out, set to "empty" interval  */
-		if (prog_prod.intvl[i].secs == 0)
-			prog_prod.intvl[i] = empty_intvl;
-		/*  Else if NOT zeroed out, count this non-zero alarm  */
-		else
-			j++;
-	}
+    //  C H E C K   F O R   Z E R O E D - O U T   I N T E R V A L S
+    //  Intervals are now in order -- zeroed-out intervals will be at end of list.
+    //  Go through all existing intervals and set "num_of_intvls" as appropriate.
+    //  Where intervals have been zeroed out, set entire interval to "empty_intvl".
 
-	/*  Final Step:  set num_of_alarms to number of NON-ZERO alarms...  */
-	prog_prod.num_of_intvls = j;
+    j = 0; //  "j" will count the non-zero intervals...
+    for (i = 0;i < prog_prod.num_of_intvls;i++)
+    {
+        //  If this interval is zeroed out, set to "empty" interval
+        if (prog_prod.intvl[i].secs == 0)
+        {
+            prog_prod.intvl[i] = empty_intvl;
+        }
+        //  Else if NOT zeroed out, count this non-zero interval
+        else
+        {
+            j++;
+        }
+    }
 
+    //  Final Step:  set num_of_intvls to number of NON-ZERO intervals...
+    prog_prod.num_of_intvls = j;
 }
 #endif
 
@@ -276,72 +287,72 @@ static void sort_intvls_and_delete_zeroed_intvls(void)
 
 static void sort_alarms_ascending( void )
 {
-	// This version works only if we have EXACTLY two alarms.
-	// It performs a simple comparison of the alarms and swaps them if necessary.
-	alarm_type  temp_alarm;
+    // This version works only if we have EXACTLY two alarms.
+    // It performs a simple comparison of the alarms and swaps them if necessary.
+    alarm_type  temp_alarm;
 
-	//  Since we only have two alarms, we'll just handle sorting directly
-	if ( prog_prod.alarm[1].secs == 0 )
+    //  Since we only have two alarms, we'll just handle sorting directly
+    if ( prog_prod.alarm[1].secs == 0 )
      {
-		//  Never a need to sort if second alarm is 0, regardless of first
+        //  Never a need to sort if second alarm is 0, regardless of first
      }
-	else if ( (prog_prod.alarm[1].secs < prog_prod.alarm[0].secs)
-					|| (prog_prod.alarm[0].secs == 0) )
-	{
-		//  Else if first is 0 and second one isn't, or if second one < first,
-		//  then we need to swap the order of the two alarms.
-		temp_alarm = prog_prod.alarm[0];
-		prog_prod.alarm[0] = prog_prod.alarm[1];
-		prog_prod.alarm[1] = temp_alarm;
-	}
+    else if ( (prog_prod.alarm[1].secs < prog_prod.alarm[0].secs)
+                    || (prog_prod.alarm[0].secs == 0) )
+    {
+        //  Else if first is 0 and second one isn't, or if second one < first,
+        //  then we need to swap the order of the two alarms.
+        temp_alarm = prog_prod.alarm[0];
+        prog_prod.alarm[0] = prog_prod.alarm[1];
+        prog_prod.alarm[1] = temp_alarm;
+    }
 }
 
 #else
 
 static void sort_alarms_ascending( void )
 {
-	// This version is a Bubble Sort and works for any number of alarms.
-	alarm_type  temp_alarm;
-	uint8_t		j;
-	uint8_t		i;
+    // This version is a Bubble Sort and works for any number of alarms.
+    alarm_type  temp_alarm;
+    uint8_t		j;
+    uint8_t		i;
 
-	//  This routine will collate the alarms into ascending order, except that
-	//  alarms set to 0:00 will end up at the end of the list. We'll do this by
-	//  substituting a high value for 0:00 alarms, then changing back when done.
-	for ( i = 0; i < PROD_REC_NUM_ALARMS; i++ )
-	{
-		if ( prog_prod.alarm[i].secs == 0 )
-			prog_prod.alarm[i].secs = 9999;
-	}
+    //  This routine will collate the alarms into ascending order, except that
+    //  alarms set to 0:00 will end up at the end of the list. We'll do this by
+    //  substituting a high value for 0:00 alarms, then changing back when done.
+    for ( i = 0; i < PROD_REC_NUM_ALARMS; i++ )
+    {
+        if ( prog_prod.alarm[i].secs == 0 )
+            prog_prod.alarm[i].secs = 9999;
+    }
 
-	//  B U B B L E   S O R T :   "i" will be the ending index.
-	//  Each pass moves the highest value to the end of the list,  so we won't
-	//  need to check that last value in the next pass.  For example, if we had
-	//  10 alarms, we would examine alarm[0] through alarm[9] in the first pass.
-	//  When the first pass is complete, we know the highest value is in alarm[9],
-	//  so the next pass only needs to look at alarm[0] through alarm[8], etc.
-	for ( i = (PROD_REC_NUM_ALARMS-1);  i > 0;  i-- )
-	{
-		//  "j" will be the working index.  Scan through the current list of
-		//  alarms:  if alarm[j] is < alarm[j+1], then swap the two alarms.
-		for ( j = 0;  j < i;  j++  )
-		{
-			if ( prog_prod.alarm[j].secs > prog_prod.alarm[j+1].secs )
-			{
-				//  Need to "swap" alarm[j] and alarm[j+1].
-				temp_alarm = prog_prod.alarm[j];
-				prog_prod.alarm[j] = prog_prod.alarm[j+1];
-				prog_prod.alarm[j+1] = temp_alarm;
-			}
-		}
-	}
+    //  B U B B L E   S O R T :   "i" will be the ending index.
+    //  Each pass moves the highest value to the end of the list,  so we won't
+    //  need to check that last value in the next pass.  For example, if we had
+    //  10 alarms, we would examine alarm[0] through alarm[9] in the first pass.
+    //  When the first pass is complete, we know the highest value is in alarm[9],
+    //  so the next pass only needs to look at alarm[0] through alarm[8], etc.
+    for ( i = (PROD_REC_NUM_ALARMS-1);  i > 0;  i-- )
+    {
+        //  "j" will be the working index.  Scan through the current list of
+        //  alarms:  if alarm[j] is < alarm[j+1], then swap the two alarms.
+        for ( j = 0;  j < i;  j++  )
+        {
+            if ( prog_prod.alarm[j].secs > prog_prod.alarm[j+1].secs )
+            {
+                //  Need to "swap" alarm[j] and alarm[j+1].
+                temp_alarm = prog_prod.alarm[j];
+                prog_prod.alarm[j] = prog_prod.alarm[j+1];
+                prog_prod.alarm[j+1] = temp_alarm;
+            }
+        }
+    }
 
-	//  Finally, change the 9999's back to 0:00's
-	for ( i = 0; i < PROD_REC_NUM_ALARMS; i++ )
-	{
-		if ( prog_prod.alarm[i].secs == 9999 )
-			prog_prod.alarm[i].secs = 0;
-	}
+    //  Finally, change the 9999's back to 0:00's
+    for ( i = 0; i < PROD_REC_NUM_ALARMS; i++ )
+    {
+        if ( prog_prod.alarm[i].secs == 9999 )
+            prog_prod.alarm[i].secs = 0;
+    }
 
 }
 
@@ -369,35 +380,35 @@ static void sort_alarms_ascending( void )
 void save_prog_prod( void )
 {
 #ifdef COOK_INTERVALS_SUPPORTED
-	//  Sort the intervals.  Delete any zeroed intervals
-	sort_intvls_and_delete_zeroed_intvls();
+    //  Sort the intervals.  Delete any zeroed intervals
+    sort_intvls_and_delete_zeroed_intvls();
 #else
-	/*  Only one interval -- don't need to sort intervals...  */
+    /*  Only one interval -- don't need to sort intervals...  */
 #endif
 
-	//  Sort the alarms.  Delete any zeroed alarms
-	sort_alarms_ascending();
+    //  Sort the alarms.  Delete any zeroed alarms
+    sort_alarms_ascending();
 
-	/*  Calculate the new checkvalue.  */
-	prog_prod.checkvalue = calcd_prod_checkvalue( &prog_prod );
+    /*  Calculate the new checkvalue.  */
+    prog_prod.checkvalue = calcd_prod_checkvalue( &prog_prod );
 
-	/*  Now copy the current prog_prod record into the ram array record, and set the
-	*  flag to indicate this record needs to be written to permanent storage in EEPROM.  
-	*  (Actual "write to EE" stuff taken care of by the "product mgr"...)   */
-	prod[prog_prod_num] = prog_prod;
-	finish_prod_edit_and_save( prog_prod_num );
+    /*  Now copy the current prog_prod record into the ram array record, and set the
+    *  flag to indicate this record needs to be written to permanent storage in EEPROM.
+    *  (Actual "write to EE" stuff taken care of by the "product mgr"...)   */
+    prod[prog_prod_num] = prog_prod;
+    finish_prod_edit_and_save( prog_prod_num );
 
-	/*  Reset the "need to save" flags and timer  */
-	prog_prod_changed = FALSE;
+    /*  Reset the "need to save" flags and timer  */
+    prog_prod_changed = FALSE;
 
-	//  Tell ModBus routines to send the "Product Record Changed" action
-	_queue_gateway_event( VE_LONWORKS_VAT_MENU_CHANGED, prog_prod_num );
+    //  Tell ModBus routines to send the "Product Record Changed" action
+    _queue_gateway_event( VE_LONWORKS_VAT_MENU_CHANGED, prog_prod_num );
 
-	//  If internal memory card is missing or non-responsive, signal a fresh error message.
-	if ( eeSdMemoryCardReady == FALSE )
-	{
-		ee_eeprom_card_error_yna = YN_YES;
-	}
+    //  If internal memory card is missing or non-responsive, signal a fresh error message.
+    if ( eeSdMemoryCardReady == FALSE )
+    {
+        ee_eeprom_card_error_yna = YN_YES;
+    }
 }
 
 
@@ -411,25 +422,25 @@ void save_prog_prod( void )
 *-----------------------------------------------------------------------------*/
 static void fetch_prog_prod( void )
 {
-	//  Make sure we're working with a valid product number here...
-	if (prog_prod_num > MAX_PROD_INDEX)
-	{
-		prog_prod_num = 0;
-	}
+    //  Make sure we're working with a valid product number here...
+    if (prog_prod_num > MAX_PROD_INDEX)
+    {
+        prog_prod_num = 0;
+    }
 
-	/*  Fetch the "prog_prod_num" record from the ram array  */
-	prog_prod = prod[prog_prod_num];
+    /*  Fetch the "prog_prod_num" record from the ram array  */
+    prog_prod = prod[prog_prod_num];
 
-	/*  Reset the "need to save" flag  */
-	prog_prod_changed = FALSE;
+    /*  Reset the "need to save" flag  */
+    prog_prod_changed = FALSE;
 
-	//  NOTE: We don't keep the prog_prod checkvalue updated with each little
-	//  change here.  We'll put a "placeholder" value in the checksum.
-	prog_prod.checkvalue = CHECKVALUE_PLACEHOLDER;
+    //  NOTE: We don't keep the prog_prod checkvalue updated with each little
+    //  change here.  We'll put a "placeholder" value in the checksum.
+    prog_prod.checkvalue = CHECKVALUE_PLACEHOLDER;
 
 #ifdef COOK_INTERVALS_SUPPORTED
-	//  Always start on first interval of new product record
-	select_prog_intvl(0);
+    //  Always start on first interval of new product record
+    select_prog_intvl(0);
 #endif
      
 }
@@ -762,19 +773,19 @@ static void do_prod_abbrev_step( void )
 
 static void disp_intvl_number(void)
 {
-	uint8_t temp_byte = (prog_intvl_index + 1);
+    uint8_t temp_byte = (prog_intvl_index + 1);
 
-	if (temp_byte <= 9)
-	{
-		main_disp.digit[0] = '0' + temp_byte;
-		BIT_SET(main_disp.dec_pts, DIG0_DEC_PT);
-	}
-	else
-	{
-		main_disp.digit[0] = '1';
-		main_disp.digit[1] = '0' + temp_byte - 10;
-		BIT_SET(main_disp.dec_pts, DIG1_DEC_PT);
-	}
+    if (temp_byte <= 9)
+    {
+        main_disp.digit[0] = '0' + temp_byte;
+        BIT_SET(main_disp.dec_pts, DIG0_DEC_PT);
+    }
+    else
+    {
+        main_disp.digit[0] = '1';
+        main_disp.digit[1] = '0' + temp_byte - 10;
+        BIT_SET(main_disp.dec_pts, DIG1_DEC_PT);
+    }
 }
 
 
@@ -785,98 +796,98 @@ static void disp_intvl_number(void)
  * -----------------------------------------------------------------------------*/
 static void do_intvl_time_step(void)
 {
-	/*  I n i t ?  */
-	if (prog_substep == 0)
-	{
-		reset_all_msg_disp();
-		/*  Set up for data entry / initialize  */
-		de_data_entry_step = de_INIT;
-		/*  Copy current value into data entry variable  */
-		de_data_entry_value = (*prog_intvl_ptr).secs;
-		/*  Advance past the "init" step  */
-		prog_substep++;
-	}
+    /*  I n i t ?  */
+    if (prog_substep == 0)
+    {
+        reset_all_msg_disp();
+        /*  Set up for data entry / initialize  */
+        de_data_entry_step = de_INIT;
+        /*  Copy current value into data entry variable  */
+        de_data_entry_value = (*prog_intvl_ptr).secs;
+        /*  Advance past the "init" step  */
+        prog_substep++;
+    }
 
-	/*  D a t a   E n t r y   P a r a m e t e r s :       */
-	/*  Set up the data entry limits and definitions.     */
-	/*  For safety & reliability, do this each call here, */
-	/*  rather than doing it just once in "init" step.    */
-	de_data_entry_option = DEO_STD_NUMERIC;
-	/*  Auto-repeat inc/dec jump to multiples of 5... */
-	de_repeat_rate = FAST_KEY_REPEAT;
-	de_repeat_inc_dec = 5;
+    /*  D a t a   E n t r y   P a r a m e t e r s :       */
+    /*  Set up the data entry limits and definitions.     */
+    /*  For safety & reliability, do this each call here, */
+    /*  rather than doing it just once in "init" step.    */
+    de_data_entry_option = DEO_STD_NUMERIC;
+    /*  Auto-repeat inc/dec jump to multiples of 5... */
+    de_repeat_rate = FAST_KEY_REPEAT;
+    de_repeat_inc_dec = 5;
 
-	de_low_limit = 0;
-	de_high_limit = max_intvl_secs;
-	de_default_value = 0; /*  Pressing UP & DOWN simult will reset to 0:00  */
+    de_low_limit = 0;
+    de_high_limit = max_intvl_secs;
+    de_default_value = 0; /*  Pressing UP & DOWN simult will reset to 0:00  */
 
-	/*  D i s p l a y s  */
-	if (need_disp_update)
-	{
-		/*  NOTE: ALL digits, leds and dec pts/colons are turned off at the  */
-		/*  top of the Main Loop.  We only need to turn ON what we want on.  */
-		number_btn_leds = prod_leds_tbl[prog_prod_num];
+    /*  D i s p l a y s  */
+    if (need_disp_update)
+    {
+        /*  NOTE: ALL digits, leds and dec pts/colons are turned off at the  */
+        /*  top of the Main Loop.  We only need to turn ON what we want on.  */
+        number_btn_leds = prod_leds_tbl[prog_prod_num];
 
-		/*  Display the interval number and the parameter message. */
-		disp_intvl_number();      //  Puts "1.", "2.", .. "9.", "10." at start of display
+        /*  Display the interval number and the parameter message. */
+        disp_intvl_number();      //  Puts "1.", "2.", .. "9.", "10." at start of display
 
-		/*  Display the parameter ID after the interval number  */
-		if (prog_intvl_index == 0)
-			disp_msg(prog_first_intvl_time_msg, &main_disp.digit[2], 9);
-		else
-		{
-			put_ptr = &msg_sub_digit[0];
-			put_2dig(prog_intvl_index + 1, ZBLANK_YES);
-			disp_msg(prog_chained_intvl_time_msg, &main_disp.digit[2], 9);
-		}
+        /*  Display the parameter ID after the interval number  */
+        if (prog_intvl_index == 0)
+            disp_msg(prog_first_intvl_time_msg, &main_disp.digit[2], 9);
+        else
+        {
+            put_ptr = &msg_sub_digit[0];
+            put_2dig(prog_intvl_index + 1, ZBLANK_YES);
+            disp_msg(prog_chained_intvl_time_msg, &main_disp.digit[2], 9);
+        }
 
-		/*  Display the current data entry time setting  */
-		disp_time_xx_xx(de_data_entry_value, &main_disp.digit[12]);
-		/*  Want colon ON in the time display  */
-		BIT_SET(main_disp.dec_pts, DIG13_COLON);
-	}
+        /*  Display the current data entry time setting  */
+        disp_time_xx_xx(de_data_entry_value, &main_disp.digit[12]);
+        /*  Want colon ON in the time display  */
+        BIT_SET(main_disp.dec_pts, DIG13_COLON);
+    }
 
-	/*  D a t a   E n t r y   */
-	/*  Call the data entry user-io routine  */
-	do_numeric_data_entry(de_TIME_VALUE);
+    /*  D a t a   E n t r y   */
+    /*  Call the data entry user-io routine  */
+    do_numeric_data_entry(de_TIME_VALUE);
 
-	/*  N e w   V a l u e ?  */
-	/*  If the original value has been edited, grab the new value as soon   */
-	/*  as possible and update the programming product.  This assures that  */
-	/*  we have applied the changes to the prog product, so that they will  */
-	/*  be saved if the user chooses the Menu/"Exit Prog" option to exit    */
-	/*  program mode, or if an automatic timeout exit occurs.               */
+    /*  N e w   V a l u e ?  */
+    /*  If the original value has been edited, grab the new value as soon   */
+    /*  as possible and update the programming product.  This assures that  */
+    /*  we have applied the changes to the prog product, so that they will  */
+    /*  be saved if the user chooses the Menu/"Exit Prog" option to exit    */
+    /*  program mode, or if an automatic timeout exit occurs.               */
 
-	/*  (Basically, we'll update the prog_intvl.mm_ss each time even a      */
-	/*  single inc or dec is made by the user in the data entry routine...) */
-	if (de_got_new_value)
-	{
-		/*  ARE WE ADDING ANOTHER INTERVAL???  If time is currently 0:00 for this interval,
-		 *  and the current interval index is PAST the last already-defined interval,
-		 *  and this ISN'T the very FIRST interval, then we must be just now adding this interval
-		 *  at the END of one or more already-defined intervals.  For user's convenience,
-		 *  grab tmp & pressure settings from the interval just ahead of this one.  */
-		if ( ( (*prog_intvl_ptr).secs == 0) && (prog_intvl_index > 0)
-		      && (prog_intvl_index == prog_prod.num_of_intvls))
-		{
-			/*  Adding another interval to the list -- copy initial interval settings from intvl[i-1].
-			 *  (Note: we will immediately replace time value with data entry value below...)  */
-			*prog_intvl_ptr = * (prog_intvl_ptr - 1);
-		}
-		/*  Copy the data entry value into the prog_prod intvl time  */
-		(*prog_intvl_ptr).secs = de_data_entry_value;
-		prog_prod_changed = TRUE;
-		/*  Reset the data entry flag -- we got the new value...  */
-		de_got_new_value = FALSE;
-		/*  Any change to time setting -- see if it affects nbr of intvls (ie 0 or 1 intervals)  */
-		check_num_of_intvls_adjust();
-	}
+    /*  (Basically, we'll update the prog_intvl.mm_ss each time even a      */
+    /*  single inc or dec is made by the user in the data entry routine...) */
+    if (de_got_new_value)
+    {
+        /*  ARE WE ADDING ANOTHER INTERVAL???  If time is currently 0:00 for this interval,
+         *  and the current interval index is PAST the last already-defined interval,
+         *  and this ISN'T the very FIRST interval, then we must be just now adding this interval
+         *  at the END of one or more already-defined intervals.  For user's convenience,
+         *  grab tmp & pressure settings from the interval just ahead of this one.  */
+        if ( ( (*prog_intvl_ptr).secs == 0) && (prog_intvl_index > 0)
+              && (prog_intvl_index == prog_prod.num_of_intvls))
+        {
+            /*  Adding another interval to the list -- copy initial interval settings from intvl[i-1].
+             *  (Note: we will immediately replace time value with data entry value below...)  */
+            *prog_intvl_ptr = * (prog_intvl_ptr - 1);
+        }
+        /*  Copy the data entry value into the prog_prod intvl time  */
+        (*prog_intvl_ptr).secs = de_data_entry_value;
+        prog_prod_changed = TRUE;
+        /*  Reset the data entry flag -- we got the new value...  */
+        de_got_new_value = FALSE;
+        /*  Any change to time setting -- see if it affects nbr of intvls (ie 0 or 1 intervals)  */
+        check_num_of_intvls_adjust();
+    }
 
-	/*  U n h a n d l e d   K e y s ?   */
-	/*  If the data entry routine has return "unhandled" keys (TEMP? MENU? etc.),  */
-	/*  we'll pass them on to the Prog main block below, to see if it knows what   */
-	/*  to do with them.   Could have TEMP button, BACK, NEXT, MENU, etc.          */
-	//prog_unhandled_key = data_entry_unhandled_key;
+    /*  U n h a n d l e d   K e y s ?   */
+    /*  If the data entry routine has return "unhandled" keys (TEMP? MENU? etc.),  */
+    /*  we'll pass them on to the Prog main block below, to see if it knows what   */
+    /*  to do with them.   Could have TEMP button, BACK, NEXT, MENU, etc.          */
+    //prog_unhandled_key = data_entry_unhandled_key;
 
 } /*  end of do_intvl_time_step()  */
 
@@ -889,100 +900,100 @@ static void do_intvl_time_step(void)
  *-----------------------------------------------------------------------------*/
 static void do_intvl_tmp_step(void)
 {
-	/*  I n i t ?  */
-	if (prog_substep == 0)
-	{
-		reset_all_msg_disp();
-		/*  Set up for data entry / initialize  */
-		de_data_entry_step = de_INIT;
-		/*  Copy current value into data entry variable  */
-		de_data_entry_value = (*prog_intvl_ptr).oil_tmp_setpt_f;
-		/*  If CENTIGRADE -- convert from F to C for data entry  */
-		if (deg_c_mode)
-		{
-		   de_data_entry_value = degf_to_degc(de_data_entry_value);
-		}
-		/*  Advance past the "init" step  */
-		prog_substep++;
-	}
+    /*  I n i t ?  */
+    if (prog_substep == 0)
+    {
+        reset_all_msg_disp();
+        /*  Set up for data entry / initialize  */
+        de_data_entry_step = de_INIT;
+        /*  Copy current value into data entry variable  */
+        de_data_entry_value = (*prog_intvl_ptr).oil_tmp_setpt_f;
+        /*  If CENTIGRADE -- convert from F to C for data entry  */
+        if (deg_c_mode)
+        {
+           de_data_entry_value = degf_to_degc(de_data_entry_value);
+        }
+        /*  Advance past the "init" step  */
+        prog_substep++;
+    }
 
-	/*  D a t a   E n t r y   P a r a m e t e r s :       */
-	/*  Set up the data entry limits and definitions.     */
-	/*  For safety & reliability, do this each call here, */
-	/*  rather than doing it just once in "init" step.    */
-	de_data_entry_option = DEO_STD_NUMERIC;
-	de_repeat_rate = FAST_KEY_REPEAT;
-	de_repeat_inc_dec = 5; /*  Auto-repeat inc/dec jump to multiples of 5...  */
-	if (deg_c_mode)
-	{
-		de_low_limit = min_setpt_tmp_c;
-		de_high_limit = max_setpt_tmp_c;
-		de_default_value = default_cook_setpt_c; /*  UP & DOWN simult will reset tmp to default  */
-	}
-	else
-	{
-		de_low_limit = min_setpt_tmp_f;
-		de_high_limit = max_setpt_tmp_f;
-		de_default_value = default_cook_setpt_f; /*  UP & DOWN simult will reset tmp to default  */
-	}
+    /*  D a t a   E n t r y   P a r a m e t e r s :       */
+    /*  Set up the data entry limits and definitions.     */
+    /*  For safety & reliability, do this each call here, */
+    /*  rather than doing it just once in "init" step.    */
+    de_data_entry_option = DEO_STD_NUMERIC;
+    de_repeat_rate = FAST_KEY_REPEAT;
+    de_repeat_inc_dec = 5; /*  Auto-repeat inc/dec jump to multiples of 5...  */
+    if (deg_c_mode)
+    {
+        de_low_limit = min_setpt_tmp_c;
+        de_high_limit = max_setpt_tmp_c;
+        de_default_value = default_cook_setpt_c; /*  UP & DOWN simult will reset tmp to default  */
+    }
+    else
+    {
+        de_low_limit = min_setpt_tmp_f;
+        de_high_limit = max_setpt_tmp_f;
+        de_default_value = default_cook_setpt_f; /*  UP & DOWN simult will reset tmp to default  */
+    }
 
-	/*  D i s p l a y s  */
-	if (need_disp_update)
-	{
-		/*  NOTE: ALL digits, leds and dec pts/colons are turned off at the  */
-		/*  top of the Main Loop.  We only need to turn ON what we want on.  */
-		number_btn_leds = prod_leds_tbl[prog_prod_num];
+    /*  D i s p l a y s  */
+    if (need_disp_update)
+    {
+        /*  NOTE: ALL digits, leds and dec pts/colons are turned off at the  */
+        /*  top of the Main Loop.  We only need to turn ON what we want on.  */
+        number_btn_leds = prod_leds_tbl[prog_prod_num];
 
-		/*  Data entry routine turns on leds for prog_prod, BACK, FWD, UP, DOWN... */
+        /*  Data entry routine turns on leds for prog_prod, BACK, FWD, UP, DOWN... */
 
-		/*  Display the interval number in the first digit. */
-		disp_intvl_number();      //  Puts "1.", "2.", .. "9.", "10." at start of display
+        /*  Display the interval number in the first digit. */
+        disp_intvl_number();      //  Puts "1.", "2.", .. "9.", "10." at start of display
 
-		/*  Display the parameter ID after the interval number  */
-		disp_msg(prog_intvl_tmp_msg, &main_disp.digit[2], 8);
+        /*  Display the parameter ID after the interval number  */
+        disp_msg(prog_intvl_tmp_msg, &main_disp.digit[2], 8);
 
-		/*  Display the current (data entry) temperature as "XXX°F" or "XXX°C".  */
-		/*  (Don't use "disp_tmp" routine -- C values already converted...)   */
-		put_ptr = &main_disp.digit[11];
-		put_3dig(de_data_entry_value, ZBLANK_YES);
-		main_disp.digit[14] = CHAR_DEGREE;
-		if (deg_c_mode)
-			main_disp.digit[15] = 'C';
-		else
-			main_disp.digit[15] = 'F';
+        /*  Display the current (data entry) temperature as "XXX°F" or "XXX°C".  */
+        /*  (Don't use "disp_tmp" routine -- C values already converted...)   */
+        put_ptr = &main_disp.digit[11];
+        put_3dig(de_data_entry_value, ZBLANK_YES);
+        main_disp.digit[14] = CHAR_DEGREE;
+        if (deg_c_mode)
+            main_disp.digit[15] = 'C';
+        else
+            main_disp.digit[15] = 'F';
 
-	}
+    }
 
-	/*  D a t a   E n t r y   */
-	/*  Call the data entry user-io routine  */
-	do_numeric_data_entry(de_SIMPLE_NUMERIC);
+    /*  D a t a   E n t r y   */
+    /*  Call the data entry user-io routine  */
+    do_numeric_data_entry(de_SIMPLE_NUMERIC);
 
-	/*  N e w   V a l u e ?  */
-	/*  If the original value has been edited, grab the new value as soon   */
-	/*  as possible and update the programming product.  This assures that  */
-	/*  we have applied the changes to the prog product, so that they will  */
-	/*  be saved if the user chooses the Menu/"Exit Prog" option to exit    */
-	/*  program mode, or if an automatic timeout exit occurs.               */
+    /*  N e w   V a l u e ?  */
+    /*  If the original value has been edited, grab the new value as soon   */
+    /*  as possible and update the programming product.  This assures that  */
+    /*  we have applied the changes to the prog product, so that they will  */
+    /*  be saved if the user chooses the Menu/"Exit Prog" option to exit    */
+    /*  program mode, or if an automatic timeout exit occurs.               */
 
-	/*  (Basically, we'll update the prog_intvl.tmp_f each time even a      */
-	/*  single inc or dec is made by the user in the data entry routine...) */
-	if (de_got_new_value)
-	{
-		/*  Copy the data entry value into the prog_prod intvl load comp  */
-		if (deg_c_mode)
-			(*prog_intvl_ptr).oil_tmp_setpt_f = degc_to_degf(de_data_entry_value);
-		else
-			(*prog_intvl_ptr).oil_tmp_setpt_f = de_data_entry_value;
-		prog_prod_changed = TRUE;
-		/*  Reset the data entry flag -- we got the new value...  */
-		de_got_new_value = FALSE;
-	}
+    /*  (Basically, we'll update the prog_intvl.tmp_f each time even a      */
+    /*  single inc or dec is made by the user in the data entry routine...) */
+    if (de_got_new_value)
+    {
+        /*  Copy the data entry value into the prog_prod intvl load comp  */
+        if (deg_c_mode)
+            (*prog_intvl_ptr).oil_tmp_setpt_f = degc_to_degf(de_data_entry_value);
+        else
+            (*prog_intvl_ptr).oil_tmp_setpt_f = de_data_entry_value;
+        prog_prod_changed = TRUE;
+        /*  Reset the data entry flag -- we got the new value...  */
+        de_got_new_value = FALSE;
+    }
 
-	/*  U n h a n d l e d   K e y s ?   */
-	/*  If the data entry routine has return "unhandled" keys (TEMP? MENU? etc.),  */
-	/*  we'll pass them on to the Prog main block below, to see if it knows what   */
-	/*  to do with them.   Could have TEMP button, BACK, NEXT, MENU, etc.          */
-	//prog_unhandled_key = data_entry_unhandled_key;
+    /*  U n h a n d l e d   K e y s ?   */
+    /*  If the data entry routine has return "unhandled" keys (TEMP? MENU? etc.),  */
+    /*  we'll pass them on to the Prog main block below, to see if it knows what   */
+    /*  to do with them.   Could have TEMP button, BACK, NEXT, MENU, etc.          */
+    //prog_unhandled_key = data_entry_unhandled_key;
 
 } /*  end of do_intvl_tmp_step()  */
 
@@ -1220,7 +1231,7 @@ static void do_load_comp_ref_step( void )
      {
      int16_t TempInt16;
 
-	  //  I n i t ?
+      //  I n i t ?
      if (prog_substep == 0)
           {
           reset_all_msg_disp();
@@ -1287,22 +1298,22 @@ static void do_load_comp_ref_step( void )
           {
           //  Copy the data entry value into the prog_prod intvl load comp 
 
-    	  if ( deg_c_mode )
-    	  {
+          if ( deg_c_mode )
+          {
 #ifdef COOK_INTERVALS_SUPPORTED
-    		  TempInt16 = degc_to_degf( de_data_entry_value ) - prog_prod.intvl[0].oil_tmp_setpt_f;
+              TempInt16 = degc_to_degf( de_data_entry_value ) - prog_prod.intvl[0].oil_tmp_setpt_f;
 #else
-    		  TempInt16 = degc_to_degf( de_data_entry_value ) - prog_prod.oil_tmp_setpt_f;
+              TempInt16 = degc_to_degf( de_data_entry_value ) - prog_prod.oil_tmp_setpt_f;
 #endif
-    	  }
-    	  else
-    	  {
+          }
+          else
+          {
 #ifdef COOK_INTERVALS_SUPPORTED
-    		  TempInt16 = de_data_entry_value - prog_prod.intvl[0].oil_tmp_setpt_f;
+              TempInt16 = de_data_entry_value - prog_prod.intvl[0].oil_tmp_setpt_f;
 #else
-    		  TempInt16 = de_data_entry_value - prog_prod.oil_tmp_setpt_f;
+              TempInt16 = de_data_entry_value - prog_prod.oil_tmp_setpt_f;
 #endif
-    	  }
+          }
 
           //  Safety: Offset must be a 0 or neg value... (could be F --> C --> F rounding problem?) 
           if ( TempInt16 > 0 ) 
@@ -1551,7 +1562,7 @@ static void do_cooking_pc_factor_step( void )
 
 static void do_alarm_time_step( uint8_t alarm_index )
      {
-	  if (prog_substep == 0)
+      if (prog_substep == 0)
           {
           reset_all_msg_disp();
           //  Set up for data entry / initialize
@@ -1561,11 +1572,11 @@ static void do_alarm_time_step( uint8_t alarm_index )
           prog_substep++;
           }
 
-	  // Safety: Hold alarm_num to valid index.  McD allows only 2.  Others allow 3.
-	  if (alarm_index > PROD_REC_MAX_ALARM)
-	  {
-		  alarm_index = PROD_REC_MAX_ALARM;
-	  }
+      // Safety: Hold alarm_num to valid index.  McD allows only 2.  Others allow 3.
+      if (alarm_index > PROD_REC_MAX_ALARM)
+      {
+          alarm_index = PROD_REC_MAX_ALARM;
+      }
 
      //  D a t a   E n t r y 
      de_low_limit = 0;
@@ -1664,9 +1675,9 @@ static void do_alarm_max_active_time_step( uint8_t alarm_num )
      if ( de_got_new_value )
           {
           //  Copy the data entry value into the prog_prod alarm time
-   	    if(de_data_entry_value > MAX_ALARM_ACTIVE_SECONDS) de_data_entry_value = MAX_ALARM_ACTIVE_SECONDS;
-   	    sys2.alarm_max_active_secs = de_data_entry_value;
-   	    finish_sys2_edit_and_save( 0 );
+          if(de_data_entry_value > MAX_ALARM_ACTIVE_SECONDS) de_data_entry_value = MAX_ALARM_ACTIVE_SECONDS;
+          sys2.alarm_max_active_secs = de_data_entry_value;
+          finish_sys2_edit_and_save( 0 );
 
           //  Reset the data entry flag -- we got the new value...
           de_got_new_value = FALSE;
@@ -1879,8 +1890,8 @@ static void do_assign_btn_step( void )
                     //  If timer expired, time to toggle the button assignment
                     if ( sys3.prod_btn_assign[prog_hold_key-1] == prog_prod_num )
                          sys3.prod_btn_assign[prog_hold_key-1] = 0xFF;
-				else
-					sys3.prod_btn_assign[prog_hold_key-1] = prog_prod_num;
+                else
+                    sys3.prod_btn_assign[prog_hold_key-1] = prog_prod_num;
 
                     sys_record_vat_config_item_changed = TRUE;
                     finish_sys3_edit_and_save( 3*16 );
@@ -1918,8 +1929,8 @@ static void do_assign_btn_step( void )
                {
                if ( blink_tmr & BLINK_4HZ )
                     BIT_SET( number_btn_leds, prod_leds_tbl[prog_hold_key-1] );
-			else
-				BIT_CLEAR( number_btn_leds, prod_leds_tbl[prog_hold_key-1] );
+            else
+                BIT_CLEAR( number_btn_leds, prod_leds_tbl[prog_hold_key-1] );
                }
           }
 
@@ -2065,11 +2076,11 @@ static void do_qty_input_reqd_step( void )
 void remote_assign_btn_step( uint8_t prod_idx, uint8_t btn_num )
      {
 
-	 if ((prod_idx > MAX_PROD_INDEX) || (btn_num > MAX_PROD_BTN_NUM))
-	      {
-		       start_song( bad_entry_song );
-		       return;
-	      }
+     if ((prod_idx > MAX_PROD_INDEX) || (btn_num > MAX_PROD_BTN_NUM))
+          {
+               start_song( bad_entry_song );
+               return;
+          }
 
      sys3.prod_btn_assign[btn_num] = prod_idx;
      sys_record_vat_config_item_changed = TRUE;

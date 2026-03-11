@@ -2022,6 +2022,12 @@ SRL: 1.30
 Fixed incorrect AIF Disable logic from v1.24.
 Release: hp167110F_McD_1.30_MVE.hpf
 
+..........
+2026.03.09 Monday - cjv.
+SRL: 2.00
+Added 5 possible cook intervals.
+The cook interval feature is a conditionally compiled option per project.
+
 xxxxxxxxxxxxxxxxx
 
 REMINDERS -- STILL NEED TO ADDRESS OR INVESTIGATE
