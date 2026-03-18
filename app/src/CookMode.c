@@ -1527,7 +1527,13 @@ static void do_cooking_state( cook_group_type *this_side, uint8_t tmr_num )
         (*cook_tmr_ptr).lc_adj_ticks_per_sec = 100;   //  Start with "true" time
 
 #ifdef COOK_INTERVALS_SUPPORTED
-        (*cook_tmr_ptr).cooking_tmr.secs = (*prod_ptr).intvl[0].secs;
+        // Start out on first interval...
+        // Init this timer's cook interval index to 0.  Used to track current cooking interval.
+        cook_tmr_ptr->cook_intvl_index = 0;
+		// Point to the first interval of the timer's chosen product.
+        cook_tmr_ptr->cook_intvl_ptr = &prod_ptr->intvl[0];
+        // Init this timer's cooking time.
+        cook_tmr_ptr->cooking_tmr.secs = cook_tmr_ptr->cook_intvl_ptr->secs;
 #else
         (*cook_tmr_ptr).cooking_tmr.secs = (*prod_ptr).cook_secs;
 #endif
@@ -1683,6 +1689,28 @@ static void do_cooking_state( cook_group_type *this_side, uint8_t tmr_num )
                 }
             }
 #endif
+
+#ifdef COOK_INTERVALS_SUPPORTED
+            // N e x t   S t a g e ?
+            // If any intervals left, see if time for next one.
+            // (if next interval index is an allowable index for this timer's assigned product...)
+            if ( (cook_tmr_ptr->cook_intvl_index + 1) < prod_ptr->num_of_intvls)
+            {
+                // See if its time to begin next interval...
+                // Cooking timers are down counters.
+                // Interval times are ordered [index 0] highest to [index n] lowest time.
+                // Is the current cooking time <= the next intervals programmed time.
+                if ( cook_tmr_ptr->cooking_tmr.secs <= (cook_tmr_ptr->cook_intvl_ptr + 1)->secs )
+                {
+                    // YES!  Time to advance this timer's cook interval to "i+1".
+                    cook_tmr_ptr->cook_intvl_index++;
+                    cook_tmr_ptr->cook_intvl_ptr++;
+                    alog_add_to_activity_log(LOG_NEW_INTVL, cook_tmr_ptr->cook_intvl_index,
+                                             prod_ptr->intvl[cook_tmr_ptr->cook_intvl_index].oil_tmp_setpt_f);
+                }
+            }
+#endif
+
             //  L o a d   C o m p e n s a t i o n
             //  calculate new value for "lc_adj_ticks_per_sec"
             //  How far below LC Reference?  (i.e. +5 ==> oil tmp is 5F below LC Ref)

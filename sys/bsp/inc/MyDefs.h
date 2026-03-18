@@ -1483,6 +1483,12 @@ typedef struct
 	uint8_t                cook_state;         //  Cook State (CS_NOT_COOKING, CS_COOKING)
 	uint8_t                cook_substate;      //  Substate of the present Cook State 
 
+#ifdef COOK_INTERVALS_SUPPORTED
+    // Interval tracking is needed during cooking.
+    uint8_t cook_intvl_index;      // Index numbering: 0..PROD_REC_MAX_INTVL.
+    interval_type *cook_intvl_ptr; // Points to cooking product's current interval (time, temp) settings.
+#endif
+
 	cooking_tmr_type       cooking_tmr;        //  Cooking timer, load compensated
 	int16_t                deg_f_below_lc_ref;
 	uint8_t                lc_adj_ticks_per_sec; 
