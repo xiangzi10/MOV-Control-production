@@ -282,46 +282,44 @@ const prod_init_type fries_default_data =
 
 /* --------------------- P R O D _ D E F A U L T _ D A T A _ P T R   A R R A Y ---------------------- */
 const prod_init_type* const prod_default_data_ptr[NUM_PRODS] =
-{												// Index, Product
+{                                 // Index, Product
 #define FRY 0
-		&fries_default_data,				//	0	 	 P1
+    &fries_default_data,          // 0      P1
+    0,                            // 1      P2
+    0,                            // 2      P3
+    0,                            // 3      P4
+    0,                            // 4      P5
 
-		0,										// 1   	 P2
-		0,										// 2   	 P3
-		0,										// 3   	 P4
-		0,                            // 4   	 P5
+    0,                            // 5      P6
+    0,                            // 6      P7
+    0,                            // 7      P8
+    0,                            // 8      P9
+    0,                            // 9      P10
 
-		0,                            // 5   	 P6
-		0,                            // 6   	 P7
-		0,                            // 7   	 P8
-		0,                            // 8   	 P9
-		0,                            // 9   	 P10
+    0,                            // 10     P11
+    0,                            // 11     P12
+    0,                            // 12     P13
+    0,                            // 13     P14
+    0,                            // 14     P15
 
-		0,                            // 10     P11
-		0,                            // 11     P12
-		0,                            // 12     P13
-		0,                            // 13     P14
-		0,                            // 14     P15
+    0,                            // 15     P16
+    0,                            // 16     P17
+    0,                            // 17     P18
+    0,                            // 18     P19
+    0,                            // 19     P20
 
-		0,                            // 15     P16
-		0,                            // 16     P17
-		0,                            // 17     P18
-		0,                            // 18     P19
-		0,                            // 19     P20
+    0,                            // 20     P21
+    0,                            // 21     P22
+    0,                            // 22     P23
+    0,                            // 23     P24
+    0,                            // 24     P25
 
-
-		0,                            // 20     P21
-		0,                            // 21     P22
-		0,                            // 22     P23
-		0,                            // 23     P24
-		0,                            // 24     P25
-
-		0,                            // 25     P26
-		0,                            // 26     P27
-		0,                            // 27     P28
-		0,                            // 28     P29
-		0,                            // 29     P30
-};												// MOV has only 30 products.
+    0,                            // 25     P26
+    0,                            // 26     P27
+    0,                            // 27     P28
+    0,                            // 28     P29
+    0,                            // 29     P30
+};                                // MOV has only 30 products.
 
 
 #define EMPTY 0xFF

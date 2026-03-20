@@ -1115,7 +1115,7 @@ const prod_init_type* const prod_default_data_ptr[NUM_PRODS] =
                #define BIC230 15
                &bic230_default_data,         //   15    P16
 
-               #define BIC300
+               #define BIC300 16
                &bic300_default_data,         //   16    P17
 
                0,                            //  17     P18

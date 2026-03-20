@@ -398,9 +398,18 @@ void init_quick_config_settings( uint8_t q )         //  Index into Quick Config
 	sys3.left_side_tmr_mode =                quick_config[q].left_side_tmr_mode;
 	sys3.left_side_dedicated_prod_btn_num =  quick_config[q].left_side_dedicated_prod_btn_num;
 
-	//  Left Vat default tmp: 
-	//  Use tmp of left side dedicated prod -- even if default is MultiCook mode.
+	// Left Vat default tmp:
+	// Use setpoint temperature of left side dedicated prod -- even if default is MultiCook mode.
+    // -------------------------------------------------------------------------
+    // The control has 10 product buttons, indexed 0–9 from left to right.
+    // Each button is assigned a product index stored in prod_btn_assign[].
+    // The left-side timer(s) is tied to one specific product button.
+    // Use the left side’s dedicated product-button number (index 0-9) as the index into
+    // prod_btn_assign[] to retrieve the product index for that button.
+    // The product index can than be used to retrieve the setpoint for this vat.
+    //  -------------------------------------------------------------------------
 	prodIndex = sys3.prod_btn_assign[ sys3.left_side_dedicated_prod_btn_num ];
+
 	// Range check product index.  Valid values are 0-29 for MOV.  The index could have been assigned an empty
 	// product value of 0xFF.  If out of range use the first product's setpoint.
 	if (prodIndex > MAX_PROD_INDEX) prodIndex = 0;
@@ -425,8 +434,16 @@ void init_quick_config_settings( uint8_t q )         //  Index into Quick Config
 	sys3.right_side_tmr_mode =                quick_config[q].right_side_tmr_mode;
 	sys3.right_side_dedicated_prod_btn_num =  quick_config[q].right_side_dedicated_prod_btn_num;
 
-	//  Right Vat default tmp: 
-	//  Use tmp of right side dedicated prod -- even if default is MultiCook mode.
+	// Right Vat default tmp:
+	// Use setpoint temperature of right side dedicated prod -- even if default is MultiCook mode.
+    //  -------------------------------------------------------------------------
+    // The control has 10 product buttons, indexed 0–9 from left to right.
+    // Each button is assigned a product index stored in prod_btn_assign[].
+    // The right-side timer(s) is tied to one specific product button.
+    // Use the right side’s dedicated product-button number (index 0-9) as the index into
+    // prod_btn_assign[] to retrieve the product index for that button.
+    // The product index can than be used to retrieve the setpoint for this vat.
+    //  -------------------------------------------------------------------------
 	prodIndex = sys3.prod_btn_assign[ sys3.right_side_dedicated_prod_btn_num ];
 	// Range check product index.  Valid values are 0-29 for MOV.  The index could have been assigned an empty
 	// product value of 0xFF.  If out of range use the first product's setpoint.

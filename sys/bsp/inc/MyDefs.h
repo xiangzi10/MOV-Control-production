@@ -704,17 +704,19 @@ typedef struct
 //  (const structures of this type are declared in the Def73658.C file)
 typedef struct
 {
-	char  id_text8[9];
+    char  id_text8[9];
 
-	//  Product button assignments
-	uint8_t  prod_btn_assign[NUM_PROD_BTNS];         // Holds prod_num 0..39, or 0xFF for unassigned
+    // Product button assignments
+    // Since the MOV control has 10 product buttons, prod_btn_assign index is 0-9.
+    // The array holds values of prod_num index 0-MAX_PROD_INDEX, 0xFF = unassigned
+    uint8_t  prod_btn_assign[NUM_PROD_BTNS];
 
-	//  Initial vat tmps come from the indicated products (even if MultiProd mode)
-	uint8_t left_side_tmr_mode;                //  TM_MULTI or TM_DEDICATED
-	uint8_t left_side_dedicated_prod_btn_num;  //  Product button index, 0..9
+    // Initial vat tmps come from the indicated products (even if MultiProd mode)
+    uint8_t left_side_tmr_mode;                //  TM_MULTI or TM_DEDICATED
+    uint8_t left_side_dedicated_prod_btn_num;  //  Product button index, 0..9
 
-	uint8_t right_side_tmr_mode;     
-	uint8_t right_side_dedicated_prod_btn_num;
+    uint8_t right_side_tmr_mode;
+    uint8_t right_side_dedicated_prod_btn_num;
 } quick_config_type;
 
 

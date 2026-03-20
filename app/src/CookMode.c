@@ -240,21 +240,22 @@ static char setpts_dont_match( int16_t temp1f, int16_t temp2f )
 //  c m _ s e t _ d e d i c a t e d _ m o d e
 // 
 //  Dedicate this side to the product assigned to the indicated product btn
-//  (prod_btn_num 0..9).
+//
+//  Input:  prod_btn_num is an index of 0-9 for the 10 product keys on control.
 //---------------------------------------------------------------------------------------
 void cm_set_dedicated_mode( cook_group_type *this_side, uint8_t prod_btn_num )
      {
-     uint8_t prod_num;
+     uint8_t prod_index;
      int16_t new_cook_tmp_setpt_f;
      uint8_t temp_byte;
 
-     //  First, determine what product has been assigned to this button          
-     prod_num = sys3.prod_btn_assign[prod_btn_num];
+     // Get the product index for the product assigned to this button.
+     prod_index = sys3.prod_btn_assign[prod_btn_num];
 
 #ifdef COOK_INTERVALS_SUPPORTED
-     new_cook_tmp_setpt_f = prod[prod_num].intvl[0].oil_tmp_setpt_f;
+     new_cook_tmp_setpt_f = prod[prod_index].intvl[0].oil_tmp_setpt_f;
 #else
-     new_cook_tmp_setpt_f = prod[prod_num].oil_tmp_setpt_f;
+     new_cook_tmp_setpt_f = prod[prod_index].oil_tmp_setpt_f;
 #endif
 
      //  Update the tmr_mode in the left_side/right_side data structure
@@ -374,7 +375,7 @@ void cm_set_multi_mode( cook_group_type *this_side )
 // --------------------------------------------------------------------------------------
 void cm_validate_dedicated_prods_info( void )
      {
-     uint8_t prod_num;
+     uint8_t prod_index;
      
      //  NOTE: The "RAM" copies (left_side.xxx, left_vat.xxx) of the dedicated info
      //  variables are continually copied from the sys.xxx variables to the left_side.xxx
@@ -384,10 +385,10 @@ void cm_validate_dedicated_prods_info( void )
      //  --- LEFT SIDE ---
      if ( sys3.left_side_tmr_mode == TM_DEDICATED ) 
           {
-          prod_num = sys3.prod_btn_assign[ sys3.left_side_dedicated_prod_btn_num ];
+          prod_index = sys3.prod_btn_assign[ sys3.left_side_dedicated_prod_btn_num ];
 
           //  Does dedicated button have a valid product assigned?...
-          if ( prod_num > MAX_PROD_INDEX )
+          if ( prod_index > MAX_PROD_INDEX )
                {
                //  No product assigned -- change to multi mode...
                cm_set_multi_mode( &left_side );
@@ -396,10 +397,10 @@ void cm_validate_dedicated_prods_info( void )
           else if ( sys1.fryer_type & ft_SPLIT_VAT )
                {    //  SPLIT VAT -- left side timers belong to left vat
 #ifdef COOK_INTERVALS_SUPPORTED
-        	   // Check left vat's set point against product's first interval set point.
-        	   if ( sys3.left_vat_cook_tmp_setpt_f != prod[prod_num].intvl[0].oil_tmp_setpt_f )
+               // Check left vat's set point against product's first interval set point.
+               if ( sys3.left_vat_cook_tmp_setpt_f != prod[prod_index].intvl[0].oil_tmp_setpt_f )
 #else
-        	   if ( sys3.left_vat_cook_tmp_setpt_f != prod[prod_num].oil_tmp_setpt_f )
+               if ( sys3.left_vat_cook_tmp_setpt_f != prod[prod_index].oil_tmp_setpt_f )
 #endif
                     {
                     //  Setpoint changed? Simply re-dedicate to get things back in order.
@@ -408,10 +409,10 @@ void cm_validate_dedicated_prods_info( void )
                }
           else {    //  FULL VAT -- left side timers belong to right vat
 #ifdef COOK_INTERVALS_SUPPORTED
-        	   // Check right vat's set point against product's first interval set point.
-        	   if ( sys3.right_vat_cook_tmp_setpt_f != prod[prod_num].intvl[0].oil_tmp_setpt_f )
+               // Check right vat's set point against product's first interval set point.
+               if ( sys3.right_vat_cook_tmp_setpt_f != prod[prod_index].intvl[0].oil_tmp_setpt_f )
 #else
-               if ( sys3.right_vat_cook_tmp_setpt_f != prod[prod_num].oil_tmp_setpt_f )
+               if ( sys3.right_vat_cook_tmp_setpt_f != prod[prod_index].oil_tmp_setpt_f )
 #endif
                     {
                     //  Setpoint changed? Simply re-dedicate to get things back in order.
@@ -424,9 +425,9 @@ void cm_validate_dedicated_prods_info( void )
      //  --- RIGHT SIDE ---
      if ( sys3.right_side_tmr_mode == TM_DEDICATED ) 
           {
-          prod_num = sys3.prod_btn_assign[ sys3.right_side_dedicated_prod_btn_num ];
+          prod_index = sys3.prod_btn_assign[ sys3.right_side_dedicated_prod_btn_num ];
           //  Does dedicated button have a valid product assigned?...
-          if ( prod_num > MAX_PROD_INDEX )
+          if ( prod_index > MAX_PROD_INDEX )
                {
                //  No product assigned -- change to multi mode...
                cm_set_multi_mode( &right_side );
@@ -435,9 +436,9 @@ void cm_validate_dedicated_prods_info( void )
           //  (Note: right-side timers always belong to right vat, regardless split or full)
 #ifdef COOK_INTERVALS_SUPPORTED
           // Compare right vat against product's interval 1 temperature set point.
-          else if ( sys3.right_vat_cook_tmp_setpt_f != prod[prod_num].intvl[0].oil_tmp_setpt_f )
+          else if ( sys3.right_vat_cook_tmp_setpt_f != prod[prod_index].intvl[0].oil_tmp_setpt_f )
 #else
-          else if ( sys3.right_vat_cook_tmp_setpt_f != prod[prod_num].oil_tmp_setpt_f )
+          else if ( sys3.right_vat_cook_tmp_setpt_f != prod[prod_index].oil_tmp_setpt_f )
 #endif
                {
                //  Setpoint changed? Simply re-dedicate to get things back in order.
