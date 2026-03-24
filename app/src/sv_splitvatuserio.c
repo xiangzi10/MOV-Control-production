@@ -2105,7 +2105,7 @@ static void do_indiv_cook_tmr_user_io( vat_data_type *this_vat, cook_group_type 
 						&& (cm_prod_select_pending == FALSE) )
 				{
 					//  Find out what product is assigned to the dedicated prod button
-					temp_byte = sys3.prod_btn_assign[ (*this_side).dedicated_prod_btn_num ];
+					temp_byte = sys3.buttonToProductIdx[ (*this_side).dedicated_prod_btn_num ];
 
 					if ( temp_byte <= MAX_PROD_INDEX )
 					{                         
@@ -2641,7 +2641,7 @@ static void do_split_vat_cook_mode_user_io( vat_data_type *this_vat, cook_group_
 					&& ((*this_side).cooking_cnt == 0)
 					&& ((*this_side).quality_tmr_cnt == 0) )
 			{
-				temp_byte = sys3.prod_btn_assign[ (*this_side).dedicated_prod_btn_num ];
+				temp_byte = sys3.buttonToProductIdx[ (*this_side).dedicated_prod_btn_num ];
 				memcpy( (*this_vat).disp8_ptr, &prod[temp_byte].name, 8 );
 				center_justify_text( (*this_vat).disp8_ptr, 8 );
 				(*this_vat).main_disp_already_done = TRUE;
@@ -2653,7 +2653,7 @@ static void do_split_vat_cook_mode_user_io( vat_data_type *this_vat, cook_group_
 					memcpy( (*this_vat).disp8_ptr, (char*) &(ready_msg_text[language_code]), 8);
 					if ( blink_tmr & BLINK_1HZ ){
 						for( int i = 0; i<10 ; ++i){
-							if (sys3.prod_btn_assign[i] != 0xFF){
+							if (sys3.buttonToProductIdx[i] != 0xFF){
 
 								BIT_SET(number_btn_leds, prod_leds_tbl[i]);
 							}
@@ -2900,7 +2900,7 @@ static void do_full_vat_cook_mode_user_io( void )
 					if ( blink_tmr & BLINK_1HZ ){
 						for( int i = 0; i<10 ; ++i){
 
-							if (sys3.prod_btn_assign[i] != 0xFF){
+							if (sys3.buttonToProductIdx[i] != 0xFF){
 
 								BIT_SET(number_btn_leds, prod_leds_tbl[i]);
 
@@ -2930,14 +2930,14 @@ static void do_full_vat_cook_mode_user_io( void )
 		if ( (left_side.tmr_mode == TM_DEDICATED) 
 				&& (left_side.cooking_cnt == 0) && (left_side.quality_tmr_cnt == 0) )
 		{
-			temp_byte = sys3.prod_btn_assign[ left_side.dedicated_prod_btn_num ];
+			temp_byte = sys3.buttonToProductIdx[ left_side.dedicated_prod_btn_num ];
 			memcpy( &main_disp.digit[0], &prod[temp_byte].name, 8 );
 			center_justify_text( &main_disp.digit[0], 8 );
 		}
 		if ( (right_side.tmr_mode == TM_DEDICATED) 
 				&& (right_side.cooking_cnt == 0) && (right_side.quality_tmr_cnt == 0) )
 		{
-			temp_byte = sys3.prod_btn_assign[ right_side.dedicated_prod_btn_num ];
+			temp_byte = sys3.buttonToProductIdx[ right_side.dedicated_prod_btn_num ];
 			memcpy( &main_disp.digit[8], &prod[temp_byte].name, 8 );
 			center_justify_text( &main_disp.digit[8], 8 );
 		}
@@ -4124,7 +4124,7 @@ void do_normal_user_io( void )
 		prod_type *prod_ptr;
 		
 		//  Check what product (0..39) has been assigned to this product button
-		prod_num = sys3.prod_btn_assign[ new_key - 1 ];
+		prod_num = sys3.buttonToProductIdx[ new_key - 1 ];
 
 		//  0xFF (or any invalid prod number) will be rejected as an unused/unassigned key
 		if ( prod_num > MAX_PROD_INDEX )

@@ -1151,7 +1151,7 @@ const prod_init_type* const prod_default_data_ptr[NUM_PRODS] =
 //     char  id_text8[9];
 //
 //     //  Product button assignments
-//     int16_t  prod_btn_assign[10];         // Holds prod_num 0..39, or 0xFF for unassigned
+//     int16_t  buttonToProductIdx[10];         // Holds prod_num 0..39, or 0xFF for unassigned
 //
 //     int16_t left_side_tmr_mode;                //  TM_MULTI or TM_DEDICATED
 //     int16_t left_side_dedicated_prod_btn_num;  //  Product button index, 0..9

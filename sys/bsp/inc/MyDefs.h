@@ -707,9 +707,9 @@ typedef struct
     char  id_text8[9];
 
     // Product button assignments
-    // Since the MOV control has 10 product buttons, prod_btn_assign index is 0-9.
+    // Since the MOV control has 10 product buttons, index using 0-9.
     // The array holds values of prod_num index 0-MAX_PROD_INDEX, 0xFF = unassigned
-    uint8_t  prod_btn_assign[NUM_PROD_BTNS];
+    uint8_t buttonToProductIdx[NUM_PROD_BTNS];
 
     // Initial vat tmps come from the indicated products (even if MultiProd mode)
     uint8_t left_side_tmr_mode;                //  TM_MULTI or TM_DEDICATED

@@ -763,7 +763,7 @@ static void writeNextProductItem( void )
 			// Put button assignment at end, in case assigned to multiple buttons.
 			for ( i = 0; i <= 9; i++ )
 				  {
-				  if ( sys3.prod_btn_assign[i] == report_prod_num )
+				  if ( sys3.buttonToProductIdx[i] == report_prod_num )
 						 {
 						 //  Normally assigned to just one button, but this
 						 //  loop will print out all buttons which have
@@ -1632,7 +1632,7 @@ static void writeNextStatsItem( void )
 			for ( i = 0; i <= 9; i++ )
 			{ 
 				put_text( "     " );
-				tempByte = sys3.prod_btn_assign[i];
+				tempByte = sys3.buttonToProductIdx[i];
 				if ( tempByte <= MAX_PROD_INDEX )
 				{
 					memcpy( put_ptr, &(prod[tempByte].abbrev), PROD_ABBREV_NUM_CHARS );

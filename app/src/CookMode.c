@@ -250,7 +250,7 @@ void cm_set_dedicated_mode( cook_group_type *this_side, uint8_t prod_btn_num )
      uint8_t temp_byte;
 
      // Get the product index for the product assigned to this button.
-     prod_index = sys3.prod_btn_assign[prod_btn_num];
+     prod_index = sys3.buttonToProductIdx[prod_btn_num];
 
 #ifdef COOK_INTERVALS_SUPPORTED
      new_cook_tmp_setpt_f = prod[prod_index].intvl[0].oil_tmp_setpt_f;
@@ -281,7 +281,7 @@ void cm_set_dedicated_mode( cook_group_type *this_side, uint8_t prod_btn_num )
           //   product, then change other side to this product as well.
           if ( !(sys1.fryer_type & ft_SPLIT_VAT) && (sys3.right_side_tmr_mode == TM_DEDICATED) )
                {
-               temp_byte = sys3.prod_btn_assign[sys3.right_side_dedicated_prod_btn_num];
+               temp_byte = sys3.buttonToProductIdx[sys3.right_side_dedicated_prod_btn_num];
 
 #ifdef COOK_INTERVALS_SUPPORTED
                if ( setpts_dont_match(prod[temp_byte].intvl[0].oil_tmp_setpt_f,new_cook_tmp_setpt_f) )
@@ -314,7 +314,7 @@ void cm_set_dedicated_mode( cook_group_type *this_side, uint8_t prod_btn_num )
           //   product, then change other side to this product as well.
           if ( !(sys1.fryer_type & ft_SPLIT_VAT) && (sys3.left_side_tmr_mode == TM_DEDICATED) )
                {
-               temp_byte = sys3.prod_btn_assign[sys3.left_side_dedicated_prod_btn_num];
+               temp_byte = sys3.buttonToProductIdx[sys3.left_side_dedicated_prod_btn_num];
 
 #ifdef COOK_INTERVALS_SUPPORTED
                if ( setpts_dont_match(prod[temp_byte].intvl[0].oil_tmp_setpt_f,new_cook_tmp_setpt_f) )
@@ -385,7 +385,7 @@ void cm_validate_dedicated_prods_info( void )
      //  --- LEFT SIDE ---
      if ( sys3.left_side_tmr_mode == TM_DEDICATED ) 
           {
-          prod_index = sys3.prod_btn_assign[ sys3.left_side_dedicated_prod_btn_num ];
+          prod_index = sys3.buttonToProductIdx[ sys3.left_side_dedicated_prod_btn_num ];
 
           //  Does dedicated button have a valid product assigned?...
           if ( prod_index > MAX_PROD_INDEX )
@@ -425,7 +425,7 @@ void cm_validate_dedicated_prods_info( void )
      //  --- RIGHT SIDE ---
      if ( sys3.right_side_tmr_mode == TM_DEDICATED ) 
           {
-          prod_index = sys3.prod_btn_assign[ sys3.right_side_dedicated_prod_btn_num ];
+          prod_index = sys3.buttonToProductIdx[ sys3.right_side_dedicated_prod_btn_num ];
           //  Does dedicated button have a valid product assigned?...
           if ( prod_index > MAX_PROD_INDEX )
                {
@@ -910,7 +910,7 @@ static void update_ready_status_codes_1hz( vat_data_type *this_vat )
           {
           uint8_t p;   //  Product index
           
-          p = sys3.prod_btn_assign[b];
+          p = sys3.buttonToProductIdx[b];
           
           if ( p > MAX_PROD_INDEX )
                {
@@ -1900,39 +1900,91 @@ void do_split_vat_cook_state_ctrl( cook_group_type *this_side )
                (*vat_ptr).secs_since_ok_to_cook++;
           }
 
-     //  R u n   S t a t e   M a c h i n e s
-     //  For each of the 2 timers, run the cooking/not cooking state machine
-     switch( (*this_side).cook_tmr[0].cook_state )
-          {
-          case CS_NOT_COOKING:
-               do_not_cooking_state( this_side, 0 );
-               break;
+    //  R u n   S t a t e   M a c h i n e s
+    //  For each of the 2 timers, run the cooking/not cooking state machine
+    switch( (*this_side).cook_tmr[0].cook_state )
+    {
+        case CS_NOT_COOKING:
+            do_not_cooking_state( this_side, 0 );
+            break;
 
-          case CS_COOKING:
-               do_cooking_state( this_side, 0 );
-               break;
+        case CS_COOKING:
+            do_cooking_state( this_side, 0 );
+#ifdef COOK_INTERVALS_SUPPORTED
+            // Set the vat setpoint to the product assigned to this timer.
+            // Update based on current cook interval.
+            // Since only 1 timer is allowed to run while using cook intervals,
+            // no extra code is needed here to figure out which timer is running.
+            vat_ptr->cook_tmp_setpt_f = this_side->cook_tmr[0].cook_intvl_ptr->oil_tmp_setpt_f;
+            // NOTE:  Requested set point and mirrored set point are updated below
+            // on change in value.
+#endif
+            break;
 
-          default:
-               //  Invalid?  Set to "not cooking"...
-               (*this_side).cook_tmr[0].cook_state = CS_NOT_COOKING;
-               (*this_side).cook_tmr[0].cook_substate = 0;
-          }
+        default:
+            //  Invalid?  Set to "not cooking"...
+            (*this_side).cook_tmr[0].cook_state = CS_NOT_COOKING;
+            (*this_side).cook_tmr[0].cook_substate = 0;
+    }
 
-     switch( (*this_side).cook_tmr[1].cook_state )
-          {
-          case CS_NOT_COOKING:
-               do_not_cooking_state( this_side, 1 );
-               break;
+    switch( (*this_side).cook_tmr[1].cook_state )
+    {
+        case CS_NOT_COOKING:
+            do_not_cooking_state( this_side, 1 );
+            break;
 
-          case CS_COOKING:
-               do_cooking_state( this_side, 1 );
-               break;
+        case CS_COOKING:
+            do_cooking_state( this_side, 1 );
+#ifdef COOK_INTERVALS_SUPPORTED
+            // Set the vat setpoint to the product assigned to this timer.
+            // Update based on current cook interval.
+            // Since only 1 timer is allowed to run while using cook intervals,
+            // no extra code is needed here to figure out which timer is running.
+            vat_ptr->cook_tmp_setpt_f = this_side->cook_tmr[1].cook_intvl_ptr->oil_tmp_setpt_f;
+            // NOTE:  Requested set point and mirrored set point are updated below
+            // on change in value.
+#endif
+            break;
 
-          default:
-               //  Invalid?  Set to "not cooking"...
-               (*this_side).cook_tmr[1].cook_state = CS_NOT_COOKING;
-               (*this_side).cook_tmr[1].cook_substate = 0;
-               }
+        default:
+            //  Invalid?  Set to "not cooking"...
+            (*this_side).cook_tmr[1].cook_state = CS_NOT_COOKING;
+            (*this_side).cook_tmr[1].cook_substate = 0;
+    }
+
+#ifdef COOK_INTERVALS_SUPPORTED
+    // When using cook intervals the vat set point can change on the fly while cooking.
+    // Part of the rules of using cook intervals is that only 1 timer can be running at a time.
+    // Find the running timer and use its current interval set point.
+
+    // Once all timers have stopped, revert back to intvl[0] set point value.
+    if ( (this_side->cook_tmr[0].cook_state == CS_NOT_COOKING) &&
+         (this_side->cook_tmr[1].cook_state == CS_NOT_COOKING) )
+    {
+        // Use timer[0] product's interval 0 set point.
+        vat_ptr->cook_tmp_setpt_f = prod[this_side->cook_tmr[0].prod_num].intvl[0].oil_tmp_setpt_f;
+    }
+
+    // On change in vat set point, update requested set point and mirrored copy.
+    // Vat set point changes on new cook interval or when transitioning from cooking
+    // to not cooking.
+    if ( vat_ptr->req_oil_tmp_setpt_f != vat_ptr->cook_tmp_setpt_f )
+    {
+        vat_ptr->req_oil_tmp_setpt_f = vat_ptr->cook_tmp_setpt_f;
+
+        // Save mirrored copy used for when power cycling control.
+        if ( vat_ptr == &left_vat)
+        {
+            sys3.left_vat_cook_tmp_setpt_f = vat_ptr->req_oil_setpt_f;
+        }
+        else // Right Vat.
+        {
+            sys3.right_vat_cook_tmp_setpt_f = vat_ptr->req_oil_setpt_f;
+        }
+        // Vat config. changed.  Update sys3 checksum protection.
+        finish_sys3_edit_and_save( 0 );
+    }
+#endif
 
      //  Figure the current PC factor
      pc_factor_sum = 0;       //  Calculate avg PC factor of all cooking products
@@ -2049,73 +2101,136 @@ void do_full_vat_cook_state_ctrl( void )
                right_vat.secs_since_ok_to_cook++;
           }
 
-     //  R u n   S t a t e   M a c h i n e s
-     //  Left Side: For each of the 2 timers, run the cooking/not cooking state machine
-     switch( left_side.cook_tmr[0].cook_state )
-          {
-          case CS_NOT_COOKING:
-               do_not_cooking_state( &left_side, 0 );
-               break;
+    //  R u n   S t a t e   M a c h i n e s
+    //  Left Side: For each of the 2 timers, run the cooking/not cooking state machine
+    switch( left_side.cook_tmr[0].cook_state )
+    {
+        case CS_NOT_COOKING:
+            do_not_cooking_state( &left_side, 0 );
+            break;
 
-          case CS_COOKING:
-               do_cooking_state( &left_side, 0 );
-               break;
+        case CS_COOKING:
+            do_cooking_state( &left_side, 0 );
+#ifdef COOK_INTERVALS_SUPPORTED
+            // Set the right vat's setpoint to the product assigned to this timer.
+            // Update based on current cook interval.
+            // Since only 1 timer is allowed to run while using cook intervals,
+            // no extra code is needed here to figure out which timer is running.
+            right_vat.cook_tmp_setpt_f = left_side.cook_tmr[0].cook_intvl_ptr->oil_tmp_setpt_f;
+            // NOTE:  Requested set point and mirrored set point are updated below
+            // on change in value.
+#endif
+            break;
 
-          default:
-               //  Invalid?  Set to "not cooking"...
-               left_side.cook_tmr[0].cook_state = CS_NOT_COOKING;
-               left_side.cook_tmr[0].cook_substate = 0;
-          }
+        default:
+            //  Invalid?  Set to "not cooking"...
+            left_side.cook_tmr[0].cook_state = CS_NOT_COOKING;
+            left_side.cook_tmr[0].cook_substate = 0;
+    }
 
-     switch( left_side.cook_tmr[1].cook_state )
-          {
-          case CS_NOT_COOKING:
-               do_not_cooking_state( &left_side, 1 );
-               break;
+    switch( left_side.cook_tmr[1].cook_state )
+    {
+        case CS_NOT_COOKING:
+            do_not_cooking_state( &left_side, 1 );
+            break;
 
-          case CS_COOKING:
-               do_cooking_state( &left_side, 1 );
-               break;
+        case CS_COOKING:
+            do_cooking_state( &left_side, 1 );
+#ifdef COOK_INTERVALS_SUPPORTED
+            // Set the right vat's setpoint to the product assigned to this timer.
+            // Update based on current cook interval.
+            // Since only 1 timer is allowed to run while using cook intervals,
+            // no extra code is needed here to figure out which timer is running.
+            right_vat.cook_tmp_setpt_f = left_side.cook_tmr[1].cook_intvl_ptr->oil_tmp_setpt_f;
+            // NOTE:  Requested set point and mirrored set point are updated below
+            // on change in value.
+#endif
+            break;
 
-          default:
-               //  Invalid?  Set to "not cooking"...
-               left_side.cook_tmr[1].cook_state = CS_NOT_COOKING;
-               left_side.cook_tmr[1].cook_substate = 0;
-          }
+        default:
+            //  Invalid?  Set to "not cooking"...
+            left_side.cook_tmr[1].cook_state = CS_NOT_COOKING;
+            left_side.cook_tmr[1].cook_substate = 0;
+    }
 
-     //  Right Side: For each of the 2 timers, run the cooking/not cooking state machine
-     switch( right_side.cook_tmr[0].cook_state )
-          {
-          case CS_NOT_COOKING:
-               do_not_cooking_state( &right_side, 0 );
-               break;
+    //  Right Side: For each of the 2 timers, run the cooking/not cooking state machine
+    switch( right_side.cook_tmr[0].cook_state )
+    {
+        case CS_NOT_COOKING:
+            do_not_cooking_state( &right_side, 0 );
+            break;
 
-          case CS_COOKING:
-               do_cooking_state( &right_side, 0 );
-               break;
+        case CS_COOKING:
+            do_cooking_state( &right_side, 0 );
+#ifdef COOK_INTERVALS_SUPPORTED
+            // Set the right vat's setpoint to the product assigned to this timer.
+            // Update based on current cook interval.
+            // Since only 1 timer is allowed to run while using cook intervals,
+            // no extra code is needed here to figure out which timer is running.
+            right_vat.cook_tmp_setpt_f = right_side.cook_tmr[0].cook_intvl_ptr->oil_tmp_setpt_f;
+            // NOTE:  Requested set point and mirrored set point are updated below
+            // on change in value.
+#endif
+            break;
 
-          default:
-               //  Invalid?  Set to "not cooking"...
-               right_side.cook_tmr[0].cook_state = CS_NOT_COOKING;
-               right_side.cook_tmr[0].cook_substate = 0;
-          }
+        default:
+            //  Invalid?  Set to "not cooking"...
+            right_side.cook_tmr[0].cook_state = CS_NOT_COOKING;
+            right_side.cook_tmr[0].cook_substate = 0;
+    }
 
-     switch( right_side.cook_tmr[1].cook_state )
-          {
-          case CS_NOT_COOKING:
-               do_not_cooking_state( &right_side, 1 );
-               break;
+    switch( right_side.cook_tmr[1].cook_state )
+    {
+        case CS_NOT_COOKING:
+            do_not_cooking_state( &right_side, 1 );
+            break;
 
-          case CS_COOKING:
-               do_cooking_state( &right_side, 1 );
-               break;
+        case CS_COOKING:
+            do_cooking_state( &right_side, 1 );
+#ifdef COOK_INTERVALS_SUPPORTED
+            // Set the right vat's setpoint to the product assigned to this timer.
+            // Update based on current cook interval.
+            // Since only 1 timer is allowed to run while using cook intervals,
+            // no extra code is needed here to figure out which timer is running.
+            right_vat.cook_tmp_setpt_f = right_side.cook_tmr[1].cook_intvl_ptr->oil_tmp_setpt_f;
+            // NOTE:  Requested set point and mirrored set point are updated below
+            // on change in value.
+#endif
+            break;
 
-          default:
-               //  Invalid?  Set to "not cooking"...
-               right_side.cook_tmr[1].cook_state = CS_NOT_COOKING;
-               right_side.cook_tmr[1].cook_substate = 0;
-          }
+        default:
+            //  Invalid?  Set to "not cooking"...
+            right_side.cook_tmr[1].cook_state = CS_NOT_COOKING;
+            right_side.cook_tmr[1].cook_substate = 0;
+    }
 
+#ifdef COOK_INTERVALS_SUPPORTED
+    // When using cook intervals the vat set point can change on the fly while cooking.
+    // Part of the rules of using cook intervals is that only 1 timer can be running at a time.
+    // Find the running timer and use its current interval set point.
+
+    // Once all timers have stopped, revert back to intvl[0] set point value.
+    if ( (left_side->cook_tmr[0].cook_state == CS_NOT_COOKING) &&
+         (left_side->cook_tmr[1].cook_state == CS_NOT_COOKING) &&
+         (right_side->cook_tmr[0].cook_state == CS_NOT_COOKING) &&
+         (right_side->cook_tmr[1].cook_state == CS_NOT_COOKING) )
+    {
+        // Use left side's timer 1 product's interval 0 set point.
+        right_vat.cook_tmp_setpt_f = prod[left_side.cook_tmr[0].prod_num].intvl[0].oil_tmp_setpt_f;
+    }
+
+    // On change in vat set point, update requested set point and mirrored copy.
+    // Vat set point changes on new cook interval or when transitioning from cooking
+    // to not cooking.
+    if ( right_vat.req_oil_tmp_setpt_f != right_vat.cook_tmp_setpt_f )
+    {
+        right_vat.req_oil_tmp_setpt_f = right_vat.cook_tmp_setpt_f;
+
+        // Save mirrored copy used for when power cycling control.
+        sys3.right_vat_cook_tmp_setpt_f = right_vat.req_oil_setpt_f;
+        finish_sys3_edit_and_save( 0 );
+    }
+#endif
 
      //  Figure the current PC factor
      pc_factor_sum = 0;       //  Calculate avg PC factor of all cooking products

@@ -419,7 +419,7 @@ void aio_get_log_x_activity_code_msgs_1_to_3( void )
 		set_msg2_to_show_tmr_and_btn_num();
 		//  Copy the product name into the msg3 message.
 		//  NOTE: This assignment could have changed since data was originally logged!
-		temp_byte = sys3.prod_btn_assign[aio_log_x_subcode1 & 0x0F];  // conv btn to prod num
+		temp_byte = sys3.buttonToProductIdx[aio_log_x_subcode1 & 0x0F];  // conv btn to prod num
 		if ( temp_byte <= MAX_PROD_INDEX )
 			memcpy( &aio_log_x_msg3[0], &prod[temp_byte].name[0], PROD_NAME_NUM_CHARS );
 		break;

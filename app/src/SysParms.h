@@ -284,9 +284,9 @@ typedef struct
      //  What quick_config record was last used to configure button assignments
      uint8_t  quick_config_num;       
 
-     uint8_t  prod_btn_assign[NUM_PROD_BTNS];    //  For each button: (array indexed by "keycode-1")
+     uint8_t  buttonToProductIdx[NUM_PROD_BTNS];    //  For each button: (array indexed by "keycode-1")
                                    //   what product number (0..39) is assigned to this button? (0xFF = none)
-                                   //  (key "1" is keycode 1, uses prod_btn_assign[0], etc.)
+                                   //  (key "1" is keycode 1, uses buttonToProductIdx[0], etc.)
 
      // ----- C o o k   T e m p s ,   T i m e r   M o d e s -----
      //  When operating in multi-cook mode, the fryer regulates to the setpt specified here,
@@ -296,7 +296,7 @@ typedef struct
      int16_t  right_vat_cook_tmp_setpt_f;
 
      //  Each side of the control can be set independently for Dedicated or MultiCook operation
-     //  NOTE: We dedicate to PROD BTN, not to a particular product!  If the prod_btn_assign
+     //  NOTE: We dedicate to PROD BTN, not to a particular product!  If the buttonToProductIdx
      //  array changes, the vat will be (re)dedicated to the new product on the same button.
      uint8_t  left_side_tmr_mode;                //  TM_MULTI or TM_DEDICATED
      uint8_t  left_side_dedicated_prod_btn_num;  //  Product button index, 0..9

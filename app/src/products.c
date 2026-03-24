@@ -389,12 +389,12 @@ void update_vat_setpts( void )
 		sys3.right_side_dedicated_prod_btn_num = 0;		// "finish edit and save" called below.
 	}
 
-	// NOTE: prod_btn_assign[i] indicates what product is assigned to button i.
-	// prod_btn_assign[i] = 0xFF indicates that button i has *no* product assigned to it.
+	// NOTE: buttonToProductIdx[i] indicates what product is assigned to button i.
+	// buttonToProductIdx[i] = 0xFF indicates that button i has *no* product assigned to it.
 
 	// LEFT *VAT*    (always put something there, even if this is a full vat)
 	// Left vat tmp always comes from left *side* dedicated product (ignored if full vat)
-	pnum = sys3.prod_btn_assign[ sys3.left_side_dedicated_prod_btn_num ];
+	pnum = sys3.buttonToProductIdx[ sys3.left_side_dedicated_prod_btn_num ];
 	if (pnum > MAX_PROD_INDEX)
 	{
 		pnum = 0;		// If invalid product or no product assigned (0xFF), default to product[0].
@@ -422,10 +422,10 @@ void update_vat_setpts( void )
 			i = sys3.right_side_dedicated_prod_btn_num;
 	}
 
-	pnum = sys3.prod_btn_assign[i];		// What product is assigned to our dedicated button?
+	pnum = sys3.buttonToProductIdx[i]; // What product is assigned to our dedicated button?
 	if (pnum > MAX_PROD_INDEX)
 	{
-		pnum = 0;		// If invalid product or no product assigned (0xFF), default to product[0].
+		pnum = 0; // If invalid product or no product assigned (0xFF), default to product[0].
 	}
 
 #ifdef COOK_INTERVALS_SUPPORTED

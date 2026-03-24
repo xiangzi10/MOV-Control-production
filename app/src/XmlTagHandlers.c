@@ -299,7 +299,7 @@ XmlStatus cookMenu_init( void )
 	menuChange = FALSE;	
 	
 	// Get product button assignment:
-	memcpy(menuBuffer, sys3.prod_btn_assign, NUM_PROD_BTNS);
+	memcpy(menuBuffer, sys3.buttonToProductIdx, NUM_PROD_BTNS);
 	
 	return ( xsc_OK );
 }
@@ -309,7 +309,7 @@ XmlStatus cookMenu_finish( void )
 	if (menuChange) 
 	{	
 		// Get new values.
-		memcpy(sys3.prod_btn_assign, menuBuffer, NUM_PROD_BTNS);
+		memcpy(sys3.buttonToProductIdx, menuBuffer, NUM_PROD_BTNS);
 		menuChange = FALSE;	
 		// Currently sys3 is only sys record changed in the menu area.
 		finish_sys3_edit_and_save(0);
@@ -1222,7 +1222,7 @@ uint32_t write_setpoints_info(char *buffer, FN_FILE *fileSetPoints)
 		xmlWriteContentUint( i+1, 0, &put_ptr );
 		xmlWriteMarkupEndTag( nid_BUTTON_ID, &put_ptr );
 		xmlWriteMarkupStartTag( nid_BUTTON_LINKTOPROD, &put_ptr );
-		xmlWriteContentUint( (sys3.prod_btn_assign[i])+1, 0, &put_ptr );
+		xmlWriteContentUint( (sys3.buttonToProductIdx[i])+1, 0, &put_ptr );
 		xmlWriteMarkupEndTag( nid_BUTTON_LINKTOPROD, &put_ptr );
 		xmlWriteMarkupEndTag( nid_BUTTON, &put_ptr );
 		put_text( sCRLF );

@@ -403,28 +403,28 @@ uint8_t getRegisterData( uint8_t * startPtr, uint16_t _reg_id, uint8_t _num_regs
 				break;
 
 			case 39: // 0x26:Product Button Assignment, 10 bytes
-				*dataPtr =  sys3.prod_btn_assign[0];
-				*(dataPtr+1) =  sys3.prod_btn_assign[1];
+				*dataPtr =  sys3.buttonToProductIdx[0];
+				*(dataPtr+1) =  sys3.buttonToProductIdx[1];
 				break;
 
 			case 40:
-				*dataPtr =  sys3.prod_btn_assign[2];
-				*(dataPtr+1) =  sys3.prod_btn_assign[3];
+				*dataPtr =  sys3.buttonToProductIdx[2];
+				*(dataPtr+1) =  sys3.buttonToProductIdx[3];
 				break;
 
 			case 41:
-				*dataPtr =  sys3.prod_btn_assign[4];
-				*(dataPtr+1) =  sys3.prod_btn_assign[5];
+				*dataPtr =  sys3.buttonToProductIdx[4];
+				*(dataPtr+1) =  sys3.buttonToProductIdx[5];
 				break;
 
 			case 42:
-				*dataPtr =  sys3.prod_btn_assign[6];
-				*(dataPtr+1) =  sys3.prod_btn_assign[7];
+				*dataPtr =  sys3.buttonToProductIdx[6];
+				*(dataPtr+1) =  sys3.buttonToProductIdx[7];
 				break;
 
 			case 43:
-				*dataPtr =  sys3.prod_btn_assign[8];
-				*(dataPtr+1) =  sys3.prod_btn_assign[9];
+				*dataPtr =  sys3.buttonToProductIdx[8];
+				*(dataPtr+1) =  sys3.buttonToProductIdx[9];
 				break;
 
 			case 44: // 0x28: Oil filtration check, where [0] ---> Sunday, total 7 * 2 bytes
@@ -940,9 +940,9 @@ uint8_t getRegisterData( uint8_t * startPtr, uint16_t _reg_id, uint8_t _num_regs
 		else if ( (_reg_id >= 1051) && (_reg_id <= 1070) )  
 		{
 			//  Calculate product index 0..9 (get it from prod button assign array)
-			prodIndex = sys3.prod_btn_assign[ (_reg_id - 1051) / 2 ];
+			prodIndex = sys3.buttonToProductIdx[ (_reg_id - 1051) / 2 ];
 
-			//  prod_btn_assign[i] == 0xFF ==> no product assigned to this button
+			//  buttonToProductIdx[i] == 0xFF ==> no product assigned to this button
 			if ( prodIndex > MAX_PROD_INDEX )
 			{
 				*(dataPtr) = ' ';      // BLANKS -- no product assigned
@@ -2040,29 +2040,29 @@ uint8_t getSpeakerVolume( void )
 
 void getProductButtonAssignments(uint8_t * destPtr)
 {
-	*destPtr =  sys3.prod_btn_assign[0];
-	*(destPtr+1) =  sys3.prod_btn_assign[1];
-	*(destPtr+2) =  sys3.prod_btn_assign[2];
-	*(destPtr+3) =  sys3.prod_btn_assign[3];
-	*(destPtr+4) = sys3.prod_btn_assign[4];
-	*(destPtr+5) = sys3.prod_btn_assign[5];
-	*(destPtr+6) = sys3.prod_btn_assign[6];
-	*(destPtr+7) = sys3.prod_btn_assign[7];
-	*(destPtr+8) = sys3.prod_btn_assign[8];
-	*(destPtr+9) = sys3.prod_btn_assign[9];	
+	*destPtr =  sys3.buttonToProductIdx[0];
+	*(destPtr+1) =  sys3.buttonToProductIdx[1];
+	*(destPtr+2) =  sys3.buttonToProductIdx[2];
+	*(destPtr+3) =  sys3.buttonToProductIdx[3];
+	*(destPtr+4) = sys3.buttonToProductIdx[4];
+	*(destPtr+5) = sys3.buttonToProductIdx[5];
+	*(destPtr+6) = sys3.buttonToProductIdx[6];
+	*(destPtr+7) = sys3.buttonToProductIdx[7];
+	*(destPtr+8) = sys3.buttonToProductIdx[8];
+	*(destPtr+9) = sys3.buttonToProductIdx[9];
 }	
 
 uint8_t getRightSideTimerPair( void )
 {	
 	if ( sys3.right_side_tmr_mode == TM_DEDICATED )
-		return(sys3.prod_btn_assign[ sys3.right_side_dedicated_prod_btn_num ]);
+		return(sys3.buttonToProductIdx[ sys3.right_side_dedicated_prod_btn_num ]);
 	else return(0xFF);   // not in dedicated mode
 }
 
 uint8_t getLeftSideTimerPair( void )
 {	
 	if ( sys3.left_side_tmr_mode == TM_DEDICATED )
-		return(sys3.prod_btn_assign[ sys3.left_side_dedicated_prod_btn_num ]);
+		return(sys3.buttonToProductIdx[ sys3.left_side_dedicated_prod_btn_num ]);
 	else return(0xFF);   // not in dedicated mode
 }
 
@@ -2511,16 +2511,16 @@ void setSpeakerVolume(uint8_t * volume)
 
 void setProductButtonAssignments(uint8_t * assignment)
 {
-	sys3.prod_btn_assign[0] = *assignment;
-	sys3.prod_btn_assign[1] = *(assignment+1);
-	sys3.prod_btn_assign[2] = *(assignment+2);
-	sys3.prod_btn_assign[3] = *(assignment+3);
-	sys3.prod_btn_assign[4] = *(assignment+4);
-	sys3.prod_btn_assign[5] = *(assignment+5);
-	sys3.prod_btn_assign[6] = *(assignment+6);
-	sys3.prod_btn_assign[7] = *(assignment+7);
-	sys3.prod_btn_assign[8] = *(assignment+8);
-	sys3.prod_btn_assign[9] = *(assignment+9);
+	sys3.buttonToProductIdx[0] = *assignment;
+	sys3.buttonToProductIdx[1] = *(assignment+1);
+	sys3.buttonToProductIdx[2] = *(assignment+2);
+	sys3.buttonToProductIdx[3] = *(assignment+3);
+	sys3.buttonToProductIdx[4] = *(assignment+4);
+	sys3.buttonToProductIdx[5] = *(assignment+5);
+	sys3.buttonToProductIdx[6] = *(assignment+6);
+	sys3.buttonToProductIdx[7] = *(assignment+7);
+	sys3.buttonToProductIdx[8] = *(assignment+8);
+	sys3.buttonToProductIdx[9] = *(assignment+9);
 }
 
 void setRightSideTimerPair (uint8_t * tmrMode, uint8_t prodBtnNum )

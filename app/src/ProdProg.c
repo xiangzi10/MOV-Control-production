@@ -502,11 +502,11 @@ static void do_select_prog_prod_step( void )
           number_btn_leds = 0;
           for ( i = 0; i <= MAX_PROD_BTN_NUM; i++ )
                {
-               if ( sys3.prod_btn_assign[i] <= MAX_PROD_INDEX )
+               if ( sys3.buttonToProductIdx[i] <= MAX_PROD_INDEX )
                     {
                     //  LED has a valid product assignment:
                     //  Blink if same product as prog_prod_num, else LED on steady.
-                    if ( (sys3.prod_btn_assign[i] != prog_prod_num) || (blink_tmr & BLINK_2HZ) )
+                    if ( (sys3.buttonToProductIdx[i] != prog_prod_num) || (blink_tmr & BLINK_2HZ) )
                          BIT_SET( number_btn_leds, prod_leds_tbl[i] );
                     } 
                }  
@@ -520,13 +520,13 @@ static void do_select_prog_prod_step( void )
           //  No new key pressed
           }
      //  Select product directly via the product button
-     else if ( (new_key >= NUMBER_1_KEY) && (new_key <= NUMBER_10_KEY) )  
+     else if ( (new_key >= NUMBER_1_KEY) && (new_key <= NUMBER_10_KEY) )
           {
           //  Convert to product number index by consulting assign array
-          //  (If prod_btn_assign[x] > MAX_PROD_INDEX, button is unassigned)
-          if ( sys3.prod_btn_assign[new_key-1] <= MAX_PROD_INDEX )
+          //  (If buttonToProductIdx[x] > MAX_PROD_INDEX, button is unassigned)
+          if ( sys3.buttonToProductIdx[new_key-1] <= MAX_PROD_INDEX )
                {
-               prog_prod_num = sys3.prod_btn_assign[new_key-1]; 
+               prog_prod_num = sys3.buttonToProductIdx[new_key-1];
                fetch_prog_prod();
                prog_tmr = 32;      //  Activate "PROD-X" display in left side digits
                }
@@ -1888,10 +1888,10 @@ static void do_assign_btn_step( void )
                if ( prog_tmr == 0 )
                     {
                     //  If timer expired, time to toggle the button assignment
-                    if ( sys3.prod_btn_assign[prog_hold_key-1] == prog_prod_num )
-                         sys3.prod_btn_assign[prog_hold_key-1] = 0xFF;
+                    if ( sys3.buttonToProductIdx[prog_hold_key-1] == prog_prod_num )
+                         sys3.buttonToProductIdx[prog_hold_key-1] = 0xFF;
                 else
-                    sys3.prod_btn_assign[prog_hold_key-1] = prog_prod_num;
+                    sys3.buttonToProductIdx[prog_hold_key-1] = prog_prod_num;
 
                     sys_record_vat_config_item_changed = TRUE;
                     finish_sys3_edit_and_save( 3*16 );
@@ -1921,7 +1921,7 @@ static void do_assign_btn_step( void )
           //  Light up any prod button that is already assigned to this product
           for ( i = 0; i <= MAX_PROD_BTN_NUM; i++ )
                {
-               if ( sys3.prod_btn_assign[i] == prog_prod_num )
+               if ( sys3.buttonToProductIdx[i] == prog_prod_num )
                     BIT_SET( number_btn_leds, prod_leds_tbl[i] );
                }
           //  If press and hold is currently in progress, blink that LED...
@@ -2082,7 +2082,7 @@ void remote_assign_btn_step( uint8_t prod_idx, uint8_t btn_num )
                return;
           }
 
-     sys3.prod_btn_assign[btn_num] = prod_idx;
+     sys3.buttonToProductIdx[btn_num] = prod_idx;
      sys_record_vat_config_item_changed = TRUE;
      finish_sys3_edit_and_save( 3*16 );
 
@@ -2604,7 +2604,7 @@ void do_prod_prog_user_io( void )
         }
 
         //  Validate our "dedicated product" settings.  If we have moved the products
-        //  around in the prod_btn_assign array, this might alter our dedicated
+        //  around in the buttonToProductIdx array, this might alter our dedicated
         //  products.  If we have changed the setpoint temperature of a dedicated
         //  product, this routine will update the sys vat tmp info as needed.
         cm_validate_dedicated_prods_info();
