@@ -1706,7 +1706,7 @@ static void do_cooking_state( cook_group_type *this_side, uint8_t tmr_num )
                     // YES!  Time to advance this timer's cook interval to "i+1".
                     cook_tmr_ptr->cook_intvl_index++;
                     cook_tmr_ptr->cook_intvl_ptr++;
-                    alog_add_to_activity_log(LOG_NEW_INTVL, cook_tmr_ptr->cook_intvl_index,
+                    alog_add_to_activity_log(this_side->vat_ptr, log_NEW_INTVL, cook_tmr_ptr->cook_intvl_index,
                                              prod_ptr->intvl[cook_tmr_ptr->cook_intvl_index].oil_tmp_setpt_f);
                 }
             }
@@ -1975,11 +1975,11 @@ void do_split_vat_cook_state_ctrl( cook_group_type *this_side )
         // Save mirrored copy used for when power cycling control.
         if ( vat_ptr == &left_vat)
         {
-            sys3.left_vat_cook_tmp_setpt_f = vat_ptr->req_oil_setpt_f;
+            sys3.left_vat_cook_tmp_setpt_f = vat_ptr->req_oil_tmp_setpt_f;
         }
         else // Right Vat.
         {
-            sys3.right_vat_cook_tmp_setpt_f = vat_ptr->req_oil_setpt_f;
+            sys3.right_vat_cook_tmp_setpt_f = vat_ptr->req_oil_tmp_setpt_f;
         }
         // Vat config. changed.  Update sys3 checksum protection.
         finish_sys3_edit_and_save( 0 );
@@ -2210,10 +2210,10 @@ void do_full_vat_cook_state_ctrl( void )
     // Find the running timer and use its current interval set point.
 
     // Once all timers have stopped, revert back to intvl[0] set point value.
-    if ( (left_side->cook_tmr[0].cook_state == CS_NOT_COOKING) &&
-         (left_side->cook_tmr[1].cook_state == CS_NOT_COOKING) &&
-         (right_side->cook_tmr[0].cook_state == CS_NOT_COOKING) &&
-         (right_side->cook_tmr[1].cook_state == CS_NOT_COOKING) )
+    if ( (left_side.cook_tmr[0].cook_state == CS_NOT_COOKING) &&
+         (left_side.cook_tmr[1].cook_state == CS_NOT_COOKING) &&
+         (right_side.cook_tmr[0].cook_state == CS_NOT_COOKING) &&
+         (right_side.cook_tmr[1].cook_state == CS_NOT_COOKING) )
     {
         // Use left side's timer 1 product's interval 0 set point.
         right_vat.cook_tmp_setpt_f = prod[left_side.cook_tmr[0].prod_idx].intvl[0].oil_tmp_setpt_f;
@@ -2227,7 +2227,7 @@ void do_full_vat_cook_state_ctrl( void )
         right_vat.req_oil_tmp_setpt_f = right_vat.cook_tmp_setpt_f;
 
         // Save mirrored copy used for when power cycling control.
-        sys3.right_vat_cook_tmp_setpt_f = right_vat.req_oil_setpt_f;
+        sys3.right_vat_cook_tmp_setpt_f = right_vat.req_oil_tmp_setpt_f;
         finish_sys3_edit_and_save( 0 );
     }
 #endif
