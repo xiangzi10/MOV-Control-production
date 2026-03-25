@@ -28,7 +28,7 @@ typedef struct
      uint16_t  started_cdate;     //  "Century Day" that last load was started (0 ==> No Last Load data)
      uint16_t  started_ctime;     //  Time (two-seconds since midnight) last load was started
 
-     uint8_t  prod_num;          //  What product is cooking (0..39)
+     uint8_t  prod_idx;          //  What is the index of the product cooking (0..39)
      uint8_t  btn_num;           //  Button number (0..9)
      uint16_t  prog_cook_secs;    //  What was the programmed cook time
      uint8_t  secs_since_ready;  //  How long since Ready when cook cycle started?
@@ -171,7 +171,7 @@ typedef struct      //  * N O T E *   Size must stay at 255 bytes or less!!!
      //  P r o d u c t   C o o k   C o u n t s 
      //  Long-term totals for each *button position*.  Note that this array is indexed
      //  by button number 0..9, corresponding to the product buttons 1..10.
-     uint16_t  prod_cook_cnt[NUM_PROD_BTNS];     // <== indexed by btn_num, NOT by prod_num
+     uint16_t  prod_cook_cnt[NUM_PROD_BTNS];     // <== indexed by btn_num, NOT by prod_idx
 
      uint16_t  left_vat_cook_cnt;     //  (left vat only if split vat fryer)
      uint16_t  right_vat_cook_cnt;    //  (right vat or full vat)

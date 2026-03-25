@@ -127,7 +127,7 @@ Report  report;
 
 
 // Product support variables:
-uint8_t  report_prod_num;
+uint8_t  report_prod_idx;
 prod_type *report_prod_ptr;
 
 //*************************************************************************************************
@@ -693,15 +693,15 @@ static void writeNextProductItem( void )
 #endif
          				"Qual  Dis  LComp LCRef FullHt PC  Btn" );
 			//  Prepare to report the products
-         report_prod_num = 0;
-         report_prod_ptr = &prod[report_prod_num];
+         report_prod_idx = 0;
+         report_prod_ptr = &prod[report_prod_idx];
 			report.subState++;
 			break;
 			
 		case 3:
 			//  Now print the first line
 			*put_ptr++ = 'P';
-			put_2dig( report_prod_num+1, ZBLANK_NO );
+			put_2dig( report_prod_idx+1, ZBLANK_NO );
 			put_text( "  " );
 			memcpy( put_ptr, (*report_prod_ptr).name, PROD_NAME_NUM_CHARS );
 			put_ptr += PROD_NAME_NUM_CHARS;
@@ -763,7 +763,7 @@ static void writeNextProductItem( void )
 			// Put button assignment at end, in case assigned to multiple buttons.
 			for ( i = 0; i <= 9; i++ )
 				  {
-				  if ( sys3.buttonToProductIdx[i] == report_prod_num )
+				  if ( sys3.buttonToProductIdx[i] == report_prod_idx )
 						 {
 						 //  Normally assigned to just one button, but this
 						 //  loop will print out all buttons which have
@@ -777,9 +777,11 @@ static void writeNextProductItem( void )
 
 			//  Move on to next product: back to substep 1 for product i+1
 			//  If past last product, move on to overall footer for product settings
-			report_prod_num++;
-			if ( report_prod_num <= MAX_PROD_INDEX )  
-				  report_prod_ptr = &prod[report_prod_num];
+			report_prod_idx++;
+			if ( report_prod_idx <= MAX_PROD_INDEX )
+			{
+				report_prod_ptr = &prod[report_prod_idx];
+			}
 			else
 			{	//  DONE with all products -- done with this content section
 				report.subState = rss_THIS_STATE_DONE;
@@ -1817,9 +1819,9 @@ static void writeNextLastLoadStatsItem( void )
 			{
 				put_ptr = startPtr+COLUMN_OFFSET1+15*i;
 				*put_ptr++ = 'P';
-				put_xdig( stats2.last_load[i].prod_num + 1 );
+				put_xdig( stats2.last_load[i].prod_idx + 1 );
 				*put_ptr++ = '/';
-				memcpy( put_ptr, prod[stats2.last_load[i].prod_num].abbrev,
+				memcpy( put_ptr, prod[stats2.last_load[i].prod_idx].abbrev,
 												 PROD_ABBREV_NUM_CHARS );
 				put_ptr += PROD_ABBREV_NUM_CHARS;
 			}

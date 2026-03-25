@@ -84,8 +84,8 @@ const uint8_t  first_prod_key = { NUMBER_1_KEY };
 const uint8_t  last_prod_key =  { NUMBER_10_KEY };
 
 //  int16_ternally, products are indexed as 0..9
-const uint8_t  first_prod_num = { 0 };     //  "Prod #1" to user
-const uint8_t  last_prod_num =  { 9 };     //  "Prod #10" to user
+const uint8_t  first_prod_idx = { 0 };     //  "Prod #1" to user
+const uint8_t  last_prod_idx =  { 9 };     //  "Prod #10" to user
 
 
 //  This tables returns the "prod_leds" bit masks for use with number_btn_leds.
@@ -184,7 +184,7 @@ const int16_t   default_clean_out_tmp_c = 90;
 
 /*   P R O D U C T    R E C O R D   I N I T I A L I Z A T I O N    */
 
-const uint8_t default_cook_prod_num = 0;
+//const uint8_t default_cook_prod_idx = 0;
 
 const int16_t default_cook_setpt_f =  350;
 const int16_t default_cook_setpt_c =  175;
@@ -1151,7 +1151,7 @@ const prod_init_type* const prod_default_data_ptr[NUM_PRODS] =
 //     char  id_text8[9];
 //
 //     //  Product button assignments
-//     int16_t  buttonToProductIdx[10];         // Holds prod_num 0..39, or 0xFF for unassigned
+//     int16_t  buttonToProductIdx[10]; // Holds prod index 0-MAX_PROD_INDEX, 0xFF = unassigned
 //
 //     int16_t left_side_tmr_mode;                //  TM_MULTI or TM_DEDICATED
 //     int16_t left_side_dedicated_prod_btn_num;  //  Product button index, 0..9

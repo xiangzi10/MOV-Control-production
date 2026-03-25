@@ -50,8 +50,8 @@ extern const uint8_t  first_prod_key;
 extern const uint8_t  last_prod_key;
 
 /*  Internally, products are indexed as 0..11  */
-extern const uint8_t  first_prod_num;
-extern const uint8_t  last_prod_num;
+extern const uint8_t  first_prod_idx;
+extern const uint8_t  last_prod_idx;
 
 
 /*  This tables returns the "prod_leds" bit masks for use with number_btn_leds.  */
@@ -302,7 +302,7 @@ extern const uint8_t  close_enough_to_consider_done_secs;
 extern const int16_t  heat_on_tmp_limit_f;    /*  Heat output kept off if tmp > limit */
 
 
-extern const uint8_t  default_cook_prod_num;
+//extern const uint8_t  default_cook_prod_idx;
 extern const int16_t  default_cook_setpt_f;
 extern const int16_t  default_cook_setpt_c;
 

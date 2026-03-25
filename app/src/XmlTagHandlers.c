@@ -255,13 +255,13 @@ XmlStatus mov_finish( void )
 
 XmlStatus product_init( void )
 {
-   erase_prod_record(&prog_prod, 99);   //start with "blank" product record (minimums)
-   prog_prod_num = 99;
+    erase_prod_record(&prog_prod, 99); //start with "blank" product record (minimums)
+    prog_prod_idx = 99;
 
-	alarmIndex = 0;
-	loadCompReferenceF = 0;
-	
-   return ( xsc_OK );
+    alarmIndex = 0;
+    loadCompReferenceF = 0;
+
+    return ( xsc_OK );
 }
 
 XmlStatus product_finish( void )
@@ -282,7 +282,7 @@ XmlStatus product_finish( void )
 	}		
 
 	
-	if (prog_prod_num > MAX_PROD_INDEX)
+	if (prog_prod_idx > MAX_PROD_INDEX)
    {
       resultCode = xsc_INDEX_MISSING;  //Product Number never specified
    }
@@ -350,7 +350,7 @@ XmlStatus product_id_setValue( char* text )
       }    
       else
       {
-          prog_prod_num = prodNum-1;     //save the product number for the finishing routine
+          prog_prod_idx = prodNum-1;     //save the product index for the finishing routine
       }    
    }
    return (resultCode);

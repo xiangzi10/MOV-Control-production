@@ -147,9 +147,9 @@ uint8_t cm_idle_select_pending;     //  TRUE ==> User has activated the "Idle" k
 
 uint8_t cm_prod_select_pending;     //  TRUE ==> User has activated a product key
 
-uint8_t cm_prod_select_pending_prod_btn_num;  //  What prod_btn_num (0..9) (corresp to btns #1..#10)
+uint8_t cm_prod_select_pending_prod_btn_num; //  What prod_btn_num (0..9) (corresp to btns #1..#10)
 
-uint8_t cm_prod_select_pending_prod_num;      //  What product (0..39) is assigned to this key
+uint8_t cm_prod_select_pending_prod_idx; //  What product index (0..39) is assigned to this key
 
 //  This timer used by both Idle select pending and Prod select pending
 uint8_t cm_select_pending_tmr_16hz;      //  16hz down count timer -- stops at 0x00 (15+ secs)
@@ -517,7 +517,7 @@ void cm_summarize_cooking_status_each_side_each_vat( void )
                               || (left_side.cook_tmr[0].alarm_active) )
                     left_side.any_alarm_or_eoc_right_now = TRUE;
                if ( (left_side.cook_tmr[0].cooking_clk_16hz_real_time) >> 4
-                         < prod[left_side.cook_tmr[0].prod_num].load_anticip_secs )
+                         < prod[left_side.cook_tmr[0].prod_idx].load_anticip_secs )
                     left_side.load_anticip_heat_required = TRUE;
                }
           else {
@@ -536,7 +536,7 @@ void cm_summarize_cooking_status_each_side_each_vat( void )
                               || (left_side.cook_tmr[1].alarm_active) )
                     left_side.any_alarm_or_eoc_right_now = TRUE;
                if ( (left_side.cook_tmr[1].cooking_clk_16hz_real_time) >> 4
-                         < prod[left_side.cook_tmr[1].prod_num].load_anticip_secs )
+                         < prod[left_side.cook_tmr[1].prod_idx].load_anticip_secs )
                     left_side.load_anticip_heat_required = TRUE;
                }
           else {
@@ -569,7 +569,7 @@ void cm_summarize_cooking_status_each_side_each_vat( void )
                               || (right_side.cook_tmr[0].alarm_active) )
                     right_side.any_alarm_or_eoc_right_now = TRUE;
                if ( (right_side.cook_tmr[0].cooking_clk_16hz_real_time) >> 4
-                         < prod[right_side.cook_tmr[0].prod_num].load_anticip_secs )
+                         < prod[right_side.cook_tmr[0].prod_idx].load_anticip_secs )
                     right_side.load_anticip_heat_required = TRUE;
                }
           else {
@@ -588,7 +588,7 @@ void cm_summarize_cooking_status_each_side_each_vat( void )
                               || (right_side.cook_tmr[1].alarm_active) )
                     right_side.any_alarm_or_eoc_right_now = TRUE;
                if ( (right_side.cook_tmr[1].cooking_clk_16hz_real_time) >> 4
-                         < prod[right_side.cook_tmr[1].prod_num].load_anticip_secs )
+                         < prod[right_side.cook_tmr[1].prod_idx].load_anticip_secs )
                     right_side.load_anticip_heat_required = TRUE;
                }
           else {
@@ -669,7 +669,7 @@ void pu_init2_validate_cook_state_ctrl( void )
      //  E A C H   P W R   U P : 
      cm_prod_select_pending = FALSE;
      cm_select_pending_tmr_16hz = 0;
-     cm_prod_select_pending_prod_num = 0;
+     cm_prod_select_pending_prod_idx = 0;
 
      left_vat.ready_status_code = RSC_INIT;
      if ( sys1.fryer_type & ft_SPLIT_VAT )
@@ -691,25 +691,25 @@ void pu_init2_validate_cook_state_ctrl( void )
 
      //  Check cook_tmr[0] (Timer1) and cook_tmr[1] (Timer2) on each side
      if ( (left_side.cook_tmr[0].cook_state > CS_MAX_VALUE)
-               || (left_side.cook_tmr[0].prod_num > MAX_PROD_INDEX)
+               || (left_side.cook_tmr[0].prod_idx > MAX_PROD_INDEX)
                || (left_side.cook_tmr[0].quality_tmr_state > QT_MAX_VALUE)
                || (left_side.cook_tmr[0].quality_tmr_prod_num > MAX_PROD_INDEX)  )
           temp_byte = TRUE;
 
      if ( (left_side.cook_tmr[1].cook_state > CS_MAX_VALUE)
-               || (left_side.cook_tmr[1].prod_num > MAX_PROD_INDEX)
+               || (left_side.cook_tmr[1].prod_idx > MAX_PROD_INDEX)
                || (left_side.cook_tmr[1].quality_tmr_state > QT_MAX_VALUE)
                || (left_side.cook_tmr[1].quality_tmr_prod_num > MAX_PROD_INDEX)  )
           temp_byte = TRUE;
 
      if ( (right_side.cook_tmr[0].cook_state > CS_MAX_VALUE)
-               || (right_side.cook_tmr[0].prod_num > MAX_PROD_INDEX)
+               || (right_side.cook_tmr[0].prod_idx > MAX_PROD_INDEX)
                || (right_side.cook_tmr[0].quality_tmr_state > QT_MAX_VALUE)
                || (right_side.cook_tmr[0].quality_tmr_prod_num > MAX_PROD_INDEX)  )
           temp_byte = TRUE;
 
      if ( (right_side.cook_tmr[1].cook_state > CS_MAX_VALUE)
-               || (right_side.cook_tmr[1].prod_num > MAX_PROD_INDEX)
+               || (right_side.cook_tmr[1].prod_idx > MAX_PROD_INDEX)
                || (right_side.cook_tmr[1].quality_tmr_state > QT_MAX_VALUE)
                || (right_side.cook_tmr[1].quality_tmr_prod_num > MAX_PROD_INDEX)  )
           temp_byte = TRUE;
@@ -790,8 +790,8 @@ void reset_cook_state_ctrl( cook_group_type *this_side,
      (*this_side).cook_tmr[0].cook_state = CS_NOT_COOKING;
      (*this_side).cook_tmr[0].cook_substate = 0;
 
-     if ( (*this_side).cook_tmr[0].prod_num > MAX_PROD_INDEX )
-          (*this_side).cook_tmr[0].prod_num = 0;
+     if ( (*this_side).cook_tmr[0].prod_idx > MAX_PROD_INDEX )
+          (*this_side).cook_tmr[0].prod_idx = 0;
           
      if ( (keep_quality_tmrs == FALSE) 
                || ((*this_side).cook_tmr[0].quality_tmr_secs <= QT_NEG_DISCARD_SECS )
@@ -807,8 +807,8 @@ void reset_cook_state_ctrl( cook_group_type *this_side,
      (*this_side).cook_tmr[1].cook_state = CS_NOT_COOKING;
      (*this_side).cook_tmr[1].cook_substate = 0;
 
-     if ( (*this_side).cook_tmr[1].prod_num > MAX_PROD_INDEX )
-          (*this_side).cook_tmr[1].prod_num = 0;
+     if ( (*this_side).cook_tmr[1].prod_idx > MAX_PROD_INDEX )
+          (*this_side).cook_tmr[1].prod_idx = 0;
           
      if ( (keep_quality_tmrs == FALSE) 
                || ((*this_side).cook_tmr[1].quality_tmr_secs <= QT_NEG_DISCARD_SECS )
@@ -954,7 +954,7 @@ static void do_cooking_state( cook_group_type *this_side, uint8_t tmr_num );
 
 
 /*-----------------------------------------------------------------------------------------------------------
- *  c m _ s t a r t _ c o o k _ c y c l e ( this_side, tmr_num, prod_num )
+ *  c m _ s t a r t _ c o o k _ c y c l e ( this_side, tmr_num, prod_idx )
  *
  *  This routine is called from the cook-mode user-io routine to ask that we begin cooking the indicated
  *  product.  This routine will start the cook cycle by changing the xxx_cook_state to "COOKING", and 
@@ -964,7 +964,7 @@ static void do_cooking_state( cook_group_type *this_side, uint8_t tmr_num );
  *  starting it running, etc.
  *
  *-------------------------------------------------------------------------------------------------------- */
-void cm_start_cook_cycle( cook_group_type *this_side, uint8_t tmr_num, uint8_t prod_btn_num, uint8_t prod_num )
+void cm_start_cook_cycle( cook_group_type *this_side, uint8_t tmr_num, uint8_t prod_btn_num, uint8_t prod_idx )
 {
     static uint8_t  tmr_posn;        //  Convert to posn 0..3: LTmr1 = 0, LTmr2 = 1, RTmr1 = 2, RTmr2 = 3
     uint8_t i;
@@ -985,7 +985,7 @@ void cm_start_cook_cycle( cook_group_type *this_side, uint8_t tmr_num, uint8_t p
     //  Switch over to the COOKING state.  The init code in the "do_xxx_cooking_state()"
     //  routine will take care of loading up the cooking timer and starting it, etc.
     (*cook_tmr_ptr).prod_btn_num = prod_btn_num;  // (Need to know btn num for stats cook cycle cnts)
-    (*cook_tmr_ptr).prod_num = prod_num;
+    (*cook_tmr_ptr).prod_idx = prod_idx;
     (*cook_tmr_ptr).cook_state = CS_COOKING;
     (*cook_tmr_ptr).cook_substate = 0;
 
@@ -1005,12 +1005,12 @@ void cm_start_cook_cycle( cook_group_type *this_side, uint8_t tmr_num, uint8_t p
     //  Accrue filter use at the start of the cook cycle.  If we later cancel early or change to
     //  a different product, we will remove these counts from the filter usage accumulators.
 #ifdef COOK_INTERVALS_SUPPORTED
-    if ( prod[prod_num].intvl[0].secs > 0 )
+    if ( prod[prod_idx].intvl[0].secs > 0 )
 #else
-    if ( prod[prod_num].cook_secs > 0 )
+    if ( prod[prod_idx].cook_secs > 0 )
 #endif
     {
-        cook_start_add_to_filter_use( (prod[prod_num].product_flags & PRODUCT_FLAG_AIF_DISABLE), (*this_side).vat_ptr );
+        cook_start_add_to_filter_use( (prod[prod_idx].product_flags & PRODUCT_FLAG_AIF_DISABLE), (*this_side).vat_ptr );
     }
 
     //  L a s t   L o a d   S t a t s
@@ -1029,14 +1029,14 @@ void cm_start_cook_cycle( cook_group_type *this_side, uint8_t tmr_num, uint8_t p
     rt_last_load[tmr_posn].started_cdate = tod_cdate;
     rt_last_load[tmr_posn].started_ctime = tod_ctime;
     //  Note what product.  Also do this if we change products during cooking.
-    rt_last_load[tmr_posn].prod_num = prod_num;
+    rt_last_load[tmr_posn].prod_idx = prod_idx;
     rt_last_load[tmr_posn].btn_num = prod_btn_num;
 
 #ifdef COOK_INTERVALS_SUPPORTED
     // Get product's interval 1 set point.
-    rt_last_load[tmr_posn].prog_cook_secs = prod[prod_num].intvl[0].secs;
+    rt_last_load[tmr_posn].prog_cook_secs = prod[prod_idx].intvl[0].secs;
 #else
-    rt_last_load[tmr_posn].prog_cook_secs = prod[prod_num].cook_secs;
+    rt_last_load[tmr_posn].prog_cook_secs = prod[prod_idx].cook_secs;
 #endif
 
     //  How long has it been since this product was in Ready Range?
@@ -1118,7 +1118,7 @@ void cm_stop_cook_cycle( cook_group_type *this_side, uint8_t tmr_num )
      uint8_t  left_right_vat;    //  'L' or 'R' for VAT (not left, right side)
 
      cook_tmr_ptr = &((*this_side).cook_tmr[tmr_num]);   // tmr_num 0 = Timer 1; tmr_num 1 = Timer 2
-     prod_ptr = &prod[ (*cook_tmr_ptr).prod_num ];
+     prod_ptr = &prod[ (*cook_tmr_ptr).prod_idx ];
 
      if ( this_side == &left_side )     //  tmr_posn used for logging "Last Load" data
           tmr_posn = 0 + tmr_num;       //  LeftTmr1 = 0, LeftTmr2 = 1
@@ -1196,7 +1196,7 @@ void cm_stop_cook_cycle( cook_group_type *this_side, uint8_t tmr_num )
      //  C o o k   c y c l e   s t a t i s t i c s :
      //  Daily and Usage cook counts, stop counts, quit_early count, etc.  
      //  Also saves corresponding "Last Load" data into stats2.last_load[x].
-     //  NOTE: Cook counts are indexed by prod_BTN_num 0..9, not by prod_num 0..39!
+     //  NOTE: Cook counts are indexed by prod_BTN_num 0..9, not by prod_idx 0..39!
      st_update_cook_cycle_stats( (*cook_tmr_ptr).prod_btn_num, stop_code, left_right_vat, tmr_posn );
 
      //  S t a r t   Q u a l i t y   T i m e r ?
@@ -1208,7 +1208,7 @@ void cm_stop_cook_cycle( cook_group_type *this_side, uint8_t tmr_num )
                {
                //  Start the Quality Timer state machine -- 
                //  the QT_TIMING state "init" code will load the timer, etc.
-               (*cook_tmr_ptr).quality_tmr_prod_num = (*cook_tmr_ptr).prod_num;
+               (*cook_tmr_ptr).quality_tmr_prod_num = (*cook_tmr_ptr).prod_idx;
                (*cook_tmr_ptr).quality_tmr_state = QT_TIMING;
                (*cook_tmr_ptr).quality_tmr_substate = 0;
                }
@@ -1261,12 +1261,12 @@ void cm_stop_cook_cycle( cook_group_type *this_side, uint8_t tmr_num )
  //  already taken off the clock.
  //--------------------------------------------------------------------------------------
 void cm_change_prod_while_cooking( cook_group_type *this_side, uint8_t tmr_num, 
-                                        uint8_t new_prod_btn_num, uint8_t new_prod_num )
+                                        uint8_t new_prod_btn_num, uint8_t new_prod_idx )
      {
      static uint8_t  tmr_posn;   //  Convert to posn 0..3: LTmr1 = 0, LTmr2 = 1, RTmr1 = 2, RTmr2 = 3
 
      cook_tmr_ptr = &((*this_side).cook_tmr[tmr_num]);   // tmr_num 0 = Timer 1; tmr_num 1 = Timer 2
-     prod_ptr = &prod[ (*cook_tmr_ptr).prod_num ];
+     prod_ptr = &prod[ (*cook_tmr_ptr).prod_idx ];
 
      if ( this_side == &left_side )     //  tmr_posn used for logging "Last Load" data
           tmr_posn = 0 + tmr_num;       //  LeftTmr1 = 0, LeftTmr2 = 1
@@ -1294,8 +1294,8 @@ void cm_change_prod_while_cooking( cook_group_type *this_side, uint8_t tmr_num,
      //  Switch over to the COOKING state.  The init code in the "do_xxx_cooking_state()" 
      //  routine will take care of loading up the cooking timer and starting it, etc.
      (*cook_tmr_ptr).prod_btn_num = new_prod_btn_num;  // (Need to know btn num for stats cook cycle cnts)
-     (*cook_tmr_ptr).prod_num = new_prod_num;
-     prod_ptr = &prod[ new_prod_num ];
+     (*cook_tmr_ptr).prod_idx = new_prod_idx;
+     prod_ptr = &prod[ new_prod_idx ];
 
      //  R e v i s e   t h e   C o o k   T i m e r 
      //  Need to reload countdown seconds with new prod's programmed time,
@@ -1327,7 +1327,7 @@ void cm_change_prod_while_cooking( cook_group_type *this_side, uint8_t tmr_num,
 
      //  L a s t   L o a d
      //  Note what product.  Also do this if we change products during cooking.
-     rt_last_load[tmr_posn].prod_num = new_prod_num;
+     rt_last_load[tmr_posn].prod_idx = new_prod_idx;
      rt_last_load[tmr_posn].btn_num = new_prod_btn_num;
 #ifdef COOK_INTERVALS_SUPPORTED
      rt_last_load[tmr_posn].prog_cook_secs = (*prod_ptr).intvl[0].secs;
@@ -1506,7 +1506,7 @@ static void do_cooking_state( cook_group_type *this_side, uint8_t tmr_num )
     int16_t  TempInt16;
 
     cook_tmr_ptr = &( (*this_side).cook_tmr[tmr_num] ); // tmr_num: 0=Timer1, 1=Timer2.
-    prod_ptr = &prod[(*cook_tmr_ptr).prod_num];
+    prod_ptr = &prod[(*cook_tmr_ptr).prod_idx];
 
     if ( this_side == &left_side ) //  tmr_posn used for logging "Last Load" data
     {
@@ -1742,13 +1742,13 @@ static void do_cooking_state( cook_group_type *this_side, uint8_t tmr_num )
             /* >>> ********************************************************************
             //  Update these for Last Load real time display of LC info while cooking
             if ( (this_vat == &left_vat)
-                      && (rt_last_load_left.prod_num == (*cook_tmr_ptr).prod_num) )
+                      && (rt_last_load_left.prod_idx == (*cook_tmr_ptr).prod_idx) )
             {
                 left_vat.last_load_lc_adj_ticks_per_sec = (*cook_tmr_ptr).lc_adj_ticks_per_sec;
                 left_vat.last_load_deg_f_below_lc_ref = deg_below_lc_ref;
             }
             else if ( (this_vat == &right_vat)
-                      && (rt_last_load_right.prod_num == (*cook_tmr_ptr).prod_num) )
+                      && (rt_last_load_right.prod_idx == (*cook_tmr_ptr).prod_idx) )
             {
                 right_vat.last_load_lc_adj_ticks_per_sec = (*cook_tmr_ptr).lc_adj_ticks_per_sec;
                 right_vat.last_load_deg_f_below_lc_ref = deg_below_lc_ref;
@@ -1962,7 +1962,7 @@ void do_split_vat_cook_state_ctrl( cook_group_type *this_side )
          (this_side->cook_tmr[1].cook_state == CS_NOT_COOKING) )
     {
         // Use timer[0] product's interval 0 set point.
-        vat_ptr->cook_tmp_setpt_f = prod[this_side->cook_tmr[0].prod_num].intvl[0].oil_tmp_setpt_f;
+        vat_ptr->cook_tmp_setpt_f = prod[this_side->cook_tmr[0].prod_idx].intvl[0].oil_tmp_setpt_f;
     }
 
     // On change in vat set point, update requested set point and mirrored copy.
@@ -1993,14 +1993,14 @@ void do_split_vat_cook_state_ctrl( cook_group_type *this_side )
      if ( (*this_side).cook_tmr[0].cook_state == CS_COOKING )
           {
           pc_factor_cnt++;
-          pc_factor_sum += prod[ (*this_side).cook_tmr[0].prod_num].cooking_pc_factor;
+          pc_factor_sum += prod[ (*this_side).cook_tmr[0].prod_idx].cooking_pc_factor;
           }
 
      //  Timer 2
      if ( (*this_side).cook_tmr[1].cook_state == CS_COOKING )
           {
           pc_factor_cnt++;
-          pc_factor_sum += prod[ (*this_side).cook_tmr[1].prod_num].cooking_pc_factor;
+          pc_factor_sum += prod[ (*this_side).cook_tmr[1].prod_idx].cooking_pc_factor;
           }
 
      //  >>> NOTE: TO ASSIST BOIL-OUT, WHICH IS JUST IMPLEMENTED AS A PRODUCT RIGHT NOW,
@@ -2216,7 +2216,7 @@ void do_full_vat_cook_state_ctrl( void )
          (right_side->cook_tmr[1].cook_state == CS_NOT_COOKING) )
     {
         // Use left side's timer 1 product's interval 0 set point.
-        right_vat.cook_tmp_setpt_f = prod[left_side.cook_tmr[0].prod_num].intvl[0].oil_tmp_setpt_f;
+        right_vat.cook_tmp_setpt_f = prod[left_side.cook_tmr[0].prod_idx].intvl[0].oil_tmp_setpt_f;
     }
 
     // On change in vat set point, update requested set point and mirrored copy.
@@ -2239,28 +2239,28 @@ void do_full_vat_cook_state_ctrl( void )
      if ( left_side.cook_tmr[0].cook_state == CS_COOKING )
           {
           pc_factor_cnt++;
-          pc_factor_sum += prod[left_side.cook_tmr[0].prod_num].cooking_pc_factor;
+          pc_factor_sum += prod[left_side.cook_tmr[0].prod_idx].cooking_pc_factor;
           }
 
      //  Timer 2
      if ( left_side.cook_tmr[1].cook_state == CS_COOKING )
           {
           pc_factor_cnt++;
-          pc_factor_sum += prod[left_side.cook_tmr[1].prod_num].cooking_pc_factor;
+          pc_factor_sum += prod[left_side.cook_tmr[1].prod_idx].cooking_pc_factor;
           }
 
      //  Timer 1
      if ( right_side.cook_tmr[0].cook_state == CS_COOKING )
           {
           pc_factor_cnt++;
-          pc_factor_sum += prod[right_side.cook_tmr[0].prod_num].cooking_pc_factor;
+          pc_factor_sum += prod[right_side.cook_tmr[0].prod_idx].cooking_pc_factor;
           }
 
      //  Timer 2
      if ( right_side.cook_tmr[1].cook_state == CS_COOKING )
           {
           pc_factor_cnt++;
-          pc_factor_sum += prod[right_side.cook_tmr[1].prod_num].cooking_pc_factor;
+          pc_factor_sum += prod[right_side.cook_tmr[1].prod_idx].cooking_pc_factor;
           }
 
      //  If any cooking, set req PC factor to average of PC factors of cooking products.

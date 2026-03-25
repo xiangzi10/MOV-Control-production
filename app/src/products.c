@@ -55,7 +55,7 @@ enum
 #define PS_MAX_VALUE     NUM_OF_PROD_STATUS-1
 
 uint8_t  prod_save_delay_tmr_16hz __attribute__((section(".battBup_noinit")));
-uint8_t  prod_save_delay_prod_num __attribute__((section(".battBup_noinit")));
+uint8_t  prod_save_delay_prod_idx __attribute__((section(".battBup_noinit")));
 uint8_t  prod_data_total_loss_yn[NUM_PRODS] __attribute__((section(".battBup_noinit")));   //  YES ==>  lost both copies of prod 
 
 uint8_t  prod_validity_check_tmr_16hz;   //  16 hz countdown, stops at 0
@@ -108,7 +108,7 @@ uint16_t calcd_prod_checkvalue( prod_type *prod_ptr )
 //  (i.e. "PROD 01" / "P01",   "PROD 18" / "P18", etc.
 // --------------------------------------------------------------------------------------
 
-static void set_prod_x_name_and_abbrev( prod_type *prod_ptr, uint8_t prod_num )
+static void set_prod_x_name_and_abbrev( prod_type *prod_ptr, uint8_t prod_idx )
      {
      //  Initially, fill both fields with blanks 
      //  (in case fields are longer then what we are going to put in them)
@@ -118,11 +118,11 @@ static void set_prod_x_name_and_abbrev( prod_type *prod_ptr, uint8_t prod_num )
      //  Set the NAME and ABBREV using the product number
      put_ptr = (char *)&((*prod_ptr).name);
      put_text( "PROD " );
-     put_2dig( prod_num+1, ZBLANK_NO );
+     put_2dig( prod_idx+1, ZBLANK_NO );
 
      put_ptr = (char *)&((*prod_ptr).abbrev);
      put_text( "P" );
-     put_2dig( prod_num+1, ZBLANK_NO );
+     put_2dig( prod_idx+1, ZBLANK_NO );
      
      (*prod_ptr).name_was_edited = FALSE;
      }
@@ -139,14 +139,14 @@ static void set_prod_x_name_and_abbrev( prod_type *prod_ptr, uint8_t prod_num )
  *  If that activity is desired, the caller should follow this routine with a call to "finish_prod_edit_and_save()".
  *
  * ----------------------------------------------------------------------------------------------------------------- */
-void erase_prod_record( prod_type *prod_ptr, uint8_t prod_num )
+void erase_prod_record( prod_type *prod_ptr, uint8_t prod_idx )
 
      {
      //  Simply copy the "empty" product record into this one, then update the ckvalue
      memcpy( prod_ptr, &empty_prod, sizeof(prod_type) );
 
      //  Set the name to "PROD XX" and the abbrev to "PXX"
-     set_prod_x_name_and_abbrev( prod_ptr, prod_num);
+     set_prod_x_name_and_abbrev( prod_ptr, prod_idx);
 
      //  Finally, calculate the "check value" for this product record 
      prod_ptr->checkvalue = calcd_prod_checkvalue( prod_ptr );
@@ -158,27 +158,27 @@ void erase_prod_record( prod_type *prod_ptr, uint8_t prod_num )
 //  s e t _ p r o d _ l c o d e d _ n a m e _ a n d _ a b b r e v
 //
 //  This routine sets the product.name and product.abbrev to the matching name for the 
-//  CURRENT sys.language value.  The prod_num value is used to determine what slot
+//  CURRENT sys.language value.  The prod_idx value is used to determine what slot
 //  of the language arrays to use.
 //
-//  If the prod_num value is invalid, then no change will be made to the product names.
+//  If the prod_idx value is invalid, then no change will be made to the product names.
 //  If sys.language_code is invalid, then the names will be initialized to English.
 //
 //  The text assignments here are strict memcopy's using the full size of the name or
 //  abbrev field.  This routine WILL NOT pad with blanks, etc., if the name from the
 //  array is too short.  The names in the arrays must be full length. 
 // --------------------------------------------------------------------------------------
-static void set_prod_lcoded_name_and_abbrev( prod_type *prod_ptr, uint8_t prod_num )
+static void set_prod_lcoded_name_and_abbrev( prod_type *prod_ptr, uint8_t prod_idx )
      {
      uint8_t  lang;
      
-     if ( prod_num <= MAX_PROD_INDEX )
+     if ( prod_idx <= MAX_PROD_INDEX )
           {
           lang = sys3.language_code;
           if (lang > MAX_LCODE )
                lang = LCODE_ENGLISH;
 
-          prod_init_ptr = prod_default_data_ptr[prod_num];
+          prod_init_ptr = prod_default_data_ptr[prod_idx];
      
           if ( prod_init_ptr != 0 )
                {
@@ -189,7 +189,7 @@ static void set_prod_lcoded_name_and_abbrev( prod_type *prod_ptr, uint8_t prod_n
                }
           else {
                //  Else set the name to "PROD XX" and the abbrev to "PXX"
-               set_prod_x_name_and_abbrev( prod_ptr, prod_num);
+               set_prod_x_name_and_abbrev( prod_ptr, prod_idx);
                }
 
           //  Just installed a default name
@@ -212,7 +212,7 @@ static void set_prod_lcoded_name_and_abbrev( prod_type *prod_ptr, uint8_t prod_n
 //  anything to the validity status, etc.  If that activity is desired, the caller should
 //  follow this routine with a call to "finish_prod_edit_and_save()".
 // --------------------------------------------------------------------------------------
-void init_prod_record( prod_type *prod_ptr, uint8_t prod_num )
+void init_prod_record( prod_type *prod_ptr, uint8_t prod_idx )
 {
      uint8_t  i;
 #ifdef COOK_INTERVALS_SUPPORTED
@@ -220,7 +220,7 @@ void init_prod_record( prod_type *prod_ptr, uint8_t prod_num )
 #endif
      
      //  First, see if there IS any init data for this product.  
-     prod_init_ptr = prod_default_data_ptr[prod_num];
+     prod_init_ptr = prod_default_data_ptr[prod_idx];
 
      //  If so, copy the default product data, then set the name to current language version
      if ( prod_init_ptr != 0 )
@@ -303,7 +303,7 @@ void init_prod_record( prod_type *prod_ptr, uint8_t prod_num )
 
 
           //  Update the Name and Abbrev to current operating language
-          set_prod_lcoded_name_and_abbrev( prod_ptr, prod_num );
+          set_prod_lcoded_name_and_abbrev( prod_ptr, prod_idx );
           //  This flag == FALSE indicates product is still using default name.  
           //  Later if we change languages we'll update prod name to new language.  
           //  Else if user has manually edited the name after prod was initialized, then
@@ -326,7 +326,7 @@ void init_prod_record( prod_type *prod_ptr, uint8_t prod_num )
           }
 
      //  Else clear out the product to an "empty" record
-     else erase_prod_record( prod_ptr, prod_num );
+     else erase_prod_record( prod_ptr, prod_idx );
 
           
      }
@@ -348,13 +348,13 @@ void init_prod_record( prod_type *prod_ptr, uint8_t prod_num )
  *  or as we exit prog mode, etc.
  * ----------------------------------------------------------------------------------------------------------------- */
 
-void finish_prod_edit_and_save( uint8_t prod_num )
+void finish_prod_edit_and_save( uint8_t prod_idx )
      {
 
-     if ( prod_num <= MAX_PROD_INDEX )
+     if ( prod_idx <= MAX_PROD_INDEX )
           {
-          prod[prod_num].checkvalue = calcd_prod_checkvalue( &prod[prod_num] );
-          prod_status[prod_num] = PS_NEED_TO_SAVE;
+          prod[prod_idx].checkvalue = calcd_prod_checkvalue( &prod[prod_idx] );
+          prod_status[prod_idx] = PS_NEED_TO_SAVE;
           }
 
      }
@@ -472,7 +472,7 @@ void init_all_prods_and_save( void )
      _queue_gateway_event( VE_LONWORKS_VAT_MENU_CHANGED, 0xFF );   //  "FF" = All Products
 
      prod_save_delay_tmr_16hz = 0;
-     prod_save_delay_prod_num = 0;
+     prod_save_delay_prod_idx = 0;
      }
 
 
@@ -514,7 +514,7 @@ void init_only_default_prods_and_save( void )
      _queue_gateway_event( VE_LONWORKS_VAT_MENU_CHANGED, 0xFF );   //  "FF" = All Products
 
      prod_save_delay_tmr_16hz = 0;
-     prod_save_delay_prod_num = 0;
+     prod_save_delay_prod_idx = 0;
      }
 
 
@@ -544,7 +544,7 @@ void set_all_prods_lcoded_name_and_abbrev_and_save( void )
           }
      
      prod_save_delay_tmr_16hz = 0;
-     prod_save_delay_prod_num = 0;
+     prod_save_delay_prod_idx = 0;
      }
 
 
@@ -612,7 +612,7 @@ uint8_t MicroSDReadResult;
 		{
 			//  YES -- NEED TO SAVE IT
 			//  If the "save delay timer" > 0, don't start the write yet.  
-			if ( (prod_save_delay_prod_num == rd_wr_index)
+			if ( (prod_save_delay_prod_idx == rd_wr_index)
 					&& (prod_save_delay_tmr_16hz > 0) )
 			{
 				// Save delay is currently in effect for *this* product.
@@ -665,7 +665,7 @@ uint8_t MicroSDReadResult;
 				init_prod_record( &prod[rd_wr_index], rd_wr_index );
 				prod_status[rd_wr_index] = PS_NEED_TO_SAVE;
 				prod_save_delay_tmr_16hz = 0;
-				prod_save_delay_prod_num = rd_wr_index;
+				prod_save_delay_prod_idx = rd_wr_index;
 
 				//  Tell ModBus routines to send the "Product Record Changed" action
 				_queue_gateway_event( VE_LONWORKS_VAT_MENU_CHANGED, rd_wr_index );
@@ -786,7 +786,7 @@ void pu_init1_load_prod_settings( void )
 
 	//  No "save delay" yet     
 	prod_save_delay_tmr_16hz = 0;
-	prod_save_delay_prod_num = 0;
+	prod_save_delay_prod_idx = 0;
 
 	//  We need to manually call the Rd/Wr state machine until all prod records
 	//  in RAM are okay.  If RAM copy bad and we can't read a good record from eeprom,
@@ -848,7 +848,7 @@ void pu_init1_load_prod_settings( void )
 	prod_validity_check_tmr_16hz = PROD_VALIDITY_CHECK_16THS;
 
 	prod_save_delay_tmr_16hz = 0;
-	prod_save_delay_prod_num = 0;
+	prod_save_delay_prod_idx = 0;
 }
 
 

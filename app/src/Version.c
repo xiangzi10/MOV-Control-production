@@ -1343,7 +1343,7 @@ static void writeNextDailyAndUsageStatsItem( void )
 // Backed up the project in Star Team.
 // Continue work on battery backed SRAM variables.
 // Battery backed RAM variables:
-// Products.c:  prod[NUM_PRODS], prod_status[NUM_PRODS], prod_save_delay_tmr_16hz, prod_save_delay_prod_num, and prod_data_total_loss_yn.
+// Products.c:  prod[NUM_PRODS], prod_status[NUM_PRODS], prod_save_delay_tmr_16hz, prod_save_delay_prod_idx, and prod_data_total_loss_yn.
 // Stats.c:  Put all the stats, stats status, and rt_* variables in bb RAM.
 
 // 5/10/2013:

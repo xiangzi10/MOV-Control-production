@@ -891,7 +891,7 @@ void check_for_sys_errs_1hz( vat_data_type *this_vat )
 				else if ( prodsLostCount > 0 )
 				{            
 					//  If only 1 or 2 products lost, identify individually.  Find the first one.
-					i = first_prod_num;
+					i = first_prod_idx;
 					while ( (i <= MAX_PROD_INDEX) && (this_vat->sys_err_code == E0_NO_ERROR) )
 					{
 						if ( prod_data_total_loss_yn[i] == YN_YES )

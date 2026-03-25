@@ -41,7 +41,7 @@ void do_alarm_max_active_time_step( void );
 /*  p r o d u c t  */
 /*  All programming is performed in a dedicated Programming Product record.  */
 prod_type   prog_prod;
-uint8_t    prog_prod_num;        /* Product number */
+uint8_t    prog_prod_idx;     // Product Index.
 uint8_t    prog_prod_changed; // TRUE if product being programmed has changed.
 
 #ifdef COOK_INTERVALS_SUPPORTED
@@ -370,7 +370,7 @@ static void sort_alarms_ascending( void )
  *  This routine calculates a checkvalue for the current prog_prod record, then copies the current prog_prod
  *  record into the appropriate slot of the "product" array and sets the status flag to indicate that the product
  *  needs to be saved to eeprom.  The data in the prog_prod record should already be valid and complete -- except
- *  for having a valid checkvalue.  The "prog_prod_num" should indicate the product number of the record being saved.
+ *  for having a valid checkvalue.  The "prog_prod_idx" should indicate the product number of the record being saved.
  *
  *  By copying into the product, we free ourselves to immediately make further changes to the prog_prod record, 
  *  including further setpoint changes, or even immediately selecting another product to program (P1, P2, etc).
@@ -395,14 +395,14 @@ void save_prog_prod( void )
     /*  Now copy the current prog_prod record into the ram array record, and set the
     *  flag to indicate this record needs to be written to permanent storage in EEPROM.
     *  (Actual "write to EE" stuff taken care of by the "product mgr"...)   */
-    prod[prog_prod_num] = prog_prod;
-    finish_prod_edit_and_save( prog_prod_num );
+    prod[prog_prod_idx] = prog_prod;
+    finish_prod_edit_and_save( prog_prod_idx );
 
     /*  Reset the "need to save" flags and timer  */
     prog_prod_changed = FALSE;
 
     //  Tell ModBus routines to send the "Product Record Changed" action
-    _queue_gateway_event( VE_LONWORKS_VAT_MENU_CHANGED, prog_prod_num );
+    _queue_gateway_event( VE_LONWORKS_VAT_MENU_CHANGED, prog_prod_idx );
 
     //  If internal memory card is missing or non-responsive, signal a fresh error message.
     if ( eeSdMemoryCardReady == FALSE )
@@ -423,13 +423,13 @@ void save_prog_prod( void )
 static void fetch_prog_prod( void )
 {
     //  Make sure we're working with a valid product number here...
-    if (prog_prod_num > MAX_PROD_INDEX)
+    if (prog_prod_idx > MAX_PROD_INDEX)
     {
-        prog_prod_num = 0;
+        prog_prod_idx = 0;
     }
 
-    /*  Fetch the "prog_prod_num" record from the ram array  */
-    prog_prod = prod[prog_prod_num];
+    /*  Fetch the "prog_prod_idx" record from the ram array  */
+    prog_prod = prod[prog_prod_idx];
 
     /*  Reset the "need to save" flag  */
     prog_prod_changed = FALSE;
@@ -482,7 +482,7 @@ static void do_select_prog_prod_step( void )
                {
                put_ptr = &main_disp.digit[0];
                put_text( "PROD-" );
-               put_xdig( prog_prod_num+1 );
+               put_xdig( prog_prod_idx+1 );
                reset_all_msg_disp();
                }
           else disp_msg( select_prog_prod_msg, &main_disp.digit[0], 8 );
@@ -505,8 +505,8 @@ static void do_select_prog_prod_step( void )
                if ( sys3.buttonToProductIdx[i] <= MAX_PROD_INDEX )
                     {
                     //  LED has a valid product assignment:
-                    //  Blink if same product as prog_prod_num, else LED on steady.
-                    if ( (sys3.buttonToProductIdx[i] != prog_prod_num) || (blink_tmr & BLINK_2HZ) )
+                    //  Blink if same product as prog_prod_idx, else LED on steady.
+                    if ( (sys3.buttonToProductIdx[i] != prog_prod_idx) || (blink_tmr & BLINK_2HZ) )
                          BIT_SET( number_btn_leds, prod_leds_tbl[i] );
                     } 
                }  
@@ -526,7 +526,7 @@ static void do_select_prog_prod_step( void )
           //  (If buttonToProductIdx[x] > MAX_PROD_INDEX, button is unassigned)
           if ( sys3.buttonToProductIdx[new_key-1] <= MAX_PROD_INDEX )
                {
-               prog_prod_num = sys3.buttonToProductIdx[new_key-1];
+               prog_prod_idx = sys3.buttonToProductIdx[new_key-1];
                fetch_prog_prod();
                prog_tmr = 32;      //  Activate "PROD-X" display in left side digits
                }
@@ -536,18 +536,18 @@ static void do_select_prog_prod_step( void )
      //  LEFT or RIGHT scrolls (decr or incr) selected product number
      else if ( new_key == LEFT_ARROW_KEY )
           {
-          if ( prog_prod_num > 0 )
-               prog_prod_num--;
-          else prog_prod_num = MAX_PROD_INDEX;
+          if ( prog_prod_idx > 0 )
+               prog_prod_idx--;
+          else prog_prod_idx = MAX_PROD_INDEX;
           fetch_prog_prod();
           prog_tmr = 32;      //  Activate "PROD-X" display in left side digits
           new_key = 0;
           }
      else if ( new_key == RIGHT_ARROW_KEY )
           {
-          if ( prog_prod_num < MAX_PROD_INDEX )
-               prog_prod_num++;
-          else prog_prod_num = 0;
+          if ( prog_prod_idx < MAX_PROD_INDEX )
+               prog_prod_idx++;
+          else prog_prod_idx = 0;
           fetch_prog_prod();
           prog_tmr = 32;      //  Activate "PROD-X" display in left side digits
           new_key = 0;
@@ -826,7 +826,7 @@ static void do_intvl_time_step(void)
     {
         /*  NOTE: ALL digits, leds and dec pts/colons are turned off at the  */
         /*  top of the Main Loop.  We only need to turn ON what we want on.  */
-        number_btn_leds = prod_leds_tbl[prog_prod_num];
+        number_btn_leds = prod_leds_tbl[prog_prod_idx];
 
         /*  Display the interval number and the parameter message. */
         disp_intvl_number();      //  Puts "1.", "2.", .. "9.", "10." at start of display
@@ -942,7 +942,7 @@ static void do_intvl_tmp_step(void)
     {
         /*  NOTE: ALL digits, leds and dec pts/colons are turned off at the  */
         /*  top of the Main Loop.  We only need to turn ON what we want on.  */
-        number_btn_leds = prod_leds_tbl[prog_prod_num];
+        number_btn_leds = prod_leds_tbl[prog_prod_idx];
 
         /*  Data entry routine turns on leds for prog_prod, BACK, FWD, UP, DOWN... */
 
@@ -1888,10 +1888,10 @@ static void do_assign_btn_step( void )
                if ( prog_tmr == 0 )
                     {
                     //  If timer expired, time to toggle the button assignment
-                    if ( sys3.buttonToProductIdx[prog_hold_key-1] == prog_prod_num )
+                    if ( sys3.buttonToProductIdx[prog_hold_key-1] == prog_prod_idx )
                          sys3.buttonToProductIdx[prog_hold_key-1] = 0xFF;
                 else
-                    sys3.buttonToProductIdx[prog_hold_key-1] = prog_prod_num;
+                    sys3.buttonToProductIdx[prog_hold_key-1] = prog_prod_idx;
 
                     sys_record_vat_config_item_changed = TRUE;
                     finish_sys3_edit_and_save( 3*16 );
@@ -1921,7 +1921,7 @@ static void do_assign_btn_step( void )
           //  Light up any prod button that is already assigned to this product
           for ( i = 0; i <= MAX_PROD_BTN_NUM; i++ )
                {
-               if ( sys3.buttonToProductIdx[i] == prog_prod_num )
+               if ( sys3.buttonToProductIdx[i] == prog_prod_idx )
                     BIT_SET( number_btn_leds, prod_leds_tbl[i] );
                }
           //  If press and hold is currently in progress, blink that LED...
@@ -2305,7 +2305,7 @@ void do_prod_prog_user_io( void )
     if (prog_step == 0)
     {
         // >>> Can we select the most recently used product here?
-        prog_prod_num = 0;
+        prog_prod_idx = 0;
 
         fetch_prog_prod();
 

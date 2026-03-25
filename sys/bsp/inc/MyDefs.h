@@ -1479,11 +1479,11 @@ typedef struct
 //  (i.e. one structure for each timer button)
 typedef struct
 {
-	uint8_t                prod_num;           //  What product (0..39) is being cooked.
-	uint8_t                prod_btn_num;       //  What product button (0..9) is this product assigned to
+	uint8_t                prod_idx;      //  What is the index (0-39) of the product being cooked.
+	uint8_t                prod_btn_num;  //  What product button (0..9) is this product assigned to
 	
-	uint8_t                cook_state;         //  Cook State (CS_NOT_COOKING, CS_COOKING)
-	uint8_t                cook_substate;      //  Substate of the present Cook State 
+	uint8_t                cook_state;    //  Cook State (CS_NOT_COOKING, CS_COOKING)
+	uint8_t                cook_substate; //  Substate of the present Cook State
 
 #ifdef COOK_INTERVALS_SUPPORTED
     // Interval tracking is needed during cooking.

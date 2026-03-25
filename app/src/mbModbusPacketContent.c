@@ -1084,8 +1084,8 @@ uint8_t getRegisterData( uint8_t * startPtr, uint16_t _reg_id, uint8_t _num_regs
 								  && (left_side.cook_tmr[0].cook_state == CS_COOKING) )
 							{
 							//  Product short name -- first two characters
-							*(dataPtr) = prod[left_side.cook_tmr[0].prod_num].abbrev[0];
-							*(dataPtr+1) = prod[left_side.cook_tmr[0].prod_num].abbrev[1];
+							*(dataPtr) = prod[left_side.cook_tmr[0].prod_idx].abbrev[0];
+							*(dataPtr+1) = prod[left_side.cook_tmr[0].prod_idx].abbrev[1];
 							}
 					 //  If not cooking, report as blanks
 					 else {     
@@ -1098,11 +1098,11 @@ uint8_t getRegisterData( uint8_t * startPtr, uint16_t _reg_id, uint8_t _num_regs
 								  && (left_side.cook_tmr[0].cook_state == CS_COOKING) )
 							{
 							//  Product short name -- last two characters
-							*(dataPtr) = prod[left_side.cook_tmr[0].prod_num].abbrev[2];
+							*(dataPtr) = prod[left_side.cook_tmr[0].prod_idx].abbrev[2];
 						 #if ( PROD_ABBREV_NUM_CHARS == 3 )
 							*(dataPtr+1) = ' ';  // (if we only have 3-character ID's, 4th char = ' ')
 						 #else
-							*(dataPtr+1) = prod[left_side.cook_tmr[0].prod_num].abbrev[3];
+							*(dataPtr+1) = prod[left_side.cook_tmr[0].prod_idx].abbrev[3];
 						 #endif
 							}
 					 //  If not cooking, report as blanks
@@ -1135,8 +1135,8 @@ uint8_t getRegisterData( uint8_t * startPtr, uint16_t _reg_id, uint8_t _num_regs
 								  && (left_side.cook_tmr[1].cook_state == CS_COOKING) )
 							{
 							//  Product short name -- first two characters
-							*(dataPtr) = prod[left_side.cook_tmr[1].prod_num].abbrev[0];
-							*(dataPtr+1) = prod[left_side.cook_tmr[1].prod_num].abbrev[1];
+							*(dataPtr) = prod[left_side.cook_tmr[1].prod_idx].abbrev[0];
+							*(dataPtr+1) = prod[left_side.cook_tmr[1].prod_idx].abbrev[1];
 							}
 					 //  If not cooking, report as blanks
 					 else {     
@@ -1149,11 +1149,11 @@ uint8_t getRegisterData( uint8_t * startPtr, uint16_t _reg_id, uint8_t _num_regs
 								  && (left_side.cook_tmr[1].cook_state == CS_COOKING) )
 							{
 							//  Product short name -- last two characters
-							*(dataPtr) = prod[left_side.cook_tmr[1].prod_num].abbrev[2];
+							*(dataPtr) = prod[left_side.cook_tmr[1].prod_idx].abbrev[2];
 						 #if ( PROD_ABBREV_NUM_CHARS == 3 )
 							*(dataPtr+1) = ' ';  // (if we only have 3-character ID's, 4th char = ' ')
 						 #else
-							*(dataPtr+1) = prod[left_side.cook_tmr[1].prod_num].abbrev[3];
+							*(dataPtr+1) = prod[left_side.cook_tmr[1].prod_idx].abbrev[3];
 						 #endif
 							}
 					 //  If not cooking, report as blanks
@@ -1185,8 +1185,8 @@ uint8_t getRegisterData( uint8_t * startPtr, uint16_t _reg_id, uint8_t _num_regs
 								  && (right_side.cook_tmr[0].cook_state == CS_COOKING) )
 							{
 							//  Product short name -- first two characters
-							*(dataPtr) = prod[right_side.cook_tmr[0].prod_num].abbrev[0];
-							*(dataPtr+1) = prod[right_side.cook_tmr[0].prod_num].abbrev[1];
+							*(dataPtr) = prod[right_side.cook_tmr[0].prod_idx].abbrev[0];
+							*(dataPtr+1) = prod[right_side.cook_tmr[0].prod_idx].abbrev[1];
 							}
 					 //  If not cooking, report as blanks
 					 else {     
@@ -1199,11 +1199,11 @@ uint8_t getRegisterData( uint8_t * startPtr, uint16_t _reg_id, uint8_t _num_regs
 								  && (right_side.cook_tmr[0].cook_state == CS_COOKING) )
 							{
 							//  Product short name -- last two characters
-							*(dataPtr) = prod[right_side.cook_tmr[0].prod_num].abbrev[2];
+							*(dataPtr) = prod[right_side.cook_tmr[0].prod_idx].abbrev[2];
 						 #if ( PROD_ABBREV_NUM_CHARS == 3 )
 							*(dataPtr+1) = ' ';  // (if we only have 3-character ID's, 4th char = ' ')
 						 #else
-							*(dataPtr+1) = prod[right_side.cook_tmr[0].prod_num].abbrev[3];
+							*(dataPtr+1) = prod[right_side.cook_tmr[0].prod_idx].abbrev[3];
 						 #endif
 							}
 					 //  If not cooking, report as blanks
@@ -1235,8 +1235,8 @@ uint8_t getRegisterData( uint8_t * startPtr, uint16_t _reg_id, uint8_t _num_regs
 								  && (right_side.cook_tmr[1].cook_state == CS_COOKING) )
 							{
 							//  Product short name -- first two characters
-							*(dataPtr) = prod[right_side.cook_tmr[1].prod_num].abbrev[0];
-							*(dataPtr+1) = prod[right_side.cook_tmr[1].prod_num].abbrev[1];
+							*(dataPtr) = prod[right_side.cook_tmr[1].prod_idx].abbrev[0];
+							*(dataPtr+1) = prod[right_side.cook_tmr[1].prod_idx].abbrev[1];
 							}
 					 //  If not cooking, report as blanks
 					 else {     
@@ -1249,11 +1249,11 @@ uint8_t getRegisterData( uint8_t * startPtr, uint16_t _reg_id, uint8_t _num_regs
 								  && (right_side.cook_tmr[1].cook_state == CS_COOKING) )
 							{
 							//  Product short name -- last two characters
-							*(dataPtr) = prod[right_side.cook_tmr[1].prod_num].abbrev[2];
+							*(dataPtr) = prod[right_side.cook_tmr[1].prod_idx].abbrev[2];
 						 #if ( PROD_ABBREV_NUM_CHARS == 3 )
 							*(dataPtr+1) = ' ';  // (if we only have 3-character ID's, 4th char = ' ')
 						 #else
-							*(dataPtr+1) = prod[right_side.cook_tmr[1].prod_num].abbrev[3];
+							*(dataPtr+1) = prod[right_side.cook_tmr[1].prod_idx].abbrev[3];
 						 #endif
 							}
 					 //  If not cooking, report as blanks
@@ -1778,7 +1778,7 @@ void getFryerConfigParameters( uint8_t * destPtr )
 	
 	// Dedicated Product Index for Right side Tmr1 and Tmr2 [16-17]
 	//  NOTE: Timer PAIRS are either both dedicated mode or both multi-prod mode
-	//  Also: Internally, we dedicate to a BUTTON index (0..9), not a Prod_num.
+	//  Also: Internally, we dedicate to a BUTTON index (0..9), not a prod_idx.
 	//        But the Lonworks gateway keeps track by Prod_num.
 	*(destPtr+16) = *(destPtr+17) = getRightSideTimerPair(); 
 	
@@ -1877,13 +1877,13 @@ uint16_t TempUInt16;
 
 uint8_t getRFryingProductIndex(uint8_t index)
 {
-	if (right_side.cook_tmr[index].cook_state == CS_COOKING) return(right_side.cook_tmr[index].prod_num);
+	if (right_side.cook_tmr[index].cook_state == CS_COOKING) return(right_side.cook_tmr[index].prod_idx);
 	else return(0xFF);	
 }	
 
 uint8_t getLFryingProductIndex(uint8_t index)
 {
-	if (left_side.cook_tmr[index].cook_state == CS_COOKING) return(left_side.cook_tmr[index].prod_num);
+	if (left_side.cook_tmr[index].cook_state == CS_COOKING) return(left_side.cook_tmr[index].prod_idx);
 	else return(0xFF);	
 }
 
@@ -2599,7 +2599,7 @@ void setFryerCfg(uint8_t * firstAddressInPacketPtr, uint8_t * rightSideProdBtnPt
 	//  each button, so we will use the Tmr1 info for each side and ignore Tmr2.
 
 	//  NOTE: Gateway sends us PROD NUM, but we dedicate to BTN NUM!
-	//  Validation code above already assured that prod_num is in btn assign.
+	//  Validation code above already assured that prod_idx is in btn assign.
 
 	// setLRSideTimerPair:
 	// First parameter:  timer mode/product number.

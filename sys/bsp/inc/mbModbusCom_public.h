@@ -26,7 +26,7 @@ void getRcvdGoodPacketStats(uint8_t * dataPtr1, uint8_t * dataPtr2, uint16_t * d
 
 void mbRunModbusCommunications( uint16_t enabled, int16_t mainSlaveAddress, int16_t altSlaveAddress );
 
-void _queue_gateway_event( uint8_t q_code, uint8_t prod_num );
+void _queue_gateway_event( uint8_t q_code, uint8_t prod_idx );
 
 // ************************************************************************************************
 // Call back functions.  Defined in app called by bsp.
