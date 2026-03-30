@@ -1915,7 +1915,7 @@ static void do_indiv_cook_tmr_user_io( vat_data_type *this_vat, cook_group_type 
     uint8_t temp_byte;
 
 	//  Get pointers to the timer & product
-	vat_ptr = (*this_side).vat_ptr;
+	vat_ptr = (*this_side).vat_ptr;     // <<< CHECK TO SEE IF THE SAME AS "this_vat" PASSED TO THIS FUNCTION !!! CJV.
 	cook_tmr_ptr = &( (*this_side).cook_tmr[tmr_num] );
 	prod_ptr = &prod[(*cook_tmr_ptr).prod_idx];
 	//  NOTE: Product Button presses are monitored outside this routine, 
@@ -2073,12 +2073,19 @@ static void do_indiv_cook_tmr_user_io( vat_data_type *this_vat, cook_group_type 
 					do_bad_key_sound();
 				}
 #endif
+
+#ifdef COOK_INTERVALS_SUPPORTED
+                // The rule for software with cook intervals is that only 1 cook cycle per vat
+                // is allowed to be running.
+                else if ( (this_vat->cooking_right_now == FALSE) &&
+                          ((*this_side).tmr_mode == TM_MULTI) &&
+                          (cm_prod_select_pending) &&
+                          setpts_match((*this_vat).cook_tmp_setpt_f,
+                          prod[cm_prod_select_pending_prod_idx].intvl[0].oil_tmp_setpt_f) )
+#else
 				else if ( ((*this_side).tmr_mode == TM_MULTI) &&
 						  (cm_prod_select_pending) &&
 						  setpts_match((*this_vat).cook_tmp_setpt_f,
-#ifdef COOK_INTERVALS_SUPPORTED
-						  prod[cm_prod_select_pending_prod_idx].intvl[0].oil_tmp_setpt_f) )
-#else
 						  prod[cm_prod_select_pending_prod_idx].oil_tmp_setpt_f) )
 #endif
 				{
@@ -2101,8 +2108,17 @@ static void do_indiv_cook_tmr_user_io( vat_data_type *this_vat, cook_group_type 
 					//  Cancel the "prod_select_pending" flag
 					cm_prod_select_pending = FALSE;
 				}
+
+#ifdef COOK_INTERVALS_SUPPORTED
+                // The rule for software with cook intervals is that only 1 cook cycle per vat
+                // is allowed to be running.
+                else if ( (this_vat->cooking_right_now == FALSE) &&
+                          ((*this_side).tmr_mode == TM_DEDICATED) &&
+                          (cm_prod_select_pending == FALSE) )
+#else
 				else if ( ((*this_side).tmr_mode == TM_DEDICATED)
 						&& (cm_prod_select_pending == FALSE) )
+#endif
 				{
 					//  Find out what product is assigned to the dedicated prod button
 					temp_byte = sys3.buttonToProductIdx[ (*this_side).dedicated_prod_btn_idx ];
