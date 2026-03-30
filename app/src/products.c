@@ -379,14 +379,14 @@ void update_vat_setpts( void )
 
 	// VALIDATION:
 	// Validate the "vat is dedicated to *button* i" value for each side.  Fix if needed.
-	if ( sys3.left_side_dedicated_prod_btn_num > MAX_PROD_BTN_NUM )
+	if ( sys3.left_side_dedicated_prod_btn_idx > MAX_PROD_BTN_NUM )
 	{
-		sys3.left_side_dedicated_prod_btn_num = 0;		// "finish edit and save" called below.
+		sys3.left_side_dedicated_prod_btn_idx = 0;		// "finish edit and save" called below.
 	}
 
-	if ( sys3.right_side_dedicated_prod_btn_num > MAX_PROD_BTN_NUM )
+	if ( sys3.right_side_dedicated_prod_btn_idx > MAX_PROD_BTN_NUM )
 	{
-		sys3.right_side_dedicated_prod_btn_num = 0;		// "finish edit and save" called below.
+		sys3.right_side_dedicated_prod_btn_idx = 0;		// "finish edit and save" called below.
 	}
 
 	// NOTE: buttonToProductIdx[i] indicates what product is assigned to button i.
@@ -394,7 +394,7 @@ void update_vat_setpts( void )
 
 	// LEFT *VAT*    (always put something there, even if this is a full vat)
 	// Left vat tmp always comes from left *side* dedicated product (ignored if full vat)
-	pnum = sys3.buttonToProductIdx[ sys3.left_side_dedicated_prod_btn_num ];
+	pnum = sys3.buttonToProductIdx[ sys3.left_side_dedicated_prod_btn_idx ];
 	if (pnum > MAX_PROD_INDEX)
 	{
 		pnum = 0;		// If invalid product or no product assigned (0xFF), default to product[0].
@@ -410,16 +410,16 @@ void update_vat_setpts( void )
 	// If split vat: right vat tmp always comes from right *side*.
 	if ( sys1.fryer_type & ft_SPLIT_VAT )
 	{
-		i = sys3.right_side_dedicated_prod_btn_num;
+		i = sys3.right_side_dedicated_prod_btn_idx;
 	}
 	// Else full vat... try right side dedicated, else left side dedicated, etc.
 	else {
 		if ( sys3.right_side_tmr_mode == TM_DEDICATED )
-			i = sys3.right_side_dedicated_prod_btn_num;
+			i = sys3.right_side_dedicated_prod_btn_idx;
 		else if ( sys3.left_side_tmr_mode == TM_DEDICATED )
-			i = sys3.left_side_dedicated_prod_btn_num;
+			i = sys3.left_side_dedicated_prod_btn_idx;
 		else
-			i = sys3.right_side_dedicated_prod_btn_num;
+			i = sys3.right_side_dedicated_prod_btn_idx;
 	}
 
 	pnum = sys3.buttonToProductIdx[i]; // What product is assigned to our dedicated button?

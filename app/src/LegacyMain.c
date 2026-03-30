@@ -388,8 +388,8 @@ void legacyMain( void )
 	left_side.tmr_mode = sys3.left_side_tmr_mode;
 	right_side.tmr_mode = sys3.right_side_tmr_mode;
 	
-	left_side.dedicated_prod_btn_num = sys3.left_side_dedicated_prod_btn_num;
-	right_side.dedicated_prod_btn_num = sys3.right_side_dedicated_prod_btn_num;
+	left_side.dedicated_prod_btn_idx = sys3.left_side_dedicated_prod_btn_idx;
+	right_side.dedicated_prod_btn_idx = sys3.right_side_dedicated_prod_btn_idx;
 	
 	
 	//  I n i t   f r y e r   m o d e 
@@ -492,8 +492,8 @@ void legacyMain( void )
 		left_side.tmr_mode = sys3.left_side_tmr_mode;
 		right_side.tmr_mode = sys3.right_side_tmr_mode;
 		
-		left_side.dedicated_prod_btn_num = sys3.left_side_dedicated_prod_btn_num;
-		right_side.dedicated_prod_btn_num = sys3.right_side_dedicated_prod_btn_num;
+		left_side.dedicated_prod_btn_idx = sys3.left_side_dedicated_prod_btn_idx;
+		right_side.dedicated_prod_btn_idx = sys3.right_side_dedicated_prod_btn_idx;
 		
 
 		//  U P / D O W N   K e y   C o n f i g u r a t i o n 

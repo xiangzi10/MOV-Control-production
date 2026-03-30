@@ -2105,13 +2105,13 @@ static void do_indiv_cook_tmr_user_io( vat_data_type *this_vat, cook_group_type 
 						&& (cm_prod_select_pending == FALSE) )
 				{
 					//  Find out what product is assigned to the dedicated prod button
-					temp_byte = sys3.buttonToProductIdx[ (*this_side).dedicated_prod_btn_num ];
+					temp_byte = sys3.buttonToProductIdx[ (*this_side).dedicated_prod_btn_idx ];
 
 					if ( temp_byte <= MAX_PROD_INDEX )
 					{                         
 						//  Dedicated mode, with no product pending: start dedicated cook cycle
 						cm_start_cook_cycle( this_side, tmr_num, 
-						(*this_side).dedicated_prod_btn_num, temp_byte );
+						(*this_side).dedicated_prod_btn_idx, temp_byte );
 						start_song( medium_beep_song );
 #if COOK_QUANTITY_ENABLED
 						// ----- Cook Quantity ----- //
@@ -2641,7 +2641,7 @@ static void do_split_vat_cook_mode_user_io( vat_data_type *this_vat, cook_group_
 					&& ((*this_side).cooking_cnt == 0)
 					&& ((*this_side).quality_tmr_cnt == 0) )
 			{
-				temp_byte = sys3.buttonToProductIdx[ (*this_side).dedicated_prod_btn_num ];
+				temp_byte = sys3.buttonToProductIdx[ (*this_side).dedicated_prod_btn_idx ];
 				memcpy( (*this_vat).disp8_ptr, &prod[temp_byte].name, 8 );
 				center_justify_text( (*this_vat).disp8_ptr, 8 );
 				(*this_vat).main_disp_already_done = TRUE;
@@ -2930,14 +2930,14 @@ static void do_full_vat_cook_mode_user_io( void )
 		if ( (left_side.tmr_mode == TM_DEDICATED) 
 				&& (left_side.cooking_cnt == 0) && (left_side.quality_tmr_cnt == 0) )
 		{
-			temp_byte = sys3.buttonToProductIdx[ left_side.dedicated_prod_btn_num ];
+			temp_byte = sys3.buttonToProductIdx[ left_side.dedicated_prod_btn_idx ];
 			memcpy( &main_disp.digit[0], &prod[temp_byte].name, 8 );
 			center_justify_text( &main_disp.digit[0], 8 );
 		}
 		if ( (right_side.tmr_mode == TM_DEDICATED) 
 				&& (right_side.cooking_cnt == 0) && (right_side.quality_tmr_cnt == 0) )
 		{
-			temp_byte = sys3.buttonToProductIdx[ right_side.dedicated_prod_btn_num ];
+			temp_byte = sys3.buttonToProductIdx[ right_side.dedicated_prod_btn_idx ];
 			memcpy( &main_disp.digit[8], &prod[temp_byte].name, 8 );
 			center_justify_text( &main_disp.digit[8], 8 );
 		}

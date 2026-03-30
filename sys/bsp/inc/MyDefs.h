@@ -1555,7 +1555,7 @@ typedef struct
 #define TM_DEDICATED  1            //  Dedicated product already displayed. Just press Timer btn.
 #define TM_MAX_VALUE  1
 
-	uint8_t  dedicated_prod_btn_num; //  Dedicated product *button* index (0..9) (NOT prod num...)
+	uint8_t  dedicated_prod_btn_idx; //  Dedicated product *button* index (0..9) (NOT prod num...)
 
 	//  Any Cook Alarm, Cook End-of-Cycle, or Quality Timer End-of-Cycle?
 	uint8_t  any_alarm_or_eoc_right_now;

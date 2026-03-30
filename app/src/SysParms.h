@@ -299,10 +299,10 @@ typedef struct
      //  NOTE: We dedicate to PROD BTN, not to a particular product!  If the buttonToProductIdx
      //  array changes, the vat will be (re)dedicated to the new product on the same button.
      uint8_t  left_side_tmr_mode;                //  TM_MULTI or TM_DEDICATED
-     uint8_t  left_side_dedicated_prod_btn_num;  //  Product button index, 0..9
+     uint8_t  left_side_dedicated_prod_btn_idx;  //  Product button index, 0..9
 
      uint8_t  right_side_tmr_mode;     
-     uint8_t  right_side_dedicated_prod_btn_num;
+     uint8_t  right_side_dedicated_prod_btn_idx;
 
      // ----- Filter Tracking ----- 
      uint8_t  global_filter_cycles;        //  How many cook cycles allowed before lockout

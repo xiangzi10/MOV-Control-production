@@ -2055,14 +2055,14 @@ void getProductButtonAssignments(uint8_t * destPtr)
 uint8_t getRightSideTimerPair( void )
 {	
 	if ( sys3.right_side_tmr_mode == TM_DEDICATED )
-		return(sys3.buttonToProductIdx[ sys3.right_side_dedicated_prod_btn_num ]);
+		return(sys3.buttonToProductIdx[ sys3.right_side_dedicated_prod_btn_idx ]);
 	else return(0xFF);   // not in dedicated mode
 }
 
 uint8_t getLeftSideTimerPair( void )
 {	
 	if ( sys3.left_side_tmr_mode == TM_DEDICATED )
-		return(sys3.buttonToProductIdx[ sys3.left_side_dedicated_prod_btn_num ]);
+		return(sys3.buttonToProductIdx[ sys3.left_side_dedicated_prod_btn_idx ]);
 	else return(0xFF);   // not in dedicated mode
 }
 
@@ -2534,7 +2534,7 @@ void setRightSideTimerPair (uint8_t * tmrMode, uint8_t prodBtnNum )
 	else 
 	{
 		sys3.right_side_tmr_mode = TM_DEDICATED;
-		sys3.right_side_dedicated_prod_btn_num = prodBtnNum;
+		sys3.right_side_dedicated_prod_btn_idx = prodBtnNum;
 	}
 }
 		
@@ -2549,7 +2549,7 @@ void setLeftSideTimerPair (uint8_t * tmrMode, uint8_t prodBtnNum)
 	else 
 	{
 		sys3.left_side_tmr_mode = TM_DEDICATED;
-		sys3.left_side_dedicated_prod_btn_num = prodBtnNum;
+		sys3.left_side_dedicated_prod_btn_idx = prodBtnNum;
 	}	
 }
 

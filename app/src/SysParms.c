@@ -396,7 +396,7 @@ void init_quick_config_settings( uint8_t q )         //  Index into Quick Config
 
 	//  Set left side timer mode (dedicated or multi-cook) and left side dedicated prod num
 	sys3.left_side_tmr_mode =                quick_config[q].left_side_tmr_mode;
-	sys3.left_side_dedicated_prod_btn_num =  quick_config[q].left_side_dedicated_prod_btn_num;
+	sys3.left_side_dedicated_prod_btn_idx =  quick_config[q].left_side_dedicated_prod_btn_num;
 
 	// Left Vat default tmp:
 	// Use setpoint temperature of left side dedicated prod -- even if default is MultiCook mode.
@@ -408,7 +408,7 @@ void init_quick_config_settings( uint8_t q )         //  Index into Quick Config
     // buttonToProductIdx[] to retrieve the product index for that button.
     // The product index can than be used to retrieve the setpoint for this vat.
     //  -------------------------------------------------------------------------
-	prodIndex = sys3.buttonToProductIdx[ sys3.left_side_dedicated_prod_btn_num ];
+	prodIndex = sys3.buttonToProductIdx[ sys3.left_side_dedicated_prod_btn_idx ];
 
 	// Range check product index.  Valid values are 0-29 for MOV.  The index could have been assigned an empty
 	// product value of 0xFF.  If out of range use the first product's setpoint.
@@ -432,7 +432,7 @@ void init_quick_config_settings( uint8_t q )         //  Index into Quick Config
 
 	//  Set right side timer mode (dedicated or multi-cook) and right side dedicated prod num
 	sys3.right_side_tmr_mode =                quick_config[q].right_side_tmr_mode;
-	sys3.right_side_dedicated_prod_btn_num =  quick_config[q].right_side_dedicated_prod_btn_num;
+	sys3.right_side_dedicated_prod_btn_idx =  quick_config[q].right_side_dedicated_prod_btn_num;
 
 	// Right Vat default tmp:
 	// Use setpoint temperature of right side dedicated prod -- even if default is MultiCook mode.
@@ -444,7 +444,7 @@ void init_quick_config_settings( uint8_t q )         //  Index into Quick Config
     // buttonToProductIdx[] to retrieve the product index for that button.
     // The product index can than be used to retrieve the setpoint for this vat.
     //  -------------------------------------------------------------------------
-	prodIndex = sys3.buttonToProductIdx[ sys3.right_side_dedicated_prod_btn_num ];
+	prodIndex = sys3.buttonToProductIdx[ sys3.right_side_dedicated_prod_btn_idx ];
 	// Range check product index.  Valid values are 0-29 for MOV.  The index could have been assigned an empty
 	// product value of 0xFF.  If out of range use the first product's setpoint.
 	if (prodIndex > MAX_PROD_INDEX) prodIndex = 0;

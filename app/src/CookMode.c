@@ -241,16 +241,17 @@ static char setpts_dont_match( int16_t temp1f, int16_t temp2f )
 // 
 //  Dedicate this side to the product assigned to the indicated product btn
 //
-//  Input:  prod_btn_num is an index of 0-9 for the 10 product keys on control.
+//  Input:  prod_btn_idx is an index of 0-9 for the 10 product keys on control.
 //---------------------------------------------------------------------------------------
-void cm_set_dedicated_mode( cook_group_type *this_side, uint8_t prod_btn_num )
+void cm_set_dedicated_mode( cook_group_type *this_side, uint8_t prod_btn_idx )
      {
      uint8_t prod_index;
      int16_t new_cook_tmp_setpt_f;
-     uint8_t temp_byte;
+     uint8_t otherSideProdIdx;
 
-     // Get the product index for the product assigned to this button.
-     prod_index = sys3.buttonToProductIdx[prod_btn_num];
+     // Get the product index owned by the pressed product button.
+     // NOTE:  Use product button index (0-9) for array look up table.
+     prod_index = sys3.buttonToProductIdx[prod_btn_idx];
 
 #ifdef COOK_INTERVALS_SUPPORTED
      new_cook_tmp_setpt_f = prod[prod_index].intvl[0].oil_tmp_setpt_f;
@@ -274,23 +275,23 @@ void cm_set_dedicated_mode( cook_group_type *this_side, uint8_t prod_btn_num )
           {
           left_side.tmr_mode = TM_DEDICATED;
           sys3.left_side_tmr_mode = TM_DEDICATED;
-          left_side.dedicated_prod_btn_num = prod_btn_num;
-          sys3.left_side_dedicated_prod_btn_num = prod_btn_num;
+          left_side.dedicated_prod_btn_idx = prod_btn_idx;
+          sys3.left_side_dedicated_prod_btn_idx = prod_btn_idx;
 
           //  If full-vat and opposite side is dedicated with an incompatible
           //   product, then change other side to this product as well.
           if ( !(sys1.fryer_type & ft_SPLIT_VAT) && (sys3.right_side_tmr_mode == TM_DEDICATED) )
                {
-               temp_byte = sys3.buttonToProductIdx[sys3.right_side_dedicated_prod_btn_num];
+               otherSideProdIdx = sys3.buttonToProductIdx[sys3.right_side_dedicated_prod_btn_idx];
 
 #ifdef COOK_INTERVALS_SUPPORTED
-               if ( setpts_dont_match(prod[temp_byte].intvl[0].oil_tmp_setpt_f,new_cook_tmp_setpt_f) )
+               if ( setpts_dont_match(prod[otherSideProdIdx].intvl[0].oil_tmp_setpt_f,new_cook_tmp_setpt_f) )
 #else
-               if ( setpts_dont_match(prod[temp_byte].oil_tmp_setpt_f,new_cook_tmp_setpt_f) )
+               if ( setpts_dont_match(prod[otherSideProdIdx].oil_tmp_setpt_f,new_cook_tmp_setpt_f) )
 #endif
                     {
-                    right_side.dedicated_prod_btn_num = prod_btn_num;
-                    sys3.right_side_dedicated_prod_btn_num = prod_btn_num;
+                    right_side.dedicated_prod_btn_idx = prod_btn_idx;
+                    sys3.right_side_dedicated_prod_btn_idx = prod_btn_idx;
                     }
                }
           //  Else if full-vat and right side is NOT in dedicated mode, then update the
@@ -299,31 +300,31 @@ void cm_set_dedicated_mode( cook_group_type *this_side, uint8_t prod_btn_num )
           //  between gas and elec, or changing between US and Non-US setpoints, etc.
           else if ( !(sys1.fryer_type & ft_SPLIT_VAT) && (sys3.right_side_tmr_mode == TM_MULTI) )
                {
-               right_side.dedicated_prod_btn_num = prod_btn_num;
-               sys3.right_side_dedicated_prod_btn_num = prod_btn_num;
+               right_side.dedicated_prod_btn_idx = prod_btn_idx;
+               sys3.right_side_dedicated_prod_btn_idx = prod_btn_idx;
                }
           }
      else if ( this_side == &right_side )
           {
           right_side.tmr_mode = TM_DEDICATED;
           sys3.right_side_tmr_mode = TM_DEDICATED;
-          right_side.dedicated_prod_btn_num = prod_btn_num;
-          sys3.right_side_dedicated_prod_btn_num = prod_btn_num;
+          right_side.dedicated_prod_btn_idx = prod_btn_idx;
+          sys3.right_side_dedicated_prod_btn_idx = prod_btn_idx;
 
           //  If full-vat and opposite side is dedicated with an incompatible
           //   product, then change other side to this product as well.
           if ( !(sys1.fryer_type & ft_SPLIT_VAT) && (sys3.left_side_tmr_mode == TM_DEDICATED) )
                {
-               temp_byte = sys3.buttonToProductIdx[sys3.left_side_dedicated_prod_btn_num];
+               otherSideProdIdx = sys3.buttonToProductIdx[sys3.left_side_dedicated_prod_btn_idx];
 
 #ifdef COOK_INTERVALS_SUPPORTED
-               if ( setpts_dont_match(prod[temp_byte].intvl[0].oil_tmp_setpt_f,new_cook_tmp_setpt_f) )
+               if ( setpts_dont_match(prod[otherSideProdIdx].intvl[0].oil_tmp_setpt_f,new_cook_tmp_setpt_f) )
 #else
-               if ( setpts_dont_match(prod[temp_byte].oil_tmp_setpt_f,new_cook_tmp_setpt_f) )
+               if ( setpts_dont_match(prod[otherSideProdIdx].oil_tmp_setpt_f,new_cook_tmp_setpt_f) )
 #endif
                     {
-                    left_side.dedicated_prod_btn_num = prod_btn_num;
-                    sys3.left_side_dedicated_prod_btn_num = prod_btn_num;
+                    left_side.dedicated_prod_btn_idx = prod_btn_idx;
+                    sys3.left_side_dedicated_prod_btn_idx = prod_btn_idx;
                     }
                }
           }
@@ -385,7 +386,7 @@ void cm_validate_dedicated_prods_info( void )
      //  --- LEFT SIDE ---
      if ( sys3.left_side_tmr_mode == TM_DEDICATED ) 
           {
-          prod_index = sys3.buttonToProductIdx[ sys3.left_side_dedicated_prod_btn_num ];
+          prod_index = sys3.buttonToProductIdx[ sys3.left_side_dedicated_prod_btn_idx ];
 
           //  Does dedicated button have a valid product assigned?...
           if ( prod_index > MAX_PROD_INDEX )
@@ -404,7 +405,7 @@ void cm_validate_dedicated_prods_info( void )
 #endif
                     {
                     //  Setpoint changed? Simply re-dedicate to get things back in order.
-                    cm_set_dedicated_mode( &left_side, sys3.left_side_dedicated_prod_btn_num );
+                    cm_set_dedicated_mode( &left_side, sys3.left_side_dedicated_prod_btn_idx );
                     }
                }
           else {    //  FULL VAT -- left side timers belong to right vat
@@ -417,7 +418,7 @@ void cm_validate_dedicated_prods_info( void )
                     {
                     //  Setpoint changed? Simply re-dedicate to get things back in order.
                     //  On full vat, this will also assure right side compatible with left.
-                    cm_set_dedicated_mode( &left_side, sys3.left_side_dedicated_prod_btn_num );
+                    cm_set_dedicated_mode( &left_side, sys3.left_side_dedicated_prod_btn_idx );
                     }
                }
           }
@@ -425,7 +426,7 @@ void cm_validate_dedicated_prods_info( void )
      //  --- RIGHT SIDE ---
      if ( sys3.right_side_tmr_mode == TM_DEDICATED ) 
           {
-          prod_index = sys3.buttonToProductIdx[ sys3.right_side_dedicated_prod_btn_num ];
+          prod_index = sys3.buttonToProductIdx[ sys3.right_side_dedicated_prod_btn_idx ];
           //  Does dedicated button have a valid product assigned?...
           if ( prod_index > MAX_PROD_INDEX )
                {
@@ -442,16 +443,16 @@ void cm_validate_dedicated_prods_info( void )
 #endif
                {
                //  Setpoint changed? Simply re-dedicate to get things back in order.
-               cm_set_dedicated_mode( &right_side, sys3.right_side_dedicated_prod_btn_num );
+               cm_set_dedicated_mode( &right_side, sys3.right_side_dedicated_prod_btn_idx );
                }
           }
      
      //  Go ahead and update RAM variables now, rather than wait for next do_fryer_mode_ctrl()
      left_side.tmr_mode = sys3.left_side_tmr_mode;
-     left_side.dedicated_prod_btn_num = sys3.left_side_dedicated_prod_btn_num;
+     left_side.dedicated_prod_btn_idx = sys3.left_side_dedicated_prod_btn_idx;
 
      right_side.tmr_mode = sys3.right_side_tmr_mode;
-     right_side.dedicated_prod_btn_num = sys3.right_side_dedicated_prod_btn_num;
+     right_side.dedicated_prod_btn_idx = sys3.right_side_dedicated_prod_btn_idx;
      
      left_vat.cook_tmp_setpt_f = sys3.left_vat_cook_tmp_setpt_f;
      right_vat.cook_tmp_setpt_f = sys3.right_vat_cook_tmp_setpt_f;
@@ -685,8 +686,8 @@ void pu_init2_validate_cook_state_ctrl( void )
      temp_byte = FALSE;       //  We'll use temp_byte to track whether we need a reset or not
 
      if ( (left_side.tmr_mode > TM_MAX_VALUE) || (right_side.tmr_mode > TM_MAX_VALUE)
-               || (left_side.dedicated_prod_btn_num > MAX_PROD_BTN_NUM)
-               || (right_side.dedicated_prod_btn_num > MAX_PROD_BTN_NUM) )
+               || (left_side.dedicated_prod_btn_idx > MAX_PROD_BTN_NUM)
+               || (right_side.dedicated_prod_btn_idx > MAX_PROD_BTN_NUM) )
           temp_byte = TRUE;
 
      //  Check cook_tmr[0] (Timer1) and cook_tmr[1] (Timer2) on each side
