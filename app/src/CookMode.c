@@ -1956,14 +1956,17 @@ void do_split_vat_cook_state_ctrl( cook_group_type *this_side )
 #ifdef COOK_INTERVALS_SUPPORTED
     // When using cook intervals the vat set point can change on the fly while cooking.
     // Part of the rules of using cook intervals is that only 1 timer can be running at a time.
-    // Find the running timer and use its current interval set point.
+    // Only timers with products that have the same set point as the vat set point can be run.
 
     // Once all timers have stopped, revert back to intvl[0] set point value.
     if ( (this_side->cook_tmr[0].cook_state == CS_NOT_COOKING) &&
          (this_side->cook_tmr[1].cook_state == CS_NOT_COOKING) )
     {
-        // Use timer[0] product's interval 0 set point.
-        vat_ptr->cook_tmp_setpt_f = prod[this_side->cook_tmr[0].prod_idx].intvl[0].oil_tmp_setpt_f;
+        // Use the dedicated product button index for this side to determine the vat
+        // set point for left or right vat.
+        uint8_t prod_index;
+        prod_index = sys3.buttonToProductIdx[this_side->dedicated_prod_btn_idx];
+        vat_ptr->cook_tmp_setpt_f = prod[prod_index].intvl[0].oil_tmp_setpt_f;
     }
 
     // On change in vat set point, update requested set point and mirrored copy.
@@ -2211,13 +2214,20 @@ void do_full_vat_cook_state_ctrl( void )
     // Find the running timer and use its current interval set point.
 
     // Once all timers have stopped, revert back to intvl[0] set point value.
+    // After this function, the right_vat.cooking_right_now flag is updated to FALSE in another function.
+    // So, can't use that one yet.
+
     if ( (left_side.cook_tmr[0].cook_state == CS_NOT_COOKING) &&
          (left_side.cook_tmr[1].cook_state == CS_NOT_COOKING) &&
          (right_side.cook_tmr[0].cook_state == CS_NOT_COOKING) &&
          (right_side.cook_tmr[1].cook_state == CS_NOT_COOKING) )
     {
-        // Use left side's timer 1 product's interval 0 set point.
-        right_vat.cook_tmp_setpt_f = prod[left_side.cook_tmr[0].prod_idx].intvl[0].oil_tmp_setpt_f;
+        // The right_side.dedicated_prod_btn_idx is managed when dedicating products to timers.
+        // It holds the button index which is used to get the product index assigned to that button.
+        // When product set points differ, then dedications are used to set new product set points.
+        uint8_t prod_index;
+        prod_index = sys3.buttonToProductIdx[right_side.dedicated_prod_btn_idx];
+        right_vat.cook_tmp_setpt_f = prod[prod_index].intvl[0].oil_tmp_setpt_f;
     }
 
     // On change in vat set point, update requested set point and mirrored copy.

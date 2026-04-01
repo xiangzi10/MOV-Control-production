@@ -835,7 +835,9 @@ static void do_intvl_time_step(void)
 
         /*  Display the parameter ID after the interval number  */
         if (prog_intvl_index == 0)
-            disp_msg(prog_first_intvl_time_msg, &main_disp.digit[2], 9);
+        {
+            disp_msg(prog_first_intvl_time_msg, &main_disp.digit[2], 10);
+        }
         else
         {
             put_ptr = &msg_sub_digit[0];

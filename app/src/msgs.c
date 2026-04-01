@@ -1337,7 +1337,7 @@ const char prog_first_intvl_time_msg[] =
 	IF FRENCH
 	"TEMPS"
 	ELSE_IF GERMAN
-	"KOCHZEIT"
+	"KOCH  ZEIT"
 	ELSE_IF SPANISH
 	"TIEMPO"
 	ELSE_IF PORTUGUESE
@@ -1345,7 +1345,7 @@ const char prog_first_intvl_time_msg[] =
 	ELSE_IF RUSSIAN
 	"\xC2\xD0\xC5\xCC\xC3\xCE\xD2\xC2"
 	ELSE
-	"COOK TIME"
+	"COOK  TIME"
 	END_IF
 
 	PAUSE_one_sec
