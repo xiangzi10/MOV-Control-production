@@ -803,7 +803,7 @@ static void do_intvl_time_step(void)
         /*  Set up for data entry / initialize  */
         de_data_entry_step = de_INIT;
         /*  Copy current value into data entry variable  */
-        de_data_entry_value = (*prog_intvl_ptr).secs;
+        de_orig_data_value = (*prog_intvl_ptr).secs;
         /*  Advance past the "init" step  */
         prog_substep++;
     }
@@ -826,6 +826,8 @@ static void do_intvl_time_step(void)
     {
         /*  NOTE: ALL digits, leds and dec pts/colons are turned off at the  */
         /*  top of the Main Loop.  We only need to turn ON what we want on.  */
+        BIT_SET( misc_leds, UP_ARROW_LED+DOWN_ARROW_LED+PROG_EXIT_LED );
+
         number_btn_leds = prod_leds_tbl[prog_prod_idx];
 
         /*  Display the interval number and the parameter message. */
@@ -841,14 +843,17 @@ static void do_intvl_time_step(void)
             disp_msg(prog_chained_intvl_time_msg, &main_disp.digit[2], 9);
         }
 
-        /*  Display the current data entry time setting  */
-        disp_time_xx_xx(de_data_entry_value, &main_disp.digit[12]);
-        /*  Want colon ON in the time display  */
-        BIT_SET(main_disp.dec_pts, DIG13_COLON);
+        //  Want colon ON in the time display (except during "entry rejected" message)
+        if ( de_data_entry_step != de_REJECTING )
+        {
+            BIT_SET(main_disp.dec_pts, DIG13_COLON);
+        }
     }
 
     /*  D a t a   E n t r y   */
     /*  Call the data entry user-io routine  */
+    de_disp_ptr = &main_disp.digit[12];
+    de_disp_width = 4;
     do_numeric_data_entry(de_TIME_VALUE);
 
     /*  N e w   V a l u e ?  */
@@ -883,11 +888,24 @@ static void do_intvl_time_step(void)
         check_num_of_intvls_adjust();
     }
 
-    /*  U n h a n d l e d   K e y s ?   */
-    /*  If the data entry routine has return "unhandled" keys (TEMP? MENU? etc.),  */
-    /*  we'll pass them on to the Prog main block below, to see if it knows what   */
-    /*  to do with them.   Could have TEMP button, BACK, NEXT, MENU, etc.          */
-    //prog_unhandled_key = data_entry_unhandled_key;
+    //  E x i t ?
+    //  When data entry routine hits "Exit" state, its time to move on...
+    if ( de_data_entry_step == de_EXIT )
+    {
+        prog_substep = THIS_STEP_DONE;
+        if ( de_exit_key == UP_ARROW_KEY )
+        {
+            prog_travel_code = STEP_BACK;
+        }
+        else if ( de_exit_key == RIGHT_X_KEY )
+        {
+            prog_travel_code = GO_SELECT_PROD_STEP;
+        }
+        else
+        {
+            prog_travel_code = STEP_FWD;
+        }
+    }
 
 } /*  end of do_intvl_time_step()  */
 
@@ -907,11 +925,11 @@ static void do_intvl_tmp_step(void)
         /*  Set up for data entry / initialize  */
         de_data_entry_step = de_INIT;
         /*  Copy current value into data entry variable  */
-        de_data_entry_value = (*prog_intvl_ptr).oil_tmp_setpt_f;
+        de_orig_data_value = (*prog_intvl_ptr).oil_tmp_setpt_f;
         /*  If CENTIGRADE -- convert from F to C for data entry  */
         if (deg_c_mode)
         {
-           de_data_entry_value = degf_to_degc(de_data_entry_value);
+            de_orig_data_value = degf_to_degc(de_data_entry_value);
         }
         /*  Advance past the "init" step  */
         prog_substep++;
@@ -937,11 +955,19 @@ static void do_intvl_tmp_step(void)
         de_default_value = default_cook_setpt_f; /*  UP & DOWN simult will reset tmp to default  */
     }
 
+    /*  D a t a   E n t r y   */
+    /*  Call the data entry user-io routine  */
+    de_disp_ptr = &main_disp.digit[11];
+    de_disp_width = 3;
+    do_numeric_data_entry(de_SIMPLE_NUMERIC);
+
     /*  D i s p l a y s  */
     if (need_disp_update)
     {
         /*  NOTE: ALL digits, leds and dec pts/colons are turned off at the  */
         /*  top of the Main Loop.  We only need to turn ON what we want on.  */
+        BIT_SET( misc_leds, UP_ARROW_LED+DOWN_ARROW_LED+PROG_EXIT_LED );
+
         number_btn_leds = prod_leds_tbl[prog_prod_idx];
 
         /*  Data entry routine turns on leds for prog_prod, BACK, FWD, UP, DOWN... */
@@ -952,21 +978,17 @@ static void do_intvl_tmp_step(void)
         /*  Display the parameter ID after the interval number  */
         disp_msg(prog_intvl_tmp_msg, &main_disp.digit[2], 8);
 
-        /*  Display the current (data entry) temperature as "XXX°F" or "XXX°C".  */
-        /*  (Don't use "disp_tmp" routine -- C values already converted...)   */
-        put_ptr = &main_disp.digit[11];
-        put_3dig(de_data_entry_value, ZBLANK_YES);
-        main_disp.digit[14] = CHAR_DEGREE;
-        if (deg_c_mode)
-            main_disp.digit[15] = 'C';
-        else
-            main_disp.digit[15] = 'F';
-
+        //  Display the current (data entry) temperature as "XXX°F" or "XXX°C".
+        //  (Except not while displaying "entry rejected" message)
+        if ( de_data_entry_step != de_REJECTING )
+        {
+            main_disp.digit[14] = CHAR_DEGREE;
+            if (deg_c_mode)
+                main_disp.digit[15] = 'C';
+            else
+                main_disp.digit[15] = 'F';
+        }
     }
-
-    /*  D a t a   E n t r y   */
-    /*  Call the data entry user-io routine  */
-    do_numeric_data_entry(de_SIMPLE_NUMERIC);
 
     /*  N e w   V a l u e ?  */
     /*  If the original value has been edited, grab the new value as soon   */
@@ -989,12 +1011,24 @@ static void do_intvl_tmp_step(void)
         de_got_new_value = FALSE;
     }
 
-    /*  U n h a n d l e d   K e y s ?   */
-    /*  If the data entry routine has return "unhandled" keys (TEMP? MENU? etc.),  */
-    /*  we'll pass them on to the Prog main block below, to see if it knows what   */
-    /*  to do with them.   Could have TEMP button, BACK, NEXT, MENU, etc.          */
-    //prog_unhandled_key = data_entry_unhandled_key;
-
+    //  E x i t ?
+    //  When data entry routine hits "Exit" state, its time to move on...
+    if ( de_data_entry_step == de_EXIT )
+    {
+        prog_substep = THIS_STEP_DONE;
+        if ( de_exit_key == UP_ARROW_KEY )
+        {
+            prog_travel_code = STEP_BACK;
+        }
+        else if ( de_exit_key == RIGHT_X_KEY )
+        {
+            prog_travel_code = GO_SELECT_PROD_STEP;
+        }
+        else
+        {
+            prog_travel_code = STEP_FWD;
+        }
+    }
 } /*  end of do_intvl_tmp_step()  */
 
 #else // Only 1 interval is used by program.
@@ -1889,9 +1923,13 @@ static void do_assign_btn_step( void )
                     {
                     //  If timer expired, time to toggle the button assignment
                     if ( sys3.buttonToProductIdx[prog_hold_key-1] == prog_prod_idx )
-                         sys3.buttonToProductIdx[prog_hold_key-1] = 0xFF;
-                else
-                    sys3.buttonToProductIdx[prog_hold_key-1] = prog_prod_idx;
+                    {
+                        sys3.buttonToProductIdx[prog_hold_key-1] = 0xFF;
+                    }
+                    else
+                    {
+                        sys3.buttonToProductIdx[prog_hold_key-1] = prog_prod_idx;
+                    }
 
                     sys_record_vat_config_item_changed = TRUE;
                     finish_sys3_edit_and_save( 3*16 );
