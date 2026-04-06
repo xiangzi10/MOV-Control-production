@@ -18,6 +18,8 @@ const char copyright[] = "(c)2006-2025 Henny Penny Corp.";
 const char controller_id_text8[9] = "McD MOV ";
 #elif defined (KFC_MOV)
 const char controller_id_text8[9] = "KFC MOV ";
+#elif defined (POPEYES_CHINA)
+const char controller_id_text8[9] = "POP MOV ";
 #else
 const char controller_id_text8[9] = "        ";
 #endif
