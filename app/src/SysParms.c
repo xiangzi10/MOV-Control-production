@@ -406,7 +406,7 @@ void init_quick_config_settings( uint8_t q )         //  Index into Quick Config
     // The left-side timer(s) is tied to one specific product button.
     // Use the left side’s dedicated product-button number (index 0-9) as the index into
     // buttonToProductIdx[] to retrieve the product index for that button.
-    // The product index can than be used to retrieve the setpoint for this vat.
+    // The product index can then be used to retrieve the setpoint for this vat.
     //  -------------------------------------------------------------------------
 	prodIndex = sys3.buttonToProductIdx[ sys3.left_side_dedicated_prod_btn_idx ];
 

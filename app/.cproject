@@ -930,8 +930,17 @@
 							</tool>
 						</toolChain>
 					</folderInfo>
+					<fileInfo id="com.atollic.truestudio.exe.debug.1798660691.980416042.537705600.1942195582" name="Def187180-MOV-PopeyesChina.c" rcbsApplicability="disable" resourcePath="src/Def187180-MOV-PopeyesChina.c" toolsToInvoke="com.atollic.truestudio.exe.debug.toolchain.gcc.1476998086.506511589">
+						<tool id="com.atollic.truestudio.exe.debug.toolchain.gcc.1476998086.506511589" name="C Compiler" superClass="com.atollic.truestudio.exe.debug.toolchain.gcc.1476998086"/>
+						<tool customBuildStep="true" id="org.eclipse.cdt.managedbuilder.ui.rcbs.333945769" name="Resource Custom Build Step">
+							<inputType id="org.eclipse.cdt.managedbuilder.ui.rcbs.inputtype.2097098874" name="Resource Custom Build Step Input Type">
+								<additionalInput kind="additionalinputdependency" paths=""/>
+							</inputType>
+							<outputType id="org.eclipse.cdt.managedbuilder.ui.rcbs.outputtype.1065786582" name="Resource Custom Build Step Output Type"/>
+						</tool>
+					</fileInfo>
 					<sourceEntries>
-						<entry excluding="src/Def167110-MVE-McDChina.c|src/Def175234-GVE-Dicos.c|src/Def173904-GVE-GenMkt.c|src/Def171886-GVE-GenMkt.c|src/Def170696-KVE-KfcChina.c|src/Def171886.c|src/Def170696.c|src/Def90352.c|src/Def90352 xxxx.c|src/Def83829.c|src/Def73658.c|sys|src/Task_Parse.c|src/Def83829Demo.c" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name=""/>
+						<entry excluding="src/Def187180-MOV-PopeyesChina.c|src/Def167110-MVE-McDChina.c|src/Def175234-GVE-Dicos.c|src/Def173904-GVE-GenMkt.c|src/Def171886-GVE-GenMkt.c|src/Def170696-KVE-KfcChina.c|src/Def171886.c|src/Def170696.c|src/Def90352.c|src/Def90352 xxxx.c|src/Def83829.c|src/Def73658.c|sys|src/Task_Parse.c|src/Def83829Demo.c" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name=""/>
 					</sourceEntries>
 				</configuration>
 			</storageModule>
@@ -1043,11 +1052,8 @@
 							</tool>
 						</toolChain>
 					</folderInfo>
-					<fileInfo id="com.atollic.truestudio.configuration.release.518985489.876651117.1612828153.1847604047.1836068557" name="Def173904-GVE-GenMkt.c" rcbsApplicability="disable" resourcePath="src/Def173904-GVE-GenMkt.c" toolsToInvoke="com.atollic.truestudio.exe.release.toolchain.gcc.390566706.2004756759">
-						<tool id="com.atollic.truestudio.exe.release.toolchain.gcc.390566706.2004756759" name="C Compiler" superClass="com.atollic.truestudio.exe.release.toolchain.gcc.390566706"/>
-					</fileInfo>
 					<sourceEntries>
-						<entry excluding="src/Def173904-GVE-GenMkt.c|src/Def175234-GVE-Dicos.c|src/Def171886-GVE-GenMkt.c|src/Def170696-KVE-KfcChina.c|src/Def167110-MVE-McDChina.c|src/Def175234.c|src/Def171886.c|src/Def170696.c|src/Def167110.c|src/Task_Parse.c" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name=""/>
+						<entry excluding="src/Def187180-MOV-PopeyesChina.c|src/Def173904-GVE-GenMkt.c|src/Def175234-GVE-Dicos.c|src/Def171886-GVE-GenMkt.c|src/Def170696-KVE-KfcChina.c|src/Def167110-MVE-McDChina.c|src/Def175234.c|src/Def171886.c|src/Def170696.c|src/Def167110.c|src/Task_Parse.c" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name=""/>
 					</sourceEntries>
 				</configuration>
 			</storageModule>
@@ -1063,9 +1069,13 @@
 		<configuration configurationName="Debug KFC China">
 			<resource resourceType="PROJECT" workspacePath="/app"/>
 		</configuration>
+		<configuration configurationName="KFC China"/>
+		<configuration configurationName="Debug Popeyes China"/>
+		<configuration configurationName="McD China"/>
 		<configuration configurationName="Debug GenMkt"/>
 		<configuration configurationName="GenMkt"/>
 		<configuration configurationName="Dicos"/>
+		<configuration configurationName="Popeyes China"/>
 		<configuration configurationName="KFC MOV China"/>
 		<configuration configurationName="Debug McDonalds MOV"/>
 		<configuration configurationName="Release McDonalds"/>

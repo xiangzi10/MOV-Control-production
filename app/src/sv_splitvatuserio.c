@@ -1912,7 +1912,7 @@ static void do_indiv_cook_tmr_user_io( vat_data_type *this_vat, cook_group_type 
 	static vat_data_type    *vat_ptr;
 	static cook_tmr_type    *cook_tmr_ptr;
 	static prod_type        *prod_ptr;
-    uint8_t temp_byte;
+    uint8_t prodIdx;
 
 	//  Get pointers to the timer & product
 	vat_ptr = (*this_side).vat_ptr;     // <<< CHECK TO SEE IF THE SAME AS "this_vat" PASSED TO THIS FUNCTION !!! CJV.
@@ -2121,18 +2121,18 @@ static void do_indiv_cook_tmr_user_io( vat_data_type *this_vat, cook_group_type 
 #endif
 				{
 					//  Find out what product is assigned to the dedicated prod button
-					temp_byte = sys3.buttonToProductIdx[ (*this_side).dedicated_prod_btn_idx ];
+					prodIdx = sys3.buttonToProductIdx[ (*this_side).dedicated_prod_btn_idx ];
 
-					if ( temp_byte <= MAX_PROD_INDEX )
+					if ( prodIdx <= MAX_PROD_INDEX )
 					{                         
 						//  Dedicated mode, with no product pending: start dedicated cook cycle
 						cm_start_cook_cycle( this_side, tmr_num, 
-						(*this_side).dedicated_prod_btn_idx, temp_byte );
+						(*this_side).dedicated_prod_btn_idx, prodIdx );
 						start_song( medium_beep_song );
 #if COOK_QUANTITY_ENABLED
 						// ----- Cook Quantity ----- //
 						// Initialize the cook quantity input state machine if the product requires it.
-						sv_init_cook_quantity_state( tmr_num, &prod[cm_prod_select_pending_prod_idx] );
+						sv_init_cook_quantity_state( tmr_num, &prod[prodIdx] );
 #endif
 					}
 					else do_bad_key_sound();

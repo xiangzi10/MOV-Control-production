@@ -451,17 +451,15 @@ typedef struct
 //                 P r o d u c t   R e c o r d   d e f i n i t i o n s
 
 
-// By packing the alarm-type structure, 90 bytes are saved.
+// Only software built with cook intervals supported packs the alarms:
+// By packing the alarm-type structure, 72 bytes are saved.
 // If unpacked the alarm struct will take up 4 bytes.
 // If packed the alarm struct will take up 3 bytes.
 // There are 3 alarms per product; so, 3 bytes are saved by packing per product.
-// Since there are 30 products and 3 bytes saved per product a total of 90 bytes is saved by packing.
-// 30 products with unpacked alarms takes up 1140 bytes.
-// 30 products with packed alarms takes up 1050 bytes.
-// 1140 - 1050 = 90 bytes saved by packing alarms.
+// Since there are 24 products and 3 bytes saved per product a total of 72 bytes is saved by packing.
 
 #ifdef COOK_INTERVALS_SUPPORTED
-#pragma pack(1) // Trial on packing alarm_type.  cjv.  8/12/2025.
+#pragma pack(1)
 #endif
 
 //   A L A R M S
@@ -524,6 +522,7 @@ typedef struct
 #define PRODUCT_FLAG_QUANTITY_INPUT_REQUIRED    0x02   // Setting this bit means the operator will be asked for a quantity when
                                                        // cooking this product. Clearing the bit means the operator will not be asked.
 
+// Note:  Watch out for this one it is a NOT defined.  There is a pack already triggered above for cook interval code.
 #ifndef COOK_INTERVALS_SUPPORTED
 #pragma pack(1)
 #endif

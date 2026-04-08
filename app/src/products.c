@@ -214,125 +214,128 @@ static void set_prod_lcoded_name_and_abbrev( prod_type *prod_ptr, uint8_t prod_i
 // --------------------------------------------------------------------------------------
 void init_prod_record( prod_type *prod_ptr, uint8_t prod_idx )
 {
-     uint8_t  i;
+    uint8_t  i;
 #ifdef COOK_INTERVALS_SUPPORTED
-     uint8_t  j;
+    uint8_t  j;
 #endif
-     
-     //  First, see if there IS any init data for this product.  
-     prod_init_ptr = prod_default_data_ptr[prod_idx];
 
-     //  If so, copy the default product data, then set the name to current language version
-     if ( prod_init_ptr != 0 )
-          {
-   	    //  The core settings are the same for all world zones
+    //  First, see if there IS any init data for this product.
+    prod_init_ptr = prod_default_data_ptr[prod_idx];
+
+    //  If so, copy the default product data, then set the name to current language version
+    if ( prod_init_ptr != 0 )
+    {
+        //  The core settings are the same for all world zones
 #ifdef McDONALDS_MOV
-   	  	 // McD retains original Alarm design of only 2 alarms and struct has only alarm.secs.
-          (*prod_ptr).alarm[0].secs = (*prod_init_ptr).core_settings.alarm_secs[0];
-          (*prod_ptr).alarm[1].secs = (*prod_init_ptr).core_settings.alarm_secs[1];
+        // McD retains original Alarm design of only 2 alarms and struct has only alarm.secs.
+        (*prod_ptr).alarm[0].secs = (*prod_init_ptr).core_settings.alarm_secs[0];
+        (*prod_ptr).alarm[1].secs = (*prod_init_ptr).core_settings.alarm_secs[1];
 #else
-          // All other (newer) software has 3 alarms and an unused "max active secs" setting.
-          (*prod_ptr).alarm[0].secs = (*prod_init_ptr).core_settings.alarm_secs[0];
-          (*prod_ptr).alarm[1].secs = (*prod_init_ptr).core_settings.alarm_secs[1];
-          (*prod_ptr).alarm[2].secs = (*prod_init_ptr).core_settings.alarm_secs[2];
+        // All other (newer) software has 3 alarms and an unused "max active secs" setting.
+        (*prod_ptr).alarm[0].secs = (*prod_init_ptr).core_settings.alarm_secs[0];
+        (*prod_ptr).alarm[1].secs = (*prod_init_ptr).core_settings.alarm_secs[1];
+        (*prod_ptr).alarm[2].secs = (*prod_init_ptr).core_settings.alarm_secs[2];
 
-          // This alarm[].max_active variable not actually used, but we need to init it to something.
-          // We keep it around so prod rec size is preserved -- don't break the prod rec.
-          (*prod_ptr).alarm[0].xxx_max_active_secs = DEFAULT_ALARM_ACTIVE_SECONDS;
-          (*prod_ptr).alarm[1].xxx_max_active_secs = DEFAULT_ALARM_ACTIVE_SECONDS;
-          (*prod_ptr).alarm[2].xxx_max_active_secs = DEFAULT_ALARM_ACTIVE_SECONDS;
+        // This alarm[].max_active variable not actually used, but we need to init it to something.
+        // We keep it around so prod rec size is preserved -- don't break the prod rec.
+        (*prod_ptr).alarm[0].xxx_max_active_secs = DEFAULT_ALARM_ACTIVE_SECONDS;
+        (*prod_ptr).alarm[1].xxx_max_active_secs = DEFAULT_ALARM_ACTIVE_SECONDS;
+        (*prod_ptr).alarm[2].xxx_max_active_secs = DEFAULT_ALARM_ACTIVE_SECONDS;
 #endif
-          (*prod_ptr).quality_secs = (*prod_init_ptr).core_settings.quality_secs;
+        (*prod_ptr).quality_secs = (*prod_init_ptr).core_settings.quality_secs;
 
-          if ( (*prod_init_ptr).core_settings.aif_disable )
-               {
-               (*prod_ptr).product_flags |= PRODUCT_FLAG_AIF_DISABLE;
-               }
-          else
-               {
-               (*prod_ptr).product_flags &= ~PRODUCT_FLAG_AIF_DISABLE;
-               }
+        if ( (*prod_init_ptr).core_settings.aif_disable )
+        {
+            (*prod_ptr).product_flags |= PRODUCT_FLAG_AIF_DISABLE;
+        }
+        else
+        {
+            (*prod_ptr).product_flags &= ~PRODUCT_FLAG_AIF_DISABLE;
+        }
 
-          //  The cook settings depend on world zone (US, Europe, Other), and depend on gas or elec
-          //  (index = 2*zone, plus 1 if gas)
-          if ( sys3.world_zone <= wz_MAX_VALUE )  //  (guard against invalid zone value...)
-               i = 2 * sys3.world_zone;           //  US Elec = [0], US Gas = [1], Euro Elec = [2], Euro Gas = [3], 
-          else i = 0;                             //  NonUS Elec = [4], NonUS Gas = [5], etc.
-          if ( sys1.fryer_type & ft_GAS ) i++;    
+        //  The cook settings depend on world zone (US, Europe, Other), and depend on gas or elec
+        //  (index = 2*zone, plus 1 if gas)
+        if ( sys3.world_zone <= wz_MAX_VALUE )  //  (guard against invalid zone value...)
+        {                                       //  US Elec = [0], US Gas = [1], Euro Elec = [2], Euro Gas = [3],
+            i = 2 * sys3.world_zone;            //  NonUS Elec = [4], NonUS Gas = [5], etc.
+        }
+        else
+        {
+            i = 0;
+        }
+        if ( sys1.fryer_type & ft_GAS ) i++;
           
 #ifdef COOK_INTERVALS_SUPPORTED
-          //  N u m b e r   o f   I n t e r v a l s
-          //  Get the number of intervals.  Validation of "num_of_intvls" is handled later: If the init
-          //  record says here that it has 10 intvls for us, for example, but the product record can only
-          //  hold 4 intvls, then we will set "num_of_intvls" to 10 here, but only copy the first 4 into the
-          //  product record during the initialization copy loop.  We *will* later loop 10 times through,
-          //  in order to step the "def_ptr" past the 10 intvls that are supposedly defined in the default
-          //  product record.  After the copy loop, however, we will set "num_of_intvls" in the product
-          //  record to 4 -- the actual number of intvls in the record.
-          prod_ptr->num_of_intvls = prod_init_ptr->num_of_intvls;
+        //  N u m b e r   o f   I n t e r v a l s
+        //  Get the number of intervals.  Validation of "num_of_intvls" is handled later: If the init
+        //  record says here that it has 10 intvls for us, for example, but the product record can only
+        //  hold 4 intvls, then we will set "num_of_intvls" to 10 here, but only copy the first 4 into the
+        //  product record during the initialization copy loop.  We *will* later loop 10 times through,
+        //  in order to step the "def_ptr" past the 10 intvls that are supposedly defined in the default
+        //  product record.  After the copy loop, however, we will set "num_of_intvls" in the product
+        //  record to 4 -- the actual number of intvls in the record.
+        prod_ptr->num_of_intvls = prod_init_ptr->num_of_intvls;
 
-          //  I n t e r v a l   S e t t i n g s
-          //  If any intervals are defined, go get them...
-          if (prod_ptr->num_of_intvls > 0)
-          {
-             //  Loop through as many times as init record specifies...
-             for (j = 0;j < prod_ptr->num_of_intvls;j++)
-             {
+        //  I n t e r v a l   S e t t i n g s
+        //  If any intervals are defined, go get them...
+        if (prod_ptr->num_of_intvls > 0)
+        {
+            //  Loop through as many times as init record specifies...
+            for (j = 0;j < prod_ptr->num_of_intvls;j++)
+            {
                 //  ...but copy no more than MAX_INTVL intervals
                 if (j <= PROD_REC_MAX_INTVL)
                 {
-                   prod_ptr->intvl[j] = prod_init_ptr->cook_settings[i].intvl[j];						// <-- Needs fixed to point within product init record.  Use i. cjv.
+                    prod_ptr->intvl[j] = prod_init_ptr->cook_settings[i].intvl[j];
                 }
-             }
-             //  Now go back and validate the number of intervals (see comments above)
-             if (prod_ptr->num_of_intvls > PROD_REC_NUM_INTVLS)
-             {
+            }
+            //  Now go back and validate the number of intervals (see comments above)
+            if (prod_ptr->num_of_intvls > PROD_REC_NUM_INTVLS)
+            {
                 prod_ptr->num_of_intvls = PROD_REC_NUM_INTVLS;
-             }
-          }
+            }
+        }
 
 #else // 1 interval only.
-          (*prod_ptr).cook_secs = (*prod_init_ptr).cook_settings[i].cook_secs;
-          (*prod_ptr).oil_tmp_setpt_f = (*prod_init_ptr).cook_settings[i].oil_tmp_setpt_f;
+        (*prod_ptr).cook_secs = (*prod_init_ptr).cook_settings[i].cook_secs;
+        (*prod_ptr).oil_tmp_setpt_f = (*prod_init_ptr).cook_settings[i].oil_tmp_setpt_f;
 #endif
 
-          (*prod_ptr).load_comp = (*prod_init_ptr).cook_settings[i].load_comp;
-          (*prod_ptr).load_comp_ofs_f = (*prod_init_ptr).cook_settings[i].load_comp_ofs_f;
-          (*prod_ptr).load_anticip_secs = (*prod_init_ptr).cook_settings[i].load_anticip_secs;
-          (*prod_ptr).cooking_pc_factor = (*prod_init_ptr).cook_settings[i].cooking_pc_factor;
+        (*prod_ptr).load_comp = (*prod_init_ptr).cook_settings[i].load_comp;
+        (*prod_ptr).load_comp_ofs_f = (*prod_init_ptr).cook_settings[i].load_comp_ofs_f;
+        (*prod_ptr).load_anticip_secs = (*prod_init_ptr).cook_settings[i].load_anticip_secs;
+        (*prod_ptr).cooking_pc_factor = (*prod_init_ptr).cook_settings[i].cooking_pc_factor;
 
 
-          //  Update the Name and Abbrev to current operating language
-          set_prod_lcoded_name_and_abbrev( prod_ptr, prod_idx );
-          //  This flag == FALSE indicates product is still using default name.  
-          //  Later if we change languages we'll update prod name to new language.  
-          //  Else if user has manually edited the name after prod was initialized, then
-          //  we'll keep the name that the user has entered and we WON'T install the
-          //  new-language prod name.
-          (*prod_ptr).name_was_edited = FALSE;
+        //  Update the Name and Abbrev to current operating language
+        set_prod_lcoded_name_and_abbrev( prod_ptr, prod_idx );
+        //  This flag == FALSE indicates product is still using default name.
+        //  Later if we change languages we'll update prod name to new language.
+        //  Else if user has manually edited the name after prod was initialized, then
+        //  we'll keep the name that the user has entered and we WON'T install the
+        //  new-language prod name.
+        (*prod_ptr).name_was_edited = FALSE;
 
-          // Require quantity input at start of cook?
-          if ( (*prod_init_ptr).core_settings.quantity_input_required )
-               {
-               (*prod_ptr).product_flags |= PRODUCT_FLAG_QUANTITY_INPUT_REQUIRED;
-               }
-               else
-               {
-               (*prod_ptr).product_flags &= ~PRODUCT_FLAG_QUANTITY_INPUT_REQUIRED;
-               }
+        // Require quantity input at start of cook?
+        if ( (*prod_init_ptr).core_settings.quantity_input_required )
+        {
+            (*prod_ptr).product_flags |= PRODUCT_FLAG_QUANTITY_INPUT_REQUIRED;
+        }
+        else
+        {
+            (*prod_ptr).product_flags &= ~PRODUCT_FLAG_QUANTITY_INPUT_REQUIRED;
+        }
 
-          //  Finally, calculate the "check value" for this product record
-          prod_ptr->checkvalue = calcd_prod_checkvalue( prod_ptr );
-          }
+        //  Finally, calculate the "check value" for this product record
+        prod_ptr->checkvalue = calcd_prod_checkvalue( prod_ptr );
+    }
 
-     //  Else clear out the product to an "empty" record
-     else erase_prod_record( prod_ptr, prod_idx );
-
-          
-     }
-
-
-
+    //  Else clear out the product to an "empty" record
+    else
+    {
+        erase_prod_record( prod_ptr, prod_idx );
+    }
+}
 
 
 /* -----------------------------------------------------------------------------------------------------------------

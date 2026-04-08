@@ -1,6 +1,6 @@
 /* *********************************************************************** */
 /*                                                                         */
-/*            D e f 1 7 3 9 0 4 - G V E - G e n M k t . c                  */
+/*            D e f 1 8 7 1 8 0 - G V E - P o p e y e s C h i n a . c      */
 /*                                                                         */
 /*  This file declares the various default settings which may be customer  */
 /*  or version specific -- ie default cook parameters, °F/°C, language,    */
@@ -396,7 +396,7 @@ const prod_init_type product1_default_data =
             .cooking_pc_factor = 3,
         },
 
-        [CHINA_GAS]
+        [CHINA_GAS] =
         {
             .intvl =
             {
@@ -499,8 +499,8 @@ const prod_init_type fries_default_data =
 };
 
 
-
 /* --------------------- P R O D _ D E F A U L T _ D A T A _ P T R   A R R A Y ---------------------- */
+// Note:  Returning a 0 = returning a null pointer.  i.e. no product data for initialization.
 const prod_init_type* const prod_default_data_ptr[NUM_PRODS] =
 {
 // If no cook intervals then use standard Fry as first product.
