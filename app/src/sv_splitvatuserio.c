@@ -2660,7 +2660,6 @@ static void do_split_vat_cook_mode_user_io( vat_data_type *this_vat, cook_group_
 				center_justify_text( (*this_vat).disp8_ptr, 8 );
 				(*this_vat).main_disp_already_done = TRUE;
 			}
-            // >>> Check this logic out.  cjv.  Newly added with cook intervals.
             else 
             {
                 if( (( *this_side).cooking_cnt == 0) && ((*this_side).quality_tmr_cnt == 0) )
@@ -2899,7 +2898,6 @@ static void do_full_vat_cook_mode_user_io( void )
 				show_recovery_time( 'R' );
 				right_vat.main_disp_already_done = TRUE;
 			}
-            // >>> Check this logic out.  cjv.  Newly added with cook intervals.
             else 
             {
                 if( (right_side.cooking_cnt == 0) &&
