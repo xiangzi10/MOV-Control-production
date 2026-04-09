@@ -34,7 +34,11 @@ sys/*STM32F205ZG/
 *.map
 *.o
 *.su
+*.hpf
 
 .gitignore
 
 .vscode/
+
+# Atollic settings file
+**/.settings/**
