@@ -147,7 +147,7 @@ uint8_t cm_idle_select_pending;     //  TRUE ==> User has activated the "Idle" k
 
 uint8_t cm_prod_select_pending;     //  TRUE ==> User has activated a product key
 
-uint8_t cm_prod_select_pending_prod_btn_num; //  What prod_btn_num (0..9) (corresp to btns #1..#10)
+uint8_t cm_prod_select_pending_prod_btn_idx; //  What prod_btn_idx (0..9) (corresp to btns #1..#10)
 
 uint8_t cm_prod_select_pending_prod_idx; //  What product index (0..39) is assigned to this key
 
@@ -990,17 +990,15 @@ void cm_start_cook_cycle( cook_group_type *this_side, uint8_t tmr_num, uint8_t p
     (*cook_tmr_ptr).cook_state = CS_COOKING;
     (*cook_tmr_ptr).cook_substate = 0;
 
+    // NOTE: For the COOK_INTERVALS_SUPPORTED variables:
+    // Interval index and pointer is set in the do_cooking_state init area (cook_substate = 0).
+
     //  Restart the "new cook" clock (used for load anticipation, last load elapsed time)
     (*cook_tmr_ptr).cooking_clk_16hz_real_time = 0;
 
     //  Cancel any hold timing that was in progress (might already be "not in use"...)
     (*cook_tmr_ptr).quality_tmr_state = QT_NOT_IN_USE;
     (*cook_tmr_ptr).quality_tmr_substate = 0;
-
-// >>> Insert setting interval index and pointer cjv.
-// >>> OR put in do_cooking_state substate 0 or BOTH.  cjv. ???
-
-
 
     //  F i l t e r   c y c l e s
     //  Accrue filter use at the start of the cook cycle.  If we later cancel early or change to

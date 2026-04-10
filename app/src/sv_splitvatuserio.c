@@ -1948,7 +1948,7 @@ static void do_indiv_cook_tmr_user_io( vat_data_type *this_vat, cook_group_type 
 						{
 							//  Multi-Product mode: change products
 							cm_change_prod_while_cooking( this_side, tmr_num, 
-							cm_prod_select_pending_prod_btn_num, 
+							cm_prod_select_pending_prod_btn_idx,
 							cm_prod_select_pending_prod_idx );
 							//  Cancel the "prod_select_pending" flag
 							cm_prod_select_pending = FALSE;
@@ -2006,7 +2006,7 @@ static void do_indiv_cook_tmr_user_io( vat_data_type *this_vat, cook_group_type 
 					}
 					else 
 					{
-						cm_set_dedicated_mode( this_side, cm_prod_select_pending_prod_btn_num );
+						cm_set_dedicated_mode( this_side, cm_prod_select_pending_prod_btn_idx );
 						cm_new_dedication_tmr_16hz = NEW_DEDICATION_DISP_16THS;
 						(*cook_tmr_ptr).prod_idx = cm_prod_select_pending_prod_idx;
 						start_song( good_event_song );
@@ -2093,7 +2093,7 @@ static void do_indiv_cook_tmr_user_io( vat_data_type *this_vat, cook_group_type 
 						decline_filter( this_vat );
 					
 					//  Multi-cook mode, with compatible product pending: start cook cycle
-					cm_start_cook_cycle( this_side, tmr_num, cm_prod_select_pending_prod_btn_num,
+					cm_start_cook_cycle( this_side, tmr_num, cm_prod_select_pending_prod_btn_idx,
 					cm_prod_select_pending_prod_idx );
 					start_song( medium_beep_song );
 					//  Re-synch the blink timer...
@@ -2585,7 +2585,7 @@ static void do_split_vat_cook_mode_user_io( vat_data_type *this_vat, cook_group_
 			{
 				//  If prod select pending, light the LED. 
 				//  Won't hurt if left & right vats both do this.
-				BIT_SET( number_btn_leds, prod_leds_tbl[cm_prod_select_pending_prod_btn_num] );
+				BIT_SET( number_btn_leds, prod_leds_tbl[cm_prod_select_pending_prod_btn_idx] );
 
 				//  "START NOW" prompt if user does a product select but
 				//  doesn't follow up with a "start cook" button.
@@ -2827,7 +2827,7 @@ static void do_full_vat_cook_mode_user_io( void )
 			if ( cm_prod_select_pending )
 			{
 				//  If prod select pending, blink the LED. 
-				BIT_SET( number_btn_leds, prod_leds_tbl[cm_prod_select_pending_prod_btn_num] );
+				BIT_SET( number_btn_leds, prod_leds_tbl[cm_prod_select_pending_prod_btn_idx] );
 
 				//  Do Left Side timer group
 				if ( need_start_now_prompt )
@@ -4143,13 +4143,14 @@ void do_normal_user_io( void )
 			do_bad_key_sound();
 		}
 		else if ( (cm_prod_select_pending)
-				&& (cm_prod_select_pending_prod_btn_num == new_key - 1) )
+				&& (cm_prod_select_pending_prod_btn_idx == new_key - 1) )
 		{
 			//  Prod Pending already, and user pressed same product button again:
 			//  Cancel the Prod Pending operation
 			cm_prod_select_pending = FALSE;
 		}
-		else {
+		else
+		{
 			prod_ptr = &prod[ prodIdx ];
 
 #ifdef COOK_INTERVALS_SUPPORTED
@@ -4159,7 +4160,7 @@ void do_normal_user_io( void )
 #endif
 			{
 				cm_prod_select_pending = TRUE;
-				cm_prod_select_pending_prod_btn_num = new_key - 1; // Conv key #1..10 to index 0..9
+				cm_prod_select_pending_prod_btn_idx = new_key - 1; // Conv key #1..10 to index 0..9
 				cm_prod_select_pending_prod_idx = prodIdx;
 				cm_select_pending_tmr_16hz = PROD_SELECT_OPPORTUNITY_TMR_16THS;
 				need_start_now_prompt = FALSE;

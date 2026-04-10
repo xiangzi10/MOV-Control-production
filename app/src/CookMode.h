@@ -73,7 +73,7 @@ extern uint8_t cm_idle_select_pending;     //  TRUE ==> User has activated the "
 extern uint8_t cm_prod_select_pending;     //  TRUE ==> User has activated a product key
 
 //  What prod_btn_num (0..9) (corresp to btns #1..#10)
-extern uint8_t cm_prod_select_pending_prod_btn_num;
+extern uint8_t cm_prod_select_pending_prod_btn_idx;
 
 // What product index (0..39) is assigned to this key
 extern uint8_t cm_prod_select_pending_prod_idx;
