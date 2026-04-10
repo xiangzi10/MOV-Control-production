@@ -184,8 +184,6 @@ const int16_t  default_clean_out_tmp_c = 90;
 
 /*   P R O D U C T    R E C O R D   I N I T I A L I Z A T I O N    */
 
-//const uint8_t default_cook_prod_idx = 0;
-
 const int16_t	default_cook_setpt_f =  350;
 const int16_t	default_cook_setpt_c =  175;
 

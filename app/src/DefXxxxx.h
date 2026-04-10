@@ -302,7 +302,6 @@ extern const uint8_t  close_enough_to_consider_done_secs;
 extern const int16_t  heat_on_tmp_limit_f;    /*  Heat output kept off if tmp > limit */
 
 
-//extern const uint8_t  default_cook_prod_idx;
 extern const int16_t  default_cook_setpt_f;
 extern const int16_t  default_cook_setpt_c;
 

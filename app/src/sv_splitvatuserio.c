@@ -2664,7 +2664,7 @@ static void do_split_vat_cook_mode_user_io( vat_data_type *this_vat, cook_group_
             {
                 if( (( *this_side).cooking_cnt == 0) && ((*this_side).quality_tmr_cnt == 0) )
                 {
-                    memcpy( (*this_vat).disp8_ptr, (char*) &(ready_msg_text[language_code]), 8);
+                    memcpy( (*this_vat).disp8_ptr, (char*) &(ready_msg_text8[language_code]), 8);
                     if ( blink_tmr & BLINK_1HZ )
                     {
                         for( int i = 0; i<10 ; ++i)
@@ -2905,8 +2905,8 @@ static void do_full_vat_cook_mode_user_io( void )
                     (left_side.cooking_cnt == 0) &&
                     (left_side.quality_tmr_cnt == 0) )
                 {
-                    memcpy( &main_disp.digit[0], (char*) &(ready_msg_text[language_code]), 8 );
-                    memcpy( &main_disp.digit[8], (char*) &(ready_msg_text[language_code]), 8);
+                    memcpy( &main_disp.digit[0], (char*) &(ready_msg_text8[language_code]), 8 );
+                    memcpy( &main_disp.digit[8], (char*) &(ready_msg_text8[language_code]), 8);
 
                     if ( blink_tmr & BLINK_1HZ )
                     {
