@@ -2529,7 +2529,7 @@ void setRightSideTimerPair (uint8_t * tmrMode, uint8_t prodBtnIdx )
 	if ( *tmrMode == 0xFF )
 	{
 		sys3.right_side_tmr_mode = TM_MULTI;
-		//  (leave our sys3.right_side_dedicated_prod_btn_num value unchanged)
+		//  (leave our sys3.right_side_dedicated_prod_btn_idx value unchanged)
 	}
 	else 
 	{
@@ -2544,7 +2544,7 @@ void setLeftSideTimerPair (uint8_t * tmrMode, uint8_t prodBtnIdx)
 	if ( *tmrMode == 0xFF )
 	{
 		sys3.left_side_tmr_mode = TM_MULTI;
-		//  (leave sys3.left_side_dedicated_prod_btn_num value unchanged)
+		//  (leave sys3.left_side_dedicated_prod_btn_idx value unchanged)
 	}
 	else 
 	{

@@ -712,10 +712,10 @@ typedef struct
 
     // Initial vat tmps come from the indicated products (even if MultiProd mode)
     uint8_t left_side_tmr_mode;                //  TM_MULTI or TM_DEDICATED
-    uint8_t left_side_dedicated_prod_btn_num;  //  Product button index, 0..9
+    uint8_t left_side_dedicated_prod_btn_idx;  //  Product button index, 0..9
 
     uint8_t right_side_tmr_mode;
-    uint8_t right_side_dedicated_prod_btn_num;
+    uint8_t right_side_dedicated_prod_btn_idx;
 } quick_config_type;
 
 

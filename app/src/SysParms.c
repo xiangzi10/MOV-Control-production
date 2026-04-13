@@ -396,7 +396,7 @@ void init_quick_config_settings( uint8_t q )         //  Index into Quick Config
 
 	//  Set left side timer mode (dedicated or multi-cook) and left side dedicated prod num
 	sys3.left_side_tmr_mode =                quick_config[q].left_side_tmr_mode;
-	sys3.left_side_dedicated_prod_btn_idx =  quick_config[q].left_side_dedicated_prod_btn_num;
+	sys3.left_side_dedicated_prod_btn_idx =  quick_config[q].left_side_dedicated_prod_btn_idx;
 
 	// Left Vat default tmp:
 	// Use setpoint temperature of left side dedicated prod -- even if default is MultiCook mode.
@@ -432,7 +432,7 @@ void init_quick_config_settings( uint8_t q )         //  Index into Quick Config
 
 	//  Set right side timer mode (dedicated or multi-cook) and right side dedicated prod num
 	sys3.right_side_tmr_mode =                quick_config[q].right_side_tmr_mode;
-	sys3.right_side_dedicated_prod_btn_idx =  quick_config[q].right_side_dedicated_prod_btn_num;
+	sys3.right_side_dedicated_prod_btn_idx =  quick_config[q].right_side_dedicated_prod_btn_idx;
 
 	// Right Vat default tmp:
 	// Use setpoint temperature of right side dedicated prod -- even if default is MultiCook mode.
