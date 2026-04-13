@@ -2523,7 +2523,7 @@ void setProductButtonAssignments(uint8_t * assignment)
 	sys3.buttonToProductIdx[9] = *(assignment+9);
 }
 
-void setRightSideTimerPair (uint8_t * tmrMode, uint8_t prodBtnNum )
+void setRightSideTimerPair (uint8_t * tmrMode, uint8_t prodBtnIdx )
 {
 	//  Right side timer pair
 	if ( *tmrMode == 0xFF )
@@ -2534,11 +2534,11 @@ void setRightSideTimerPair (uint8_t * tmrMode, uint8_t prodBtnNum )
 	else 
 	{
 		sys3.right_side_tmr_mode = TM_DEDICATED;
-		sys3.right_side_dedicated_prod_btn_idx = prodBtnNum;
+		sys3.right_side_dedicated_prod_btn_idx = prodBtnIdx;
 	}
 }
 		
-void setLeftSideTimerPair (uint8_t * tmrMode, uint8_t prodBtnNum)
+void setLeftSideTimerPair (uint8_t * tmrMode, uint8_t prodBtnIdx)
 {
 	//  Left side timer pair
 	if ( *tmrMode == 0xFF )
@@ -2549,7 +2549,7 @@ void setLeftSideTimerPair (uint8_t * tmrMode, uint8_t prodBtnNum)
 	else 
 	{
 		sys3.left_side_tmr_mode = TM_DEDICATED;
-		sys3.left_side_dedicated_prod_btn_idx = prodBtnNum;
+		sys3.left_side_dedicated_prod_btn_idx = prodBtnIdx;
 	}	
 }
 

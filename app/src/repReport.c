@@ -687,7 +687,11 @@ static void writeNextProductItem( void )
 
 		case 2:
 			//  Print the labels for this section
-         put_text( "Prod Name       Time  Temp   ID   Duty1  Duty2  "
+#ifdef COOK_INTERVALS_SUPPORTED
+			put_text( "Prod Name       Time1 Temp1   Time2 Temp2   Time3 Temp3   Time4 Temp4   Time5 Temp5  ID   Duty1  Duty2  "
+#else
+			put_text( "Prod Name       Time  Temp   ID   Duty1  Duty2  "
+#endif
 #ifndef McDONALDS_MOV
          				"Duty3   "		// McD doesn't have the third alarm
 #endif
@@ -708,17 +712,23 @@ static void writeNextProductItem( void )
 			put_text( "  " );
 
 #ifdef COOK_INTERVALS_SUPPORTED
-			put_time_xx_xx( (*report_prod_ptr).intvl[0].secs );
-			put_text( "  " );
+			for (uint8_t i=0; i<=PROD_REC_MAX_INTVL_INDEX; i++)
+			{
+				put_time_xx_xx( (*report_prod_ptr).intvl[i].secs );
+				put_text( "  " );
+				put_tmp_value_ext( (*report_prod_ptr).intvl[i].oil_tmp_setpt_f );
+				put_text( "  " );
+			}
 
-			put_tmp_value_ext( (*report_prod_ptr).intvl[0].oil_tmp_setpt_f );
 #else // 1 interval only.
+
 			put_time_xx_xx( (*report_prod_ptr).cook_secs );
 			put_text( "  " );
 
 			put_tmp_value_ext( (*report_prod_ptr).oil_tmp_setpt_f );
-#endif
 			put_text( "  " );
+#endif
+
 
 			memcpy( put_ptr, (*report_prod_ptr).abbrev, PROD_ABBREV_NUM_CHARS );
 			put_ptr += PROD_ABBREV_NUM_CHARS;

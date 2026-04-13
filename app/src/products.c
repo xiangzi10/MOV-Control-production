@@ -284,7 +284,7 @@ void init_prod_record( prod_type *prod_ptr, uint8_t prod_idx )
             for (j = 0;j < prod_ptr->num_of_intvls;j++)
             {
                 //  ...but copy no more than MAX_INTVL intervals
-                if (j <= PROD_REC_MAX_INTVL)
+                if (j <= PROD_REC_MAX_INTVL_INDEX)
                 {
                     prod_ptr->intvl[j] = prod_init_ptr->cook_settings[i].intvl[j];
                 }

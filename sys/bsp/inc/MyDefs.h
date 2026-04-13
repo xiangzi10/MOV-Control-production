@@ -501,7 +501,7 @@ typedef struct
 
 #ifdef COOK_INTERVALS_SUPPORTED
 #define PROD_REC_NUM_INTVLS 5 //10
-#define PROD_REC_MAX_INTVL  (PROD_REC_NUM_INTVLS-1)         // <<< ADD INDEX to define name once ported over from C8000. cjv.
+#define PROD_REC_MAX_INTVL_INDEX  (PROD_REC_NUM_INTVLS-1)
 #endif
 
 #ifdef  McDONALDS_MOV

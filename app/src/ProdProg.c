@@ -2280,7 +2280,7 @@ static void advance_forward_with_intervals (uint8_t allAccessMode)
     case INTVL_LAST_STEP:
         // On the LAST INTERVAL ITEM? (ie done with this interval)
         // If all allowed intervals are filled up, advance to step following intervals.
-        if (prog_intvl_index >= PROD_REC_MAX_INTVL)
+        if (prog_intvl_index >= PROD_REC_MAX_INTVL_INDEX)
         {
             //  Step fwd to parameters after interval parameters.
             prog_step = (INTVL_LAST_STEP+1);
