@@ -500,7 +500,7 @@ typedef struct
 #define PROD_ABBREV_MAX_CHAR  (PROD_ABBREV_NUM_CHARS-1)
 
 #ifdef COOK_INTERVALS_SUPPORTED
-#define PROD_REC_NUM_INTVLS 5 //10
+#define PROD_REC_NUM_INTVLS 5	// Maximum # of intervals, based on memory sizing with 24 products.  See NUM_PRODS.
 #define PROD_REC_MAX_INTVL_INDEX  (PROD_REC_NUM_INTVLS-1)
 #endif
 

@@ -1912,8 +1912,9 @@ static void do_indiv_cook_tmr_user_io( vat_data_type *this_vat, cook_group_type 
 	static prod_type        *prod_ptr;
     uint8_t prodIdx;
 
-	//  Get pointers to the timer & product
-	vat_ptr = (*this_side).vat_ptr;     // <<< CHECK TO SEE IF THE SAME AS "this_vat" PASSED TO THIS FUNCTION !!! CJV.
+    // Get pointers to the timer & product.
+    // NOTE:  the parameter this_vat is the same as vat_ptr.  Refactoring of code is recommended.  cjv.
+	vat_ptr = (*this_side).vat_ptr;
 	cook_tmr_ptr = &( (*this_side).cook_tmr[tmr_num] );
 	prod_ptr = &prod[(*cook_tmr_ptr).prod_idx];
 
