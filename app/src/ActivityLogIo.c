@@ -240,6 +240,22 @@ static void set_msg2_valve_open_closed( void )
      }
 */
 
+#ifdef COOK_INTERVALS_SUPPORTED
+// ----------------------------------------------------------------------------------------------------------
+//  s e t _ m s g 3 _ t o _ s h o w _ s e t p t
+//
+//  This routine examines the current value of "log_subcode2" and constructs the appropriate setpoint
+//  tmp f display in log_msg3.
+// ----------------------------------------------------------------------------------------------------------
+static void set_msg3_to_show_setpt(int16_t setptTmpF )
+{
+    // Subcode2 value (16-bit) holds the setpoint temperature.
+    put_ptr = &aio_log_x_msg3[0];
+    put_text("SP ");
+    put_tmp_value_ext(setptTmpF);
+}
+#endif
+
 // --------------------------------------------------------------------------------------
 //  a i o _ g e t _ l o g _ x _ e r r _ c o d e _ m s g s _ 1 _ t o _ 3
 //
@@ -403,7 +419,7 @@ void aio_get_log_x_activity_code_msgs_1_to_3( void )
 		set_msg2_to_show_tmr_and_btn_num();
 		//  Copy the product name into the msg3 message.
 		//  NOTE: This assignment could have changed since data was originally logged!
-		temp_byte = sys3.prod_btn_assign[aio_log_x_subcode1 & 0x0F];  // conv btn to prod num
+		temp_byte = sys3.buttonToProductIdx[aio_log_x_subcode1 & 0x0F];  // conv btn to prod num
 		if ( temp_byte <= MAX_PROD_INDEX )
 			memcpy( &aio_log_x_msg3[0], &prod[temp_byte].name[0], PROD_NAME_NUM_CHARS );
 		break;
@@ -439,6 +455,16 @@ void aio_get_log_x_activity_code_msgs_1_to_3( void )
 		put_text( "DONE+" );
 		put_xdig( temp_word );
 		break;
+
+#ifdef COOK_INTERVALS_SUPPORTED
+    case log_NEW_INTVL:
+        put_text("* INTVL");
+        put_ptr = &aio_log_x_msg2[0];
+        // Interval index is 0-based; convert to 1-based.
+        put_xdig(aio_log_x_subcode1+1);
+        set_msg3_to_show_setpt(aio_log_x_subcode2);
+        break;
+#endif
 
 		//  Changed to a new product while cooking
 	case log_PROD_CHANGED_COOKING:

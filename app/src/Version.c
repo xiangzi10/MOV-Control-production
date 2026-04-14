@@ -18,14 +18,15 @@ const char copyright[] = "(c)2006-2025 Henny Penny Corp.";
 const char controller_id_text8[9] = "McD MOV ";
 #elif defined (KFC_MOV)
 const char controller_id_text8[9] = "KFC MOV ";
+#elif defined (POPEYES_CHINA)
+const char controller_id_text8[9] = "POP MOV ";
 #else
 const char controller_id_text8[9] = "        ";
 #endif
 
 //  S O F T W A R E   I D E N T I F I C A T I O N
-                                    //  xxxxxxxx
-											   // Final release of the test firmware was 'c'
-const char software_release_text8[9] = "1.31    ";
+const char software_release_text8[9] = "2.00    ";
+
 
 //  ^^^ NOTE: DO NOT USE LAST 2 CHARACTERS IN THE text8 ABOVE!!!
 //  We now display "SV" in last two characters if fryer is Selector Valve version.
@@ -1342,7 +1343,7 @@ static void writeNextDailyAndUsageStatsItem( void )
 // Backed up the project in Star Team.
 // Continue work on battery backed SRAM variables.
 // Battery backed RAM variables:
-// Products.c:  prod[NUM_PRODS], prod_status[NUM_PRODS], prod_save_delay_tmr_16hz, prod_save_delay_prod_num, and prod_data_total_loss_yn.
+// Products.c:  prod[NUM_PRODS], prod_status[NUM_PRODS], prod_save_delay_tmr_16hz, prod_save_delay_prod_idx, and prod_data_total_loss_yn.
 // Stats.c:  Put all the stats, stats status, and rt_* variables in bb RAM.
 
 // 5/10/2013:

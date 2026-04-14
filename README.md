@@ -16,12 +16,14 @@ This project was built using the following tools:
 - 170696:  PROGRAM-KFC MOV.  
 - 173904:  PROGRAM-GM MVE.  
 - 175234:  PROGRAM-DICOS MVE.  
+- 187180:  PROGRAM-POPEYES GVE.
 
 # Software Part Number(s) Obsoleted.
 - 171886:  This software was developed by contractor's in China.  It has 
 been replaced with the GM software (173904).  Last version was C.    
 
 # Recent Changes  
+- 04/09/2026:  Cook interval feature with conditional compile support added.
 - 12/16/2024:  Added ready indicator when control is ready to cook. 
 - 08/20/2024:  Added functionality to import/export setpoints via USB.
 - 11/17/2023:  Our Star Team repository had a later version of the code than BitBucket.  Those changes  

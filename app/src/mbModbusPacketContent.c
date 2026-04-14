@@ -403,28 +403,28 @@ uint8_t getRegisterData( uint8_t * startPtr, uint16_t _reg_id, uint8_t _num_regs
 				break;
 
 			case 39: // 0x26:Product Button Assignment, 10 bytes
-				*dataPtr =  sys3.prod_btn_assign[0];
-				*(dataPtr+1) =  sys3.prod_btn_assign[1];
+				*dataPtr =  sys3.buttonToProductIdx[0];
+				*(dataPtr+1) =  sys3.buttonToProductIdx[1];
 				break;
 
 			case 40:
-				*dataPtr =  sys3.prod_btn_assign[2];
-				*(dataPtr+1) =  sys3.prod_btn_assign[3];
+				*dataPtr =  sys3.buttonToProductIdx[2];
+				*(dataPtr+1) =  sys3.buttonToProductIdx[3];
 				break;
 
 			case 41:
-				*dataPtr =  sys3.prod_btn_assign[4];
-				*(dataPtr+1) =  sys3.prod_btn_assign[5];
+				*dataPtr =  sys3.buttonToProductIdx[4];
+				*(dataPtr+1) =  sys3.buttonToProductIdx[5];
 				break;
 
 			case 42:
-				*dataPtr =  sys3.prod_btn_assign[6];
-				*(dataPtr+1) =  sys3.prod_btn_assign[7];
+				*dataPtr =  sys3.buttonToProductIdx[6];
+				*(dataPtr+1) =  sys3.buttonToProductIdx[7];
 				break;
 
 			case 43:
-				*dataPtr =  sys3.prod_btn_assign[8];
-				*(dataPtr+1) =  sys3.prod_btn_assign[9];
+				*dataPtr =  sys3.buttonToProductIdx[8];
+				*(dataPtr+1) =  sys3.buttonToProductIdx[9];
 				break;
 
 			case 44: // 0x28: Oil filtration check, where [0] ---> Sunday, total 7 * 2 bytes
@@ -940,9 +940,9 @@ uint8_t getRegisterData( uint8_t * startPtr, uint16_t _reg_id, uint8_t _num_regs
 		else if ( (_reg_id >= 1051) && (_reg_id <= 1070) )  
 		{
 			//  Calculate product index 0..9 (get it from prod button assign array)
-			prodIndex = sys3.prod_btn_assign[ (_reg_id - 1051) / 2 ];
+			prodIndex = sys3.buttonToProductIdx[ (_reg_id - 1051) / 2 ];
 
-			//  prod_btn_assign[i] == 0xFF ==> no product assigned to this button
+			//  buttonToProductIdx[i] == 0xFF ==> no product assigned to this button
 			if ( prodIndex > MAX_PROD_INDEX )
 			{
 				*(dataPtr) = ' ';      // BLANKS -- no product assigned
@@ -1084,8 +1084,8 @@ uint8_t getRegisterData( uint8_t * startPtr, uint16_t _reg_id, uint8_t _num_regs
 								  && (left_side.cook_tmr[0].cook_state == CS_COOKING) )
 							{
 							//  Product short name -- first two characters
-							*(dataPtr) = prod[left_side.cook_tmr[0].prod_num].abbrev[0];
-							*(dataPtr+1) = prod[left_side.cook_tmr[0].prod_num].abbrev[1];
+							*(dataPtr) = prod[left_side.cook_tmr[0].prod_idx].abbrev[0];
+							*(dataPtr+1) = prod[left_side.cook_tmr[0].prod_idx].abbrev[1];
 							}
 					 //  If not cooking, report as blanks
 					 else {     
@@ -1098,11 +1098,11 @@ uint8_t getRegisterData( uint8_t * startPtr, uint16_t _reg_id, uint8_t _num_regs
 								  && (left_side.cook_tmr[0].cook_state == CS_COOKING) )
 							{
 							//  Product short name -- last two characters
-							*(dataPtr) = prod[left_side.cook_tmr[0].prod_num].abbrev[2];
+							*(dataPtr) = prod[left_side.cook_tmr[0].prod_idx].abbrev[2];
 						 #if ( PROD_ABBREV_NUM_CHARS == 3 )
 							*(dataPtr+1) = ' ';  // (if we only have 3-character ID's, 4th char = ' ')
 						 #else
-							*(dataPtr+1) = prod[left_side.cook_tmr[0].prod_num].abbrev[3];
+							*(dataPtr+1) = prod[left_side.cook_tmr[0].prod_idx].abbrev[3];
 						 #endif
 							}
 					 //  If not cooking, report as blanks
@@ -1135,8 +1135,8 @@ uint8_t getRegisterData( uint8_t * startPtr, uint16_t _reg_id, uint8_t _num_regs
 								  && (left_side.cook_tmr[1].cook_state == CS_COOKING) )
 							{
 							//  Product short name -- first two characters
-							*(dataPtr) = prod[left_side.cook_tmr[1].prod_num].abbrev[0];
-							*(dataPtr+1) = prod[left_side.cook_tmr[1].prod_num].abbrev[1];
+							*(dataPtr) = prod[left_side.cook_tmr[1].prod_idx].abbrev[0];
+							*(dataPtr+1) = prod[left_side.cook_tmr[1].prod_idx].abbrev[1];
 							}
 					 //  If not cooking, report as blanks
 					 else {     
@@ -1149,11 +1149,11 @@ uint8_t getRegisterData( uint8_t * startPtr, uint16_t _reg_id, uint8_t _num_regs
 								  && (left_side.cook_tmr[1].cook_state == CS_COOKING) )
 							{
 							//  Product short name -- last two characters
-							*(dataPtr) = prod[left_side.cook_tmr[1].prod_num].abbrev[2];
+							*(dataPtr) = prod[left_side.cook_tmr[1].prod_idx].abbrev[2];
 						 #if ( PROD_ABBREV_NUM_CHARS == 3 )
 							*(dataPtr+1) = ' ';  // (if we only have 3-character ID's, 4th char = ' ')
 						 #else
-							*(dataPtr+1) = prod[left_side.cook_tmr[1].prod_num].abbrev[3];
+							*(dataPtr+1) = prod[left_side.cook_tmr[1].prod_idx].abbrev[3];
 						 #endif
 							}
 					 //  If not cooking, report as blanks
@@ -1185,8 +1185,8 @@ uint8_t getRegisterData( uint8_t * startPtr, uint16_t _reg_id, uint8_t _num_regs
 								  && (right_side.cook_tmr[0].cook_state == CS_COOKING) )
 							{
 							//  Product short name -- first two characters
-							*(dataPtr) = prod[right_side.cook_tmr[0].prod_num].abbrev[0];
-							*(dataPtr+1) = prod[right_side.cook_tmr[0].prod_num].abbrev[1];
+							*(dataPtr) = prod[right_side.cook_tmr[0].prod_idx].abbrev[0];
+							*(dataPtr+1) = prod[right_side.cook_tmr[0].prod_idx].abbrev[1];
 							}
 					 //  If not cooking, report as blanks
 					 else {     
@@ -1199,11 +1199,11 @@ uint8_t getRegisterData( uint8_t * startPtr, uint16_t _reg_id, uint8_t _num_regs
 								  && (right_side.cook_tmr[0].cook_state == CS_COOKING) )
 							{
 							//  Product short name -- last two characters
-							*(dataPtr) = prod[right_side.cook_tmr[0].prod_num].abbrev[2];
+							*(dataPtr) = prod[right_side.cook_tmr[0].prod_idx].abbrev[2];
 						 #if ( PROD_ABBREV_NUM_CHARS == 3 )
 							*(dataPtr+1) = ' ';  // (if we only have 3-character ID's, 4th char = ' ')
 						 #else
-							*(dataPtr+1) = prod[right_side.cook_tmr[0].prod_num].abbrev[3];
+							*(dataPtr+1) = prod[right_side.cook_tmr[0].prod_idx].abbrev[3];
 						 #endif
 							}
 					 //  If not cooking, report as blanks
@@ -1235,8 +1235,8 @@ uint8_t getRegisterData( uint8_t * startPtr, uint16_t _reg_id, uint8_t _num_regs
 								  && (right_side.cook_tmr[1].cook_state == CS_COOKING) )
 							{
 							//  Product short name -- first two characters
-							*(dataPtr) = prod[right_side.cook_tmr[1].prod_num].abbrev[0];
-							*(dataPtr+1) = prod[right_side.cook_tmr[1].prod_num].abbrev[1];
+							*(dataPtr) = prod[right_side.cook_tmr[1].prod_idx].abbrev[0];
+							*(dataPtr+1) = prod[right_side.cook_tmr[1].prod_idx].abbrev[1];
 							}
 					 //  If not cooking, report as blanks
 					 else {     
@@ -1249,11 +1249,11 @@ uint8_t getRegisterData( uint8_t * startPtr, uint16_t _reg_id, uint8_t _num_regs
 								  && (right_side.cook_tmr[1].cook_state == CS_COOKING) )
 							{
 							//  Product short name -- last two characters
-							*(dataPtr) = prod[right_side.cook_tmr[1].prod_num].abbrev[2];
+							*(dataPtr) = prod[right_side.cook_tmr[1].prod_idx].abbrev[2];
 						 #if ( PROD_ABBREV_NUM_CHARS == 3 )
 							*(dataPtr+1) = ' ';  // (if we only have 3-character ID's, 4th char = ' ')
 						 #else
-							*(dataPtr+1) = prod[right_side.cook_tmr[1].prod_num].abbrev[3];
+							*(dataPtr+1) = prod[right_side.cook_tmr[1].prod_idx].abbrev[3];
 						 #endif
 							}
 					 //  If not cooking, report as blanks
@@ -1446,11 +1446,18 @@ uint8_t setRegisters(uint8_t * firstAddressInPacketPtr, uint16_t _reg_id, uint8_
 			if ( *(dataPtr + 10) == 0) mb_prod.abbrev[2] = ' ';
 			else mb_prod.abbrev[2] = *(dataPtr + 10);
 
+#ifdef COOK_INTERVALS_SUPPORTED
+			// Add in product interval (cook time and cook set point) values.
+			// Cook Time
+			mb_prod.intvl[0].secs = (uint16_t)((*(dataPtr + 11)<<8) + *(dataPtr + 12));
+			// Vat Set Temperature
+			mb_prod.intvl[0].oil_tmp_setpt_f = ((uint16_t)(*(dataPtr + 13)<<8) + *(dataPtr + 14));
+#else
 			// Cook Time
 			mb_prod.cook_secs = (uint16_t)((*(dataPtr + 11)<<8) + *(dataPtr + 12));
-
 			// Vat Set Temperature
 			mb_prod.oil_tmp_setpt_f = ((uint16_t)(*(dataPtr + 13)<<8) + *(dataPtr + 14));
+#endif
 
 			// Duty Time 1 (seconds)
 			mb_prod.alarm[0].secs = (uint16_t)(*(dataPtr + 15)<<8) + *(dataPtr + 16);
@@ -1474,9 +1481,16 @@ uint8_t setRegisters(uint8_t * firstAddressInPacketPtr, uint16_t _reg_id, uint8_
 			// Stretch Time (Load Compensation)
 			mb_prod.load_comp = *(dataPtr + 24);
 
+#ifdef COOK_INTERVALS_SUPPORTED
+			// Add in load comp. reference based on interval 1 set point.
+			// Load Compensation Ref Temp: SetPt 360, LCref 350  ==>  offset = -10   (350-360)
+			mb_prod.load_comp_ofs_f = ( ((uint16_t)(*(dataPtr + 25)<<8) + *(dataPtr + 26)))
+												- (int)mb_prod.intvl[0].oil_tmp_setpt_f;
+#else
 			// Load Compensation Ref Temp: SetPt 360, LCref 350  ==>  offset = -10   (350-360)
 			mb_prod.load_comp_ofs_f = ( ((uint16_t)(*(dataPtr + 25)<<8) + *(dataPtr + 26)))
 												- (int)mb_prod.oil_tmp_setpt_f;
+#endif
 
 			// Load Anticipation Time
 			mb_prod.load_anticip_secs = *(dataPtr + 27);
@@ -1764,7 +1778,7 @@ void getFryerConfigParameters( uint8_t * destPtr )
 	
 	// Dedicated Product Index for Right side Tmr1 and Tmr2 [16-17]
 	//  NOTE: Timer PAIRS are either both dedicated mode or both multi-prod mode
-	//  Also: Internally, we dedicate to a BUTTON index (0..9), not a Prod_num.
+	//  Also: Internally, we dedicate to a BUTTON index (0..9), not a prod_idx.
 	//        But the Lonworks gateway keeps track by Prod_num.
 	*(destPtr+16) = *(destPtr+17) = getRightSideTimerPair(); 
 	
@@ -1863,13 +1877,13 @@ uint16_t TempUInt16;
 
 uint8_t getRFryingProductIndex(uint8_t index)
 {
-	if (right_side.cook_tmr[index].cook_state == CS_COOKING) return(right_side.cook_tmr[index].prod_num);
+	if (right_side.cook_tmr[index].cook_state == CS_COOKING) return(right_side.cook_tmr[index].prod_idx);
 	else return(0xFF);	
 }	
 
 uint8_t getLFryingProductIndex(uint8_t index)
 {
-	if (left_side.cook_tmr[index].cook_state == CS_COOKING) return(left_side.cook_tmr[index].prod_num);
+	if (left_side.cook_tmr[index].cook_state == CS_COOKING) return(left_side.cook_tmr[index].prod_idx);
 	else return(0xFF);	
 }
 
@@ -2026,29 +2040,29 @@ uint8_t getSpeakerVolume( void )
 
 void getProductButtonAssignments(uint8_t * destPtr)
 {
-	*destPtr =  sys3.prod_btn_assign[0];
-	*(destPtr+1) =  sys3.prod_btn_assign[1];
-	*(destPtr+2) =  sys3.prod_btn_assign[2];
-	*(destPtr+3) =  sys3.prod_btn_assign[3];
-	*(destPtr+4) = sys3.prod_btn_assign[4];
-	*(destPtr+5) = sys3.prod_btn_assign[5];
-	*(destPtr+6) = sys3.prod_btn_assign[6];
-	*(destPtr+7) = sys3.prod_btn_assign[7];
-	*(destPtr+8) = sys3.prod_btn_assign[8];
-	*(destPtr+9) = sys3.prod_btn_assign[9];	
+	*destPtr =  sys3.buttonToProductIdx[0];
+	*(destPtr+1) =  sys3.buttonToProductIdx[1];
+	*(destPtr+2) =  sys3.buttonToProductIdx[2];
+	*(destPtr+3) =  sys3.buttonToProductIdx[3];
+	*(destPtr+4) = sys3.buttonToProductIdx[4];
+	*(destPtr+5) = sys3.buttonToProductIdx[5];
+	*(destPtr+6) = sys3.buttonToProductIdx[6];
+	*(destPtr+7) = sys3.buttonToProductIdx[7];
+	*(destPtr+8) = sys3.buttonToProductIdx[8];
+	*(destPtr+9) = sys3.buttonToProductIdx[9];
 }	
 
 uint8_t getRightSideTimerPair( void )
 {	
 	if ( sys3.right_side_tmr_mode == TM_DEDICATED )
-		return(sys3.prod_btn_assign[ sys3.right_side_dedicated_prod_btn_num ]);
+		return(sys3.buttonToProductIdx[ sys3.right_side_dedicated_prod_btn_idx ]);
 	else return(0xFF);   // not in dedicated mode
 }
 
 uint8_t getLeftSideTimerPair( void )
 {	
 	if ( sys3.left_side_tmr_mode == TM_DEDICATED )
-		return(sys3.prod_btn_assign[ sys3.left_side_dedicated_prod_btn_num ]);
+		return(sys3.buttonToProductIdx[ sys3.left_side_dedicated_prod_btn_idx ]);
 	else return(0xFF);   // not in dedicated mode
 }
 
@@ -2145,6 +2159,17 @@ uint16_t TempUInt16;
 	*(destPtr+10) = prod[prodIndex].abbrev[2];
 	*(destPtr+11) = 0;
 
+#ifdef COOK_INTERVALS_SUPPORTED
+    // Add in product interval 1's cook temperature and time setpoint(s).
+	// Cook time.
+	*(destPtr+12) = HIGH_BYTE(prod[prodIndex].intvl[0].secs);
+	*(destPtr+13) = LOW_BYTE(prod[prodIndex].intvl[0].secs);
+
+	// Vat Set Temperature
+	TempUInt16 = prod[prodIndex].intvl[0].oil_tmp_setpt_f * 16;
+	*(destPtr+14) = HIGH_BYTE(TempUInt16);
+	*(destPtr+15) = LOW_BYTE(TempUInt16);
+#else
 	// Cook time.
 	*(destPtr+12) = HIGH_BYTE(prod[prodIndex].cook_secs);
 	*(destPtr+13) = LOW_BYTE(prod[prodIndex].cook_secs);
@@ -2153,6 +2178,7 @@ uint16_t TempUInt16;
 	TempUInt16 = prod[prodIndex].oil_tmp_setpt_f * 16;
 	*(destPtr+14) = HIGH_BYTE(TempUInt16);
 	*(destPtr+15) = LOW_BYTE(TempUInt16);
+#endif
 
 	// Duty Time 1 (seconds)
 	*(destPtr+16) = HIGH_BYTE(prod[prodIndex].alarm[0].secs);
@@ -2192,9 +2218,15 @@ uint16_t TempUInt16;
 	*(destPtr+32) = prod[prodIndex].load_anticip_secs;
 
 	// Load Compensation Ref Temp
+#ifdef COOK_INTERVALS_SUPPORTED
+    // Use product's interval 1's cook temperature setpoint to calculate load comp. reference.
+	TempUInt16 = (prod[prodIndex].intvl[0].oil_tmp_setpt_f + prod[prodIndex].load_comp_ofs_f) * 16;
+#else
 	TempUInt16 = (prod[prodIndex].oil_tmp_setpt_f + prod[prodIndex].load_comp_ofs_f) * 16;
+#endif
 	*(destPtr+33) = HIGH_BYTE(TempUInt16);
 	*(destPtr+34) = LOW_BYTE(TempUInt16);	
+
 	
 	// AIF Enable
 	*(destPtr+35) = (prod[prodIndex].product_flags & PRODUCT_FLAG_AIF_DISABLE) ? TRUE : FALSE;
@@ -2479,45 +2511,45 @@ void setSpeakerVolume(uint8_t * volume)
 
 void setProductButtonAssignments(uint8_t * assignment)
 {
-	sys3.prod_btn_assign[0] = *assignment;
-	sys3.prod_btn_assign[1] = *(assignment+1);
-	sys3.prod_btn_assign[2] = *(assignment+2);
-	sys3.prod_btn_assign[3] = *(assignment+3);
-	sys3.prod_btn_assign[4] = *(assignment+4);
-	sys3.prod_btn_assign[5] = *(assignment+5);
-	sys3.prod_btn_assign[6] = *(assignment+6);
-	sys3.prod_btn_assign[7] = *(assignment+7);
-	sys3.prod_btn_assign[8] = *(assignment+8);
-	sys3.prod_btn_assign[9] = *(assignment+9);
+	sys3.buttonToProductIdx[0] = *assignment;
+	sys3.buttonToProductIdx[1] = *(assignment+1);
+	sys3.buttonToProductIdx[2] = *(assignment+2);
+	sys3.buttonToProductIdx[3] = *(assignment+3);
+	sys3.buttonToProductIdx[4] = *(assignment+4);
+	sys3.buttonToProductIdx[5] = *(assignment+5);
+	sys3.buttonToProductIdx[6] = *(assignment+6);
+	sys3.buttonToProductIdx[7] = *(assignment+7);
+	sys3.buttonToProductIdx[8] = *(assignment+8);
+	sys3.buttonToProductIdx[9] = *(assignment+9);
 }
 
-void setRightSideTimerPair (uint8_t * tmrMode, uint8_t prodBtnNum )
+void setRightSideTimerPair (uint8_t * tmrMode, uint8_t prodBtnIdx )
 {
 	//  Right side timer pair
 	if ( *tmrMode == 0xFF )
 	{
 		sys3.right_side_tmr_mode = TM_MULTI;
-		//  (leave our sys3.right_side_dedicated_prod_btn_num value unchanged)
+		//  (leave our sys3.right_side_dedicated_prod_btn_idx value unchanged)
 	}
 	else 
 	{
 		sys3.right_side_tmr_mode = TM_DEDICATED;
-		sys3.right_side_dedicated_prod_btn_num = prodBtnNum;
+		sys3.right_side_dedicated_prod_btn_idx = prodBtnIdx;
 	}
 }
 		
-void setLeftSideTimerPair (uint8_t * tmrMode, uint8_t prodBtnNum)
+void setLeftSideTimerPair (uint8_t * tmrMode, uint8_t prodBtnIdx)
 {
 	//  Left side timer pair
 	if ( *tmrMode == 0xFF )
 	{
 		sys3.left_side_tmr_mode = TM_MULTI;
-		//  (leave sys3.left_side_dedicated_prod_btn_num value unchanged)
+		//  (leave sys3.left_side_dedicated_prod_btn_idx value unchanged)
 	}
 	else 
 	{
 		sys3.left_side_tmr_mode = TM_DEDICATED;
-		sys3.left_side_dedicated_prod_btn_num = prodBtnNum;
+		sys3.left_side_dedicated_prod_btn_idx = prodBtnIdx;
 	}	
 }
 
@@ -2567,7 +2599,7 @@ void setFryerCfg(uint8_t * firstAddressInPacketPtr, uint8_t * rightSideProdBtnPt
 	//  each button, so we will use the Tmr1 info for each side and ignore Tmr2.
 
 	//  NOTE: Gateway sends us PROD NUM, but we dedicate to BTN NUM!
-	//  Validation code above already assured that prod_num is in btn assign.
+	//  Validation code above already assured that prod_idx is in btn assign.
 
 	// setLRSideTimerPair:
 	// First parameter:  timer mode/product number.

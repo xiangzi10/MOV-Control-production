@@ -392,19 +392,33 @@ void init_quick_config_settings( uint8_t q )         //  Index into Quick Config
 	//  Copy the quick-config settings into the system settings
 	if ( q >= numQuickConfigs ) q = 0;    //  If invalid, assign some valid "quick init" number...
 
-	memcpy( &sys3.prod_btn_assign, quick_config[q].prod_btn_assign, sizeof(sys3.prod_btn_assign) );
+	memcpy( &sys3.buttonToProductIdx, quick_config[q].buttonToProductIdx, sizeof(sys3.buttonToProductIdx) );
 
 	//  Set left side timer mode (dedicated or multi-cook) and left side dedicated prod num
 	sys3.left_side_tmr_mode =                quick_config[q].left_side_tmr_mode;
-	sys3.left_side_dedicated_prod_btn_num =  quick_config[q].left_side_dedicated_prod_btn_num;
+	sys3.left_side_dedicated_prod_btn_idx =  quick_config[q].left_side_dedicated_prod_btn_idx;
 
-	//  Left Vat default tmp: 
-	//  Use tmp of left side dedicated prod -- even if default is MultiCook mode.
-	prodIndex = sys3.prod_btn_assign[ sys3.left_side_dedicated_prod_btn_num ];
+	// Left Vat default tmp:
+	// Use setpoint temperature of left side dedicated prod -- even if default is MultiCook mode.
+    // -------------------------------------------------------------------------
+    // The control has 10 product buttons, indexed 0–9 from left to right.
+    // Each button is assigned a product index stored in buttonToProductIdx[].
+    // The left-side timer(s) is tied to one specific product button.
+    // Use the left side’s dedicated product-button number (index 0-9) as the index into
+    // buttonToProductIdx[] to retrieve the product index for that button.
+    // The product index can then be used to retrieve the setpoint for this vat.
+    //  -------------------------------------------------------------------------
+	prodIndex = sys3.buttonToProductIdx[ sys3.left_side_dedicated_prod_btn_idx ];
+
 	// Range check product index.  Valid values are 0-29 for MOV.  The index could have been assigned an empty
 	// product value of 0xFF.  If out of range use the first product's setpoint.
 	if (prodIndex > MAX_PROD_INDEX) prodIndex = 0;
+
+#ifdef COOK_INTERVALS_SUPPORTED
+	sys3.left_vat_cook_tmp_setpt_f = prod[prodIndex].intvl[0].oil_tmp_setpt_f;
+#else
 	sys3.left_vat_cook_tmp_setpt_f = prod[prodIndex].oil_tmp_setpt_f;
+#endif
 
 	//  VALIDATION: On new unit or after reflash we might be doing an auto-init at 1st pwr up.
 	//  At this point, product info might not yet be valid in the prod RAM array.
@@ -418,15 +432,28 @@ void init_quick_config_settings( uint8_t q )         //  Index into Quick Config
 
 	//  Set right side timer mode (dedicated or multi-cook) and right side dedicated prod num
 	sys3.right_side_tmr_mode =                quick_config[q].right_side_tmr_mode;
-	sys3.right_side_dedicated_prod_btn_num =  quick_config[q].right_side_dedicated_prod_btn_num;
+	sys3.right_side_dedicated_prod_btn_idx =  quick_config[q].right_side_dedicated_prod_btn_idx;
 
-	//  Right Vat default tmp: 
-	//  Use tmp of right side dedicated prod -- even if default is MultiCook mode.
-	prodIndex = sys3.prod_btn_assign[ sys3.right_side_dedicated_prod_btn_num ];
+	// Right Vat default tmp:
+	// Use setpoint temperature of right side dedicated prod -- even if default is MultiCook mode.
+    //  -------------------------------------------------------------------------
+    // The control has 10 product buttons, indexed 0–9 from left to right.
+    // Each button is assigned a product index stored in buttonToProductIdx[].
+    // The right-side timer(s) is tied to one specific product button.
+    // Use the right side’s dedicated product-button number (index 0-9) as the index into
+    // buttonToProductIdx[] to retrieve the product index for that button.
+    // The product index can than be used to retrieve the setpoint for this vat.
+    //  -------------------------------------------------------------------------
+	prodIndex = sys3.buttonToProductIdx[ sys3.right_side_dedicated_prod_btn_idx ];
 	// Range check product index.  Valid values are 0-29 for MOV.  The index could have been assigned an empty
 	// product value of 0xFF.  If out of range use the first product's setpoint.
 	if (prodIndex > MAX_PROD_INDEX) prodIndex = 0;
+
+#ifdef COOK_INTERVALS_SUPPORTED
+	sys3.right_vat_cook_tmp_setpt_f = prod[prodIndex].intvl[0].oil_tmp_setpt_f;
+#else
 	sys3.right_vat_cook_tmp_setpt_f = prod[prodIndex].oil_tmp_setpt_f;
+#endif
 
 	//  VALIDATION: On new unit or after reflash we might be doing an auto-init at 1st pwr up.
 	//  At this point, product info might not yet be valid in the prod RAM array.
@@ -731,14 +758,7 @@ void init_sys_settings_and_save( void )
 	sys2.begin_new_day_ctime = default_begin_new_day_ctime; 
 	sys3.global_filter_time = default_global_filter_time;
 
-
-	//  C o m m u n i c a t i o n s
-	//     sys2.comm_interface = default_comm_interface;     //  Default is LonWorks for all fryers
-
-	//     sys2.datalog_format_code = default_datalog_format_code;
-	//     sys2.datalog_trigger_code = default_datalog_trigger_code;
-	//     sys2.datalog_auto_period_secs = default_datalog_auto_period_secs;
-
+	// Data Logging settings.
 	sys2.dataLoggingEnabled = default_dataLoggingEnabled;	
 	sys2.dataLogOutputTo = default_dataLogOutputTo;     
 	sys2.dataLogContent = default_dataLogContent;		

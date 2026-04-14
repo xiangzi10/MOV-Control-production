@@ -127,7 +127,7 @@ Report  report;
 
 
 // Product support variables:
-uint8_t  report_prod_num;
+uint8_t  report_prod_idx;
 prod_type *report_prod_ptr;
 
 //*************************************************************************************************
@@ -687,31 +687,48 @@ static void writeNextProductItem( void )
 
 		case 2:
 			//  Print the labels for this section
-         put_text( "Prod Name       Time  Temp   ID   Duty1  Duty2  "
+#ifdef COOK_INTERVALS_SUPPORTED
+			put_text( "Prod Name       Time1 Temp1   Time2 Temp2   Time3 Temp3   Time4 Temp4   Time5 Temp5  ID   Duty1  Duty2  "
+#else
+			put_text( "Prod Name       Time  Temp   ID   Duty1  Duty2  "
+#endif
 #ifndef McDONALDS_MOV
          				"Duty3   "		// McD doesn't have the third alarm
 #endif
          				"Qual  Dis  LComp LCRef FullHt PC  Btn" );
 			//  Prepare to report the products
-         report_prod_num = 0;
-         report_prod_ptr = &prod[report_prod_num];
+         report_prod_idx = 0;
+         report_prod_ptr = &prod[report_prod_idx];
 			report.subState++;
 			break;
 			
 		case 3:
 			//  Now print the first line
 			*put_ptr++ = 'P';
-			put_2dig( report_prod_num+1, ZBLANK_NO );
+			put_2dig( report_prod_idx+1, ZBLANK_NO );
 			put_text( "  " );
 			memcpy( put_ptr, (*report_prod_ptr).name, PROD_NAME_NUM_CHARS );
 			put_ptr += PROD_NAME_NUM_CHARS;
 			put_text( "  " );
+
+#ifdef COOK_INTERVALS_SUPPORTED
+			for (uint8_t i=0; i<=PROD_REC_MAX_INTVL_INDEX; i++)
+			{
+				put_time_xx_xx( (*report_prod_ptr).intvl[i].secs );
+				put_text( "  " );
+				put_tmp_value_ext( (*report_prod_ptr).intvl[i].oil_tmp_setpt_f );
+				put_text( "  " );
+			}
+
+#else // 1 interval only.
 
 			put_time_xx_xx( (*report_prod_ptr).cook_secs );
 			put_text( "  " );
 
 			put_tmp_value_ext( (*report_prod_ptr).oil_tmp_setpt_f );
 			put_text( "  " );
+#endif
+
 
 			memcpy( put_ptr, (*report_prod_ptr).abbrev, PROD_ABBREV_NUM_CHARS );
 			put_ptr += PROD_ABBREV_NUM_CHARS;
@@ -737,8 +754,14 @@ static void writeNextProductItem( void )
 			put_3dig( (*report_prod_ptr).load_comp, ZBLANK_YES );
 			put_text( "  " );
 
+#ifdef COOK_INTERVALS_SUPPORTED
+			put_tmp_value_ext( (*report_prod_ptr).intvl[0].oil_tmp_setpt_f
+									  + (*report_prod_ptr).load_comp_ofs_f );
+
+#else // 1 interval only.
 			put_tmp_value_ext( (*report_prod_ptr).oil_tmp_setpt_f
 									  + (*report_prod_ptr).load_comp_ofs_f );
+#endif
 			put_text( "  " );
 
 			put_3dig( (*report_prod_ptr).load_anticip_secs, ZBLANK_YES );
@@ -750,7 +773,7 @@ static void writeNextProductItem( void )
 			// Put button assignment at end, in case assigned to multiple buttons.
 			for ( i = 0; i <= 9; i++ )
 				  {
-				  if ( sys3.prod_btn_assign[i] == report_prod_num )
+				  if ( sys3.buttonToProductIdx[i] == report_prod_idx )
 						 {
 						 //  Normally assigned to just one button, but this
 						 //  loop will print out all buttons which have
@@ -764,9 +787,11 @@ static void writeNextProductItem( void )
 
 			//  Move on to next product: back to substep 1 for product i+1
 			//  If past last product, move on to overall footer for product settings
-			report_prod_num++;
-			if ( report_prod_num <= MAX_PROD_INDEX )  
-				  report_prod_ptr = &prod[report_prod_num];
+			report_prod_idx++;
+			if ( report_prod_idx <= MAX_PROD_INDEX )
+			{
+				report_prod_ptr = &prod[report_prod_idx];
+			}
 			else
 			{	//  DONE with all products -- done with this content section
 				report.subState = rss_THIS_STATE_DONE;
@@ -1619,7 +1644,7 @@ static void writeNextStatsItem( void )
 			for ( i = 0; i <= 9; i++ )
 			{ 
 				put_text( "     " );
-				tempByte = sys3.prod_btn_assign[i];
+				tempByte = sys3.buttonToProductIdx[i];
 				if ( tempByte <= MAX_PROD_INDEX )
 				{
 					memcpy( put_ptr, &(prod[tempByte].abbrev), PROD_ABBREV_NUM_CHARS );
@@ -1804,9 +1829,9 @@ static void writeNextLastLoadStatsItem( void )
 			{
 				put_ptr = startPtr+COLUMN_OFFSET1+15*i;
 				*put_ptr++ = 'P';
-				put_xdig( stats2.last_load[i].prod_num + 1 );
+				put_xdig( stats2.last_load[i].prod_idx + 1 );
 				*put_ptr++ = '/';
-				memcpy( put_ptr, prod[stats2.last_load[i].prod_num].abbrev,
+				memcpy( put_ptr, prod[stats2.last_load[i].prod_idx].abbrev,
 												 PROD_ABBREV_NUM_CHARS );
 				put_ptr += PROD_ABBREV_NUM_CHARS;
 			}

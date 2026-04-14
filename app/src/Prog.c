@@ -1629,10 +1629,10 @@ uint8_t do_sys_or_total_init_step( const uint8_t init_type ) /*  'S' = System In
 		/*  indicate we need to update cook_product record from the      */
 		/*  ram array, and reset the cook state to "init".  The cook     */
 		/*  state ctrl rtns will update from ram array when appropriate. */
-		left_side.cook_tmr[0].prod_num = 99;   /*  We'll assign invalid product numbers to each side here  */
-		left_side.cook_tmr[1].prod_num = 99;   /*  to force the "reset_cook_state" to init to defaults...  */
-		right_side.cook_tmr[0].prod_num = 99;
-		right_side.cook_tmr[1].prod_num = 99;
+		left_side.cook_tmr[0].prod_idx = 99;   /*  We'll assign invalid product numbers to each side here  */
+		left_side.cook_tmr[1].prod_idx = 99;   /*  to force the "reset_cook_state" to init to defaults...  */
+		right_side.cook_tmr[0].prod_idx = 99;
+		right_side.cook_tmr[1].prod_idx = 99;
 
 		//  "init go melt" makes sure we don't start out in Filtering mode or menu
 		left_vat.fryer_mode = fm_INIT_GO_MELT;

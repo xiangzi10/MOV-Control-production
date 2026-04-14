@@ -391,9 +391,12 @@ static void SetSysClock(void)
     RCC->CFGR |= RCC_CFGR_SW_PLL;
 
     /* Wait till the main PLL is used as system clock source */
-    while ((RCC->CFGR & (uint32_t)RCC_CFGR_SWS ) != RCC_CFGR_SWS_PLL);
+    // >>>LIBFIX.  Removed extraneous ";" from end of line.
+    while ((RCC->CFGR & (uint32_t)RCC_CFGR_SWS ) != RCC_CFGR_SWS_PLL)
     {
+    	// Spin here until the PLL is used as system clock.
     }
+    // >>>LIBFIX END.
   }
   else
   { /* If HSE fails to start-up, the application will have wrong clock

@@ -1611,7 +1611,7 @@ void show_last_load_info( uint8_t ll_mode )     //  'L' = last load on left side
 				put_ptr = &main_disp.digit[8];
 				put_text( "---" );
 			}
-			else memcpy( &main_disp.digit[8], prod[(*last_load_ptr).prod_num].abbrev, 3 );
+			else memcpy( &main_disp.digit[8], prod[(*last_load_ptr).prod_idx].abbrev, 3 );
 
 			//  If multi-timer button allowed, show "L1", "L2", "R1", "R2"
 			if ( ll_mode == '*' )

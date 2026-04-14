@@ -86,13 +86,12 @@ const uint8_t  first_prod_key = { NUMBER_1_KEY };
 const uint8_t  last_prod_key =  { NUMBER_10_KEY };
 
 //  Internally, products are indexed as 0..9
-const uint8_t  first_prod_num = { 0 };     //  "Prod #1" to user
-const uint8_t  last_prod_num =  { 9 };     //  "Prod #10" to user
+const uint8_t  first_prod_idx = { 0 };     //  "Prod #1" to user
+const uint8_t  last_prod_idx =  { 9 };     //  "Prod #10" to user
 
 
 //  This tables returns the "prod_leds" bit masks for use with number_btn_leds.
 //  This table is indexed by "key_code - 1" for buttons 1..10.
-//const uint16_t prod_btn_leds_tbl[10] =
 const uint16_t prod_leds_tbl[10] =
           { N1_BTN_LED, N2_BTN_LED, N3_BTN_LED, N4_BTN_LED, N5_BTN_LED,
                N6_BTN_LED, N7_BTN_LED, N8_BTN_LED, N9_BTN_LED, N10_BTN_LED };
@@ -184,8 +183,6 @@ const int16_t  default_clean_out_tmp_c = 90;
 
 
 /*   P R O D U C T    R E C O R D   I N I T I A L I Z A T I O N    */
-
-const uint8_t 	default_cook_prod_num = 0;
 
 const int16_t	default_cook_setpt_f =  350;
 const int16_t	default_cook_setpt_c =  175;
@@ -281,46 +278,44 @@ const prod_init_type fries_default_data =
 
 /* --------------------- P R O D _ D E F A U L T _ D A T A _ P T R   A R R A Y ---------------------- */
 const prod_init_type* const prod_default_data_ptr[NUM_PRODS] =
-{												// Index, Product
+{                                 // Index, Product
 #define FRY 0
-		&fries_default_data,				//	0	 	 P1
+    &fries_default_data,          // 0      P1
+    0,                            // 1      P2
+    0,                            // 2      P3
+    0,                            // 3      P4
+    0,                            // 4      P5
 
-		0,										// 1   	 P2
-		0,										// 2   	 P3
-		0,										// 3   	 P4
-		0,                            // 4   	 P5
+    0,                            // 5      P6
+    0,                            // 6      P7
+    0,                            // 7      P8
+    0,                            // 8      P9
+    0,                            // 9      P10
 
-		0,                            // 5   	 P6
-		0,                            // 6   	 P7
-		0,                            // 7   	 P8
-		0,                            // 8   	 P9
-		0,                            // 9   	 P10
+    0,                            // 10     P11
+    0,                            // 11     P12
+    0,                            // 12     P13
+    0,                            // 13     P14
+    0,                            // 14     P15
 
-		0,                            // 10     P11
-		0,                            // 11     P12
-		0,                            // 12     P13
-		0,                            // 13     P14
-		0,                            // 14     P15
+    0,                            // 15     P16
+    0,                            // 16     P17
+    0,                            // 17     P18
+    0,                            // 18     P19
+    0,                            // 19     P20
 
-		0,                            // 15     P16
-		0,                            // 16     P17
-		0,                            // 17     P18
-		0,                            // 18     P19
-		0,                            // 19     P20
+    0,                            // 20     P21
+    0,                            // 21     P22
+    0,                            // 22     P23
+    0,                            // 23     P24
+    0,                            // 24     P25
 
-
-		0,                            // 20     P21
-		0,                            // 21     P22
-		0,                            // 22     P23
-		0,                            // 23     P24
-		0,                            // 24     P25
-
-		0,                            // 25     P26
-		0,                            // 26     P27
-		0,                            // 27     P28
-		0,                            // 28     P29
-		0,                            // 29     P30
-};												// MOV has only 30 products.
+    0,                            // 25     P26
+    0,                            // 26     P27
+    0,                            // 27     P28
+    0,                            // 28     P29
+    0,                            // 29     P30
+};                                // MOV has only 30 products.
 
 
 #define EMPTY 0xFF
@@ -338,7 +333,7 @@ const prod_init_type* const prod_default_data_ptr[NUM_PRODS] =
 //     char  id_text8[9];
 //
 //     //  Product button assignments
-//     uint8_t  prod_btn_assign[10];         // Holds prod_num 0..39, or 0xFF for unassigned
+//     uint8_t  buttonToProductIdx[10]; // Holds prod index 0-MAX_PROD_INDEX, 0xFF = unassigned
 //
 //     uint8_t left_side_tmr_mode;                //  TM_MULTI or TM_DEDICATED
 //     uint8_t left_side_dedicated_prod_btn_num;  //  Product button index, 0..9

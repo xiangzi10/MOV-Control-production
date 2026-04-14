@@ -72,9 +72,11 @@ extern uint8_t cm_idle_select_pending;     //  TRUE ==> User has activated the "
 
 extern uint8_t cm_prod_select_pending;     //  TRUE ==> User has activated a product key
 
-extern uint8_t cm_prod_select_pending_prod_btn_num;  //  What prod_btn_num (0..9) (corresp to btns #1..#10)
+//  What prod_btn_num (0..9) (corresp to btns #1..#10)
+extern uint8_t cm_prod_select_pending_prod_btn_idx;
 
-extern uint8_t cm_prod_select_pending_prod_num;      //  What product (0..39) is assigned to this key
+// What product index (0..39) is assigned to this key
+extern uint8_t cm_prod_select_pending_prod_idx;
 
 //  This timer used by both Idle select pending and Prod select pending
 extern uint8_t cm_select_pending_tmr_16hz;      //  16hz down count timer -- stops at 0x00 (15+ secs)
@@ -137,11 +139,11 @@ void reset_cook_state_ctrl( cook_group_type *this_side, uint8_t keep_quality_tmr
 #define RESET_Q_TMRS (FALSE)              //  FALSE: specifically reset the quality timers
 
 
-void cm_start_cook_cycle( cook_group_type *this_side, uint8_t tmr_num, uint8_t prod_btn_num, uint8_t prod_num );
+void cm_start_cook_cycle( cook_group_type *this_side, uint8_t tmr_num, uint8_t prod_btn_num, uint8_t prod_idx );
                                             //  tmr_num 0 = Timer 1; tmr_num 1 = Timer 2
 
 void cm_change_prod_while_cooking( cook_group_type *this_side, uint8_t tmr_num, 
-                                        uint8_t new_prod_btn_num, uint8_t new_prod_num );
+                                        uint8_t new_prod_btn_num, uint8_t new_prod_idx );
                                             //  tmr_num 0 = Timer 1; tmr_num 1 = Timer 2
                                                                                         
 void cm_stop_cook_cycle( cook_group_type *this_side, uint8_t tmr_num  );

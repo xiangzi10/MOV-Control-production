@@ -162,6 +162,10 @@ const int16_t min_setpt_tmp_f = 190;
 const int16_t max_setpt_tmp_c = 191;      /* 190C = 374F  */
 const int16_t min_setpt_tmp_c =  90;      /*  90C = 194F  */
 
+#ifdef COOK_INTERVALS_SUPPORTED
+const uint16_t max_intvl_secs = ( (59 * 60) + 59);
+#endif
+
 const uint16_t  max_cook_secs = ((60*60)+0);
 
 const uint16_t  max_quality_secs = ((99*60)+0);

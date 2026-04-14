@@ -55,7 +55,7 @@ enum
 #define PS_MAX_VALUE     NUM_OF_PROD_STATUS-1
 
 uint8_t  prod_save_delay_tmr_16hz __attribute__((section(".battBup_noinit")));
-uint8_t  prod_save_delay_prod_num __attribute__((section(".battBup_noinit")));
+uint8_t  prod_save_delay_prod_idx __attribute__((section(".battBup_noinit")));
 uint8_t  prod_data_total_loss_yn[NUM_PRODS] __attribute__((section(".battBup_noinit")));   //  YES ==>  lost both copies of prod 
 
 uint8_t  prod_validity_check_tmr_16hz;   //  16 hz countdown, stops at 0
@@ -108,7 +108,7 @@ uint16_t calcd_prod_checkvalue( prod_type *prod_ptr )
 //  (i.e. "PROD 01" / "P01",   "PROD 18" / "P18", etc.
 // --------------------------------------------------------------------------------------
 
-static void set_prod_x_name_and_abbrev( prod_type *prod_ptr, uint8_t prod_num )
+static void set_prod_x_name_and_abbrev( prod_type *prod_ptr, uint8_t prod_idx )
      {
      //  Initially, fill both fields with blanks 
      //  (in case fields are longer then what we are going to put in them)
@@ -118,11 +118,11 @@ static void set_prod_x_name_and_abbrev( prod_type *prod_ptr, uint8_t prod_num )
      //  Set the NAME and ABBREV using the product number
      put_ptr = (char *)&((*prod_ptr).name);
      put_text( "PROD " );
-     put_2dig( prod_num+1, ZBLANK_NO );
+     put_2dig( prod_idx+1, ZBLANK_NO );
 
      put_ptr = (char *)&((*prod_ptr).abbrev);
      put_text( "P" );
-     put_2dig( prod_num+1, ZBLANK_NO );
+     put_2dig( prod_idx+1, ZBLANK_NO );
      
      (*prod_ptr).name_was_edited = FALSE;
      }
@@ -139,14 +139,14 @@ static void set_prod_x_name_and_abbrev( prod_type *prod_ptr, uint8_t prod_num )
  *  If that activity is desired, the caller should follow this routine with a call to "finish_prod_edit_and_save()".
  *
  * ----------------------------------------------------------------------------------------------------------------- */
-void erase_prod_record( prod_type *prod_ptr, uint8_t prod_num )
+void erase_prod_record( prod_type *prod_ptr, uint8_t prod_idx )
 
      {
      //  Simply copy the "empty" product record into this one, then update the ckvalue
      memcpy( prod_ptr, &empty_prod, sizeof(prod_type) );
 
      //  Set the name to "PROD XX" and the abbrev to "PXX"
-     set_prod_x_name_and_abbrev( prod_ptr, prod_num);
+     set_prod_x_name_and_abbrev( prod_ptr, prod_idx);
 
      //  Finally, calculate the "check value" for this product record 
      prod_ptr->checkvalue = calcd_prod_checkvalue( prod_ptr );
@@ -158,27 +158,27 @@ void erase_prod_record( prod_type *prod_ptr, uint8_t prod_num )
 //  s e t _ p r o d _ l c o d e d _ n a m e _ a n d _ a b b r e v
 //
 //  This routine sets the product.name and product.abbrev to the matching name for the 
-//  CURRENT sys.language value.  The prod_num value is used to determine what slot
+//  CURRENT sys.language value.  The prod_idx value is used to determine what slot
 //  of the language arrays to use.
 //
-//  If the prod_num value is invalid, then no change will be made to the product names.
+//  If the prod_idx value is invalid, then no change will be made to the product names.
 //  If sys.language_code is invalid, then the names will be initialized to English.
 //
 //  The text assignments here are strict memcopy's using the full size of the name or
 //  abbrev field.  This routine WILL NOT pad with blanks, etc., if the name from the
 //  array is too short.  The names in the arrays must be full length. 
 // --------------------------------------------------------------------------------------
-static void set_prod_lcoded_name_and_abbrev( prod_type *prod_ptr, uint8_t prod_num )
+static void set_prod_lcoded_name_and_abbrev( prod_type *prod_ptr, uint8_t prod_idx )
      {
      uint8_t  lang;
      
-     if ( prod_num <= MAX_PROD_INDEX )
+     if ( prod_idx <= MAX_PROD_INDEX )
           {
           lang = sys3.language_code;
           if (lang > MAX_LCODE )
                lang = LCODE_ENGLISH;
 
-          prod_init_ptr = prod_default_data_ptr[prod_num];
+          prod_init_ptr = prod_default_data_ptr[prod_idx];
      
           if ( prod_init_ptr != 0 )
                {
@@ -189,7 +189,7 @@ static void set_prod_lcoded_name_and_abbrev( prod_type *prod_ptr, uint8_t prod_n
                }
           else {
                //  Else set the name to "PROD XX" and the abbrev to "PXX"
-               set_prod_x_name_and_abbrev( prod_ptr, prod_num);
+               set_prod_x_name_and_abbrev( prod_ptr, prod_idx);
                }
 
           //  Just installed a default name
@@ -212,91 +212,130 @@ static void set_prod_lcoded_name_and_abbrev( prod_type *prod_ptr, uint8_t prod_n
 //  anything to the validity status, etc.  If that activity is desired, the caller should
 //  follow this routine with a call to "finish_prod_edit_and_save()".
 // --------------------------------------------------------------------------------------
-void init_prod_record( prod_type *prod_ptr, uint8_t prod_num )
-
-     {
-     uint8_t  i;
-     
-     //  First, see if there IS any init data for this product.  
-     prod_init_ptr = prod_default_data_ptr[prod_num];
-
-     //  If so, copy the default product data, then set the name to current language version
-     if ( prod_init_ptr != 0 )
-          {
-   	    //  The core settings are the same for all world zones
-#ifdef McDONALDS_MOV
-   	  	 // McD retains original Alarm design of only 2 alarms and struct has only alarm.secs.
-          (*prod_ptr).alarm[0].secs = (*prod_init_ptr).core_settings.alarm_secs[0];
-          (*prod_ptr).alarm[1].secs = (*prod_init_ptr).core_settings.alarm_secs[1];
-#else
-          // All other (newer) software has 3 alarms and an unused "max active secs" setting.
-          (*prod_ptr).alarm[0].secs = (*prod_init_ptr).core_settings.alarm_secs[0];
-          (*prod_ptr).alarm[1].secs = (*prod_init_ptr).core_settings.alarm_secs[1];
-          (*prod_ptr).alarm[2].secs = (*prod_init_ptr).core_settings.alarm_secs[2];
-
-          // This alarm[].max_active variable not actually used, but we need to init it to something.
-          // We keep it around so prod rec size is preserved -- don't break the prod rec.
-          (*prod_ptr).alarm[0].xxx_max_active_secs = DEFAULT_ALARM_ACTIVE_SECONDS;
-          (*prod_ptr).alarm[1].xxx_max_active_secs = DEFAULT_ALARM_ACTIVE_SECONDS;
-          (*prod_ptr).alarm[2].xxx_max_active_secs = DEFAULT_ALARM_ACTIVE_SECONDS;
+void init_prod_record( prod_type *prod_ptr, uint8_t prod_idx )
+{
+    uint8_t  i;
+#ifdef COOK_INTERVALS_SUPPORTED
+    uint8_t  j;
 #endif
-          (*prod_ptr).quality_secs = (*prod_init_ptr).core_settings.quality_secs;
 
-          if ( (*prod_init_ptr).core_settings.aif_disable )
-               {
-               (*prod_ptr).product_flags |= PRODUCT_FLAG_AIF_DISABLE;
-               }
-          else
-               {
-               (*prod_ptr).product_flags &= ~PRODUCT_FLAG_AIF_DISABLE;
-               }
+    //  First, see if there IS any init data for this product.
+    prod_init_ptr = prod_default_data_ptr[prod_idx];
 
-          //  The cook settings depend on world zone (US, Europe, Other), and depend on gas or elec
-          //  (index = 2*zone, plus 1 if gas)
-          if ( sys3.world_zone <= wz_MAX_VALUE )  //  (guard against invalid zone value...)
-               i = 2 * sys3.world_zone;           //  US Elec = [0], US Gas = [1], Euro Elec = [2], Euro Gas = [3], 
-          else i = 0;                             //  NonUS Elec = [4], NonUS Gas = [5], etc.
-          if ( sys1.fryer_type & ft_GAS ) i++;    
+    //  If so, copy the default product data, then set the name to current language version
+    if ( prod_init_ptr != 0 )
+    {
+        //  The core settings are the same for all world zones
+#ifdef McDONALDS_MOV
+        // McD retains original Alarm design of only 2 alarms and struct has only alarm.secs.
+        (*prod_ptr).alarm[0].secs = (*prod_init_ptr).core_settings.alarm_secs[0];
+        (*prod_ptr).alarm[1].secs = (*prod_init_ptr).core_settings.alarm_secs[1];
+#else
+        // All other (newer) software has 3 alarms and an unused "max active secs" setting.
+        (*prod_ptr).alarm[0].secs = (*prod_init_ptr).core_settings.alarm_secs[0];
+        (*prod_ptr).alarm[1].secs = (*prod_init_ptr).core_settings.alarm_secs[1];
+        (*prod_ptr).alarm[2].secs = (*prod_init_ptr).core_settings.alarm_secs[2];
+
+        // This alarm[].max_active variable not actually used, but we need to init it to something.
+        // We keep it around so prod rec size is preserved -- don't break the prod rec.
+        (*prod_ptr).alarm[0].xxx_max_active_secs = DEFAULT_ALARM_ACTIVE_SECONDS;
+        (*prod_ptr).alarm[1].xxx_max_active_secs = DEFAULT_ALARM_ACTIVE_SECONDS;
+        (*prod_ptr).alarm[2].xxx_max_active_secs = DEFAULT_ALARM_ACTIVE_SECONDS;
+#endif
+        (*prod_ptr).quality_secs = (*prod_init_ptr).core_settings.quality_secs;
+
+        if ( (*prod_init_ptr).core_settings.aif_disable )
+        {
+            (*prod_ptr).product_flags |= PRODUCT_FLAG_AIF_DISABLE;
+        }
+        else
+        {
+            (*prod_ptr).product_flags &= ~PRODUCT_FLAG_AIF_DISABLE;
+        }
+
+        //  The cook settings depend on world zone (US, Europe, Other), and depend on gas or elec
+        //  (index = 2*zone, plus 1 if gas)
+        if ( sys3.world_zone <= wz_MAX_VALUE )  //  (guard against invalid zone value...)
+        {                                       //  US Elec = [0], US Gas = [1], Euro Elec = [2], Euro Gas = [3],
+            i = 2 * sys3.world_zone;            //  NonUS Elec = [4], NonUS Gas = [5], etc.
+        }
+        else
+        {
+            i = 0;
+        }
+        if ( sys1.fryer_type & ft_GAS ) i++;
           
-          (*prod_ptr).cook_secs = (*prod_init_ptr).cook_settings[i].cook_secs;
-          (*prod_ptr).oil_tmp_setpt_f = (*prod_init_ptr).cook_settings[i].oil_tmp_setpt_f;
-          (*prod_ptr).load_comp = (*prod_init_ptr).cook_settings[i].load_comp;
-          (*prod_ptr).load_comp_ofs_f = (*prod_init_ptr).cook_settings[i].load_comp_ofs_f;
-          (*prod_ptr).load_anticip_secs = (*prod_init_ptr).cook_settings[i].load_anticip_secs;
-          (*prod_ptr).cooking_pc_factor = (*prod_init_ptr).cook_settings[i].cooking_pc_factor;
+#ifdef COOK_INTERVALS_SUPPORTED
+        //  N u m b e r   o f   I n t e r v a l s
+        //  Get the number of intervals.  Validation of "num_of_intvls" is handled later: If the init
+        //  record says here that it has 10 intvls for us, for example, but the product record can only
+        //  hold 4 intvls, then we will set "num_of_intvls" to 10 here, but only copy the first 4 into the
+        //  product record during the initialization copy loop.  We *will* later loop 10 times through,
+        //  in order to step the "def_ptr" past the 10 intvls that are supposedly defined in the default
+        //  product record.  After the copy loop, however, we will set "num_of_intvls" in the product
+        //  record to 4 -- the actual number of intvls in the record.
+        prod_ptr->num_of_intvls = prod_init_ptr->num_of_intvls;
+
+        //  I n t e r v a l   S e t t i n g s
+        //  If any intervals are defined, go get them...
+        if (prod_ptr->num_of_intvls > 0)
+        {
+            //  Loop through as many times as init record specifies...
+            for (j = 0;j < prod_ptr->num_of_intvls;j++)
+            {
+                //  ...but copy no more than MAX_INTVL intervals
+                if (j <= PROD_REC_MAX_INTVL_INDEX)
+                {
+                    prod_ptr->intvl[j] = prod_init_ptr->cook_settings[i].intvl[j];
+                }
+            }
+            //  Now go back and validate the number of intervals (see comments above)
+            if (prod_ptr->num_of_intvls > PROD_REC_NUM_INTVLS)
+            {
+                prod_ptr->num_of_intvls = PROD_REC_NUM_INTVLS;
+            }
+        }
+
+#else // 1 interval only.
+        (*prod_ptr).cook_secs = (*prod_init_ptr).cook_settings[i].cook_secs;
+        (*prod_ptr).oil_tmp_setpt_f = (*prod_init_ptr).cook_settings[i].oil_tmp_setpt_f;
+#endif
+
+        (*prod_ptr).load_comp = (*prod_init_ptr).cook_settings[i].load_comp;
+        (*prod_ptr).load_comp_ofs_f = (*prod_init_ptr).cook_settings[i].load_comp_ofs_f;
+        (*prod_ptr).load_anticip_secs = (*prod_init_ptr).cook_settings[i].load_anticip_secs;
+        (*prod_ptr).cooking_pc_factor = (*prod_init_ptr).cook_settings[i].cooking_pc_factor;
 
 
-          //  Update the Name and Abbrev to current operating language
-          set_prod_lcoded_name_and_abbrev( prod_ptr, prod_num );
-          //  This flag == FALSE indicates product is still using default name.  
-          //  Later if we change languages we'll update prod name to new language.  
-          //  Else if user has manually edited the name after prod was initialized, then
-          //  we'll keep the name that the user has entered and we WON'T install the
-          //  new-language prod name.
-          (*prod_ptr).name_was_edited = FALSE;
+        //  Update the Name and Abbrev to current operating language
+        set_prod_lcoded_name_and_abbrev( prod_ptr, prod_idx );
+        //  This flag == FALSE indicates product is still using default name.
+        //  Later if we change languages we'll update prod name to new language.
+        //  Else if user has manually edited the name after prod was initialized, then
+        //  we'll keep the name that the user has entered and we WON'T install the
+        //  new-language prod name.
+        (*prod_ptr).name_was_edited = FALSE;
 
-          // Require quantity input at start of cook?
-          if ( (*prod_init_ptr).core_settings.quantity_input_required )
-               {
-               (*prod_ptr).product_flags |= PRODUCT_FLAG_QUANTITY_INPUT_REQUIRED;
-               }
-               else
-               {
-               (*prod_ptr).product_flags &= ~PRODUCT_FLAG_QUANTITY_INPUT_REQUIRED;
-               }
+        // Require quantity input at start of cook?
+        if ( (*prod_init_ptr).core_settings.quantity_input_required )
+        {
+            (*prod_ptr).product_flags |= PRODUCT_FLAG_QUANTITY_INPUT_REQUIRED;
+        }
+        else
+        {
+            (*prod_ptr).product_flags &= ~PRODUCT_FLAG_QUANTITY_INPUT_REQUIRED;
+        }
 
-          //  Finally, calculate the "check value" for this product record
-          prod_ptr->checkvalue = calcd_prod_checkvalue( prod_ptr );
-          }
+        //  Finally, calculate the "check value" for this product record
+        prod_ptr->checkvalue = calcd_prod_checkvalue( prod_ptr );
+    }
 
-     //  Else clear out the product to an "empty" record
-     else erase_prod_record( prod_ptr, prod_num );
-
-          
-     }
-
-
-
+    //  Else clear out the product to an "empty" record
+    else
+    {
+        erase_prod_record( prod_ptr, prod_idx );
+    }
+}
 
 
 /* -----------------------------------------------------------------------------------------------------------------
@@ -312,13 +351,13 @@ void init_prod_record( prod_type *prod_ptr, uint8_t prod_num )
  *  or as we exit prog mode, etc.
  * ----------------------------------------------------------------------------------------------------------------- */
 
-void finish_prod_edit_and_save( uint8_t prod_num )
+void finish_prod_edit_and_save( uint8_t prod_idx )
      {
 
-     if ( prod_num <= MAX_PROD_INDEX )
+     if ( prod_idx <= MAX_PROD_INDEX )
           {
-          prod[prod_num].checkvalue = calcd_prod_checkvalue( &prod[prod_num] );
-          prod_status[prod_num] = PS_NEED_TO_SAVE;
+          prod[prod_idx].checkvalue = calcd_prod_checkvalue( &prod[prod_idx] );
+          prod_status[prod_idx] = PS_NEED_TO_SAVE;
           }
 
      }
@@ -343,50 +382,60 @@ void update_vat_setpts( void )
 
 	// VALIDATION:
 	// Validate the "vat is dedicated to *button* i" value for each side.  Fix if needed.
-	if ( sys3.left_side_dedicated_prod_btn_num > MAX_PROD_BTN_NUM )
+	if ( sys3.left_side_dedicated_prod_btn_idx > MAX_PROD_BTN_NUM )
 	{
-		sys3.left_side_dedicated_prod_btn_num = 0;		// "finish edit and save" called below.
+		sys3.left_side_dedicated_prod_btn_idx = 0;		// "finish edit and save" called below.
 	}
 
-	if ( sys3.right_side_dedicated_prod_btn_num > MAX_PROD_BTN_NUM )
+	if ( sys3.right_side_dedicated_prod_btn_idx > MAX_PROD_BTN_NUM )
 	{
-		sys3.right_side_dedicated_prod_btn_num = 0;		// "finish edit and save" called below.
+		sys3.right_side_dedicated_prod_btn_idx = 0;		// "finish edit and save" called below.
 	}
 
-	// NOTE: prod_btn_assign[i] indicates what product is assigned to button i.
-	// prod_btn_assign[i] = 0xFF indicates that button i has *no* product assigned to it.
+	// NOTE: buttonToProductIdx[i] indicates what product is assigned to button i.
+	// buttonToProductIdx[i] = 0xFF indicates that button i has *no* product assigned to it.
 
 	// LEFT *VAT*    (always put something there, even if this is a full vat)
 	// Left vat tmp always comes from left *side* dedicated product (ignored if full vat)
-	pnum = sys3.prod_btn_assign[ sys3.left_side_dedicated_prod_btn_num ];
+	pnum = sys3.buttonToProductIdx[ sys3.left_side_dedicated_prod_btn_idx ];
 	if (pnum > MAX_PROD_INDEX)
 	{
 		pnum = 0;		// If invalid product or no product assigned (0xFF), default to product[0].
 	}
+
+#ifdef COOK_INTERVALS_SUPPORTED
+	sys3.left_vat_cook_tmp_setpt_f = prod[pnum].intvl[0].oil_tmp_setpt_f;
+#else // 1 interval only.
 	sys3.left_vat_cook_tmp_setpt_f = prod[pnum].oil_tmp_setpt_f;
+#endif
 
 	// RIGHT *VAT*
 	// If split vat: right vat tmp always comes from right *side*.
 	if ( sys1.fryer_type & ft_SPLIT_VAT )
 	{
-		i = sys3.right_side_dedicated_prod_btn_num;
+		i = sys3.right_side_dedicated_prod_btn_idx;
 	}
 	// Else full vat... try right side dedicated, else left side dedicated, etc.
 	else {
 		if ( sys3.right_side_tmr_mode == TM_DEDICATED )
-			i = sys3.right_side_dedicated_prod_btn_num;
+			i = sys3.right_side_dedicated_prod_btn_idx;
 		else if ( sys3.left_side_tmr_mode == TM_DEDICATED )
-			i = sys3.left_side_dedicated_prod_btn_num;
+			i = sys3.left_side_dedicated_prod_btn_idx;
 		else
-			i = sys3.right_side_dedicated_prod_btn_num;
+			i = sys3.right_side_dedicated_prod_btn_idx;
 	}
 
-	pnum = sys3.prod_btn_assign[i];		// What product is assigned to our dedicated button?
+	pnum = sys3.buttonToProductIdx[i]; // What product is assigned to our dedicated button?
 	if (pnum > MAX_PROD_INDEX)
 	{
-		pnum = 0;		// If invalid product or no product assigned (0xFF), default to product[0].
+		pnum = 0; // If invalid product or no product assigned (0xFF), default to product[0].
 	}
+
+#ifdef COOK_INTERVALS_SUPPORTED
+	sys3.right_vat_cook_tmp_setpt_f = prod[pnum].intvl[0].oil_tmp_setpt_f;
+#else // 1 interval only.
 	sys3.right_vat_cook_tmp_setpt_f = prod[pnum].oil_tmp_setpt_f;
+#endif
 
 	finish_sys3_edit_and_save(3*16);		// Finish the official edit of the sys3 record.
 
@@ -426,7 +475,7 @@ void init_all_prods_and_save( void )
      _queue_gateway_event( VE_LONWORKS_VAT_MENU_CHANGED, 0xFF );   //  "FF" = All Products
 
      prod_save_delay_tmr_16hz = 0;
-     prod_save_delay_prod_num = 0;
+     prod_save_delay_prod_idx = 0;
      }
 
 
@@ -468,7 +517,7 @@ void init_only_default_prods_and_save( void )
      _queue_gateway_event( VE_LONWORKS_VAT_MENU_CHANGED, 0xFF );   //  "FF" = All Products
 
      prod_save_delay_tmr_16hz = 0;
-     prod_save_delay_prod_num = 0;
+     prod_save_delay_prod_idx = 0;
      }
 
 
@@ -498,7 +547,7 @@ void set_all_prods_lcoded_name_and_abbrev_and_save( void )
           }
      
      prod_save_delay_tmr_16hz = 0;
-     prod_save_delay_prod_num = 0;
+     prod_save_delay_prod_idx = 0;
      }
 
 
@@ -566,7 +615,7 @@ uint8_t MicroSDReadResult;
 		{
 			//  YES -- NEED TO SAVE IT
 			//  If the "save delay timer" > 0, don't start the write yet.  
-			if ( (prod_save_delay_prod_num == rd_wr_index)
+			if ( (prod_save_delay_prod_idx == rd_wr_index)
 					&& (prod_save_delay_tmr_16hz > 0) )
 			{
 				// Save delay is currently in effect for *this* product.
@@ -619,7 +668,7 @@ uint8_t MicroSDReadResult;
 				init_prod_record( &prod[rd_wr_index], rd_wr_index );
 				prod_status[rd_wr_index] = PS_NEED_TO_SAVE;
 				prod_save_delay_tmr_16hz = 0;
-				prod_save_delay_prod_num = rd_wr_index;
+				prod_save_delay_prod_idx = rd_wr_index;
 
 				//  Tell ModBus routines to send the "Product Record Changed" action
 				_queue_gateway_event( VE_LONWORKS_VAT_MENU_CHANGED, rd_wr_index );
@@ -740,7 +789,7 @@ void pu_init1_load_prod_settings( void )
 
 	//  No "save delay" yet     
 	prod_save_delay_tmr_16hz = 0;
-	prod_save_delay_prod_num = 0;
+	prod_save_delay_prod_idx = 0;
 
 	//  We need to manually call the Rd/Wr state machine until all prod records
 	//  in RAM are okay.  If RAM copy bad and we can't read a good record from eeprom,
@@ -802,7 +851,7 @@ void pu_init1_load_prod_settings( void )
 	prod_validity_check_tmr_16hz = PROD_VALIDITY_CHECK_16THS;
 
 	prod_save_delay_tmr_16hz = 0;
-	prod_save_delay_prod_num = 0;
+	prod_save_delay_prod_idx = 0;
 }
 
 

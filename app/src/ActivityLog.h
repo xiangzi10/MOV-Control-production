@@ -345,7 +345,10 @@ extern alog_wr_cache_t alog_wr_cache;	// __attribute__((section("aLogBattBup_noi
 
 // MOV doesn't have an AIF board.
 // #define  log_AIF_IO             115       //  Subcode1: new aif io status  Subcode2: prev aif io status
-
+#ifdef COOK_INTERVALS_SUPPORTED
+// Taking over this logging code for cook intervals if conditionally compiled into project.
+#define  log_NEW_INTVL             115       // Subcode1 = Intvl Index    Subcode2 = Setpoint Tmp F
+#endif
 
 //  Vat IO events are always vat specific and should always be noted as left vat or right vat
 #define  log_VAT_IO                116       //  Subcode1: new vat io status  Subcode2: prev vat io status

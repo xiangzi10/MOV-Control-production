@@ -1910,12 +1910,13 @@ static void do_indiv_cook_tmr_user_io( vat_data_type *this_vat, cook_group_type 
 	static vat_data_type    *vat_ptr;
 	static cook_tmr_type    *cook_tmr_ptr;
 	static prod_type        *prod_ptr;
-   uint8_t temp_byte;
+    uint8_t prodIdx;
 
-	//  Get pointers to the timer & product
+    // Get pointers to the timer & product.
+    // NOTE:  the parameter this_vat is the same as vat_ptr.  Refactoring of code is recommended.  cjv.
 	vat_ptr = (*this_side).vat_ptr;
 	cook_tmr_ptr = &( (*this_side).cook_tmr[tmr_num] );
-	prod_ptr = &prod[(*cook_tmr_ptr).prod_num];
+	prod_ptr = &prod[(*cook_tmr_ptr).prod_idx];
 
 	//  NOTE: Product Button presses are monitored outside this routine, 
 	//  and generally cause a "product pending" flag and timer to be activated.
@@ -1948,8 +1949,8 @@ static void do_indiv_cook_tmr_user_io( vat_data_type *this_vat, cook_group_type 
 						{
 							//  Multi-Product mode: change products
 							cm_change_prod_while_cooking( this_side, tmr_num, 
-							cm_prod_select_pending_prod_btn_num, 
-							cm_prod_select_pending_prod_num );
+							cm_prod_select_pending_prod_btn_idx,
+							cm_prod_select_pending_prod_idx );
 							//  Cancel the "prod_select_pending" flag
 							cm_prod_select_pending = FALSE;
 							start_song( medium_beep_song );
@@ -1994,7 +1995,11 @@ static void do_indiv_cook_tmr_user_io( vat_data_type *this_vat, cook_group_type 
 					//  the "set dedicated" rtn changes the other side's dedicated product as well.
 					if ( ((*vat_ptr).cooking_cnt > 0)
 							&& setpts_dont_match( (*vat_ptr).cook_tmp_setpt_f,
-								prod[cm_prod_select_pending_prod_num].oil_tmp_setpt_f ) )
+#ifdef COOK_INTERVALS_SUPPORTED
+							   prod[cm_prod_select_pending_prod_idx].intvl[0].oil_tmp_setpt_f ) )
+#else
+							   prod[cm_prod_select_pending_prod_idx].oil_tmp_setpt_f ) )
+#endif
 					{
 						//  Can't change to a new temperature if currently cooking products
 						//  at the old temperature -- reject...
@@ -2002,9 +2007,9 @@ static void do_indiv_cook_tmr_user_io( vat_data_type *this_vat, cook_group_type 
 					}
 					else 
 					{
-						cm_set_dedicated_mode( this_side, cm_prod_select_pending_prod_btn_num );
+						cm_set_dedicated_mode( this_side, cm_prod_select_pending_prod_btn_idx );
 						cm_new_dedication_tmr_16hz = NEW_DEDICATION_DISP_16THS;
-						(*cook_tmr_ptr).prod_num = cm_prod_select_pending_prod_num;
+						(*cook_tmr_ptr).prod_idx = cm_prod_select_pending_prod_idx;
 						start_song( good_event_song );
 					}
 					//  Cancel the "prod_select_pending" flag
@@ -2068,10 +2073,20 @@ static void do_indiv_cook_tmr_user_io( vat_data_type *this_vat, cook_group_type 
 				}
 #endif
 
-				else if ( ((*this_side).tmr_mode == TM_MULTI) 
-						&& (cm_prod_select_pending) 
-						&& setpts_match((*this_vat).cook_tmp_setpt_f,
-							prod[cm_prod_select_pending_prod_num].oil_tmp_setpt_f) )
+#ifdef COOK_INTERVALS_SUPPORTED
+                // The rule for software with cook intervals is that only 1 cook cycle per vat
+                // is allowed to be running.
+                else if ( (this_vat->cooking_right_now == FALSE) &&
+                          ((*this_side).tmr_mode == TM_MULTI) &&
+                          (cm_prod_select_pending) &&
+                          setpts_match((*this_vat).cook_tmp_setpt_f,
+                          prod[cm_prod_select_pending_prod_idx].intvl[0].oil_tmp_setpt_f) )
+#else
+				else if ( ((*this_side).tmr_mode == TM_MULTI) &&
+						  (cm_prod_select_pending) &&
+						  setpts_match((*this_vat).cook_tmp_setpt_f,
+						  prod[cm_prod_select_pending_prod_idx].oil_tmp_setpt_f) )
+#endif
 				{
 					//  If this cycle was started while "Filter Now?" displayed,
 					//  decline the filter (just like pushing NO button first...)
@@ -2079,35 +2094,44 @@ static void do_indiv_cook_tmr_user_io( vat_data_type *this_vat, cook_group_type 
 						decline_filter( this_vat );
 					
 					//  Multi-cook mode, with compatible product pending: start cook cycle
-					cm_start_cook_cycle( this_side, tmr_num, cm_prod_select_pending_prod_btn_num,
-					cm_prod_select_pending_prod_num );
+					cm_start_cook_cycle( this_side, tmr_num, cm_prod_select_pending_prod_btn_idx,
+					cm_prod_select_pending_prod_idx );
 					start_song( medium_beep_song );
 					//  Re-synch the blink timer...
 					set_blink_tmr( 0 );
 #if COOK_QUANTITY_ENABLED
 					// ----- Cook Quantity ----- //
 					// Initialize the cook quantity input state machine if the product requires it.
-					sv_init_cook_quantity_state( tmr_num, &prod[cm_prod_select_pending_prod_num] );
+					sv_init_cook_quantity_state( tmr_num, &prod[cm_prod_select_pending_prod_idx] );
 #endif
 					//  Cancel the "prod_select_pending" flag
 					cm_prod_select_pending = FALSE;
 				}
+
+#ifdef COOK_INTERVALS_SUPPORTED
+                // The rule for software with cook intervals is that only 1 cook cycle per vat
+                // is allowed to be running.
+                else if ( (this_vat->cooking_right_now == FALSE) &&
+                          ((*this_side).tmr_mode == TM_DEDICATED) &&
+                          (cm_prod_select_pending == FALSE) )
+#else
 				else if ( ((*this_side).tmr_mode == TM_DEDICATED)
 						&& (cm_prod_select_pending == FALSE) )
+#endif
 				{
 					//  Find out what product is assigned to the dedicated prod button
-					temp_byte = sys3.prod_btn_assign[ (*this_side).dedicated_prod_btn_num ];
+					prodIdx = sys3.buttonToProductIdx[ (*this_side).dedicated_prod_btn_idx ];
 
-					if ( temp_byte <= MAX_PROD_INDEX )
+					if ( prodIdx <= MAX_PROD_INDEX )
 					{                         
 						//  Dedicated mode, with no product pending: start dedicated cook cycle
 						cm_start_cook_cycle( this_side, tmr_num, 
-						(*this_side).dedicated_prod_btn_num, temp_byte );
+						(*this_side).dedicated_prod_btn_idx, prodIdx );
 						start_song( medium_beep_song );
 #if COOK_QUANTITY_ENABLED
 						// ----- Cook Quantity ----- //
 						// Initialize the cook quantity input state machine if the product requires it.
-						sv_init_cook_quantity_state( tmr_num, &prod[cm_prod_select_pending_prod_num] );
+						sv_init_cook_quantity_state( tmr_num, &prod[prodIdx] );
 #endif
 					}
 					else do_bad_key_sound();
@@ -2562,7 +2586,7 @@ static void do_split_vat_cook_mode_user_io( vat_data_type *this_vat, cook_group_
 			{
 				//  If prod select pending, light the LED. 
 				//  Won't hurt if left & right vats both do this.
-				BIT_SET( number_btn_leds, prod_leds_tbl[cm_prod_select_pending_prod_btn_num] );
+				BIT_SET( number_btn_leds, prod_leds_tbl[cm_prod_select_pending_prod_btn_idx] );
 
 				//  "START NOW" prompt if user does a product select but
 				//  doesn't follow up with a "start cook" button.
@@ -2579,10 +2603,14 @@ static void do_split_vat_cook_mode_user_io( vat_data_type *this_vat, cook_group_
 				//  Else show the pending product name
 				else if ( ((*this_side).tmr_mode == TM_MULTI)
 						&& setpts_match((*this_vat).cook_tmp_setpt_f,
-							prod[cm_prod_select_pending_prod_num].oil_tmp_setpt_f) )
+#ifdef COOK_INTERVALS_SUPPORTED
+						prod[cm_prod_select_pending_prod_idx].intvl[0].oil_tmp_setpt_f) )
+#else
+						prod[cm_prod_select_pending_prod_idx].oil_tmp_setpt_f) )
+#endif
 				{
-					memcpy( (*this_vat).disp8_ptr, 
-					&prod[cm_prod_select_pending_prod_num].name, 8 );
+					memcpy( (*this_vat).disp8_ptr,
+					&prod[cm_prod_select_pending_prod_idx].name, 8 );
 					center_justify_text( (*this_vat).disp8_ptr, 8 );
 				}               
 				//  Else "<<<<>>>>" to indicate this side dedicated or wrong temp
@@ -2628,14 +2656,30 @@ static void do_split_vat_cook_mode_user_io( vat_data_type *this_vat, cook_group_
 					&& ((*this_side).cooking_cnt == 0)
 					&& ((*this_side).quality_tmr_cnt == 0) )
 			{
-				temp_byte = sys3.prod_btn_assign[ (*this_side).dedicated_prod_btn_num ];
+				temp_byte = sys3.buttonToProductIdx[ (*this_side).dedicated_prod_btn_idx ];
 				memcpy( (*this_vat).disp8_ptr, &prod[temp_byte].name, 8 );
 				center_justify_text( (*this_vat).disp8_ptr, 8 );
 				(*this_vat).main_disp_already_done = TRUE;
 			}
-		}
-
-	}
+            else 
+            {
+                if( (( *this_side).cooking_cnt == 0) && ((*this_side).quality_tmr_cnt == 0) )
+                {
+                    memcpy( (*this_vat).disp8_ptr, (char*) &(ready_msg_text8[language_code]), 8);
+                    if ( blink_tmr & BLINK_1HZ )
+                    {
+                        for( int i = 0; i<10 ; ++i)
+                        {
+                            if (sys3.buttonToProductIdx[i] != 0xFF)
+                            {
+                               BIT_SET(number_btn_leds, prod_leds_tbl[i]);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 
 	//  K e y  H a n d l e r
 
@@ -2784,7 +2828,7 @@ static void do_full_vat_cook_mode_user_io( void )
 			if ( cm_prod_select_pending )
 			{
 				//  If prod select pending, blink the LED. 
-				BIT_SET( number_btn_leds, prod_leds_tbl[cm_prod_select_pending_prod_btn_num] );
+				BIT_SET( number_btn_leds, prod_leds_tbl[cm_prod_select_pending_prod_btn_idx] );
 
 				//  Do Left Side timer group
 				if ( need_start_now_prompt )
@@ -2799,10 +2843,15 @@ static void do_full_vat_cook_mode_user_io( void )
 				}
 				else if ( (left_side.tmr_mode == TM_MULTI)
 						&& setpts_match(right_vat.cook_tmp_setpt_f,
-							prod[cm_prod_select_pending_prod_num].oil_tmp_setpt_f) )
+#ifdef COOK_INTERVALS_SUPPORTED
+						prod[cm_prod_select_pending_prod_idx].intvl[0].oil_tmp_setpt_f) )
+#else
+						prod[cm_prod_select_pending_prod_idx].oil_tmp_setpt_f) )
+#endif
+
 				{
 					memcpy( &main_disp.digit[0], 
-					&prod[cm_prod_select_pending_prod_num].name, 8 );
+					&prod[cm_prod_select_pending_prod_idx].name, 8 );
 					center_justify_text( &main_disp.digit[0], 8 );
 				}               
 				else 
@@ -2821,13 +2870,17 @@ static void do_full_vat_cook_mode_user_io( void )
 						(*msg_mgr_ptr).signal_code = 0; 
 					}
 				}
-				else if ( (right_side.tmr_mode == TM_MULTI)
-						&& setpts_match(right_vat.cook_tmp_setpt_f,
-							prod[cm_prod_select_pending_prod_num].oil_tmp_setpt_f) )
+				else if ( (right_side.tmr_mode == TM_MULTI) &&
+						  setpts_match(right_vat.cook_tmp_setpt_f,
+#ifdef COOK_INTERVALS_SUPPORTED
+						  prod[cm_prod_select_pending_prod_idx].intvl[0].oil_tmp_setpt_f) )
+#else
+						  prod[cm_prod_select_pending_prod_idx].oil_tmp_setpt_f) )
+#endif
 				{
 					// >>> WOULD BE NICE TO CENTER THIS
 					memcpy( &main_disp.digit[8], 
-					&prod[cm_prod_select_pending_prod_num].name, 8 );
+					&prod[cm_prod_select_pending_prod_idx].name, 8 );
 					center_justify_text( &main_disp.digit[8], 8 );
 				}               
 				else 
@@ -2846,9 +2899,30 @@ static void do_full_vat_cook_mode_user_io( void )
 				show_recovery_time( 'R' );
 				right_vat.main_disp_already_done = TRUE;
 			}
-		}
+            else 
+            {
+                if( (right_side.cooking_cnt == 0) &&
+                    (right_side.quality_tmr_cnt == 0) &&
+                    (left_side.cooking_cnt == 0) &&
+                    (left_side.quality_tmr_cnt == 0) )
+                {
+                    memcpy( &main_disp.digit[0], (char*) &(ready_msg_text8[language_code]), 8 );
+                    memcpy( &main_disp.digit[8], (char*) &(ready_msg_text8[language_code]), 8);
 
-	}
+                    if ( blink_tmr & BLINK_1HZ )
+                    {
+                        for( int i = 0; i<10 ; ++i)
+                        {
+                            if (sys3.buttonToProductIdx[i] != 0xFF)
+                            {
+                                BIT_SET(number_btn_leds, prod_leds_tbl[i]);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 
 
 	//  K e y  H a n d l e r
@@ -2867,14 +2941,14 @@ static void do_full_vat_cook_mode_user_io( void )
 		if ( (left_side.tmr_mode == TM_DEDICATED) 
 				&& (left_side.cooking_cnt == 0) && (left_side.quality_tmr_cnt == 0) )
 		{
-			temp_byte = sys3.prod_btn_assign[ left_side.dedicated_prod_btn_num ];
+			temp_byte = sys3.buttonToProductIdx[ left_side.dedicated_prod_btn_idx ];
 			memcpy( &main_disp.digit[0], &prod[temp_byte].name, 8 );
 			center_justify_text( &main_disp.digit[0], 8 );
 		}
 		if ( (right_side.tmr_mode == TM_DEDICATED) 
 				&& (right_side.cooking_cnt == 0) && (right_side.quality_tmr_cnt == 0) )
 		{
-			temp_byte = sys3.prod_btn_assign[ right_side.dedicated_prod_btn_num ];
+			temp_byte = sys3.buttonToProductIdx[ right_side.dedicated_prod_btn_idx ];
 			memcpy( &main_disp.digit[8], &prod[temp_byte].name, 8 );
 			center_justify_text( &main_disp.digit[8], 8 );
 		}
@@ -4058,31 +4132,37 @@ void do_normal_user_io( void )
 			&& ( ((left_vat.fryer_on_off_mode == fm_FRYER_ON) && (left_vat.fryer_mode == fm_COOK_MODE))
 				|| ((right_vat.fryer_on_off_mode == fm_FRYER_ON) && (right_vat.fryer_mode == fm_COOK_MODE)) ) )
 	{
-		uint8_t prod_num;
+		uint8_t prodIdx;
 		prod_type *prod_ptr;
 		
 		//  Check what product (0..39) has been assigned to this product button
-		prod_num = sys3.prod_btn_assign[ new_key - 1 ];
+		prodIdx = sys3.buttonToProductIdx[ new_key - 1 ];
 
 		//  0xFF (or any invalid prod number) will be rejected as an unused/unassigned key
-		if ( prod_num > MAX_PROD_INDEX )
+		if ( prodIdx > MAX_PROD_INDEX )
 		{
 			do_bad_key_sound();
 		}
 		else if ( (cm_prod_select_pending)
-				&& (cm_prod_select_pending_prod_btn_num == new_key - 1) )
+				&& (cm_prod_select_pending_prod_btn_idx == new_key - 1) )
 		{
 			//  Prod Pending already, and user pressed same product button again:
 			//  Cancel the Prod Pending operation
 			cm_prod_select_pending = FALSE;
 		}
-		else {
-			prod_ptr = &prod[ prod_num ];
+		else
+		{
+			prod_ptr = &prod[ prodIdx ];
+
+#ifdef COOK_INTERVALS_SUPPORTED
+			if ( (*prod_ptr).intvl[0].secs > 0 )
+#else
 			if ( (*prod_ptr).cook_secs > 0 )
+#endif
 			{
 				cm_prod_select_pending = TRUE;
-				cm_prod_select_pending_prod_btn_num = new_key - 1; // Conv key #1..10 to index 0..9
-				cm_prod_select_pending_prod_num = prod_num;
+				cm_prod_select_pending_prod_btn_idx = new_key - 1; // Conv key #1..10 to index 0..9
+				cm_prod_select_pending_prod_idx = prodIdx;
 				cm_select_pending_tmr_16hz = PROD_SELECT_OPPORTUNITY_TMR_16THS;
 				need_start_now_prompt = FALSE;
 			}

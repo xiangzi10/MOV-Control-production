@@ -76,14 +76,14 @@ uint16_t calcd_prod_checkvalue( prod_type *prod_ptr );
 //  product record -- ie prog_product, etc.  Consequently, these routines do not do anything
 //  with "need to save" flags or validity status values, etc.
  
-void erase_prod_record( prod_type *prod_ptr, uint8_t prod_num );
+void erase_prod_record( prod_type *prod_ptr, uint8_t prod_idx );
 
-void init_prod_record( prod_type *prod_ptr, uint8_t prod_num );
+void init_prod_record( prod_type *prod_ptr, uint8_t prod_idx );
 
 
 //  "Finish edit and save" works directly with one of the product array records.
 //  It calculates a new checkvalue and then sets the "need to save" flag, etc.
-void finish_prod_edit_and_save( uint8_t prod_num );
+void finish_prod_edit_and_save( uint8_t prod_idx );
 
 
 //  This "init all" routine actually inits all the records in the product array to default values,

@@ -80,7 +80,7 @@ void mbInitModbusPacketProcessing( void )
 //  alarm activations, etc.
 //---------------------------------------------------------------------------------------
 
-void _queue_gateway_event( uint8_t q_code, uint8_t prod_num )
+void _queue_gateway_event( uint8_t q_code, uint8_t prod_idx )
 {
     //  Examples: send "LonWorks Service Pin" code, send a code to indicate
     //  that one of the product records (vat menu item) has been changed,
@@ -98,9 +98,9 @@ void _queue_gateway_event( uint8_t q_code, uint8_t prod_num )
      //  Calculate the slot in the queue for this event
      i = num_events_queued - 1;
 
-     //  Caller passes a "code" and "prod_num" here
+     //  Caller passes a "code" and "prod_idx" here
      event_packet[i].code = q_code;
-     event_packet[i].product = prod_num;
+     event_packet[i].product = prod_idx;
 
      //  These fields aren't used
      event_packet[i].position = 0;
@@ -679,11 +679,20 @@ static uint8_t _set_vat_menu_configuration( void )
 
 		// do not use two NUL terminator, throw away packet[15]
 
+#ifdef COOK_INTERVALS_SUPPORTED
+		// Cook Time
+		mb_prod.intvl[0].secs = (uint16_t)(((modbus.packet.data[16])<<8) + modbus.packet.data[17]);
+
+		// Vat Set Temperature
+		mb_prod.intvl[0].oil_tmp_setpt_f = ((uint16_t)((modbus.packet.data[18])<<8) + modbus.packet.data[19])/16;
+
+#else
 		// Cook Time 
 		mb_prod.cook_secs = (uint16_t)(((modbus.packet.data[16])<<8) + modbus.packet.data[17]);
 		
 		// Vat Set Temperature
 		mb_prod.oil_tmp_setpt_f = ((uint16_t)((modbus.packet.data[18])<<8) + modbus.packet.data[19])/16;
+#endif
 		
 		// Duty Time 1 (seconds)
 		mb_prod.alarm[0].secs = (uint16_t)((modbus.packet.data[20])<<8) + modbus.packet.data[21];
@@ -716,9 +725,15 @@ static uint8_t _set_vat_menu_configuration( void )
 		
 		mb_prod.load_anticip_secs = modbus.packet.data[36];
 		
+#ifdef COOK_INTERVALS_SUPPORTED
+		// Load Compensation Ref Temp: SetPt 360, LCref 350  ==>  offset = -10   (350-360)
+		mb_prod.load_comp_ofs_f = ( ((uint16_t)((modbus.packet.data[37])<<8) + modbus.packet.data[38]) / 16)
+											- (int)(mb_prod.intvl[0].oil_tmp_setpt_f);
+#else
 		// Load Compensation Ref Temp: SetPt 360, LCref 350  ==>  offset = -10   (350-360)
 		mb_prod.load_comp_ofs_f = ( ((uint16_t)((modbus.packet.data[37])<<8) + modbus.packet.data[38]) / 16)
 											- (int)mb_prod.oil_tmp_setpt_f;
+#endif
 		
 		// AIF Enable
 		if (modbus.packet.data[39])
@@ -785,7 +800,7 @@ void _queue_event (uint8_t q_code, cook_tmr_type *c_tmr_ptr)
 	event_packet[i].position = GetTimer(c_tmr_ptr);
 
 	//  make sure we queue up what product this timer was working with...
-	event_packet[i].product = (*c_tmr_ptr).prod_num;
+	event_packet[i].product = (*c_tmr_ptr).prod_idx;
 
 	/* *****************************************************************************
 	//  Removed per McDonalds.
@@ -1104,7 +1119,7 @@ static uint8_t _set_fryer_configuration( void )
 		//  each button, so we will use the Tmr1 info for each side and ignore Tmr2.
 
 		//  NOTE: Gateway sends us PROD NUM, but we dedicate to BTN NUM!
-		//  Validation code above already assured that prod_num is in btn assign.
+		//  Validation code above already assured that prod_idx is in btn assign.
 		
 		// setLRSideTimerPair:
 		// First parameter:  timer mode/product number.

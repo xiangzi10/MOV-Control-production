@@ -451,7 +451,16 @@ typedef struct
 //                 P r o d u c t   R e c o r d   d e f i n i t i o n s
 
 
+// Only software built with cook intervals supported packs the alarms:
+// By packing the alarm-type structure, 72 bytes are saved.
+// If unpacked the alarm struct will take up 4 bytes.
+// If packed the alarm struct will take up 3 bytes.
+// There are 3 alarms per product; so, 3 bytes are saved by packing per product.
+// Since there are 24 products and 3 bytes saved per product a total of 72 bytes is saved by packing.
 
+#ifdef COOK_INTERVALS_SUPPORTED
+#pragma pack(1)
+#endif
 
 //   A L A R M S
 
@@ -490,6 +499,11 @@ typedef struct
 #define PROD_ABBREV_NUM_CHARS  3   /*  NOTE: Abbrev is NOT handled as a STRING!  No "terminating \0" at end...  */
 #define PROD_ABBREV_MAX_CHAR  (PROD_ABBREV_NUM_CHARS-1)
 
+#ifdef COOK_INTERVALS_SUPPORTED
+#define PROD_REC_NUM_INTVLS 5	// Maximum # of intervals, based on memory sizing with 24 products.  See NUM_PRODS.
+#define PROD_REC_MAX_INTVL_INDEX  (PROD_REC_NUM_INTVLS-1)
+#endif
+
 #ifdef  McDONALDS_MOV
 	#define PROD_REC_NUM_ALARMS 2		// Original McD LOV/MOV has only two alarms
 #else
@@ -508,8 +522,18 @@ typedef struct
 #define PRODUCT_FLAG_QUANTITY_INPUT_REQUIRED    0x02   // Setting this bit means the operator will be asked for a quantity when
                                                        // cooking this product. Clearing the bit means the operator will not be asked.
 
-
+// Note:  Watch out for this one it is a NOT defined.  There is a pack already triggered above for cook interval code.
+#ifndef COOK_INTERVALS_SUPPORTED
 #pragma pack(1)
+#endif
+
+#ifdef COOK_INTERVALS_SUPPORTED
+typedef struct
+{
+	uint16_t secs; //  Cook timer seconds -- start of this intvl (i.e. 180 seconds displayed as 3:00)
+	int16_t oil_tmp_setpt_f; //  Pot temperature setpoint -- Fahrenheit  // was int
+} interval_type;
+#endif
 
 //   P R O D U C T   R E C O R D
 typedef struct
@@ -530,12 +554,20 @@ typedef struct
 	uint8_t  name_was_edited;        //  If user has customized name, we won't overwrite it
 	//  with default name when changing languages
 
+#ifdef COOK_INTERVALS_SUPPORTED
+
+	uint8_t num_of_intvls; 			// Number of intervals programmed. 0 = none.  1 = only intvl[0].  etc.
+	interval_type intvl[PROD_REC_NUM_INTVLS]; 	// Intervals array.
+
+#else // 1 interval only.
+
 	//  C o o k   S e t t i n g s
 	//  These settings are generally different for gas/elec, and for different world zones
 	//  Cook time and temperature
 	uint16_t  cook_secs;              //  Cook time duration (in pure seconds)
-
 	int16_t   oil_tmp_setpt_f;        //  Pot temperature regulating setpoint -- Fahrenheit
+
+#endif // COOK_INTERVALS_SUPPORTED
 
 	uint8_t  load_comp;              //  Load Compensation factor
 
@@ -589,7 +621,12 @@ typedef struct
 
 /*  These defines establish how many product programs we have.  */
 /*  Product #0 is used for manual mode operation.               */
-#define NUM_PRODS 30 	// RLH WAS 40!
+#ifdef COOK_INTERVALS_SUPPORTED
+#define NUM_PRODS 24 	// CJV was 30.  
+#else
+#define NUM_PRODS 30	// RLH WAS 40!
+#endif	
+
 #define MAX_PROD_INDEX (NUM_PRODS-1)
 
 
@@ -610,14 +647,21 @@ typedef struct
 		uint8_t            aif_disable;
 		uint8_t            quantity_input_required;
 	} core_settings;
+
+#ifdef COOK_INTERVALS_SUPPORTED
+	uint8_t num_of_intvls;
+#endif
 	
 	struct
 	{
 		//  Array with multiple elements 
 		// (US-elec, US-gas, Europe-elec, Europe-gas, nonUS-elec, nonUS-gas, etc.)
-		
+#ifdef COOK_INTERVALS_SUPPORTED
+		interval_type intvl[PROD_REC_NUM_INTVLS];
+#else
 		uint16_t          cook_secs;
 		int16_t           oil_tmp_setpt_f;
+#endif
 		uint8_t           load_comp;
 		signed char       load_comp_ofs_f;
 		uint8_t           load_anticip_secs;
@@ -659,17 +703,19 @@ typedef struct
 //  (const structures of this type are declared in the Def73658.C file)
 typedef struct
 {
-	char  id_text8[9];
+    char  id_text8[9];
 
-	//  Product button assignments
-	uint8_t  prod_btn_assign[NUM_PROD_BTNS];         // Holds prod_num 0..39, or 0xFF for unassigned
+    // Product button assignments
+    // Since the MOV control has 10 product buttons, index using 0-9.
+    // The array holds values of prod_num index 0-MAX_PROD_INDEX, 0xFF = unassigned
+    uint8_t buttonToProductIdx[NUM_PROD_BTNS];
 
-	//  Initial vat tmps come from the indicated products (even if MultiProd mode)
-	uint8_t left_side_tmr_mode;                //  TM_MULTI or TM_DEDICATED
-	uint8_t left_side_dedicated_prod_btn_num;  //  Product button index, 0..9
+    // Initial vat tmps come from the indicated products (even if MultiProd mode)
+    uint8_t left_side_tmr_mode;                //  TM_MULTI or TM_DEDICATED
+    uint8_t left_side_dedicated_prod_btn_idx;  //  Product button index, 0..9
 
-	uint8_t right_side_tmr_mode;     
-	uint8_t right_side_dedicated_prod_btn_num;
+    uint8_t right_side_tmr_mode;
+    uint8_t right_side_dedicated_prod_btn_idx;
 } quick_config_type;
 
 
@@ -1432,22 +1478,28 @@ typedef struct
 //  (i.e. one structure for each timer button)
 typedef struct
 {
-	uint8_t                prod_num;           //  What product (0..39) is being cooked.
-	uint8_t                prod_btn_num;       //  What product button (0..9) is this product assigned to
+	uint8_t                prod_idx;      //  What is the index (0-39) of the product being cooked.
+	uint8_t                prod_btn_num;  //  What product button (0..9) is this product assigned to
 	
-	uint8_t                cook_state;         //  Cook State (CS_NOT_COOKING, CS_COOKING)
-	uint8_t                cook_substate;      //  Substate of the present Cook State 
+	uint8_t                cook_state;    //  Cook State (CS_NOT_COOKING, CS_COOKING)
+	uint8_t                cook_substate; //  Substate of the present Cook State
 
-	cooking_tmr_type    	cooking_tmr;        //  Cooking timer, load compensated
-	int16_t                 deg_f_below_lc_ref;
+#ifdef COOK_INTERVALS_SUPPORTED
+    // Interval tracking is needed during cooking.
+    uint8_t cook_intvl_index;      // Index numbering: 0..PROD_REC_MAX_INTVL.
+    interval_type *cook_intvl_ptr; // Points to cooking product's current interval (time, temp) settings.
+#endif
+
+	cooking_tmr_type       cooking_tmr;        //  Cooking timer, load compensated
+	int16_t                deg_f_below_lc_ref;
 	uint8_t                lc_adj_ticks_per_sec; 
-	int16_t                 lc_accum_100th_sec_bucket;    //  Lonworks triggers VE_Timer_Update after accum XX seconds
-	uint16_t                cooking_clk_16hz_real_time;
+	int16_t                lc_accum_100th_sec_bucket;    //  Lonworks triggers VE_Timer_Update after accum XX seconds
+	uint16_t               cooking_clk_16hz_real_time;
 	uint8_t                load_anticip_heat_required;   //  TRUE: Cooking, and in 1st X secs of cook cycle
 	//  FALSE: Not Cooking, or past 1st X secs of cook
 	//  Alarms
 	uint8_t                alarm_active;       //  > 0 ==> alarm is currently active (1=Duty1, 2=Duty2, etc.)
-	uint8_t					  alarm_active_secs;
+	uint8_t                alarm_active_secs;
 	uint8_t                alarm_eoc_signal_cnt;    //  8hz upcount alarm auto-cancel clock, incr by DISPLAY rtns
 	//  Reset to 0 by cook mode rtns at start of alarm or eoc.
 
@@ -1455,7 +1507,7 @@ typedef struct
 	uint8_t                quality_tmr_prod_num;    //  Product number being timed by Quality Timer
 	uint8_t                quality_tmr_state;  //  State: Not-in-use, Timing, or EOC
 	uint8_t                quality_tmr_substate;
-	int16_t                 quality_tmr_secs;   //  Countdown seconds -- KEEPS GOING BELOW 0!
+	int16_t                quality_tmr_secs;   //  Countdown seconds -- KEEPS GOING BELOW 0!
 	// (If pwr up w/ Q Tmr running & timed out, we can see
 	//  how long ago it hit 0 -- discard if > 30 minutes past EOC?)
 
@@ -1463,18 +1515,18 @@ typedef struct
 	//  If released quickly, then "push-and-release" function performed.  Else if held
 	//  long enough, "push-and-hold" function performed.
 	uint8_t                tmr_btn;            //  Key code for corresponding Timer button
-	uint16_t                tmr_btn_led;        //  misc_leds Bit mask for Timer button LED
+	uint16_t               tmr_btn_led;        //  misc_leds Bit mask for Timer button LED
 	
 	uint8_t                tmr_btn_activated;       //  Set TRUE when we first see tmr btn has been pressed.
 	uint8_t                push_and_hold_clk_16hz;  //  Reset to 0 when we see tmr btn. Counts up at 16hz.
 
-	char                	*tmr_disp_ptr;      //  Points to 4-digit timer display
-	uint16_t                tmr_colon_leds;     //  Bit mask for main_disp.dec_pts
+	char                   *tmr_disp_ptr;      //  Points to 4-digit timer display
+	uint16_t               tmr_colon_leds;     //  Bit mask for main_disp.dec_pts
 
 } cook_tmr_type;
 
 
-
+#define ALARM_ACTIVE_SECS_MAX 0xff
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
 //
@@ -1502,7 +1554,7 @@ typedef struct
 #define TM_DEDICATED  1            //  Dedicated product already displayed. Just press Timer btn.
 #define TM_MAX_VALUE  1
 
-	uint8_t  dedicated_prod_btn_num; //  Dedicated product *button* index (0..9) (NOT prod num...)
+	uint8_t  dedicated_prod_btn_idx; //  Dedicated product *button* index (0..9) (NOT prod num...)
 
 	//  Any Cook Alarm, Cook End-of-Cycle, or Quality Timer End-of-Cycle?
 	uint8_t  any_alarm_or_eoc_right_now;
