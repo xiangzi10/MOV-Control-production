@@ -110,7 +110,11 @@ void CreateAppTasksSemsQueues(void)
 // Returns:   void
 */
 {
-  portBASE_TYPE Result;
+// The result value can only be one of two values for xTaskCreate on FreeRTOS v9.0.0:
+// pdPASS: (1) - task created successfully.
+// errCOULD_NOT_ALLOCATE_REQUIRED_MEMORY: (-1) - task not created.
+// The definitions can be found in sys\FreeRTOS v9.0.0\Source\include\projdefs.h.
+volatile portBASE_TYPE Result;
 
   // Main Task Creation
   // this task runs all the time and is never blocked. It is the application
@@ -121,6 +125,12 @@ void CreateAppTasksSemsQueues(void)
               NULL,                     // task parameters pointer
               MAIN_TASK_PRIORITY,       // task priority
               &MainHandle);             // task handle
+
+  if (Result != pdPASS)
+  {
+	  // Log that main task was not created.
+	  // Need a variable that triggers a later Activity Log entry.
+  }
 
   /* -----------------------------------------------------------------------*/
 /*
@@ -161,6 +171,12 @@ void CreateAppTasksSemsQueues(void)
               NULL,                     // task parameters pointer
               LED_FLASH_TASK_PRIORITY,  // task priority
               &LedFlashHandle);         // task handle
+
+  if (Result != pdPASS)
+  {
+	  // Log that led flasher task was not created.
+	  // Need a variable that triggers a later Activity Log entry.
+  }
 
   /* -----------------------------------------------------------------------*/
 }
