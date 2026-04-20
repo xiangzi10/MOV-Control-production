@@ -2039,6 +2039,16 @@ SRL: 2.00
 Added 5 possible cook intervals.
 The cook interval feature is a conditionally compiled option per project.
 
+..........
+
+2026.04.20 Monday - cjv.
+SRL: 2.01
+Added USB support for the reading and writing of cook interval times and temperatures from/to
+the XML file.  This is a very simple implementation that expects cook intervals to be listed
+in the file within a product.  Interval cook times and Interval cook temps are handled
+independently in regards to their index value.  Range checking of cook interval indexes is in
+place.
+
 xxxxxxxxxxxxxxxxx
 
 

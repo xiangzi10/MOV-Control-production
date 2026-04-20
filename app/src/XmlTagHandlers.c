@@ -76,6 +76,13 @@ uint8_t  isModelSectionTagFound;
 //char settings_version_from_data[SETTINGS_VERSION_SIZE];
 //uint8_t  got_settings_version_from_data;
 
+#ifdef COOK_INTERVALS_SUPPORTED
+// For ease of code two indexes are applied.  This will allow data to be out of order and still work.
+// For instance cook times and then cook temps could be in the XML file vs. the preferred format of
+// cook time 1: cook temp 1: cook time 2:  cook temp 2, etc.
+uint8_t cookIntervalTimeIndex;
+uint8_t cookIntervalTempIndex;
+#endif
 uint8_t alarmIndex;
 int16_t loadCompReferenceF;
 
@@ -258,6 +265,11 @@ XmlStatus product_init( void )
     erase_prod_record(&prog_prod, 99); //start with "blank" product record (minimums)
     prog_prod_idx = 99;
 
+#ifdef COOK_INTERVALS_SUPPORTED
+    cookIntervalTimeIndex = 0;
+    cookIntervalTempIndex = 0;
+#endif
+
     alarmIndex = 0;
     loadCompReferenceF = 0;
 
@@ -418,60 +430,91 @@ XmlStatus product_name_short_setValue( char* textPtr )
 
 XmlStatus product_cook_timeSecs_setValue( char* text )
 {
-   int16_t cookTimeSecs;
-   
-   XmlStatus resultCode = xsc_OK;
+    int16_t cookTimeSecs;
 
-   resultCode = ConvertTextToNumber( text, &cookTimeSecs);
+    XmlStatus resultCode = xsc_OK;
 
-   if (resultCode == xsc_OK)
-   {
-      if ((cookTimeSecs >  max_cook_secs) || (cookTimeSecs < 0))
-      {
-          resultCode = xsc_NUMBER_OUT_OF_RANGE; 
-      }    
-      else
-      {
 #ifdef COOK_INTERVALS_SUPPORTED
-    	  // Set product's interval time values.
-    	  prog_prod.intvl[0].secs = cookTimeSecs;
-#else
-    	  prog_prod.cook_secs = cookTimeSecs;
+    // When the "next" product is encountered in the XML file the cook interval time index
+    // is reset to 0 by the product init function.  Range check the index value here to
+    // make sure file doesn't have more cook intervals than possible for control to program.
+    // This is not an error, it just prevents writing past a product memory cook interval boundary.
+    if ( cookIntervalTimeIndex > PROD_REC_MAX_INTVL_INDEX)
+    {
+        return(resultCode);
+    }
 #endif
-      }    
-   }
-   return (resultCode);
-}      
-      
+
+    resultCode = ConvertTextToNumber( text, &cookTimeSecs);
+
+    if (resultCode == xsc_OK)
+    {
+        if ((cookTimeSecs >  max_cook_secs) || (cookTimeSecs < 0))
+        {
+            resultCode = xsc_NUMBER_OUT_OF_RANGE;
+        }
+        else
+        {
+#ifdef COOK_INTERVALS_SUPPORTED
+            // Set product's interval time values.
+            prog_prod.intvl[cookIntervalTimeIndex].secs = cookTimeSecs;
+            cookIntervalTimeIndex++;
+
+#else
+            prog_prod.cook_secs = cookTimeSecs;
+#endif
+        }
+    }
+    return (resultCode);
+}
+
 
 
 //.......................................................................................
 
 XmlStatus product_cook_tmpF_setValue( char* text )
 {
-   int16_t cookTmpF;
-   
-   XmlStatus resultCode = xsc_OK;
+    int16_t cookTmpF;
 
-   resultCode = ConvertTextToNumber( text, &cookTmpF);
+    XmlStatus resultCode = xsc_OK;
 
-   if (resultCode == xsc_OK)
-   {
-      if ((cookTmpF > max_setpt_tmp_f) || (cookTmpF < min_setpt_tmp_f))
-      {
-          resultCode = xsc_NUMBER_OUT_OF_RANGE; 
-      }    
-      else
-      {
 #ifdef COOK_INTERVALS_SUPPORTED
-    	  // Set the product's interval cook set point.
-    	  prog_prod.intvl[0].oil_tmp_setpt_f = cookTmpF;
-#else
-    	  prog_prod.oil_tmp_setpt_f = cookTmpF;
+    // When the "next" product is encountered in the XML file the cook interval temp index
+    // is reset to 0 by the product init function.  Range check the index value here to
+    // make sure file doesn't have more cook intervals than possible for control to program.
+    // This is not an error, it just prevents writing past a product memory cook interval boundary.
+    if ( cookIntervalTempIndex > PROD_REC_MAX_INTVL_INDEX)
+    {
+        return(resultCode);
+    }
 #endif
-      }    
-   }
-   return (resultCode);
+
+    resultCode = ConvertTextToNumber( text, &cookTmpF);
+
+    if (resultCode == xsc_OK)
+    {
+#ifdef COOK_INTERVALS_SUPPORTED
+        // Allow values of zero and in setpoint range only.
+        if ( (cookTmpF > 0) &&
+             ((cookTmpF > max_setpt_tmp_f) || (cookTmpF < min_setpt_tmp_f)) )
+#elif
+        if ((cookTmpF > max_setpt_tmp_f) || (cookTmpF < min_setpt_tmp_f))
+#endif
+        {
+            resultCode = xsc_NUMBER_OUT_OF_RANGE;
+        }
+        else
+        {
+#ifdef COOK_INTERVALS_SUPPORTED
+            // Set the product's interval cook set point.
+            prog_prod.intvl[cookIntervalTempIndex].oil_tmp_setpt_f = cookTmpF;
+            cookIntervalTempIndex++;
+#else
+            prog_prod.oil_tmp_setpt_f = cookTmpF;
+#endif
+        }
+    }
+    return (resultCode);
 }
 
 
@@ -1071,42 +1114,48 @@ uint32_t write_setpoints_info(char *buffer, FN_FILE *fileSetPoints)
       xmlWriteMarkupEndTag( nid_PRODUCT_NAME, &put_ptr );
       put_text( sCRLF );
 
-   	*put_ptr = '\0'; //  Add the NUL terminator		
-		f_write(buffer, sizeof(char), strlen(buffer), fileSetPoints);
-		put_ptr = buffer;
-		
-      xmlWriteMarkupStartTag( nid_PRODUCT_COOKSECS, &put_ptr );
+    *put_ptr = '\0'; //  Add the NUL terminator.
+    f_write(buffer, sizeof(char), strlen(buffer), fileSetPoints);
+    put_ptr = buffer;
 
 #ifdef COOK_INTERVALS_SUPPORTED
-      // Add in product interval cook timer setpoint(s).
-      xmlWriteContentUint( prod[prodIndex].intvl[0].secs, 0,  &put_ptr );
-#else
-      xmlWriteContentUint( prod[prodIndex].cook_secs, 0,  &put_ptr );
+// Copied the concept from alarms by using the same start and end tag for each cook
+// time and temperature.  Print out 1 interval (time:temp) per line.
+    for (uint8_t i=0; i<= PROD_REC_MAX_INTVL_INDEX; i++)
+    {
+        // Cook Time.
+        xmlWriteMarkupStartTag( nid_PRODUCT_COOKSECS, &put_ptr );
+        xmlWriteContentUint( prod[prodIndex].intvl[i].secs, 0,  &put_ptr );
+        xmlWriteMarkupEndTag( nid_PRODUCT_COOKSECS, &put_ptr );
+
+        // Cook Temp.
+        xmlWriteMarkupStartTag( nid_PRODUCT_OILTEMPSETPTF, &put_ptr );
+        xmlWriteContentUint( prod[prodIndex].intvl[i].oil_tmp_setpt_f, 0, &put_ptr );
+        xmlWriteMarkupEndTag( nid_PRODUCT_OILTEMPSETPTF, &put_ptr );
+        put_text( sCRLF );
+    }
+#elif // 1 cook interval format (time:temp):
+
+    xmlWriteMarkupStartTag( nid_PRODUCT_COOKSECS, &put_ptr );
+    xmlWriteContentUint( prod[prodIndex].cook_secs, 0,  &put_ptr );
+    xmlWriteMarkupEndTag( nid_PRODUCT_COOKSECS, &put_ptr );
+
+    xmlWriteMarkupStartTag( nid_PRODUCT_OILTEMPSETPTF, &put_ptr );
+    xmlWriteContentUint( prod[prodIndex].oil_tmp_setpt_f, 0,  & put_ptr );
+    xmlWriteMarkupEndTag( nid_PRODUCT_OILTEMPSETPTF, &put_ptr );
+    put_text( sCRLF );
 #endif
 
-      xmlWriteMarkupEndTag( nid_PRODUCT_COOKSECS, &put_ptr );
+    *put_ptr = '\0'; //  Add the NUL terminator.
+    f_write(buffer, sizeof(char), strlen(buffer), fileSetPoints);
+    put_ptr = buffer;
 
-      xmlWriteMarkupStartTag( nid_PRODUCT_OILTEMPSETPTF, &put_ptr );
-#ifdef COOK_INTERVALS_SUPPORTED
-      // Add in product interval cook temperature setpoint(s).
-      xmlWriteContentUint( prod[prodIndex].intvl[0].oil_tmp_setpt_f, 0,  & put_ptr );
-#else
-      xmlWriteContentUint( prod[prodIndex].oil_tmp_setpt_f, 0,  & put_ptr );
-#endif
-
-      xmlWriteMarkupEndTag( nid_PRODUCT_OILTEMPSETPTF, &put_ptr );
-      put_text( sCRLF );
-
-   	*put_ptr = '\0'; //  Add the NUL terminator		
-      f_write(buffer, sizeof(char), strlen(buffer), fileSetPoints);
-		put_ptr = buffer;
-		
-		for ( i = 0; i <= PROD_REC_MAX_ALARM; i++) 
-      {
-       xmlWriteMarkupStartTag( nid_PRODUCT_ALARM_TIMESECS, &put_ptr );
-       xmlWriteContentUint( prod[prodIndex].alarm[i].secs, 0,  &put_ptr );
-       xmlWriteMarkupEndTag( nid_PRODUCT_ALARM_TIMESECS, &put_ptr );
-      }      
+    for ( i = 0; i <= PROD_REC_MAX_ALARM; i++)
+    {
+        xmlWriteMarkupStartTag( nid_PRODUCT_ALARM_TIMESECS, &put_ptr );
+        xmlWriteContentUint( prod[prodIndex].alarm[i].secs, 0,  &put_ptr );
+        xmlWriteMarkupEndTag( nid_PRODUCT_ALARM_TIMESECS, &put_ptr );
+    }
 
       put_text( sCRLF );
 
