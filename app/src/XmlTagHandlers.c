@@ -3,15 +3,44 @@
 // ***************************************************************************
 //
 //  PROJECT:   MOV Control - ARM
-//  AUTHOR:    Tim Landwehr/Bob Stirling, Henny Penny Corporation
+//  AUTHOR:    Tim Landwehr/Bob Stirling/Craig Vagedes, Henny Penny Corporation
 //  PROCESSOR: STM32F205ZGT
 //
 // ***************************************************************************
 //
 //  DESCRIPTION/USAGE:
 //
-//  This file contains functions that allow data that was from a USB drive,
-//  to be verified prior to being written to the control product parameter area.
+//  This file contains functions that allow (USB) file data to be verified
+//  prior to being written to the control product parameter area.
+//
+//  Software architecture:  (CJV - thank me later for adding this description)
+//
+//  XML Functions are listed in a function pointer table:
+//  XmlNodeInfo const movNodeInfoTable[].
+//  Node IDs are used as the index into the function pointer table.
+//  Functions are indexed by (Node ID) parameter and grouped by function type.
+//  Function type i.e. init, finish, set x parameter.
+//  The function grouping and order is the same for all parameters.
+//  However, each function is uniquely for that parameter.
+//  i.e. init x value, set x value, init y value, set y value, etc.
+//  NULL or 0 is in the table for a function that is not supported or needed.
+//
+//  Set Function:
+//
+//  In regard to the set value function, the passed parameter char* text is handled
+//  by the XML "library".
+//  Search for these key words in the code base:
+//  Function:  void xmlProcessItem( void )
+//  Switch:  case xit_CONTENT:
+//  The line that executes the pointed to set value function is:
+//  xml.status = (*xml.nodeInfoTable)[xml.currentElement->nodeId].setValue(xml.item.text);
+//  xml.item.text is the passed text buffer for the currently processed xml item.
+//
+//  Finish Function:
+//
+//  Finish functions are used to complete things like saving a product when all
+//  of the product data has been read (and range checked) from a file.
+//  Calculating a checksum or similar on data is a common finish function as well.
 //
 // ***************************************************************************
 //
@@ -71,7 +100,7 @@ XmlCrc   checkSumFromData;
 uint8_t  isModelSectionTagFound;
 
 
-// >>> This was used by CFA project.  Would like somthing like this called
+// >>> This was used by CFA project.  Would like something like this called
 // >>> "date exported".  >>> cjv.
 //char settings_version_from_data[SETTINGS_VERSION_SIZE];
 //uint8_t  got_settings_version_from_data;
@@ -90,11 +119,6 @@ uint8_t menuChange;
 uint8_t menuBuffer[NUM_PROD_BTNS]; // <-- Currently only used for reading in temporary product button assignments.
 uint8_t buttonIndex;
 #define INVALID_BTN 0xFF
-
-// ......................................................................................
-
-
-// ......................................................................................
 
 
 /*---------------------------------------------------------------------------------
@@ -338,8 +362,6 @@ XmlStatus button_init( void )
 
 XmlStatus button_finish( void )
 {
-	
-	
 	return ( xsc_OK );
 }
 
@@ -425,6 +447,32 @@ XmlStatus product_name_short_setValue( char* textPtr )
    return ( resultCode );
 }
 
+//.......................................................................................
+
+#ifdef COOK_INTERVALS_SUPPORTED
+// Set function for number of cook intervals.  i.e. value = 5.
+XmlStatus product_num_cook_intervals_setValue( char* text )
+{
+    int16_t numCookIntervals;
+
+    XmlStatus resultCode = xsc_OK;
+
+    resultCode = ConvertTextToNumber( text, &numCookIntervals);
+
+    if (resultCode == xsc_OK)
+    {
+        if ((numCookIntervals >  PROD_REC_MAX_INTVL_INDEX) || (numCookIntervals < 0))
+        {
+            resultCode = xsc_NUMBER_OUT_OF_RANGE;
+        }
+        else
+        {
+            prog_prod.num_of_intvls = numCookIntervals;
+        }
+    }
+    return (resultCode);
+}
+#endif
 
 //.......................................................................................
 
@@ -495,9 +543,9 @@ XmlStatus product_cook_tmpF_setValue( char* text )
     {
 #ifdef COOK_INTERVALS_SUPPORTED
         // Allow values of zero and in setpoint range only.
-        if ( (cookTmpF > 0) &&
+        if ( (cookTmpF != 0) &&
              ((cookTmpF > max_setpt_tmp_f) || (cookTmpF < min_setpt_tmp_f)) )
-#elif
+#else
         if ((cookTmpF > max_setpt_tmp_f) || (cookTmpF < min_setpt_tmp_f))
 #endif
         {
@@ -831,6 +879,9 @@ enum XmlNodeIds
    nid_PRODUCT_NAME,
    nid_PRODUCT_NAME_LONG,
    nid_PRODUCT_NAME_ABBREV,
+#ifdef COOK_INTERVALS_SUPPORTED
+   nid_PRODUCT_COOKINTERVALS,	// Number of cook intervals per product.
+#endif
    nid_PRODUCT_COOKSECS,
    nid_PRODUCT_OILTEMPSETPTF,
    nid_PRODUCT_LOADCOMP,
@@ -872,11 +923,21 @@ const XmlNodeId hennyPenny_children[] =
 const XmlNodeId MOV_children[] = 
    { nid_VERSION, nid_PRODUCT, nid_COOKMENU, 0 };
 
+#ifdef COOK_INTERVALS_SUPPORTED
+// Multiple cook intervals, so number of cook intervals added as item.
+const XmlNodeId product_children[] =
+   {  nid_PRODUCT_ID, nid_PRODUCT_NAME, nid_PRODUCT_COOKINTERVALS, nid_PRODUCT_COOKSECS, nid_PRODUCT_OILTEMPSETPTF,
+      nid_PRODUCT_LOADCOMP, nid_PRODUCT_LOADCOMPOFSF, nid_PRODUCT_LOADANTICIPSECS,
+      nid_PRODUCT_COOKINGPCFACTOR, nid_PRODUCT_ALARM_TIMESECS,
+      nid_PRODUCT_QUALTMRSECS, nid_PRODUCT_PRODUCTFLAGS, 0 };
+#else
+// One cook interval only, so no need to list number of cook intervals.
 const XmlNodeId product_children[] = 
    {  nid_PRODUCT_ID, nid_PRODUCT_NAME, nid_PRODUCT_COOKSECS, nid_PRODUCT_OILTEMPSETPTF, 
       nid_PRODUCT_LOADCOMP, nid_PRODUCT_LOADCOMPOFSF, nid_PRODUCT_LOADANTICIPSECS,
       nid_PRODUCT_COOKINGPCFACTOR, nid_PRODUCT_ALARM_TIMESECS,
       nid_PRODUCT_QUALTMRSECS, nid_PRODUCT_PRODUCTFLAGS, 0 };
+#endif
 
 const XmlNodeId product_flags_children[] = 
    { nid_PRODUCT_AIFDISABLEFLAG, nid_PRODUCT_INPUTQUANTITYREQUIREDFLAG, 0 };
@@ -949,6 +1010,11 @@ XmlNodeInfo const movNodeInfoTable[] =
         [nid_PRODUCT_NAME_ABBREV] =
             {"Short", NULL, NULL, product_name_short_setValue,
              NULL},
+
+#ifdef COOK_INTERVALS_SUPPORTED
+        [nid_PRODUCT_COOKINTERVALS] =
+            {"CookIntvls", NULL, NULL, product_num_cook_intervals_setValue, NULL},
+#endif
 
         [nid_PRODUCT_COOKSECS] =
             {"TimeSecs", NULL, NULL, product_cook_timeSecs_setValue,
@@ -1044,271 +1110,281 @@ XmlNodeInfo const movNodeInfoTable[] =
  
 uint32_t write_setpoints_info(char *buffer, FN_FILE *fileSetPoints)
 {
-	uint8_t   prodIndex;
-   uint8_t          i;
-	
-   //  EACH CALL HERE WRITES A LINE OR A FEW LINES OF DATA INTO THE COMM_XMIT_DATA ARRAY.
-   //  The data in the memory buffer is terminated with a NUL character, and the number of bytes
-   //  just written into the buffer is also set appropriately. 
-   
-   //  When all the data has been written, the routine returns with dl_step = DL_FINISHED.
-   
-   put_ptr = buffer;
-	
-	//  Begin writing the xml data into the buffer
-	
-	// >>> Replace line below with this one, to be more proper.  cjv.
-	// xmlWriteMarkupText("<?xml version=\"1.0\" encoding=\"US-ASCII\"?>", &put_ptr);
+    uint8_t  prodIndex;
+    uint8_t  i;
 
-	put_text("<?xml version=\"1.0\" encoding=\"US-ASCII\"?>");
-	put_text( sCRLF );
+    //  EACH CALL HERE WRITES A LINE OR A FEW LINES OF DATA INTO THE COMM_XMIT_DATA ARRAY.
+    //  The data in the memory buffer is terminated with a NUL character, and the number of bytes
+    //  just written into the buffer is also set appropriately.
 
-	xmlWriteMarkupStartTag( nid_HENNYPENNY, &put_ptr );  
-	put_text( sCRLF );
-	//>>> xmlResetOutputCrc(MOV_CRC_SEED);
-	
-	xmlWriteMarkupStartTag( nid_FILESOURCE, &put_ptr );
-	xmlWriteContentTextN( sys1.fryer_serial_num, sizeof(sys1.fryer_serial_num), &put_ptr ) ; 
-	xmlWriteMarkupEndTag( nid_FILESOURCE,  &put_ptr );
-	put_text( sCRLF );
+    //  When all the data has been written, the routine returns with dl_step = DL_FINISHED.
 
-	xmlWriteMarkupStartTag( nid_GENERATOR, &put_ptr );
-	xmlWriteContentText( "Ctrl Save to USB", &put_ptr );
-	xmlWriteMarkupEndTag( nid_GENERATOR, &put_ptr );
-	put_text( sCRLF );
-
-	xmlWriteMarkupStartTag( nid_MOV, &put_ptr );
-	put_text( sCRLF sCRLF );
-	
-   *put_ptr = '\0'; //  Add the NUL terminator
-	f_write(buffer, sizeof(char), strlen(buffer), fileSetPoints);
-
-	for ( prodIndex = 0; prodIndex <= MAX_PROD_INDEX; prodIndex++) 
-	{	
-		put_ptr = buffer;
-		
-		xmlWriteMarkupStartTag( nid_PRODUCT, &put_ptr );
-      put_text( sCRLF );
-
-      xmlWriteMarkupStartTag( nid_PRODUCT_ID, &put_ptr );
-      xmlWriteContentUint( prodIndex+1, 0, &put_ptr );
-      xmlWriteMarkupEndTag( nid_PRODUCT_ID, &put_ptr );
-      put_text(sCRLF);
-
-      *put_ptr = '\0'; //  Add the NUL terminator
-      f_write(buffer, sizeof(char), strlen(buffer), fileSetPoints);
-      put_ptr = buffer;
-
-      xmlWriteMarkupStartTag( nid_PRODUCT_NAME, &put_ptr );
-
-      // Long Name 
-      xmlWriteMarkupStartTag( nid_PRODUCT_NAME_LONG, &put_ptr );
-      xmlWriteContentTextN( prod[prodIndex].name, PROD_NAME_NUM_CHARS, &put_ptr ) ;
-      xmlWriteMarkupEndTag( nid_PRODUCT_NAME_LONG, &put_ptr );
-
-      // Short Name
-      xmlWriteMarkupStartTag( nid_PRODUCT_NAME_ABBREV, &put_ptr );
-      xmlWriteContentTextN( prod[prodIndex].abbrev, PROD_ABBREV_NUM_CHARS, &put_ptr );
-      xmlWriteMarkupEndTag( nid_PRODUCT_NAME_ABBREV, &put_ptr );
-
-      xmlWriteMarkupEndTag( nid_PRODUCT_NAME, &put_ptr );
-      put_text( sCRLF );
-
-    *put_ptr = '\0'; //  Add the NUL terminator.
-    f_write(buffer, sizeof(char), strlen(buffer), fileSetPoints);
     put_ptr = buffer;
 
-#ifdef COOK_INTERVALS_SUPPORTED
-// Copied the concept from alarms by using the same start and end tag for each cook
-// time and temperature.  Print out 1 interval (time:temp) per line.
-    for (uint8_t i=0; i<= PROD_REC_MAX_INTVL_INDEX; i++)
+    //  Begin writing the xml data into the buffer
+
+    // >>> Replace line below with this one, to be more proper.  cjv.
+    // xmlWriteMarkupText("<?xml version=\"1.0\" encoding=\"US-ASCII\"?>", &put_ptr);
+
+    put_text("<?xml version=\"1.0\" encoding=\"US-ASCII\"?>");
+    put_text( sCRLF );
+
+    xmlWriteMarkupStartTag( nid_HENNYPENNY, &put_ptr );
+    put_text( sCRLF );
+    //>>> xmlResetOutputCrc(MOV_CRC_SEED);
+
+    xmlWriteMarkupStartTag( nid_FILESOURCE, &put_ptr );
+    xmlWriteContentTextN( sys1.fryer_serial_num, sizeof(sys1.fryer_serial_num), &put_ptr ) ;
+    xmlWriteMarkupEndTag( nid_FILESOURCE,  &put_ptr );
+    put_text( sCRLF );
+
+    xmlWriteMarkupStartTag( nid_GENERATOR, &put_ptr );
+    xmlWriteContentText( "Ctrl Save to USB", &put_ptr );
+    xmlWriteMarkupEndTag( nid_GENERATOR, &put_ptr );
+    put_text( sCRLF );
+
+    xmlWriteMarkupStartTag( nid_MOV, &put_ptr );
+    put_text( sCRLF sCRLF );
+
+    *put_ptr = '\0'; //  Add the NUL terminator
+    f_write(buffer, sizeof(char), strlen(buffer), fileSetPoints);
+
+    for ( prodIndex = 0; prodIndex <= MAX_PROD_INDEX; prodIndex++)
     {
-        // Cook Time.
+        put_ptr = buffer;
+
+        xmlWriteMarkupStartTag( nid_PRODUCT, &put_ptr );
+        put_text( sCRLF );
+
+        xmlWriteMarkupStartTag( nid_PRODUCT_ID, &put_ptr );
+        xmlWriteContentUint( prodIndex+1, 0, &put_ptr );
+        xmlWriteMarkupEndTag( nid_PRODUCT_ID, &put_ptr );
+        put_text(sCRLF);
+
+        *put_ptr = '\0'; //  Add the NUL terminator
+        f_write(buffer, sizeof(char), strlen(buffer), fileSetPoints);
+        put_ptr = buffer;
+
+        xmlWriteMarkupStartTag( nid_PRODUCT_NAME, &put_ptr );
+
+        // Long Name
+        xmlWriteMarkupStartTag( nid_PRODUCT_NAME_LONG, &put_ptr );
+        xmlWriteContentTextN( prod[prodIndex].name, PROD_NAME_NUM_CHARS, &put_ptr ) ;
+        xmlWriteMarkupEndTag( nid_PRODUCT_NAME_LONG, &put_ptr );
+
+        // Short Name
+        xmlWriteMarkupStartTag( nid_PRODUCT_NAME_ABBREV, &put_ptr );
+        xmlWriteContentTextN( prod[prodIndex].abbrev, PROD_ABBREV_NUM_CHARS, &put_ptr );
+        xmlWriteMarkupEndTag( nid_PRODUCT_NAME_ABBREV, &put_ptr );
+
+        xmlWriteMarkupEndTag( nid_PRODUCT_NAME, &put_ptr );
+        put_text( sCRLF );
+
+        *put_ptr = '\0'; //  Add the NUL terminator.
+        f_write(buffer, sizeof(char), strlen(buffer), fileSetPoints);
+        put_ptr = buffer;
+
+#ifdef COOK_INTERVALS_SUPPORTED
+
+        // Number of cook intervals.
+        xmlWriteMarkupStartTag( nid_PRODUCT_COOKINTERVALS, &put_ptr );
+        xmlWriteContentUint( prod[prodIndex].num_of_intvls, 0,  &put_ptr );
+        xmlWriteMarkupEndTag( nid_PRODUCT_COOKINTERVALS, &put_ptr );
+
+        // Copied the concept from alarms by using the same start and end tag for each cook
+        // time and temperature.  Print out 1 interval (time:temp) per line.
+        for (uint8_t i=0; i<= PROD_REC_MAX_INTVL_INDEX; i++)
+        {
+            // Cook Time.
+            xmlWriteMarkupStartTag( nid_PRODUCT_COOKSECS, &put_ptr );
+            xmlWriteContentUint( prod[prodIndex].intvl[i].secs, 0,  &put_ptr );
+            xmlWriteMarkupEndTag( nid_PRODUCT_COOKSECS, &put_ptr );
+
+            // Cook Temp.
+            xmlWriteMarkupStartTag( nid_PRODUCT_OILTEMPSETPTF, &put_ptr );
+            xmlWriteContentUint( prod[prodIndex].intvl[i].oil_tmp_setpt_f, 0, &put_ptr );
+            xmlWriteMarkupEndTag( nid_PRODUCT_OILTEMPSETPTF, &put_ptr );
+            put_text( sCRLF );
+
+            // Since write buffer is of size 200 bytes, flush after every interval.
+            *put_ptr = '\0'; //  Add the NUL terminator.
+            f_write(buffer, sizeof(char), strlen(buffer), fileSetPoints);
+            put_ptr = buffer;
+        }
+#else // 1 cook interval format (time:temp):
         xmlWriteMarkupStartTag( nid_PRODUCT_COOKSECS, &put_ptr );
-        xmlWriteContentUint( prod[prodIndex].intvl[i].secs, 0,  &put_ptr );
+        xmlWriteContentUint( prod[prodIndex].cook_secs, 0,  &put_ptr );
         xmlWriteMarkupEndTag( nid_PRODUCT_COOKSECS, &put_ptr );
 
-        // Cook Temp.
         xmlWriteMarkupStartTag( nid_PRODUCT_OILTEMPSETPTF, &put_ptr );
-        xmlWriteContentUint( prod[prodIndex].intvl[i].oil_tmp_setpt_f, 0, &put_ptr );
+        xmlWriteContentUint( prod[prodIndex].oil_tmp_setpt_f, 0,  & put_ptr );
         xmlWriteMarkupEndTag( nid_PRODUCT_OILTEMPSETPTF, &put_ptr );
         put_text( sCRLF );
-    }
-#elif // 1 cook interval format (time:temp):
 
-    xmlWriteMarkupStartTag( nid_PRODUCT_COOKSECS, &put_ptr );
-    xmlWriteContentUint( prod[prodIndex].cook_secs, 0,  &put_ptr );
-    xmlWriteMarkupEndTag( nid_PRODUCT_COOKSECS, &put_ptr );
-
-    xmlWriteMarkupStartTag( nid_PRODUCT_OILTEMPSETPTF, &put_ptr );
-    xmlWriteContentUint( prod[prodIndex].oil_tmp_setpt_f, 0,  & put_ptr );
-    xmlWriteMarkupEndTag( nid_PRODUCT_OILTEMPSETPTF, &put_ptr );
-    put_text( sCRLF );
+        // Since write buffer is of size 200 bytes, flush after every interval.
+        *put_ptr = '\0'; //  Add the NUL terminator.
+        f_write(buffer, sizeof(char), strlen(buffer), fileSetPoints);
+        put_ptr = buffer;
 #endif
 
-    *put_ptr = '\0'; //  Add the NUL terminator.
-    f_write(buffer, sizeof(char), strlen(buffer), fileSetPoints);
+        for ( i = 0; i <= PROD_REC_MAX_ALARM; i++)
+        {
+            xmlWriteMarkupStartTag( nid_PRODUCT_ALARM_TIMESECS, &put_ptr );
+            xmlWriteContentUint( prod[prodIndex].alarm[i].secs, 0,  &put_ptr );
+            xmlWriteMarkupEndTag( nid_PRODUCT_ALARM_TIMESECS, &put_ptr );
+        }
+
+        put_text( sCRLF );
+
+        *put_ptr = '\0'; //  Add the NUL terminator
+        f_write(buffer, sizeof(char), strlen(buffer), fileSetPoints);
+        put_ptr = buffer;
+
+        xmlWriteMarkupStartTag( nid_PRODUCT_QUALTMRSECS, &put_ptr );
+        xmlWriteContentUint( prod[prodIndex].quality_secs, 0,  &put_ptr );
+        xmlWriteMarkupEndTag( nid_PRODUCT_QUALTMRSECS, &put_ptr );
+
+        *put_ptr = '\0'; //  Add the NUL terminator
+        f_write(buffer, sizeof(char), strlen(buffer), fileSetPoints);
+        put_ptr = buffer;
+
+        put_text( sCRLF );
+
+        xmlWriteMarkupStartTag( nid_PRODUCT_LOADCOMP, &put_ptr );
+        xmlWriteContentUint( prod[prodIndex].load_comp, 0,  &put_ptr );
+        xmlWriteMarkupEndTag( nid_PRODUCT_LOADCOMP, &put_ptr );
+
+        put_text( sCRLF );
+
+        *put_ptr = '\0'; //  Add the NUL terminator
+        f_write(buffer, sizeof(char), strlen(buffer), fileSetPoints);
+        put_ptr = buffer;
+
+        xmlWriteMarkupStartTag( nid_PRODUCT_LOADCOMPOFSF, &put_ptr );
+#ifdef COOK_INTERVALS_SUPPORTED
+        // Add in load comp reference value based on interval temperature set point.
+        xmlWriteContentUint( (prod[prodIndex].intvl[0].oil_tmp_setpt_f + prod[prodIndex].load_comp_ofs_f), 0,  &put_ptr );
+#else
+        xmlWriteContentUint( (prod[prodIndex].oil_tmp_setpt_f + prod[prodIndex].load_comp_ofs_f), 0,  &put_ptr );
+#endif
+        xmlWriteMarkupEndTag( nid_PRODUCT_LOADCOMPOFSF, &put_ptr );
+
+        put_text( sCRLF );
+
+        *put_ptr = '\0'; //  Add the NUL terminator
+        f_write(buffer, sizeof(char), strlen(buffer), fileSetPoints);
+        put_ptr = buffer;
+
+        xmlWriteMarkupStartTag( nid_PRODUCT_PRODUCTFLAGS, &put_ptr );
+        put_text( sCRLF );
+
+        if(prod[prodIndex].product_flags & PRODUCT_FLAG_AIF_DISABLE)
+        {
+            xmlWriteMarkupStartTag( nid_PRODUCT_AIFDISABLEFLAG, &put_ptr );
+            xmlWriteContentText( "true", &put_ptr );
+            xmlWriteMarkupEndTag( nid_PRODUCT_AIFDISABLEFLAG, &put_ptr );
+        }
+        else
+        {
+            xmlWriteMarkupStartTag( nid_PRODUCT_AIFDISABLEFLAG, &put_ptr );
+            xmlWriteContentText( "false", &put_ptr );
+            xmlWriteMarkupEndTag( nid_PRODUCT_AIFDISABLEFLAG, &put_ptr );
+        }
+
+        if(prod[prodIndex].product_flags & PRODUCT_FLAG_QUANTITY_INPUT_REQUIRED)
+        {
+            xmlWriteMarkupStartTag( nid_PRODUCT_INPUTQUANTITYREQUIREDFLAG, &put_ptr );
+            xmlWriteContentText( "true", &put_ptr );
+            xmlWriteMarkupEndTag( nid_PRODUCT_INPUTQUANTITYREQUIREDFLAG, &put_ptr );
+        }
+        else
+        {
+            xmlWriteMarkupStartTag( nid_PRODUCT_INPUTQUANTITYREQUIREDFLAG, &put_ptr );
+            xmlWriteContentText( "false", &put_ptr );
+            xmlWriteMarkupEndTag( nid_PRODUCT_INPUTQUANTITYREQUIREDFLAG, &put_ptr );
+        }
+
+        *put_ptr = '\0'; //  Add the NUL terminator
+        f_write(buffer, sizeof(char), strlen(buffer), fileSetPoints);
+        put_ptr = buffer;
+
+        put_text( sCRLF );
+        xmlWriteMarkupEndTag( nid_PRODUCT_PRODUCTFLAGS, &put_ptr );
+
+        put_text( sCRLF );
+
+        xmlWriteMarkupStartTag( nid_PRODUCT_LOADANTICIPSECS, &put_ptr );
+        xmlWriteContentUint( prod[prodIndex].load_anticip_secs, 0,  &put_ptr );
+        xmlWriteMarkupEndTag( nid_PRODUCT_LOADANTICIPSECS, &put_ptr );
+        put_text( sCRLF );
+
+        xmlWriteMarkupStartTag( nid_PRODUCT_COOKINGPCFACTOR, &put_ptr );
+        xmlWriteContentUint( prod[prodIndex].cooking_pc_factor, 0,  &put_ptr );
+        xmlWriteMarkupEndTag( nid_PRODUCT_COOKINGPCFACTOR, &put_ptr );
+        put_text( sCRLF );
+
+        *put_ptr = '\0'; //  Add the NUL terminator
+        f_write(buffer, sizeof(char), strlen(buffer), fileSetPoints);
+        put_ptr = buffer;
+
+        xmlWriteMarkupEndTag( nid_PRODUCT, &put_ptr );
+        put_text( sCRLF sCRLF );
+
+        *put_ptr = '\0'; //  Add the NUL terminator
+        f_write(buffer, sizeof(char), strlen(buffer), fileSetPoints);
+    }
+
+    // Cook Menu:
     put_ptr = buffer;
 
-    for ( i = 0; i <= PROD_REC_MAX_ALARM; i++)
+    xmlWriteMarkupStartTag( nid_COOKMENU, &put_ptr );
+    put_text( sCRLF );
+
+    // Product button assignments:
+    for (i=0; i<NUM_PROD_BTNS; i++)
     {
-        xmlWriteMarkupStartTag( nid_PRODUCT_ALARM_TIMESECS, &put_ptr );
-        xmlWriteContentUint( prod[prodIndex].alarm[i].secs, 0,  &put_ptr );
-        xmlWriteMarkupEndTag( nid_PRODUCT_ALARM_TIMESECS, &put_ptr );
+        xmlWriteMarkupStartTag( nid_BUTTON, &put_ptr );
+        xmlWriteMarkupStartTag( nid_BUTTON_ID, &put_ptr );
+        xmlWriteContentUint( i+1, 0, &put_ptr );
+        xmlWriteMarkupEndTag( nid_BUTTON_ID, &put_ptr );
+        xmlWriteMarkupStartTag( nid_BUTTON_LINKTOPROD, &put_ptr );
+        xmlWriteContentUint( (sys3.buttonToProductIdx[i])+1, 0, &put_ptr );
+        xmlWriteMarkupEndTag( nid_BUTTON_LINKTOPROD, &put_ptr );
+        xmlWriteMarkupEndTag( nid_BUTTON, &put_ptr );
+        put_text( sCRLF );
+
+        //  Add the NUL terminator
+        *put_ptr = '\0';
+        f_write(buffer, sizeof(char), strlen(buffer), fileSetPoints);
+        put_ptr = buffer;
     }
 
-      put_text( sCRLF );
+    xmlWriteMarkupEndTag( nid_COOKMENU, &put_ptr );
+    put_text( sCRLF );
 
-   	*put_ptr = '\0'; //  Add the NUL terminator		
-      f_write(buffer, sizeof(char), strlen(buffer), fileSetPoints);
-		put_ptr = buffer;
-		
-		xmlWriteMarkupStartTag( nid_PRODUCT_QUALTMRSECS, &put_ptr );
-      xmlWriteContentUint( prod[prodIndex].quality_secs, 0,  &put_ptr );
-      xmlWriteMarkupEndTag( nid_PRODUCT_QUALTMRSECS, &put_ptr );
+    //  Add the NUL terminator
+//    *put_ptr = '\0';
+//    f_write(buffer, sizeof(char), strlen(buffer), fileSetPoints);
 
-   	*put_ptr = '\0'; //  Add the NUL terminator		
-      f_write(buffer, sizeof(char), strlen(buffer), fileSetPoints);
-		put_ptr = buffer;
-
-      put_text( sCRLF );
-
-      xmlWriteMarkupStartTag( nid_PRODUCT_LOADCOMP, &put_ptr );
-      xmlWriteContentUint( prod[prodIndex].load_comp, 0,  &put_ptr );
-      xmlWriteMarkupEndTag( nid_PRODUCT_LOADCOMP, &put_ptr );
-
-      put_text( sCRLF );
-
-   	*put_ptr = '\0'; //  Add the NUL terminator		
-		f_write(buffer, sizeof(char), strlen(buffer), fileSetPoints);
-		put_ptr = buffer;		
-		
-      xmlWriteMarkupStartTag( nid_PRODUCT_LOADCOMPOFSF, &put_ptr );
-#ifdef COOK_INTERVALS_SUPPORTED
-      // Add in load comp reference value based on interval temperature set point.
-      xmlWriteContentUint( (prod[prodIndex].intvl[0].oil_tmp_setpt_f + prod[prodIndex].load_comp_ofs_f), 0,  &put_ptr );
-#else
-      xmlWriteContentUint( (prod[prodIndex].oil_tmp_setpt_f + prod[prodIndex].load_comp_ofs_f), 0,  &put_ptr );
-#endif
-      xmlWriteMarkupEndTag( nid_PRODUCT_LOADCOMPOFSF, &put_ptr );
-
-      put_text( sCRLF );
-
-   	*put_ptr = '\0'; //  Add the NUL terminator		
-		f_write(buffer, sizeof(char), strlen(buffer), fileSetPoints);
-		put_ptr = buffer;		
-
-		xmlWriteMarkupStartTag( nid_PRODUCT_PRODUCTFLAGS, &put_ptr );
-      put_text( sCRLF );
-
-      if(prod[prodIndex].product_flags & PRODUCT_FLAG_AIF_DISABLE)
-      {
-         xmlWriteMarkupStartTag( nid_PRODUCT_AIFDISABLEFLAG, &put_ptr );
-         xmlWriteContentText( "true", &put_ptr );
-         xmlWriteMarkupEndTag( nid_PRODUCT_AIFDISABLEFLAG, &put_ptr );
-      }
-      else
-      {
-         xmlWriteMarkupStartTag( nid_PRODUCT_AIFDISABLEFLAG, &put_ptr );
-         xmlWriteContentText( "false", &put_ptr );
-         xmlWriteMarkupEndTag( nid_PRODUCT_AIFDISABLEFLAG, &put_ptr );
-      }
-
-      if(prod[prodIndex].product_flags & PRODUCT_FLAG_QUANTITY_INPUT_REQUIRED)
-      {
-         xmlWriteMarkupStartTag( nid_PRODUCT_INPUTQUANTITYREQUIREDFLAG, &put_ptr );
-         xmlWriteContentText( "true", &put_ptr );
-         xmlWriteMarkupEndTag( nid_PRODUCT_INPUTQUANTITYREQUIREDFLAG, &put_ptr );
-      }
-      else
-      {
-         xmlWriteMarkupStartTag( nid_PRODUCT_INPUTQUANTITYREQUIREDFLAG, &put_ptr );
-         xmlWriteContentText( "false", &put_ptr );
-         xmlWriteMarkupEndTag( nid_PRODUCT_INPUTQUANTITYREQUIREDFLAG, &put_ptr );
-      }
-
-   	*put_ptr = '\0'; //  Add the NUL terminator		
-		f_write(buffer, sizeof(char), strlen(buffer), fileSetPoints);
-		put_ptr = buffer;		
-
-      put_text( sCRLF );
-      xmlWriteMarkupEndTag( nid_PRODUCT_PRODUCTFLAGS, &put_ptr );
-
-      put_text( sCRLF );
-		
-		xmlWriteMarkupStartTag( nid_PRODUCT_LOADANTICIPSECS, &put_ptr );
-		xmlWriteContentUint( prod[prodIndex].load_anticip_secs, 0,  &put_ptr );
-		xmlWriteMarkupEndTag( nid_PRODUCT_LOADANTICIPSECS, &put_ptr );
-      put_text( sCRLF );
-		
-		xmlWriteMarkupStartTag( nid_PRODUCT_COOKINGPCFACTOR, &put_ptr );
-		xmlWriteContentUint( prod[prodIndex].cooking_pc_factor, 0,  &put_ptr );
-		xmlWriteMarkupEndTag( nid_PRODUCT_COOKINGPCFACTOR, &put_ptr );
-      put_text( sCRLF );
-
-   	*put_ptr = '\0'; //  Add the NUL terminator		
-		f_write(buffer, sizeof(char), strlen(buffer), fileSetPoints);
-		put_ptr = buffer;		
-
-      xmlWriteMarkupEndTag( nid_PRODUCT, &put_ptr );
-      put_text( sCRLF sCRLF );
-
-   	*put_ptr = '\0'; //  Add the NUL terminator		
-		f_write(buffer, sizeof(char), strlen(buffer), fileSetPoints);
-	}
-
-	// Cook Menu:
-	put_ptr = buffer;
-	
-	xmlWriteMarkupStartTag( nid_COOKMENU, &put_ptr );
-	put_text( sCRLF );
-	
-	// Product button assignments:
-	for (i=0; i<NUM_PROD_BTNS; i++)
-	{	
-		xmlWriteMarkupStartTag( nid_BUTTON, &put_ptr );
-		xmlWriteMarkupStartTag( nid_BUTTON_ID, &put_ptr );
-		xmlWriteContentUint( i+1, 0, &put_ptr );
-		xmlWriteMarkupEndTag( nid_BUTTON_ID, &put_ptr );
-		xmlWriteMarkupStartTag( nid_BUTTON_LINKTOPROD, &put_ptr );
-		xmlWriteContentUint( (sys3.buttonToProductIdx[i])+1, 0, &put_ptr );
-		xmlWriteMarkupEndTag( nid_BUTTON_LINKTOPROD, &put_ptr );
-		xmlWriteMarkupEndTag( nid_BUTTON, &put_ptr );
-		put_text( sCRLF );
-
-		//  Add the NUL terminator
-   	*put_ptr = '\0';
-		f_write(buffer, sizeof(char), strlen(buffer), fileSetPoints);		
-		put_ptr = buffer;
-	}
-	
-	
-	xmlWriteMarkupEndTag( nid_COOKMENU, &put_ptr );
-	put_text( sCRLF );
-	
-	//  Add the NUL terminator
-//   *put_ptr = '\0';
-//	f_write(buffer, sizeof(char), strlen(buffer), fileSetPoints);
-	
-	// Finish:  
+    // Finish:
 //	put_ptr = buffer;
-	xmlWriteMarkupEndTag( nid_MOV, &put_ptr );
-	put_text( sCRLF sCRLF ); 
+    xmlWriteMarkupEndTag( nid_MOV, &put_ptr );
+    put_text( sCRLF sCRLF );
 
-	//  NOTE: "CheckSum" must appear in a block separate from and after all the other items 
-	//  inside the HennyPenny section that contribute to the checksum.  Any items in this
-	//  same block will NOT be reflected in the checksum value written into the file.
-	xmlWriteCheckSumWithTags( &put_ptr );
-	put_text( sCRLF );
-	xmlWriteMarkupEndTag( nid_HENNYPENNY, &put_ptr );
+    //  NOTE: "CheckSum" must appear in a block separate from and after all the other items
+    //  inside the HennyPenny section that contribute to the checksum.  Any items in this
+    //  same block will NOT be reflected in the checksum value written into the file.
+    xmlWriteCheckSumWithTags( &put_ptr );
+    put_text( sCRLF );
+    xmlWriteMarkupEndTag( nid_HENNYPENNY, &put_ptr );
 
-	//  Add the NUL terminator
-   *put_ptr = '\0';
-	f_write(buffer, sizeof(char), strlen(buffer), fileSetPoints);
+    //  Add the NUL terminator
+    *put_ptr = '\0';
+    f_write(buffer, sizeof(char), strlen(buffer), fileSetPoints);
 
-   //  AFTER EACH PIECE WRITTEN ABOVE:
-   //  Calculate and return the message length.
-   return strlen(buffer);
+    //  AFTER EACH PIECE WRITTEN ABOVE:
+    //  Calculate and return the message length.
+    return strlen(buffer);
 }
 
 /*-------------------------------------------------------------------------------------------------------

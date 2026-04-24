@@ -903,7 +903,7 @@ static void do_intvl_time_step(void)
         {
             prog_travel_code = GO_SELECT_PROD_STEP;
         }
-        else
+        else // Down arrow key and check mark key.
         {
             prog_travel_code = STEP_FWD;
         }
@@ -1026,7 +1026,7 @@ static void do_intvl_tmp_step(void)
         {
             prog_travel_code = GO_SELECT_PROD_STEP;
         }
-        else
+        else // Down arrow key and check mark key.
         {
             prog_travel_code = STEP_FWD;
         }
