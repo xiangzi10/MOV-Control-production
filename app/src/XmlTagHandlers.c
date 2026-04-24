@@ -461,7 +461,7 @@ XmlStatus product_num_cook_intervals_setValue( char* text )
 
     if (resultCode == xsc_OK)
     {
-        if ((numCookIntervals >  PROD_REC_MAX_INTVL_INDEX) || (numCookIntervals < 0))
+        if ((numCookIntervals >  PROD_REC_NUM_INTVLS) || (numCookIntervals <= 0))
         {
             resultCode = xsc_NUMBER_OUT_OF_RANGE;
         }
@@ -1190,6 +1190,7 @@ uint32_t write_setpoints_info(char *buffer, FN_FILE *fileSetPoints)
         xmlWriteMarkupStartTag( nid_PRODUCT_COOKINTERVALS, &put_ptr );
         xmlWriteContentUint( prod[prodIndex].num_of_intvls, 0,  &put_ptr );
         xmlWriteMarkupEndTag( nid_PRODUCT_COOKINTERVALS, &put_ptr );
+        put_text( sCRLF );
 
         // Copied the concept from alarms by using the same start and end tag for each cook
         // time and temperature.  Print out 1 interval (time:temp) per line.

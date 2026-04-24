@@ -2175,6 +2175,18 @@ static void step_back_with_intervals (uint8_t allAccessMode)
     switch (prog_step)
     {
 #ifdef COOK_INTERVALS_SUPPORTED
+    // Cook ID step could go to Temp step if current interval has a Time.
+    // Cook ID step could go to Time step if current interval time is zero.
+    case THREE_LETTER_ID_STEP:
+        // Step back to Cook Interval Temperature step.
+        prog_step--; // Cook Interval Temp step.
+        // If this interval has a time value of zero, step back to time (skip temp).
+        if (prog_prod.intvl[prog_intvl_index].secs == 0)
+        {
+            prog_step--; // Cook Interval Time step.
+        }
+        break;
+
     case INTVL_TIME_STEP:
         // (Note: do_intvl_time_step() has already adjusted the value of
         // product.num_of_intvls if last interval deleted or new interval added.
@@ -2285,7 +2297,8 @@ static void advance_forward_with_intervals (uint8_t allAccessMode)
             //  Step fwd to parameters after interval parameters.
             prog_step = (INTVL_LAST_STEP+1);
         }
-        // Else circle back to start of the next interval.
+        // Else advance to next interval.  Advancing is a step backwards
+        // for the prog_step (INTVL_TMP_STEP -> INTVL_TIME_STEP, 6->5).
         // (note: could be going to the "add?" interval step...)
         else
         {
