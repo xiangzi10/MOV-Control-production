@@ -450,7 +450,7 @@ XmlStatus product_name_short_setValue( char* textPtr )
 //.......................................................................................
 
 #ifdef COOK_INTERVALS_SUPPORTED
-// Set function for number of cook intervals.  i.e. value = 5.
+// Set function for number of cook intervals.  i.e. value = 0-5.
 XmlStatus product_num_cook_intervals_setValue( char* text )
 {
     int16_t numCookIntervals;
@@ -461,7 +461,7 @@ XmlStatus product_num_cook_intervals_setValue( char* text )
 
     if (resultCode == xsc_OK)
     {
-        if ((numCookIntervals >  PROD_REC_NUM_INTVLS) || (numCookIntervals <= 0))
+        if ((numCookIntervals >  PROD_REC_NUM_INTVLS) || (numCookIntervals < 0))
         {
             resultCode = xsc_NUMBER_OUT_OF_RANGE;
         }
