@@ -2043,6 +2043,12 @@ The cook interval feature is a conditionally compiled option per project.
 
 2026.04.27 Monday - cjv.
 SRL: 2.01
+
+When writing XML data to buffer be aware that fileBuffer length is 200 bytes.
+It's size definition is:  FILE_DATA_SZ = 200
+So, write so much and then clear buffer by writing file.
+Checks should be added that flag when buffer is overwritten or prevent that from happening.
+
 Cleaned up compiler warnings for application.
 Added support of reading/writing number of cook intervals paramater per product.
 Support number of cook interval values from 0-5.

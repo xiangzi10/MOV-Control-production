@@ -111,6 +111,8 @@ uint8_t  isModelSectionTagFound;
 // cook time 1: cook temp 1: cook time 2:  cook temp 2, etc.
 uint8_t cookIntervalTimeIndex;
 uint8_t cookIntervalTempIndex;
+// For support of old USB data with 1 cook interval.
+uint8_t numCookIntvlsTagFound;
 #endif
 uint8_t alarmIndex;
 int16_t loadCompReferenceF;
@@ -292,6 +294,8 @@ XmlStatus product_init( void )
 #ifdef COOK_INTERVALS_SUPPORTED
     cookIntervalTimeIndex = 0;
     cookIntervalTempIndex = 0;
+    // Old XML data 1 cook interval support.  Doesn't have num_of_intvls variable or tags.
+    numCookIntvlsTagFound = FALSE;
 #endif
 
     alarmIndex = 0;
@@ -317,17 +321,30 @@ XmlStatus product_finish( void )
 #endif
 	}		
 
+#ifdef COOK_INTERVALS_SUPPORTED
+    // If a product has been read in and that product did not have the num of cook intervals value included,
+    // assume this is an old product record with 1 cook interval and set num of cook intervals = 1.
+    if ( !numCookIntvlsTagFound )
+    {
+        // Don't have to worry about range check as already done on read, only need to know if non zero.
+        if (prog_prod.intvl[0].secs > 0) // If valid time in first interval.
+        {
+            // Good cook interval without a number of intervals value.  Default to 1 cook interval.
+            prog_prod.num_of_intvls = 1;
+        }
+    }
+#endif
 	
-	if (prog_prod_idx > MAX_PROD_INDEX)
-   {
-      resultCode = xsc_INDEX_MISSING;  //Product Number never specified
-   }
-   else if ( xmlGetProcessingCode() == xpc_UPDATE )
-   {
-      save_prog_prod();  //Save the product record -- but ONLY if we are doing "update" pass
-   }
+    if (prog_prod_idx > MAX_PROD_INDEX)
+    {
+        resultCode = xsc_INDEX_MISSING;  //Product Number never specified
+    }
+    else if ( xmlGetProcessingCode() == xpc_UPDATE )
+    {
+        save_prog_prod();  //Save the product record -- but ONLY if we are doing "update" pass
+    }
 
-   return ( resultCode );
+    return ( resultCode );
 } 
 
 XmlStatus cookMenu_init( void )
@@ -456,6 +473,10 @@ XmlStatus product_num_cook_intervals_setValue( char* text )
     int16_t numCookIntervals;
 
     XmlStatus resultCode = xsc_OK;
+
+    // If here the num_cook_intvls tag was found.
+    // Support of old USB data with 1 cook interval per product.
+    numCookIntvlsTagFound = TRUE;
 
     resultCode = ConvertTextToNumber( text, &numCookIntervals);
 
