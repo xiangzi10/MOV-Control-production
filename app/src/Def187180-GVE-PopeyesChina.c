@@ -204,7 +204,7 @@ const prod_type empty_prod =
     .name_was_edited = FALSE,
 
 #ifdef COOK_INTERVALS_SUPPORTED
-    .num_of_intvls = 1,
+    .num_of_intvls = 0,
     .intvl =
     {
         [0] = {(0*60 +0),  335},

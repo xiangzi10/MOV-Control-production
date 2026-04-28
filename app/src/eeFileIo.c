@@ -677,20 +677,52 @@ void eeUpdateSdMemoryCardStatus( void )
 // ------------------------------------------------------------------------------------------------
 void eeOpenOrCreateEepromAndActivityFiles( void )
 {
-	int32_t	result;
+    int32_t	result;
 
-	//  As a safety, close the files in case they are already open.
-	if ( eepromFileHandle != 0 )
-		f_close( eepromFileHandle );
+    //  As a safety, close the files in case they are already open.
+    if ( eepromFileHandle != 0 )
+    {
+        result = f_close( eepromFileHandle );
+        if( result != F_NO_ERROR )
+        {
+            // Optional:  add error handling or logging for eepromFileHandle close failure.
+        }
+    }
 
-	if ( activityFileHandle != 0 )
-		f_close( activityFileHandle );
+    if ( activityFileHandle != 0 )
+    {
+        result = f_close( activityFileHandle );
+        if( result != F_NO_ERROR )
+        {
+            // Optional:  add error handling or logging for activityFileHandle close failure.
+        }
+    }
 
-	//  Now attempt open or create each file
-	//  >>> 	We should be doing something with these result codes here...
-  	result = openEepromFile();
+    //  Now attempt open or create each file
 
-  	result = openActivityFile();
+	// The openEepromFile() function returns a uint8_t value.
+	// Result:
+	// 0 - success, file opened or created.
+	// 1 - Failure, no file handle was found.
+    result = openEepromFile();
+
+    if (result != F_NO_ERROR)
+    {
+        // Log error or put in retry code (wdt times should be considered):
+        // result = openEepromFile();
+    }
+
+    // The openActivityFile() function returns a uint8_t value.
+    // Result:
+    // 0 - success, file opened or created.
+    // 1 - Failure, no file handle was found.
+    result = openActivityFile();
+
+    if (result != F_NO_ERROR)
+    {
+        // Log error or put in retry code (wdt times should be considered):
+        // result = openActivityFile();
+    }
 }
 
 

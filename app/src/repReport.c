@@ -1701,6 +1701,9 @@ static void writeNextStatsItem( void )
 					report.extraCrLfCount = 1;
 					report.subState = rss_THIS_STATE_DONE;
 					break;
+				default: // The default is to remove an uninitialized tempWord warning below.
+					tempWord = 0;
+					break;
 			}
 
 			//  For steps A..D, print the total, then add % after it...

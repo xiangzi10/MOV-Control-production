@@ -83,7 +83,12 @@ static void setSetPointMgrStatusXml(XmlStatus xmlStatus);
 void setPointTransferManagerInit(struct SetPointMgrOptions *options)
 {
 	static struct SetPointMgrStatus setPointMgrStatus;
-	volatile long result = 0;
+
+    // The result value can only be one of two values for xTaskCreate on FreeRTOS v9.0.0:
+    // pdPASS: (1) - task created successfully.
+    // errCOULD_NOT_ALLOCATE_REQUIRED_MEMORY: (-1) - task not created.
+    // The definitions can be found in sys\FreeRTOS v9.0.0\Source\include\projdefs.h.
+    volatile long result = 0;
 
 	setPointMgrStatus.hcc = F_NO_ERROR;
 	setPointMgrStatus.xml = xsc_OK;
@@ -119,6 +124,11 @@ void setPointTransferManagerInit(struct SetPointMgrOptions *options)
 								NULL,									// task parameters pointer
 								SET_POINT_MGR_TASK_PRIORITY,	// task priority
 								&handleSetPointMgrTask);		// task handle
+
+    if (result != pdPASS)
+    {
+        // TO DO:  Log that Set Points Manager task was not created.
+    }
 }
 
 static void setPointTransferManagerTask(void *pvParameters)
