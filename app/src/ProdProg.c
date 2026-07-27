@@ -931,7 +931,7 @@ static void do_intvl_tmp_step(void)
         /*  If CENTIGRADE -- convert from F to C for data entry  */
         if (deg_c_mode)
         {
-            de_orig_data_value = degf_to_degc(de_data_entry_value);
+            de_orig_data_value = degf_to_degc(de_orig_data_value);
         }
         /*  Advance past the "init" step  */
         prog_substep++;

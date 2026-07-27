@@ -2076,6 +2076,38 @@ in the file within a product.  Interval cook times and Interval cook temps are h
 independently in regards to their index value.  Range checking of cook interval indexes is in
 place.
 
+2026.07.24 Friday - cjv.
+SRL: 2.02
+Found bugs in the code and fixed them.
+
+Bug 1 - The cook state controls for full and split did not cover the panel power off condition
+correctly.  This led to the sys3.left_vat_cook_tmp_setpt_f or sys3.right_vat_cook_tmp_setpt_f
+being saved over and over again while off.  Added a check for power on wrapper around the "set
+cook temperature set point back to first interval on timers EOC".  Also, the display showed the
+OFF set point as the first cook interval set point.
+
+Bug 2 - When programming cook interval setpoints in C, the control would set default to a 90 or 191 value.
+The problem was that the value passed to the C converting routine was the data entry variable.  The 
+needed value was the original data entry variable.  Data entry variable could be any random value.
+Original data entry value is loaded into data entry value at the init of data entry function.
+NOTE: This bug was found in the field by Jestic.
+
+Bug 3 - do_split_vat_cook_mode_user_io and do_full_vat_cook_mode_user_io had a case where "READY"
+was displayed on the left or right display.  The problem with the code is that the timer io function
+follows and writes " ---" over the "READY".  Also, because there are two timers the display gets
+mixed displays like "  RE ---" or " ---ADY ".  The "READY" display code has been removed.
+If the "READY" display is preferred then the display code that displays ready must set the following
+variable (l/r_vat.main_disp_already_done = TRUE;) so that the timer display does not write over the
+READY display.
+
+Popeyes wants the control to auto filter so set .aif_disable = FALSE.
+Since MOV uses global filtering.  Split will prompt after 6 cooks and Full after 12 cooks.
+
+SPI1.c - Fixed a compiler warning in: void SPI1SendData (uint8_t *DataBuf, uint8_t NumBytes).
+Removed volatile ClearRXNE register and did a read and discard of SPI1 data register to clear RXNE bit
+in status register.  Replaced ClearRXNE = SPI1->DR; with (void)SPI1->DR;
+
+
 xxxxxxxxxxxxxxxxx
 
 

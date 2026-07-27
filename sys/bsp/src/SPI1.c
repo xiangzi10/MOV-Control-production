@@ -225,21 +225,20 @@ void DoAToDSpiTransfer( uint16_t *result_4f, uint8_t convReqCode )
  
 void SPI1SendData (uint8_t *DataBuf, uint8_t NumBytes) 
 {
-	uint8_t  temp;
-	uint8_t volatile	ClearRXNE;
-	
-	//  We'll use the "Rcv Not Empty" bit to indicate when each byte transfer
-   //  is complete, even though we don't really care about the data we receive here.
-   ClearRXNE = SPI1->DR;     //  Make sure RXNE bit is clear to start with
+    uint8_t  temp;
 
-	for ( temp = 0; temp < NumBytes; temp++)
-	{
-   	//  Send data:
-   	SPI1->DR = *(DataBuf + temp);
-   	while ( (SPI1->SR & SPI_SR_RXNE) == 0 );  //  Wait on "Rcvd" flag (rcv not empty)
-   	ClearRXNE = SPI1->DR;                     //  Read data register to clear "Rcvd" flag
-	}
-}	
+    //  We'll use the "Rcv Not Empty" bit to indicate when each byte transfer
+    //  is complete, even though we don't really care about the data we receive here.
+    (void)SPI1->DR; // Read DR (and throw away result) to clear RXNE
+
+    for ( temp = 0; temp < NumBytes; temp++)
+    {
+        //  Send data:
+        SPI1->DR = *(DataBuf + temp);
+        while ( (SPI1->SR & SPI_SR_RXNE) == 0 );  //  Wait on "Rcvd" flag (rcv not empty)
+        (void)SPI1->DR; // Read DR to clear RXNE
+    }
+}
 
 // ------------------------------------------------------------------------------------------------
 // InitSPI1:
