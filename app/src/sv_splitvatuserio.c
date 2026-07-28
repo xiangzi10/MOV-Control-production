@@ -2666,7 +2666,7 @@ static void do_split_vat_cook_mode_user_io( vat_data_type *this_vat, cook_group_
                 if( (( *this_side).cooking_cnt == 0) && ((*this_side).quality_tmr_cnt == 0) )
                 {
 // READY in display is written over with " ---" by do_indiv_cook_tmr_user_io below.
-// If a READY indicator is needed, use this_vat.main_disp_already_done = TRUE to stop timer handler from updating display.
+// If a READY indicator is needed, set (*this_vat).main_disp_already_done = TRUE to stop timer handler from updating display.
 //                    memcpy( (*this_vat).disp8_ptr, (char*) &(ready_msg_text8[language_code]), 8);
                     if ( blink_tmr & BLINK_1HZ )
                     {
@@ -2909,7 +2909,7 @@ static void do_full_vat_cook_mode_user_io( void )
                     (left_side.quality_tmr_cnt == 0) )
                 {
 // READY in display is written over with " ---" by do_indiv_cook_tmr_user_io below.
-// If a READY indicator is needed, use this_vat.main_disp_already_done = TRUE to stop timer handler from updating display.
+// If a READY indicator is needed, set (*this_vat).main_disp_already_done = TRUE to stop timer handler from updating display.
 //                    memcpy( &main_disp.digit[0], (char*) &(ready_msg_text8[language_code]), 8 );
 //                    memcpy( &main_disp.digit[8], (char*) &(ready_msg_text8[language_code]), 8);
 
