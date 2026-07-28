@@ -298,6 +298,9 @@
 							<tool id="com.atollic.truestudio.secoutput.base.32683237" name="Other" superClass="com.atollic.truestudio.secoutput.base"/>
 						</toolChain>
 					</folderInfo>
+					<fileInfo id="com.atollic.truestudio.lib.debug.60486468.1344782682.1133475487" name="mpu_wrappers.c" rcbsApplicability="disable" resourcePath="FreeRTOS v9.0.0/Source/portable/Common/mpu_wrappers.c" toolsToInvoke="com.atollic.truestudio.lib.debug.toolchain.gcc.1764758249.1512905879">
+						<tool id="com.atollic.truestudio.lib.debug.toolchain.gcc.1764758249.1512905879" name="C Compiler" superClass="com.atollic.truestudio.lib.debug.toolchain.gcc.1764758249"/>
+					</fileInfo>
 					<folderInfo id="com.atollic.truestudio.lib.debug.60486468.1344782682.hcc/src" name="/" resourcePath="hcc/src">
 						<toolChain id="com.atollic.truestudio.lib.debug.toolchain.2009518483" name="Atollic ARM Tools" superClass="com.atollic.truestudio.lib.debug.toolchain" unusedChildren="">
 							<option id="com.atollic.truestudio.toolchain_options.mcu.633286274.8392643.1719370878" name="Microcontroller" superClass="com.atollic.truestudio.toolchain_options.mcu.633286274"/>
@@ -317,7 +320,7 @@
 						</toolChain>
 					</folderInfo>
 					<sourceEntries>
-						<entry excluding="BL bsp|hcc|boot|bsp/src/Gpio.old.c|FreeRTOS v7.3.0|bsp/src/Task_Display.c|bsp/src/Task_ReFlash.c|bsp/src/Task_LEDFlasher.c|bsp/src/Task_KeyScan.c|hcc.iar" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name=""/>
+						<entry excluding="FreeRTOS v9.0.0/Source/portable/Common/mpu_wrappers.c|BL bsp|hcc|boot|bsp/src/Gpio.old.c|FreeRTOS v7.3.0|bsp/src/Task_Display.c|bsp/src/Task_ReFlash.c|bsp/src/Task_LEDFlasher.c|bsp/src/Task_KeyScan.c|hcc.iar" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name=""/>
 						<entry flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name="hcc/src"/>
 					</sourceEntries>
 				</configuration>
@@ -414,7 +417,7 @@
 						</toolChain>
 					</folderInfo>
 					<sourceEntries>
-						<entry excluding="boot|bsp/src/Gpio.old.c|FreeRTOS v7.3.0|bsp/src/Task_Display.c|bsp/src/Task_ReFlash.c|bsp/src/Task_LEDFlasher.c|bsp/src/Task_KeyScan.c|hcc.iar|BL bsp" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name=""/>
+						<entry excluding="FreeRTOS v9.0.0/Source/portable/Common/mpu_wrappers.c|boot|bsp/src/Gpio.old.c|FreeRTOS v7.3.0|bsp/src/Task_Display.c|bsp/src/Task_ReFlash.c|bsp/src/Task_LEDFlasher.c|bsp/src/Task_KeyScan.c|hcc.iar|BL bsp" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name=""/>
 					</sourceEntries>
 				</configuration>
 			</storageModule>
@@ -426,6 +429,7 @@
 	</storageModule>
 	<storageModule moduleId="org.eclipse.cdt.core.LanguageSettingsProviders"/>
 	<storageModule moduleId="refreshScope" versionNumber="2">
+		<configuration configurationName="STM32F205ZG Cook Intervals"/>
 		<configuration configurationName="Debug STM32F205ZG Cook Intervals"/>
 		<configuration configurationName="Debug STM32F205ZG"/>
 		<configuration configurationName="STM32F205ZG"/>

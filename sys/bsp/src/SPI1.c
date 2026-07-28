@@ -55,25 +55,26 @@ void InitSPI1(void);
 
 // -------------------------------------------------------------------------------------------
 // SPI1ReadDigitalInputs:
-// Read in 3 bytes of data into 3 consequitive bytes pointed to by the caller.
+// Read in 3 bytes of data into 3 consecutive bytes pointed to by the caller.
 // -------------------------------------------------------------------------------------------
 
 uint8_t SPI1ReadDigitalInputs (uint8_t * readBuffer)
 {
-	// This variable always produces a warning because it is used to clear the
-	// RXNE bit below.  So it is "set" but never used.  This is ok.
-	// Use volatile to suppress warning, compiler is not allowed to optimize code
-	// with respect to this variable.
-	volatile uint8_t  temp;
-	
-	//  Shift registers have been in "load" mode since we left here last time.
+   // This variable always produces a warning because it is used to clear the
+   // RXNE bit below.  So it is "set" but never used.  This is ok.
+   // Use volatile to suppress warning, compiler is not allowed to optimize code
+   // with respect to this variable.
+   //volatile uint8_t  temp;
+
+   //  Shift registers have been in "load" mode since we left here last time.
    //  Take the "Shift/Load*" signal back high -- puts regs in "shift" mode...
    //  Setting this high also turns on the data line drive circuit.
-	//  NOTE: We must otherwise keep S/L LOW (when we leave here) to keep MISO tristated!
+   //  NOTE: We must otherwise keep S/L LOW (when we leave here) to keep MISO tristated!
    GPIOC->BSRRL = BIT4;       // HIGH ==> shift mode, enable drive
 
    //  S e n d / R e c e i v e   t h r e e   b y t e s . . .
-   temp = SPI1->DR;     //  Make sure RXNE bit is clear to start with
+   //temp = SPI1->DR;     //  Make sure RXNE bit is clear to start with
+   (void)SPI1->DR;   // Read and discard data register to clear RXNE bit in status register.
 
    //  We send "junk" 0x80's data in order to drive the MOSI/MISO transfer
    //  (0x80 makes it easy to see start of each byte on the oscilloscope)
@@ -99,9 +100,9 @@ uint8_t SPI1ReadDigitalInputs (uint8_t * readBuffer)
 	//  S h i f t   R e g i s t e r s   A b n o r m a l ?
    //  >>> Don't really have this feature at the moment -- keep it disabled
    //shift_regs_abnormal_yn = YN_NO;
-	return YN_NO;  // Return NO, shift registers read correctly (No error).
+   return YN_NO;  // Return NO, shift registers read correctly (No error).
 }
-	
+
 // -------------------------------------------------------------------------------------------
 // SPI1ClockDataToOutpDriverChips:
 // Send out 3 bytes of data.  Order sent out is Data1 then Data2 then Data3.	

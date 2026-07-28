@@ -2076,6 +2076,7 @@ in the file within a product.  Interval cook times and Interval cook temps are h
 independently in regards to their index value.  Range checking of cook interval indexes is in
 place.
 
+// --------------------------------------------------------------------------------------------------------
 2026.07.24 Friday - cjv.
 SRL: 2.02
 Found bugs in the code and fixed them.
@@ -2106,6 +2107,46 @@ Since MOV uses global filtering.  Split will prompt after 6 cooks and Full after
 SPI1.c - Fixed a compiler warning in: void SPI1SendData (uint8_t *DataBuf, uint8_t NumBytes).
 Removed volatile ClearRXNE register and did a read and discard of SPI1 data register to clear RXNE bit
 in status register.  Replaced ClearRXNE = SPI1->DR; with (void)SPI1->DR;
+
+Set AIF_DISABLE in Popeye's product settings and defaults to NO.  (In XML, NO = false).
+<AIFDisableFlag>false</AIFDisableFlag>.
+
+Removed the file mpu_wrappers.c from the FreeRTOS build as none of its functions were being used.
+Plus it was causing compiler warnings.
+The path for this file was FreeRTOS v9.0.0/Source/portable/Common.
+// --------------------------------------------------------------------------------------------------------
+
+>>> FIX ME <<<
+
+Bug that needs fixed.  7/28/2026. cjv
+The vat variable fl_filter_drain_open_clk_16hz is checked and can be reset on a particular condition.
+However, the value is never incremented or decremented in the code base.
+A control can start out with a random value and will continue to clear the filter counts in this check
+when panel power is off:
+
+Filter.c, fl_monitor_filtering_status_1hz, lines 565 and 586.
+
+  if ((left_vat.fl_filter_drain_open_clk_16hz >= MIN_TIME_TO_DRAIN_OIL_16THS) &&
+      (left_vat.fryer_on_off_mode == fm_FRYER_OFF))
+  {
+    //  FAILSAFE: Regardless of the coordination of the "filter in progress" flag,
+    //  I want to make sure we clear the filter counts if we are OFF and the drain
+    //  open time > min required.  (In case of invalid values in "in prog" flag.)
+    reset_filter_use( &left_vat );
+
+OR
+
+  // RIGHT VAT:
+  // ------------------------------------
+  if ((right_vat.fl_filter_drain_open_clk_16hz >= MIN_TIME_TO_DRAIN_OIL_16THS) &&
+      (right_vat.fryer_on_off_mode == fm_FRYER_OFF))
+  {
+    //  FAILSAFE: Regardless of the coordination of the "filter in progress" flag,
+    //  I want to make sure we clear the filter counts if we are OFF and the drain
+    //  open time > min required.  (In case of invalid values in "in prog" flag.)
+    reset_filter_use( &right_vat );
+
+In lay man's terms a simple pan power on to off will clear cook (filter) counts.
 
 
 xxxxxxxxxxxxxxxxx
