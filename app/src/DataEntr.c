@@ -824,7 +824,7 @@ void do_numeric_data_entry( uint8_t numeric_format )
                }
           }
 
-     }    //  end of do_text_data_entry()
+     }    //  end of do_numeric_data_entry()
 
 
 
