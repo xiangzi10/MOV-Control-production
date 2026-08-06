@@ -115,6 +115,8 @@ void reset_all_filter_vars( void )
   left_vat.filter_prompt_code = 0;
   left_vat.filter_prompt_subcode = 0;
 
+  left_vat.fl_filter_drain_open_clk_16hz = 0;
+
   //  Right vat
   reset_filter_use( &right_vat );
   
@@ -122,6 +124,8 @@ void reset_all_filter_vars( void )
   right_vat.last_filter_ctime = 0;
   right_vat.filter_prompt_code = 0;
   right_vat.filter_prompt_subcode = 0;
+
+  right_vat.fl_filter_drain_open_clk_16hz = 0;
 
   // Set global fl_DoNotDisturbPeriod to False.  If this feature is enabled it will 
   // quickly be established if the fryer is operating during a time when the filter
@@ -394,7 +398,7 @@ void count_another_filter_operation( vat_data_type *this_vat )
 }
 
 // NOTE:  In some parts of the code reset_filter_use is called before and
-// independent of count_another_filter_operation (which might not be called depeding on conditions).  
+// independent of count_another_filter_operation (which might not be called depending on conditions).
 // In other parts of the code count_another_filter_operation is only called (and therefore 
 // reset_filter_use must be part of this routine).
 
@@ -549,59 +553,98 @@ void fl_monitor_filtering_status_1hz( void )
   }
 #endif
 
-  //  M o n i t o r   D r a i n   S w i t c h   ( F i l t e r   D e t e c t i o n )
-  //  If we see drain open for a certain amount of time, we'll clear out the filter
-  //  counts, under the presumption that the user is actually draining the oil and 
-  //  filtering right now. 
-  //
-  //  We WILL demand the power switch to be in the OFF position in order for the
-  //  filter usage to be reset.  If the user left the power switch on, drained
-  //  the oil, closed the drain switch, and refilled with new oil, then the filter
-  //  usage would not get reset.  However, if the user then turned the power switch
-  //  to OFF and then back to ON, the usage *would* get reset.
-      
-  // LEFT VAT:
-  // ------------------------------------
-  if ((left_vat.fl_filter_drain_open_clk_16hz >= MIN_TIME_TO_DRAIN_OIL_16THS) &&
-      (left_vat.fryer_on_off_mode == fm_FRYER_OFF)) 
-  {
-    //  FAILSAFE: Regardless of the coordination of the "filter in progress" flag,
-    //  I want to make sure we clear the filter counts if we are OFF and the drain
-    //  open time > min required.  (In case of invalid values in "in prog" flag.)
-    reset_filter_use( &left_vat );
-          
-    if ( left_vat.fl_filtering_in_progress_yn != YN_YES )
-    {
-      //  Start of a new filter operation.  Set the "in progress" flag so we
-      //  only count this operation one time.  The "in progress" flag gets
-      //  reset in FryrMode.C when we resume one of the power on modes for two
-      //  minutes, OR if we start any cook cycle.
-      left_vat.fl_filtering_in_progress_yn = YN_YES;
-      count_another_filter_operation( &left_vat);
-    }
-  }
+    //  M o n i t o r   D r a i n   S w i t c h   ( F i l t e r   D e t e c t i o n )
+    //  If we see drain open for a certain amount of time, we'll clear out the filter
+    //  counts, under the presumption that the user is actually draining the oil and
+    //  filtering right now.
+    //
+    //  We WILL demand the power switch to be in the OFF position in order for the
+    //  filter usage to be reset.  If the user left the power switch on, drained
+    //  the oil, closed the drain switch, and refilled with new oil, then the filter
+    //  usage would not get reset.  However, if the user then turned the power switch
+    //  to OFF and then back to ON, the usage *would* get reset.
 
-  // RIGHT VAT:
-  // ------------------------------------
-  if ((right_vat.fl_filter_drain_open_clk_16hz >= MIN_TIME_TO_DRAIN_OIL_16THS) &&
-      (right_vat.fryer_on_off_mode == fm_FRYER_OFF)) 
-  {
-    //  FAILSAFE: Regardless of the coordination of the "filter in progress" flag,
-    //  I want to make sure we clear the filter counts if we are OFF and the drain
-    //  open time > min required.  (In case of invalid values in "in prog" flag.)
-    reset_filter_use( &right_vat );
-          
-    if ( right_vat.fl_filtering_in_progress_yn != YN_YES )
+    // LEFT VAT:
+    // ------------------------------------
+    if (left_vat.fryer_on_off_mode == fm_FRYER_ON)
     {
-      //  Start of a new filter operation.  Set the "in progress" flag so we
-      //  only count this operation one time.  The "in progress" flag gets
-      //  reset in FryrMode.C when we resume one of the power on modes for two
-      //  minutes, OR if we start any cook cycle.
-      right_vat.fl_filtering_in_progress_yn = YN_YES;
-      count_another_filter_operation( &right_vat);
+        // If fryer is on, check if a manual filter is in progress.
+        if (left_vat.fl_filtering_in_progress_yn == YN_YES)
+        {
+            // If the drain is closed and the pot filled acknowledged OR
+            // running filter menu driven filter...
+            if ((((left_vat.input_status & fm_DRAIN_SW_IS_OPEN) == 0) &&
+                 (left_vat.is_pot_filled_code == 0)) ||
+                 ((left_vat.oil_mgmt_mode >= FIRST_OIL_MGMT_ACTION_STATE) &&
+                  (left_vat.oil_mgmt_mode <= LAST_OIL_MGMT_ACTION_STATE )))
+            {
+                // ... mark manual filter as complete.
+                // Sets filtering in progress to no and drain open time = 0.
+                fl_note_filtering_complete(&left_vat);
+            }
+        }
     }
-  }
+    else // Fryer Off.
+    {
+        if (left_vat.fl_filter_drain_open_clk_16hz >= MIN_TIME_TO_DRAIN_OIL_16THS)
+        {
+            //  FAILSAFE: Regardless of the coordination of the "filter in progress" flag,
+            //  I want to make sure we clear the filter counts if we are OFF and the drain
+            //  open time > min required.  (In case of invalid values in "in prog" flag.)
+            reset_filter_use( &left_vat );
 
+            if ( left_vat.fl_filtering_in_progress_yn != YN_YES )
+            {
+                //  Start of a new filter operation.  Set the "in progress" flag so we
+                //  only count this operation one time.  The "in progress" flag gets
+                //  reset in FryrMode.C when we resume one of the power on modes for two
+                //  minutes, OR if we start any cook cycle.
+                left_vat.fl_filtering_in_progress_yn = YN_YES;
+                count_another_filter_operation( &left_vat);
+            }
+        }
+    }
+
+    // RIGHT VAT:
+    // ------------------------------------
+    if (right_vat.fryer_on_off_mode == fm_FRYER_ON)
+    {
+        // If fryer is on, check if a manual filter is in progress.
+        if (right_vat.fl_filtering_in_progress_yn == YN_YES)
+        {
+            // If the drain is closed and the pot filled acknowledged OR
+            // running filter menu driven filter...
+            if ((((right_vat.input_status & fm_DRAIN_SW_IS_OPEN) == 0) &&
+                 (right_vat.is_pot_filled_code == 0)) ||
+                 ((right_vat.oil_mgmt_mode >= FIRST_OIL_MGMT_ACTION_STATE) &&
+                  (right_vat.oil_mgmt_mode <= LAST_OIL_MGMT_ACTION_STATE )))
+            {
+                // ... mark manual filter as complete.
+                // Sets filtering in progress to no and drain open time = 0.
+                fl_note_filtering_complete(&right_vat);
+            }
+        }
+    }
+    else // Fryer Off.
+    {
+        if (right_vat.fl_filter_drain_open_clk_16hz >= MIN_TIME_TO_DRAIN_OIL_16THS)
+        {
+            //  FAILSAFE: Regardless of the coordination of the "filter in progress" flag,
+            //  I want to make sure we clear the filter counts if we are OFF and the drain
+            //  open time > min required.  (In case of invalid values in "in prog" flag.)
+            reset_filter_use( &right_vat );
+
+            if ( right_vat.fl_filtering_in_progress_yn != YN_YES )
+            {
+                //  Start of a new filter operation.  Set the "in progress" flag so we
+                //  only count this operation one time.  The "in progress" flag gets
+                //  reset in FryrMode.C when we resume one of the power on modes for two
+                //  minutes, OR if we start any cook cycle.
+                right_vat.fl_filtering_in_progress_yn = YN_YES;
+                count_another_filter_operation( &right_vat);
+            }
+        }
+    }
 
   //  F i l t e r   C y c l e s   L i m i t ?
   //  Filter cycles limit starts out at sys3.global_filter_cycles.  Each time the

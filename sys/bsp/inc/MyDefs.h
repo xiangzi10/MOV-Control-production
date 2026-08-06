@@ -1135,10 +1135,24 @@ typedef struct
 
      uint8_t  recovering_after_filter;     //  Set TRUE after filter, until we hit Setpt-5.  While one
                                         //  vat recovering, we don't let another vat ask "Filter Now?"
-     
+
      // The following two variables are described in Filter.h. 
      uint8_t  fl_filtering_in_progress_yn;
-     
+
+     // fl_filter_drain_open_clk_16hz
+     // The timer interrupt routine increments this clock every 1/16th of a second if it sees the
+     // drain is currently open.
+     //
+     // This clock accumulates time that the drain is open, as an indication that the oil is being
+     // drained and consequently that filtering is being performed.  It accumulates time over multiple
+     // periods of opening and closing the drain -- as often occurs in normal filtering of the fryer.
+     //
+     // When the power switch is OFF and the "drain open" clock has accumulated sufficient open time,
+     // the "monitorManualFilterOperations1Hz()" function resets the filter usage.
+     //
+     // When the manual filter operation is complete, this "drain open" clock is reset to 0,
+     // so that a new opening of the drain valve starts a new accumulation of time.
+
      uint16_t  fl_filter_drain_open_clk_16hz;
      
      #define MIN_TIME_TO_DRAIN_OIL_16THS  (20*16)

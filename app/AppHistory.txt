@@ -53,11 +53,51 @@ HOW MOV CONTROLS OPERATE
 MOV fryers are the less expensive siblings to the LOV fryers.  The automated filtering features of 
 the LOV fryer are replaced with control guided, manually operated filter operations.
 
+>>> NOTE:
+140 Fryer:
+Drain Handle – RED.
+Return Handle – BLACK.
+Purge Handle – Metal.  Turns on filter pump when closed.
+
+GVE:  Current code is written for this hardware.
+Drain Handle – RED.
+Return Handle – YELLOW.  Turns on filter pump when return valve opened.
+<<<
+
 * MOV fryers use completely manual filtering components: manual valve handle (red) for the drain valve, 
 	manual valve handle (yellow) for the return valve -- which also turns the filter pump on and off. 
 
 * MOV fryers do not have an AIF board to coordinate filtering among the vats, and to assure that only 
 	one vat at a time is given permission to filter.
+
+* MOV fryers have one main power switch that powers all the controls.  When turned off the controls are
+	not supplied with power.  The MOV controls have panel power on/off toggle buttons.
+
+* This control can also be used on a OFE-140 (with wiring modifications).  The 140 has a manual drain
+	and return valve.  However, it also has a purge valve whose primary job is to drain solid oil back
+	into the drain pan from return lines when done with a filter.  The filter pump on/off is tied to
+	the purge valve.  Closing the purge valve closes the return lines and turns on the filter pump.
+	Opening the purge valve opens the return lines and allows melted solid oil to drain back into
+	filter pan.
+
+* The OFE-140 has a main power switch which powers the control.  When the main power switch is off
+	the power to the control is off.
+	C1000 controls only:  Additionally, a power switch can be added to the interlock chain
+	and be used to power on the left or right side.  Those same switches can be jumped to be
+	always on.
+	MOV controls do not support a power switch in the interlock.  Instead the left/right panel
+	power switches serve that purpose.  There is not a power switch in the MOV interlock.
+	So, the left/right external power switches should be removed when retrofitting a OFE-140
+	with a MOV control as they are never wired into the MOV control.
+
+
+* An OFE-141 split vat fryer at HP had a main power switch, a left side power (interlock) switch,
+	and a right side power (interlock) switch.  A C1000 control was used.
+
+* An OFE-142 full vat fryer at HP had 1 main power switch per well or 2 main power switches total.
+	The control harnesses had the right interlock power switch jumpered.  There was not a harness
+	for the left side of the control as this is a full vat (not split vat) configuration.
+	A C1000 control was used.
 
 * Consequently, the unused AIF board inputs and outputs on each control are used to create a 
 	communications loop so that the controls can coordinate filtering.
@@ -2114,40 +2154,26 @@ Set AIF_DISABLE in Popeye's product settings and defaults to NO.  (In XML, NO = 
 Removed the file mpu_wrappers.c from the FreeRTOS build as none of its functions were being used.
 Plus it was causing compiler warnings.
 The path for this file was FreeRTOS v9.0.0/Source/portable/Common.
-// --------------------------------------------------------------------------------------------------------
 
->>> FIX ME <<<
+Removed oc_oil_mgmt_req_direct_io_ctrl.
+This variable was from LOV.  Since MOV is a manual fryer the outputs used for filtering are not supported.
+i.e. the filter pump is turned on by turning either the return or purge valve NOT from the control.
 
-Bug that needs fixed.  7/28/2026. cjv
-The vat variable fl_filter_drain_open_clk_16hz is checked and can be reset on a particular condition.
-However, the value is never incremented or decremented in the code base.
-A control can start out with a random value and will continue to clear the filter counts in this check
-when panel power is off:
+Bug Found:  Panel powering off the control would clear cook counts.
+This led to never prompting for filters.
 
-Filter.c, fl_monitor_filtering_status_1hz, lines 565 and 586.
+The code partially supported tracking manual filters that didn't invoke the quick filter menu.
+Before changes the code was looking for the drain open for 20 seconds when the power was off (but control live).
+This would trigger the credit of a filter and the clearing of the cook counts.
+Although this logic is correct (tracks the start of a manual filter) the problem was that the drain open clock
+was not being updated by any code.  So random values could make the code work differently.
+Also, there was no supporting code to track the progress of a manual filter.  So, again the drain open clock
+was not being updated (cleared in this case) when the manual filter was done.
 
-  if ((left_vat.fl_filter_drain_open_clk_16hz >= MIN_TIME_TO_DRAIN_OIL_16THS) &&
-      (left_vat.fryer_on_off_mode == fm_FRYER_OFF))
-  {
-    //  FAILSAFE: Regardless of the coordination of the "filter in progress" flag,
-    //  I want to make sure we clear the filter counts if we are OFF and the drain
-    //  open time > min required.  (In case of invalid values in "in prog" flag.)
-    reset_filter_use( &left_vat );
-
-OR
-
-  // RIGHT VAT:
-  // ------------------------------------
-  if ((right_vat.fl_filter_drain_open_clk_16hz >= MIN_TIME_TO_DRAIN_OIL_16THS) &&
-      (right_vat.fryer_on_off_mode == fm_FRYER_OFF))
-  {
-    //  FAILSAFE: Regardless of the coordination of the "filter in progress" flag,
-    //  I want to make sure we clear the filter counts if we are OFF and the drain
-    //  open time > min required.  (In case of invalid values in "in prog" flag.)
-    reset_filter_use( &right_vat );
-
-In lay man's terms a simple pan power on to off will clear cook (filter) counts.
-
+Fixed code will:
+1) Track left/right drain open times.
+2) Track manual filter states (in or not in progress).
+3) Clear drain open clock when manual filter has been completed and credited.
 
 xxxxxxxxxxxxxxxxx
 
