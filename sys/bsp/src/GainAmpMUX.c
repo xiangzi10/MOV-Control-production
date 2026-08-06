@@ -125,7 +125,6 @@ uint8_t chooseMUXChannelAndGain ( uint8_t channel, uint8_t gain)
 	data[0] = WRITE_COMMAND;	
 	data[1] = (gain + channel);	
 	SPI1SendData( &data[0], 2);
-//	SPI1SendData( data, 2);
 	
 	// Deselect amp (high).
 	GPIOF->BSRRL = GAIN_AMP_CS;  	// set the output high.

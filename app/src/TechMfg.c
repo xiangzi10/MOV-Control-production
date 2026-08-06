@@ -2281,8 +2281,7 @@ static void mfg_do_safety_circuit_test( vat_data_type *this_vat )
 	 *  the normal interlocks -- fan, drain, etc. -- are not satisfied.  Also, we do not need to
 	 *  turn the ignition module on in order to operate the main burner heat output.)  */
 	oc_heat_req_direct_io_ctrl = TRUE;
-	oc_oil_mgmt_req_direct_io_ctrl = TRUE;
-	
+
 	(*this_vat).outp_ctrl_data = fm_HEAT_ON;
 
 	/*  substep 1:  Legend step -- waiting for Start button to begin test...?
@@ -2973,9 +2972,8 @@ void do_one_side_mfg_runtest( vat_data_type *this_vat )
           
      //  O u t p u t s   C o n t r o l
      //  Electric: Steps FT_MANUAL & FT_FULL_BURN both want heat system enabled.  Else keep everything off.
-     //  Signal to Mfg main block below that we are taking control of the outputs...
+     //  Signal to Mfg main block below that we are taking control of the heat outputs...
      oc_heat_req_direct_io_ctrl = TRUE;
-     oc_oil_mgmt_req_direct_io_ctrl = TRUE;
 
      //  Some displays alternate between info and temperature.  To coordinate both sides,
      //  we'll use the common "prog_tmr" for this timing.  If split vat, will get reloaded

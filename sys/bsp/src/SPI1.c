@@ -60,12 +60,6 @@ void InitSPI1(void);
 
 uint8_t SPI1ReadDigitalInputs (uint8_t * readBuffer)
 {
-   // This variable always produces a warning because it is used to clear the
-   // RXNE bit below.  So it is "set" but never used.  This is ok.
-   // Use volatile to suppress warning, compiler is not allowed to optimize code
-   // with respect to this variable.
-   //volatile uint8_t  temp;
-
    //  Shift registers have been in "load" mode since we left here last time.
    //  Take the "Shift/Load*" signal back high -- puts regs in "shift" mode...
    //  Setting this high also turns on the data line drive circuit.
@@ -73,7 +67,6 @@ uint8_t SPI1ReadDigitalInputs (uint8_t * readBuffer)
    GPIOC->BSRRL = BIT4;       // HIGH ==> shift mode, enable drive
 
    //  S e n d / R e c e i v e   t h r e e   b y t e s . . .
-   //temp = SPI1->DR;     //  Make sure RXNE bit is clear to start with
    (void)SPI1->DR;   // Read and discard data register to clear RXNE bit in status register.
 
    //  We send "junk" 0x80's data in order to drive the MOSI/MISO transfer

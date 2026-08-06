@@ -43,7 +43,7 @@
 
 uint8_t oc_time_to_ctrl_outps;     //  Set TRUE every 1/16th of a second
 uint8_t oc_heat_req_direct_io_ctrl;
-uint8_t oc_oil_mgmt_req_direct_io_ctrl;
+
 uint8_t oc_aif_comm_outp_data;
 
 uint8_t  oc_left_fan_sw_status;
@@ -372,7 +372,6 @@ void pu_init0_outp_ctrl_sys( void )
 	ocSystemShutdownTmr16Hz = 0;
 	
 	//  Nothing has direct io control yet.
-	oc_oil_mgmt_req_direct_io_ctrl = FALSE;
 	oc_heat_req_direct_io_ctrl = FALSE;
 	
 	//  All outputs off at power up.  
