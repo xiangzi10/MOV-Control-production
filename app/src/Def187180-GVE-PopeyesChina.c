@@ -456,7 +456,7 @@ const prod_init_type fries_default_data =
 
 	// core_settings struct:
 	//  alarm[0],  alarm[1],  alarm[2], quality_secs, aif_disable, quantity_input_required
-	{   {  30,      0,        0  },     (7*60 +0),    TRUE,        FALSE },
+	{   {  30,      0,        0  },     (7*60 +0),    FALSE,        FALSE },
 
 	// Number of intervals:
 	1,

@@ -1137,9 +1137,9 @@ typedef struct
                                         //  vat recovering, we don't let another vat ask "Filter Now?"
 
      // The following two variables are described in Filter.h. 
-     uint8_t  fl_filtering_in_progress_yn;
+     uint8_t  manualFilteringInProgressYN;
 
-     // fl_filter_drain_open_clk_16hz
+     // manualFilterDrainOpenClk16hz
      // The timer interrupt routine increments this clock every 1/16th of a second if it sees the
      // drain is currently open.
      //
@@ -1153,7 +1153,7 @@ typedef struct
      // When the manual filter operation is complete, this "drain open" clock is reset to 0,
      // so that a new opening of the drain valve starts a new accumulation of time.
 
-     uint16_t  fl_filter_drain_open_clk_16hz;
+     uint16_t  manualFilterDrainOpenClk16hz;
      
      #define MIN_TIME_TO_DRAIN_OIL_16THS  (20*16)
      
@@ -1265,10 +1265,10 @@ typedef struct
 	uint8_t oil_mgmt_mode;            //  Redundant copies -- see below v v v
 
 	// Filter & Add Oil states (all in one state machine)
-	#define PWR_UP_INIT                0
+   #define PWR_UP_INIT                0
 
-	#define FILTER_IDLE                1         //  Spend most of our time here
-	#define USER_POLISH					  2
+   #define FILTER_IDLE                1         //  Spend most of our time here
+   #define USER_POLISH                2
    #define QUICK_FILTER               3         //  These are the "filter action" states,
    #define MAINTENANCE_FILTER         4         //  where we are actually in the middle
    #define DISPOSE                    5         //  of doing something.
