@@ -8,6 +8,7 @@
 #include "MyDefs.h"
 
 #include "Analog.h"
+#include "ActivityLog.h"
 #include "CookMode.h"
 #include "DataEntr.h"
 #include "DefXXXXX.h"
@@ -563,20 +564,24 @@ void fl_monitor_filtering_status_1hz( void )
     {
         if (left_vat.manualFilterDrainOpenClk16hz >= MIN_TIME_TO_DRAIN_OIL_16THS)
         {
+            if ( left_vat.manualFilteringInProgressYN != YN_YES )
+            {
+                //  Start of a new filter operation.
+                //  Log entry to Manual Filter mode
+                alog_add_to_activity_log( &left_vat, log_OIL_MGMT, MANUAL_FILTER,
+                                           left_vat.cooks_ended_since_filtered );
+                //  Set the "in progress" flag so we only count this operation one time.
+                left_vat.manualFilteringInProgressYN = YN_YES;
+                count_another_filter_operation( &left_vat);
+
+            }
+
+            //  Order is important here.  If this statement is placed before logging,
+            //  cook load count is lost.
             //  FAILSAFE: Regardless of the coordination of the "filter in progress" flag,
             //  I want to make sure we clear the filter counts if we are OFF and the drain
             //  open time > min required.  (In case of invalid values in "in prog" flag.)
             reset_filter_use( &left_vat );
-
-            if ( left_vat.manualFilteringInProgressYN != YN_YES )
-            {
-                //  Start of a new filter operation.  Set the "in progress" flag so we
-                //  only count this operation one time.  The "in progress" flag gets
-                //  reset in FryrMode.C when we resume one of the power on modes for two
-                //  minutes, OR if we start any cook cycle.
-                left_vat.manualFilteringInProgressYN = YN_YES;
-                count_another_filter_operation( &left_vat);
-            }
         }
     }
 
@@ -608,20 +613,26 @@ void fl_monitor_filtering_status_1hz( void )
     {
         if (right_vat.manualFilterDrainOpenClk16hz >= MIN_TIME_TO_DRAIN_OIL_16THS)
         {
-            //  FAILSAFE: Regardless of the coordination of the "filter in progress" flag,
-            //  I want to make sure we clear the filter counts if we are OFF and the drain
-            //  open time > min required.  (In case of invalid values in "in prog" flag.)
-            reset_filter_use( &right_vat );
-
             if ( right_vat.manualFilteringInProgressYN != YN_YES )
             {
-                //  Start of a new filter operation.  Set the "in progress" flag so we
+                //  Start of a new filter operation.
+                //  Log entry to Manual Filter mode
+                alog_add_to_activity_log( &right_vat, log_OIL_MGMT, MANUAL_FILTER,
+                                           right_vat.cooks_ended_since_filtered );
+                //  Set the "in progress" flag so we
                 //  only count this operation one time.  The "in progress" flag gets
                 //  reset in FryrMode.C when we resume one of the power on modes for two
                 //  minutes, OR if we start any cook cycle.
                 right_vat.manualFilteringInProgressYN = YN_YES;
                 count_another_filter_operation( &right_vat);
+
             }
+            //  Order is important here.  If this statement is placed before logging,
+            //  cook load count is lost.
+            //  FAILSAFE: Regardless of the coordination of the "filter in progress" flag,
+            //  I want to make sure we clear the filter counts if we are OFF and the drain
+            //  open time > min required.  (In case of invalid values in "in prog" flag.)
+            reset_filter_use( &right_vat );
         }
     }
 

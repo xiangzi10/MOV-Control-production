@@ -383,6 +383,10 @@ void put_oil_mgmt_text( uint8_t oilMgmtMode )
 		put_text( "Clean" );
 		break;
 
+	case MANUAL_FILTER:
+		put_text( "MnFltr");
+		break;
+
 	default:
 		put_xdig( oilMgmtMode );
 		break;

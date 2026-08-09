@@ -1276,6 +1276,11 @@ typedef struct
    #define DRAIN_POT_TO_PAN           7
    #define CLEAN_OUT                  8
 
+   // Special oil mgmt mode:  If user manually filters code will track it.  But this is not
+   // considered to be a "standard" oil mgmt mode as the filter menu is not used.  So,
+   // it is not considered an action state and is outside of the normal 1-8 steps.
+   // DON'T INCREMENT THE MAX_OIL_MGMT_MODE TO INCLUDE THIS VALUE!
+   #define MANUAL_FILTER              9
 
 	//  Range of states where we are actually doing something and need "Req to Use".
 	//  Also, states we might want to resume in the event of a power loss, or user turns pwr sw off/on.

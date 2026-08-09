@@ -644,6 +644,16 @@ void aio_get_log_x_activity_code_msgs_1_to_3( void )
 			put_ptr = &aio_log_x_msg2[0];
 			put_text( "OUT MODE" );
 			break;
+		case MANUAL_FILTER:
+			put_text( "# MANUAL" );
+			put_ptr = &aio_log_x_msg2[0];
+			put_text( "FILTER" );
+			//  Show how many loads since previous filter: # MANUAL FILTER  12 LOADS
+			put_ptr = &aio_log_x_msg3[0];
+			put_text( "   LOADS" );
+			put_ptr = &aio_log_x_msg3[0];
+			put_xdig( aio_log_x_subcode2 );
+			break;
 
 		default:                      
 			put_text( "#OIL MGT" );
