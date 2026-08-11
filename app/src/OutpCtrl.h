@@ -26,17 +26,7 @@ extern uint8_t oc_time_to_ctrl_outps;     //  Set TRUE every 1/16th of a second
 //  H e a t   o u t p u t s   d i r e c t   I/O   c o n t r o l
 //  Any routine needing to take direct control of any Heat output must take over
 //  responsibility for ALL heat-related outputs. 
-
 extern uint8_t oc_heat_req_direct_io_ctrl;
-
-
-//  O i l   M g m t   d i r e c t   I/O   c o n t r o l
-//  Any routine needing to take direct control of any oil mgmt output must take over
-//  responsibility for ALL oil mgmt outputs.  These outputs include the drain and
-//  return valves, in the (*this_side).outp_ctrl_data variables, as well as the
-//  pumps and valves controlled by the AIF Filter Control Board (aif_outps_req).
-
-extern uint8_t oc_oil_mgmt_req_direct_io_ctrl;
 
 
 //  o c _ a i f _ c o m _ o u t p _ b i t

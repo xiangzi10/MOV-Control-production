@@ -229,7 +229,9 @@ const prod_type empty_prod =
     },
 
     .quality_secs = 0,
-    .product_flags = PRODUCT_FLAG_AIF_DISABLE,
+    // There are two product flags: PRODUCT_FLAG_QUANTITY_INPUT_REQUIRED and PRODUCT_FLAG_AIF_DISABLE
+    // Quantity input is turned off.  Products trigger filtering based on global cooks.
+    .product_flags = 0,
 };
 
 
@@ -306,7 +308,7 @@ const prod_init_type product1_default_data =
 			[2] = 0,
 		},
 		.quality_secs = (7*60 + 0),
-		.aif_disable = TRUE,
+		.aif_disable = FALSE,
 		.quantity_input_required = FALSE,
 	},
 
@@ -454,7 +456,7 @@ const prod_init_type fries_default_data =
 
 	// core_settings struct:
 	//  alarm[0],  alarm[1],  alarm[2], quality_secs, aif_disable, quantity_input_required
-	{   {  30,      0,        0  },     (7*60 +0),    TRUE,        FALSE },
+	{   {  30,      0,        0  },     (7*60 +0),    FALSE,        FALSE },
 
 	// Number of intervals:
 	1,

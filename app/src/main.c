@@ -132,35 +132,6 @@ volatile portBASE_TYPE Result;
 	  // Need a variable that triggers a later Activity Log entry.
   }
 
-  /* -----------------------------------------------------------------------*/
-/*
-  // Command Line Editor Task Creation
-  // create the command line editor task and its associated objects
-  Result = xTaskCreate(vLineEditTask,   // function implementing the task
-              "EDLIN_Task",             // ASCII task identifier
-              EDLIN_TASK_STACKSIZE,     // task stack size
-              NULL,                     // task parameters pointer
-              EDLIN_TASK_PRIORITY,      // task priority
-              &EdLinHandle);            // task handle
-
-  // create the semaphore that the line editor task will block on while
-  // waiting for a character to be received from the console
-  CntSem_CharReceived = xSemaphoreCreateCounting(200, 0);
-*/
-  /* -----------------------------------------------------------------------*/
-/*
-  // Parse Task Creation
-  // this task runs periodically by blocking on vTaskSuspend() waiting for
-  // the line editor task to resume it. vLineEditTask resumes this task
-  // after every ENTER key press (0x0d or '\r') detection
-  Result = xTaskCreate(vParseAndExecuteTask,     // function implementing the task
-              "PARSE_Task",             // ASCII task identifier
-              PARSE_TASK_STACKSIZE,     // task stack size
-              &cmdline,                 // task parameters pointer
-              PARSE_TASK_PRIORITY,      // task priority
-              &ParseHandle);            // task handle
-*/
-  /* -----------------------------------------------------------------------*/
 
   // LED flasher task creation
   // this task runs periodically by blocking on vTaskDelayUntil()

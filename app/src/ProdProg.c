@@ -931,7 +931,7 @@ static void do_intvl_tmp_step(void)
         /*  If CENTIGRADE -- convert from F to C for data entry  */
         if (deg_c_mode)
         {
-            de_orig_data_value = degf_to_degc(de_data_entry_value);
+            de_orig_data_value = degf_to_degc(de_orig_data_value);
         }
         /*  Advance past the "init" step  */
         prog_substep++;
@@ -1003,7 +1003,7 @@ static void do_intvl_tmp_step(void)
     /*  single inc or dec is made by the user in the data entry routine...) */
     if (de_got_new_value)
     {
-        /*  Copy the data entry value into the prog_prod intvl load comp  */
+        /*  Copy data entry value into the prog_prod interval tmp setpoint. */
         if (deg_c_mode)
             (*prog_intvl_ptr).oil_tmp_setpt_f = degc_to_degf(de_data_entry_value);
         else

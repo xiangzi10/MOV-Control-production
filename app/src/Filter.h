@@ -122,17 +122,14 @@ void cook_end_add_to_filter_use( uint8_t aif_disabled, vat_data_type *this_vat )
 
 //---------------------------------------------------------------------------------------
 //  f i l t e r _ c y c l e s _ r e m ( )
-//
 //---------------------------------------------------------------------------------------
 uint8_t filter_cycles_rem( vat_data_type *this_side );         //  Filter cycles remaining
 
 
 //---------------------------------------------------------------------------------------
 //  d e c l i n e _ f i l t e r (  )
-//
 //---------------------------------------------------------------------------------------
 void decline_filter( vat_data_type *this_vat );
-
 
 //---------------------------------------------------------------------------------------
 // c o u n t _ a n o t h e r _ f i l t e r _ o p e r a t i o n (  ) 
@@ -140,18 +137,14 @@ void decline_filter( vat_data_type *this_vat );
 void count_another_filter_operation( vat_data_type *this_vat );
 
 // --------------------------------------------------------------------------------------
-//  f l _ m o n i t o r _ f i l t e r i n g _ s t a t u s _ 1 h z
-//
-//
+//  f l _ m o n i t o r _ f i l t e r i n g _ s t a t u s _ 1 h z (  )
 // --------------------------------------------------------------------------------------
 void fl_monitor_filtering_status_1hz( void );
 
-
 //---------------------------------------------------------------------------------------
-//  f l _ n o t e _ f i l t e r i n g _ c o m p l e t e
-//
+//  r e s e t M a n u a l F i l t e r S t a t s ( )
 //---------------------------------------------------------------------------------------
-void fl_note_filtering_complete( vat_data_type *this_vat );
+void resetManualFilterStats( vat_data_type *this_vat );
 
 
 #endif //FILTER_H

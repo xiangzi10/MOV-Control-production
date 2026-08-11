@@ -1135,11 +1135,25 @@ typedef struct
 
      uint8_t  recovering_after_filter;     //  Set TRUE after filter, until we hit Setpt-5.  While one
                                         //  vat recovering, we don't let another vat ask "Filter Now?"
-     
+
      // The following two variables are described in Filter.h. 
-     uint8_t  fl_filtering_in_progress_yn;
-     
-     uint16_t  fl_filter_drain_open_clk_16hz;
+     uint8_t  manualFilteringInProgressYN;
+
+     // manualFilterDrainOpenClk16hz
+     // The timer interrupt routine increments this clock every 1/16th of a second if it sees the
+     // drain is currently open.
+     //
+     // This clock accumulates time that the drain is open, as an indication that the oil is being
+     // drained and consequently that filtering is being performed.  It accumulates time over multiple
+     // periods of opening and closing the drain -- as often occurs in normal filtering of the fryer.
+     //
+     // When the power switch is OFF and the "drain open" clock has accumulated sufficient open time,
+     // the "monitorManualFilterOperations1Hz()" function resets the filter usage.
+     //
+     // When the manual filter operation is complete, this "drain open" clock is reset to 0,
+     // so that a new opening of the drain valve starts a new accumulation of time.
+
+     uint16_t  manualFilterDrainOpenClk16hz;
      
      #define MIN_TIME_TO_DRAIN_OIL_16THS  (20*16)
      
@@ -1251,10 +1265,10 @@ typedef struct
 	uint8_t oil_mgmt_mode;            //  Redundant copies -- see below v v v
 
 	// Filter & Add Oil states (all in one state machine)
-	#define PWR_UP_INIT                0
+   #define PWR_UP_INIT                0
 
-	#define FILTER_IDLE                1         //  Spend most of our time here
-	#define USER_POLISH					  2
+   #define FILTER_IDLE                1         //  Spend most of our time here
+   #define USER_POLISH                2
    #define QUICK_FILTER               3         //  These are the "filter action" states,
    #define MAINTENANCE_FILTER         4         //  where we are actually in the middle
    #define DISPOSE                    5         //  of doing something.
@@ -1262,6 +1276,11 @@ typedef struct
    #define DRAIN_POT_TO_PAN           7
    #define CLEAN_OUT                  8
 
+   // Special oil mgmt mode:  If user manually filters code will track it.  But this is not
+   // considered to be a "standard" oil mgmt mode as the filter menu is not used.  So,
+   // it is not considered an action state and is outside of the normal 1-8 steps.
+   // DON'T INCREMENT THE MAX_OIL_MGMT_MODE TO INCLUDE THIS VALUE!
+   #define MANUAL_FILTER              9
 
 	//  Range of states where we are actually doing something and need "Req to Use".
 	//  Also, states we might want to resume in the event of a power loss, or user turns pwr sw off/on.

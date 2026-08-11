@@ -96,6 +96,16 @@ void TIM5_CallBack(void)
    if ( song_repeat_tmr_16hz > 0 ) song_repeat_tmr_16hz--;
 
    /* ----------- UP-COUNT clocks ------------ */
+   if ( (left_vat.input_status & fm_DRAIN_SW_IS_OPEN) && (left_vat.manualFilterDrainOpenClk16hz < 0xFFFF) )
+   {
+      left_vat.manualFilterDrainOpenClk16hz++;
+   }
+
+   if ( (right_vat.input_status & fm_DRAIN_SW_IS_OPEN) && (right_vat.manualFilterDrainOpenClk16hz < 0xFFFF) )
+   {
+      right_vat.manualFilterDrainOpenClk16hz++;
+   }
+
    if ( left_vat.fryer_mode_clk_16hz < 0xFFFF ) left_vat.fryer_mode_clk_16hz++;
    if ( right_vat.fryer_mode_clk_16hz < 0xFFFF ) right_vat.fryer_mode_clk_16hz++;
 

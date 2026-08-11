@@ -647,8 +647,7 @@ void legacyMain( void )
 		//  direct control of various outputs, for testing and diagnostic purposes.
 		//  Any routine wanting control must continually re-assert it.
 		oc_heat_req_direct_io_ctrl = FALSE;          //  Left and right heat outputs
-		oc_oil_mgmt_req_direct_io_ctrl = FALSE;      //  Local valves and AIF pumps/valves
-		
+
 		//  D e g C / D e g F   O p e r a t i o n ?
 		//  Check to see if anybody LAST time through requested an override of our normal degc/degf mode.
 		//  Assign an appropriate value to the run-time "deg_c_mode" flag, and reset the override req flag.

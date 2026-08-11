@@ -1637,7 +1637,7 @@ void do_oil_mgmt_user_io( vat_data_type *this_vat )
       		 this_vat->omm_state = qf_OPEN_PURGE_VALVE;
       		 this_vat->omm_substate = 0;
       	 }
-      	 else
+      	 else // Liquid.
       	 {
              start_song( good_entry_song );
              exit_filtering_mode( this_vat );
