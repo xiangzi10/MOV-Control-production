@@ -1690,7 +1690,7 @@ void upd_right_analog_user_values_4hz( void )
 
 void force_fast_tmp_updates( void )
 {
-	//  For the DSC Safety Ciruit tests in Mfg mode, we want the two main temperature
+	//  For the DSC Safety Circuit tests in Mfg mode, we want the two main temperature
 	//  inputs to be updated as quickly as possible, so that we can grab accurate
 	//  and fast readings as the user turns the pot.  The DSC test routine can call
 	//  this function repeatedly to accomplish that.
