@@ -7444,6 +7444,15 @@ const char sp_ok_to_skip_skim_msg[] =
 			END_MSG
 		};
 
+const char sp_ready_check_enabled_msg[] =
+		{
+			CLR "READY" 		PAUSE_one_sec
+			CLR "CHECK" 		PAUSE_one_sec
+			CLR "ENABLED?"	PAUSE_one_and_half_sec
+			CLR PAUSE_qtr_sec
+			END_MSG
+		};
+
 const char misc_heat_err_enabled_msg[] =
 		{
 		IF RUSSIAN		// RUSSIAN ADDED: 7/10/2013	RED

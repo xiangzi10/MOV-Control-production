@@ -1869,9 +1869,22 @@ void do_split_vat_cook_state_ctrl( cook_group_type *this_side )
           else (*vat_ptr).low_tmp_condition = FALSE;
           }
      else {    //  Normal mode
+#if READY_CHECK_FEATURE
+              //  Ready check enabled, and oil temperature below normal range.
+              if ( (sys2.misc_options & misc_READY_CHECK_ENABLED) &&
+                   ((*vat_ptr).oil_tmp_f < (*vat_ptr).cook_tmp_setpt_f-NORMAL_OK_TMP_RANGE) )
+               {
+                    (*vat_ptr).low_tmp_condition = TRUE;
+               }
+               else
+               {
+                    (*vat_ptr).low_tmp_condition = FALSE;
+               }
+#else
           if ( (*vat_ptr).oil_tmp_f < (*vat_ptr).cook_tmp_setpt_f-NORMAL_OK_TMP_RANGE )
                (*vat_ptr).low_tmp_condition = TRUE;
           else (*vat_ptr).low_tmp_condition = FALSE;
+#endif
           }
      
      //  1 H z :   Monitor "Ready" status, etc.
@@ -2076,9 +2089,22 @@ void do_full_vat_cook_state_ctrl( void )
           else right_vat.low_tmp_condition = FALSE;
           }
      else {    //  Normal mode
+#if READY_CHECK_FEATURE
+              //  Ready check enabled, and oil temperature below normal range.
+              if ( (sys2.misc_options & misc_READY_CHECK_ENABLED) &&
+                   (right_vat.oil_tmp_f < right_vat.cook_tmp_setpt_f-NORMAL_OK_TMP_RANGE) )
+               {
+                    right_vat.low_tmp_condition = TRUE;
+               }
+               else
+               {
+                    right_vat.low_tmp_condition = FALSE;
+               }
+#else
           if ( right_vat.oil_tmp_f < right_vat.cook_tmp_setpt_f-NORMAL_OK_TMP_RANGE )
                right_vat.low_tmp_condition = TRUE;
           else right_vat.low_tmp_condition = FALSE;
+#endif
           }
      
      //  1 H z :   Monitor "Ready" status, etc.

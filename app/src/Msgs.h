@@ -529,6 +529,7 @@ extern const char sp_polish_secs_msg[];
 extern const char sp_prog_mode_intro_msg[];
 extern const char sp_quick_config_done_msg[];
 extern const char sp_quick_config_msg[];
+extern const char sp_ready_check_enabled_msg[];
 extern const char sp_recovery_test_limit_secs_msg[];
 //extern const char sp_rtd_delta_assert_full_msg[];
 //extern const char sp_rtd_delta_assert_low_msg[];
