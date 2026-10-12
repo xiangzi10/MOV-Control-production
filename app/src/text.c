@@ -108,7 +108,7 @@ const char lcoded_alarm_text5[MAX_LCODE+1][9]=
                   "\xC2\xD1\xD2\xD0" };      //  Russian
 
 //  C o o k   E O C     (for end of cook cycle)
-#ifdef	McDONALDS
+#ifdef	McDONALDS_MOV  // was McDONALDS (now McDONALDS_MOV) which was never defined before.
 const char lcoded_cook_eoc_text4[MAX_LCODE+1][5]=
   // English    French    CanFrench   Spanish   Portuguese  German     Swedish    Russian
    { "PULL",    "PRET",    "PRET",    "SACA",    "RETI",    "ENTN",    "LYFT",    "\xC3\xCE\xD2\xC2"    };

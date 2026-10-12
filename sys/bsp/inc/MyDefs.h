@@ -598,9 +598,11 @@ typedef struct
 
 } prod_type;
 
-/*  Cook Quantity - used for SCK  */
+#if COOK_QUANTITY_ENABLED
+
 #define COOK_QUANTITY_MIN         0
 #define COOK_QUANTITY_MAX         255
+
 #if COOK_QUANTITY_MAX > 999
    #define COOK_QUANTITY_WIDTH   4
 #elif COOK_QUANTITY_MAX > 99
@@ -611,6 +613,7 @@ typedef struct
    #define COOK_QUANTITY_WIDTH   1
 #endif
 
+#endif // COOK_QUANTITY_ENABLED
 
 #pragma pack()
 

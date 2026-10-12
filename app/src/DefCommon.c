@@ -138,7 +138,7 @@ const uint8_t  default_split_gas_recovery_test_limit_secs = 145;
 //  O i l   M a n a g e m e n t
 
 //  Programmable polish
-#ifdef	McDONALDS
+#ifdef	McDONALDS_MOV // was McDONALDS (now McDONALDS_MOV) which was never defined before.
 const uint16_t  default_polish_secs = (5*60);    //  Default to 5 minutes
 #else
 const uint16_t  default_polish_secs = (15*60);    //  Default to 15 minutes

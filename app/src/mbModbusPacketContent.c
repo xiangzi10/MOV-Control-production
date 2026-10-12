@@ -962,7 +962,7 @@ uint8_t getRegisterData( uint8_t * startPtr, uint16_t _reg_id, uint8_t _num_regs
 				#if ( PROD_ABBREV_NUM_CHARS == 3 )
 				  *(dataPtr+1) = ' ';
 				#else
-				  *(dataPtr) = prod[prodIndex].abbrev[3];
+				  *(dataPtr+1) = prod[prodIndex].abbrev[3];
 				#endif
 			}
 		}

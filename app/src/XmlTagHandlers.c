@@ -73,10 +73,6 @@
 #include "xmlParse.h"
 #include "XmlTagHandlers.h"
 
-#ifdef DEBUG_
-	#define BACKDOOR_CHECKSUM_ENABLED (TRUE)
-#endif
-
 //static uint8_t writeSetPointStep;
 
 char fileData[FILE_DATA_SZ+1];

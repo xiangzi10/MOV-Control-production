@@ -22,6 +22,11 @@ This project was built using the following tools:
 - 171886:  This software was developed by contractor's in China.  It has 
 been replaced with the GM software (173904).  Last version was C.    
 
+# Conditional Compile (cc) Flags
+(C)onditional (C)ompile flags are used to produce different output files based on flag values which are set in individual project settings.  
+
+[Conditional Compile Document](docs/CCFlags.md)  
+
 # Recent Changes  
 - 04/09/2026:  Cook interval feature with conditional compile support added.
 - 12/16/2024:  Added ready indicator when control is ready to cook. 

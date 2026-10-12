@@ -980,7 +980,7 @@ static void do_intvl_tmp_step(void)
         /*  Display the parameter ID after the interval number  */
         disp_msg(prog_intvl_tmp_msg, &main_disp.digit[2], 8);
 
-        //  Display the current (data entry) temperature as "XXX°F" or "XXX°C".
+        //  Display the current (data entry) temperature as "XXXï¿½F" or "XXXï¿½C".
         //  (Except not while displaying "entry rejected" message)
         if ( de_data_entry_step != de_REJECTING )
         {
@@ -2072,6 +2072,11 @@ static void do_qty_input_reqd_step( void )
       //  Copy the data entry value into the prog_prod record
       //  If "GLOBAL" mode and "include" = YES, then save value as current "global cycles" setting.
       //  (This helps if user later changes to Mixed mode -- see comments above.)
+
+// >>> AI warned of inverted logic below.  A value of 1 (YES) clears the flag, and a value of 0 (NO) sets the flag.
+// >>> Check into when building the KFC output to ensure the logic aligns with the intended behavior.  cjv.
+// >>> My guess is that a program area would flip the flag when simply viewing or editing the value.
+
       if ( de_data_entry_value )
       {
          prog_prod.product_flags &= ~PRODUCT_FLAG_QUANTITY_INPUT_REQUIRED;
