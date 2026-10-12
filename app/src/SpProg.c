@@ -106,7 +106,7 @@ enum eProgSteps
 #ifndef McDONALDS_MOV
 	SP_ALARM_AUTO_CANCEL,							//18
 	SP_ALARM_MAX_TIME,								//19
-	SP_DUTY_AUTO_CANCEL_SEC,						     //20
+	SP_DUTY_AUTO_CANCEL_SEC,							//20
 	SP_USER_POLISH_ENABLED,							//21
 	SP_OK_TO_SKIP_SKIM,								//22
 #endif
