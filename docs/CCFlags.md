@@ -17,6 +17,8 @@
 -- Functions created to support this:  
 --- assert_failed - range checks values passed to functions in standard peripheral library.
 --- vApplicationStackOverflowHook - returns the task whose stack has overflowed.
+- MAX_SYS_TIMERS:  If nonzero then general purpose system timer is created that anyone can use.  Globally set to 1 for MOV project not customer specific.
+- PROD_ABBREV_NUM_CHARS:  Set to 3 in MyDefs.h.  Product abbreviation length.  The product abbreviation is a field of max 3 or 4 characters.  Setting to 3 decreases product record sizes.  Globally set to 3 for MOV project not customer specific.
 
 ### Customer cc flags  
 - McDONALDS_MOV:  
@@ -37,11 +39,9 @@
 ### Feature cc flags
 
 - READY_CHECK_FEATURE:  Build in the Ready Check feature that looks for ready range if enabled before allowing a cook.  
-- PROD_ABBREV_NUM_CHARS:  Set to 3 in MyDefs.h.  Product abbreviation length.  The product abbreviation is a field of max 3 or 4 characters.  Setting to 3 decreases product record sizes.  
 - COOK_INTERVALS_SUPPORTED:  Multi-stage product cook profile feature.
-- COOK_QUANTITY_ENABLED:  If feature is enabled then user will be prompted for a product quantity when starting a cook cycle.  
+- COOK_QUANTITY_ENABLED:  If feature is built into project then user will be prompted for a product quantity when starting a cook cycle if that product has the feature enabled by setting PRODUCT_FLAG_QUANTITY_INPUT_REQUIRED bit in product_flags.  
 - PROD_REC_NUM_ALARMS:  Set to 2 in MyDefs.h for McDonalds.  All other customers set value to 3.  
-- MAX_SYS_TIMERS:  If nonzero then general purpose system timer is created that anyone can use.  Project sets to 1.
 
 ### Deprecated cc flags
 
