@@ -29,9 +29,8 @@
 -- Alarm auto cancel feature disabled.  
 -- User polish feature disabled.  
 -- McD breaks prod programming into two separate groups: Prod Prog (Level1) and Prod Comp (Level2).  All other customers have all access to product programming parameters.  
-- WAS McDONALDS:  (Never defined anywhere in project)  
--- Default polish time is 5 minutes (15 minutes for all other customers).  
--- End-of-cook display text is "PULL" in English ("DONE" for all other customers).  
+-- Default polish time is 5 minutes (15 minutes for all other customers).  Waiting for approval from product management.
+-- End-of-cook display text is "PULL" in English ("DONE" for all other customers).  Waiting for approval from product management.
 - KFC_MOV:  
 - POPEYES_CHINA:  
 - GVE:  
@@ -45,7 +44,7 @@
 
 ### Deprecated cc flags
 
-- HAS_SCK_COMMS:  Fast / Kitchen Brains (Smart Commmercial Kitchen) communication protocol that is no longer supported on this project.  
+- HAS_SCK_COMMS:  Fast / Kitchen Brains (Smart Commercial Kitchen) communication protocol that is no longer supported on this project.  
 
 ### Release - Customer cc flags.
 
