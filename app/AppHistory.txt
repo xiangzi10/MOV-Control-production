@@ -2202,7 +2202,7 @@ Examples are start of day or after a filter operation when the oil is cooled by 
 
 DefCommon.c:  Fixed McDonalds CC flag so that polish time is returned to original value of 5 minutes.
 mbModbusPacketContent.c:  Fixed bug in reporting 4th byte of abbreviation.
-Text.c:  Fixed McDonals CC flag so that "PULL" is shown instead of "DONE" as originally intended.
+Text.c:  Fixed McDonalds CC flag so that "PULL" is shown instead of "DONE" as originally intended.
 XMLTagHandlers.c:  Removed BACKDOOR_CHECKSUM_ENABLED as it was not being used in project.
 
 Added CCFlags.md which explains conditional compile flags available in the project.

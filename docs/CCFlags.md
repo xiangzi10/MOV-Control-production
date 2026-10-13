@@ -47,7 +47,7 @@
 -- Has all access to product programming modes per the def file.  
 - GVE:  
 -- "RDY " is displayed for ready when timer idle.  
--- Buttons that have product's assigned light up their LEDs.  
+-- Buttons that have products assigned light up their LEDs.  
 -- controller_id_text8 set to "        ".  
 -- Product Programming has all access to product programming modes per the def file.  
 -- The READY CHECK feature will be built into the code and ready range check can then be enabled/disabled.  
