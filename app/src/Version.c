@@ -20,12 +20,14 @@ const char controller_id_text8[9] = "McD MOV ";
 const char controller_id_text8[9] = "KFC MOV ";
 #elif defined (POPEYES_CHINA)
 const char controller_id_text8[9] = "POP MOV ";
+#elif defined (DICOS)
+const char controller_id_text8[9] = "DCS MOV ";
 #else
 const char controller_id_text8[9] = "        ";
 #endif
 
 //  S O F T W A R E   I D E N T I F I C A T I O N
-const char software_release_text8[9] = "2.02    ";
+const char software_release_text8[9] = "2.10    ";
 
 
 //  ^^^ NOTE: DO NOT USE LAST 2 CHARACTERS IN THE text8 ABOVE!!!

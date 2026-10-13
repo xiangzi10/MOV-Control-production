@@ -34,10 +34,8 @@
 /*  Henny Penny Part Number for programmed chip (EPROM or PSD, etc.),  */
 /*  plus corresponding identifier for customer-specific software.      */
 
-//const char software_hp_part_num_text7[8] = "170696F";		//"83829C ";
-const char software_hp_part_num_text7[8] = "170696G";		//"83829C ";
+const char software_hp_part_num_text7[8] = "170696G";
 
-// const char software_id_text8[9] =  "KFC MOV";
 const char software_id_text8[9] =  "KVE CHNA";
 
 const uint8_t show_henny_penny_for_intro = FALSE;

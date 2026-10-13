@@ -35,7 +35,6 @@
 /*  plus corresponding identifier for customer-specific software.      */
 
 const char software_hp_part_num_text7[8] = "175234E";
-//const char software_hp_part_num_text7[8] = "175234X";
 
 const char software_id_text8[9] =  "DICOS   ";
 

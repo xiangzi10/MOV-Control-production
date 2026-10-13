@@ -1378,15 +1378,15 @@ const char prog_chained_intvl_time_msg[] =
 
 const char prog_intvl_tmp_msg[] =
 {
-	/*  Temperature Setting "XXX°F"         */
-	/*    I.b _ _ _ _ _ _ _ _ b X X X ° F   */
+	/*  Temperature Setting "XXXï¿½F"         */
+	/*    I.b _ _ _ _ _ _ _ _ b X X X ï¿½ F   */
 	/*  8 characters available for legend   */
 
 	CLR
 
 	/*   "xxxxxxxx"   */
 	IF FRENCH
-	"TEMPER."      // "la température" (temperature)
+	"TEMPER."      // "la tempï¿½rature" (temperature)
 	ELSE_IF GERMAN
 	"HEITZEN"
 	ELSE_IF SPANISH
@@ -7444,6 +7444,7 @@ const char sp_ok_to_skip_skim_msg[] =
 			END_MSG
 		};
 
+#if READY_CHECK_FEATURE
 const char sp_ready_check_enabled_msg[] =
 		{
 			CLR "READY" 		PAUSE_one_sec
@@ -7452,6 +7453,7 @@ const char sp_ready_check_enabled_msg[] =
 			CLR PAUSE_qtr_sec
 			END_MSG
 		};
+#endif // READY_CHECK_FEATURE
 
 const char misc_heat_err_enabled_msg[] =
 		{
