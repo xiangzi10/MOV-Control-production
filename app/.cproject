@@ -404,6 +404,7 @@
 								</option>
 								<option id="com.atollic.truestudio.gcc.symbols.defined.1545657108" name="Defined symbols" superClass="com.atollic.truestudio.gcc.symbols.defined" useByScannerDiscovery="false" valueType="definedSymbols">
 									<listOptionValue builtIn="false" value="GVE=1"/>
+									<listOptionValue builtIn="false" value="READY_CHECK_FEATURE=1"/>
 								</option>
 								<option id="com.atollic.truestudio.exe.release.toolchain.gcc.debug.info.993842014" name="Debug Level" superClass="com.atollic.truestudio.exe.release.toolchain.gcc.debug.info" useByScannerDiscovery="false" value="com.atollic.truestudio.gcc.debug.info.2" valueType="enumerated"/>
 								<option id="com.atollic.truestudio.exe.release.toolchain.gcc.optimization.level.1227403597" name="Optimization Level" superClass="com.atollic.truestudio.exe.release.toolchain.gcc.optimization.level" useByScannerDiscovery="false" value="com.atollic.truestudio.gcc.optimization.level.0s" valueType="enumerated"/>
@@ -520,6 +521,7 @@
 								</option>
 								<option id="com.atollic.truestudio.gcc.symbols.defined.1563283941" name="Defined symbols" superClass="com.atollic.truestudio.gcc.symbols.defined" useByScannerDiscovery="false" valueType="definedSymbols">
 									<listOptionValue builtIn="false" value="GVE=1"/>
+									<listOptionValue builtIn="false" value="READY_CHECK_FEATURE=1"/>
 								</option>
 								<inputType id="com.atollic.truestudio.gcc.input.1756307848" superClass="com.atollic.truestudio.gcc.input"/>
 							</tool>
