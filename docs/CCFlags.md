@@ -3,54 +3,62 @@
   
 ### Global cc flags
 - BOOT_LOADABLE:  
--- If defined then the start of application in flash is set to 0x08020000.  Boot application resides at 0x08000000 in flash.    
--- If not defined then the start of application in flash is set to 0x08000000 which writes the application over the bootloader flash area.  
+  - If defined then the start of application in flash is set to 0x08020000.  Boot application resides at 0x08000000 in flash.  
+  - If not defined then the start of application in flash is set to 0x08000000 which writes the application over the bootloader flash area.  
+  - This cc flag is set in the release version of the sys(tem) library project.  
+  - This cc flag is NOT set in the debug version of the sys(tem) library project.  
 - DEMO_SOFTWARE:  
--- If defined, a demo version of the current software is created.  A low level 300Hz up timer is created that is used to create fake temperature values that mimic a fryer vat heating up and regulating at set point.  On gas fryers the "blower on" signal is set after 10 seconds to advance the ignition sequence even if there is no blower to turn on.  All outputs are kept off.  Blower on time is tracked by request time vs actual output on time.  Put "DEMO" in startup messages to indicate Demo software version.  
-- DEBUG_VOLUME:
--- If defined, volume on control is set to 3.  
--- If not defined, volume on control is set to default (usually 8).  
-- DEBUG_:
--- Sets up for debugging of some hcc functions.  Also, changes some hcc variables to globals for viewing in debug watch windows.  
+  - If defined, a demo version of the current software is created.  A low level 300Hz up timer is created that is used to create fake temperature values that mimic a fryer vat heating up and regulating at set point.  On gas fryers the "blower on" signal is set after 10 seconds to advance the ignition sequence even if there is no blower to turn on.  All outputs are kept off.  Blower on time is tracked by request time vs actual output on time.  Put "DEMO" in startup messages to indicate Demo software version.  
+  - No demo projects have been set up yet for MOV.  If created, a def123456.c file should also be generated based on the customer's products but with the product times reduced to 10-20 seconds per cook.  Demo def files also turn off features that would produce errors on a vat that is at room temperature (but being tricked to be at set point).  
+- DEBUG_VOLUME:  
+  - If defined, volume on control is set to 3.  
+  - If not defined, volume on control is set to default (usually 8).  
+  - Added to all debug builds to keep control volume down in open office.  
+- DEBUG_:  
+  - Sets up for debugging of some hcc functions.  Also, changes some hcc variables to globals for viewing in debug watch windows.  
+  - This is a cc flag that can be defined in debug projects.  
+  - Do not confuse this cc flag with reserved flags like DEBUG or Microsoft's _DEBUG cc flag.  
+  - There are no current projects defining this CC flag.  
 - USE_FULL_ASSERT:  
--- Use parameter checking for the standard peripheral library.  
--- Functions created to support this:  
---- assert_failed - range checks values passed to functions in standard peripheral library.
---- vApplicationStackOverflowHook - returns the task whose stack has overflowed.
-- MAX_SYS_TIMERS:  If nonzero then general purpose system timer is created that anyone can use.  Globally set to 1 for MOV project not customer specific.
-- PROD_ABBREV_NUM_CHARS:  Set to 3 in MyDefs.h.  Product abbreviation length.  The product abbreviation is a field of max 3 or 4 characters.  Setting to 3 decreases product record sizes.  Globally set to 3 for MOV project not customer specific.
+  - Use parameter checking for the standard peripheral library.  
+  - Functions created to support this:  
+    - assert_failed - range checks values passed to functions in standard peripheral library.  
+    - vApplicationStackOverflowHook - returns the task whose stack has overflowed.  
+- MAX_SYS_TIMERS:  If nonzero then general purpose system timer is created that anyone can use.  Globally set to 1 for MOV project not customer specific.  
+- PROD_ABBREV_NUM_CHARS:  Set to 3 in MyDefs.h.  Product abbreviation length.  The product abbreviation is a field of max 3 or 4 characters.  Setting to 3 decreases product record sizes.  Globally set to 3 for MOV project not customer specific.  
 
 ### Customer cc flags  
 - DICOS:  
--- controller_id_text8 set to "DCS MOV ".  
--- Prod programming is two separate groups: Prod Prog (Level1) and Prod Comp (Level2) per the def. file.  
+  - controller_id_text8 set to "DCS MOV ".  Overrides "GVE" in this particular case.  
+  - Prod programming is two separate groups: Prod Prog (Level1) and Prod Comp (Level2) per the def. file.  
 - McDONALDS_MOV:  
--- Only 2 alarms are available for McDonalds.  All other customers can use 3 alarms.  
---- Different product struct is used for McDonalds vs. all other customers.  
--- User Polish menu disabled.  
--- "skip skim" feature disabled.  
--- Alarm auto cancel feature disabled.  
--- User polish feature disabled.  
--- Prod programming is two separate groups: Prod Prog (Level1) and Prod Comp (Level2) per the def. file.  
--- Default polish time is 5 minutes (15 minutes for all other customers).  
--- End-of-cook display text is "PULL" in English ("DONE" for all other customers).  
--- controller_id_text8 set to "McD MOV ".  
+  - Only 2 alarms are available for McDonalds.  All other customers can use 3 alarms.  
+    - Different product struct is used for McDonalds vs. all other customers.  
+  - User Polish menu disabled.  
+  - "skip skim" feature disabled.  
+  - Alarm auto cancel feature disabled.  
+  - User polish feature disabled.  
+  - Prod programming is two separate groups: Prod Prog (Level1) and Prod Comp (Level2) per the def. file.  
+  - Default polish time is 5 minutes (15 minutes for all other customers).  
+  - End-of-cook display text is "PULL" in English ("DONE" for all other customers).  
+  - controller_id_text8 set to "McD MOV ".  
 - KFC_MOV:  
--- Ready range for KFC is setpoint-2 to setpoint+10.  Every other customer uses setpoint-5 to setpoint+50.  
--- KFC does not block cook starts during a low temperature condition. All other customers block a cook start (with a bad key sound) when in low temperature, unless the vat was ok to cook within the last 10 seconds (LOW_TMP_COOK_OK_SECS).  
--- "LOW TEMP" display is overridden with actual vat temperature display.  
--- "LOW TEMP" text messages are not built into project since they are no longer used.  
--- Prod programming is two separate groups: Prod Prog (Level1) and Prod Comp (Level2) per the def. file.  
--- controller_id_text8 set to "KFC MOV ".  
+  - Ready range for KFC is setpoint-2 to setpoint+10.  Every other customer uses setpoint-5 to setpoint+50.  
+  - KFC does not block cook starts during a low temperature condition.  See NOTE.  
+  - "LOW TEMP" display is overridden with actual vat temperature display.  
+  - "LOW TEMP" text messages are not built into project since they are no longer used.  
+  - Prod programming is two separate groups: Prod Prog (Level1) and Prod Comp (Level2) per the def. file.  
+  - controller_id_text8 set to "KFC MOV ".  
+_NOTE: All other customers block a cook start (with a bad key sound) when in low temperature, unless the vat was ok to cook within the last 10 seconds (LOW_TMP_COOK_OK_SECS)._  
 - POPEYES_CHINA:  
--- controller_id_text8 set to "POP MOV ".  
--- Has all access to product programming modes per the def file.  
+  - controller_id_text8 set to "POP MOV ".  
+  - Has all access to product programming modes per the def file.  
 - GVE:  
--- "RDY " is displayed for ready when timer idle.  
--- Buttons that have products assigned light up their LEDs.  
--- controller_id_text8 set to "        ".  
--- Product Programming has all access to product programming modes per the def file.  
--- The READY CHECK feature will be built into the code and ready range check can then be enabled/disabled.  
+  - "RDY " is displayed for ready when timer idle.  
+  - Buttons that have products assigned light up their LEDs.  
+  - controller_id_text8 set to "        ".  
+  - Product Programming has all access to product programming modes per the def file.  
+  - The READY CHECK feature will be built into the code and ready range check can then be enabled/disabled.  
 
 ### Feature cc flags
 
@@ -61,9 +69,32 @@
 
 ### Deprecated cc flags
 
+- GEN_MKT:  General Market Flag that was left over in .cproject file.  Most likey replaced by cc flag GVE.  
 - HAS_SCK_COMMS:  Fast / Kitchen Brains (Smart Commercial Kitchen) communication protocol that is no longer supported on this project.  
+- McDONALDS:  This flag was in the code base and the code read as if the default polish time was set to 5 minutes for McDonalds.  The problem was this cc flag was never set in the project set up.  This caused the default polish time to be set to 15 minutes.  This was wrong.  Also, this flag was used to display "PULL" at the end of a cook cycle for McDonalds.  Since never set in the project the other choice of "DONE" was displayed at the end of a cook cycle.  This cc flag has been eliminated and replaced with the correct cc flag:  McDONALDS_MOV.  
 
-### Release - Customer cc flags.
+### Release Output Generation - using cc flags.
 
-#### sys library builds
+- Dicos:  
+  - CC Flags used:  DICOS, GVE.  
+- General Market (GenMkt):  
+  - CC Flags used:  GVE, READY_CHECK_FEATURE.  
+- KFC China:  
+  - CC Flags used:  KFC_MOV, COOK_QUANTITY_ENABLED.  
+- McD China:  
+  - CC Flags used:  McDONALDS_MOV.  
+- Popeyes China:  
+  - CC Flags used:  POPEYES_CHINA, COOK_INTERVALS_SUPPORTED.  
 
+### Debug Output Generation - using cc flags.
+
+- Debug Dicos: (Not created yet.)  
+  - CC Flags used:  DEBUG_VOLUME.  
+- Debug General Market:  
+  - CC Flags used:  DEBUG_VOLUME, GVE, READY_CHECK_FEATURE.  
+- Debug KFC China:  
+  - CC Flags used:  COOK_QUANTITY_ENABLED, DEBUG_VOLUME, KFC_MOV.  
+- Debug McDonald's MOV:  
+  - CC Flags used:  DEBUG_VOLUME, McDONALDS_MOV.  
+- Debug Popeyes China:  
+  - CC Flags used:  COOK_INTERVALS_SUPPORTED, DEBUG_VOLUME, POPEYES_CHINA.  
