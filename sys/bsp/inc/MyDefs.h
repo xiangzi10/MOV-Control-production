@@ -522,6 +522,9 @@ typedef struct
 #define PRODUCT_FLAG_QUANTITY_INPUT_REQUIRED    0x02   // Setting this bit means the operator will be asked for a quantity when
                                                        // cooking this product. Clearing the bit means the operator will not be asked.
 
+//  Mask of all valid product flags.  Used to validate product_flags field in product records.
+#define PRODUCT_FLAGS_VALID_MASK  (PRODUCT_FLAG_AIF_DISABLE | PRODUCT_FLAG_QUANTITY_INPUT_REQUIRED)
+
 // Note:  Watch out for this one it is a NOT defined.  There is a pack already triggered above for cook interval code.
 #ifndef COOK_INTERVALS_SUPPORTED
 #pragma pack(1)
