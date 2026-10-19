@@ -46,11 +46,9 @@ const uint8_t thisSoftwareGetsProdProgAllAccess = TRUE;	// Gen Mkt sees ALL prod
 
 //  In Mfg Mode *EA Test ONLY* we will set fryer type to this default value.
 //  In all other inits, we will preserve fryer type through an init operation.
-const uint8_t default_fryer_type = 0;	//  default to Elec, Full vat, no bulk supply or dispose
-													//  automatic drains - l/r manual drain bits are cleared.
-    // i.e. ft_GAS, ft_SPLIT_VAT, ft_ROTARY_VALVE, BULK SUPPLY/DISPOSE bits all OFF
+const uint8_t default_fryer_type = 0;  //  default to Elec, Full vat.  Not Gas, not split.
 
-const uint8_t default_world_zone = wz_US;			// Set only in EA Test Mode.
+const uint8_t default_world_zone = wz_US;  // Set only in EA Test Mode.
 
 
 //  P a s s w o r d s

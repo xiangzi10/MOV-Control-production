@@ -55,10 +55,9 @@ typedef struct
      uint8_t  fryer_type;             //  Bit mapped features of the fryer
 
 #define ft_GAS                0x02      //  1 = Gas, 0 = Electric
-
 #define ft_SPLIT_VAT          0x01      //  1 = Split vat, 0 = Full vat
 
-#define ft_DEFINED_BITS       0xBB      //  Mask to zero out unused bits.
+#define ft_DEFINED_BITS       0x03      //  Mask to zero out unused bits.
 
 
      //  ----- C a l i b r a t i o n -----

@@ -909,6 +909,9 @@ typedef struct
 	uint8_t   oil_tmp_status;    //  AINP_NORMAL, AINP_FAILED, etc.
 	
 	//  R e a d y   S t a t u s
+	// The ready status code is determined by comparing the current oil temperature
+	// against the ready range thresholds.  The ready range thresholds are defined in CookMode.c.
+	// In particular, the defines are READY_RANGE_BELOW_F and READY_RANGE_ABOVE_F.
 	uint8_t  ready_status_code;
 
 	#define RSC_INIT          0        // "RSC" = "ready status code"...

@@ -123,7 +123,14 @@ uint8_t  cm_any_alarm_or_eoc_right_now;  //  *any* alarm, Cook EOC, QT EOC
  *  needs to be re-evaluated: as when the user selects a new product, or changes the temperature
  *  setpoint, etc, or when a power-loss/resume occurs, etc.  */
 
-// 5/4/2018:  Changed by Eric Raderer, Max Chen and Sam Bailey
+// 5/4/2018:  Changed by Eric Raderer, Max Chen and Sam Bailey.
+// These defines are used to determine if the seconds since ready for button[x] clk is
+// allowed to increment based on the current oil temperature relative to the ready range.
+// They are not used for any other purpose such as displaying the ready status.
+// If oil temperature is within the ready range, seconds since ready is reset to 0.
+// If oil temperature is outside the ready range, seconds since ready increments.
+// The seconds since ready clock maxes out at 0xFF.
+
 #ifdef KFC_MOV
 #define READY_RANGE_BELOW_F  2     /*  Ready range starts x deg F below setpoint  */
 #define READY_RANGE_ABOVE_F  10    /*  Ready range up to y deg F above setpoint  */
