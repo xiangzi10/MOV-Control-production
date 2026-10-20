@@ -1237,7 +1237,9 @@ void pu_init1_load_sys_settings( void )
 			}
 		}
 	}
-	else if ( sys1.sys_version != CURRENT_SYS_VERSION )
+
+	// It is possible above to recover an old record.  So keep this an independent check (not an else if).
+	if ( sys1.sys_version != CURRENT_SYS_VERSION )
 	{
 		init_sys_settings_and_save();
 		rt_auto_init_cnt++;
