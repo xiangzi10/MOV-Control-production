@@ -7444,16 +7444,16 @@ const char sp_ok_to_skip_skim_msg[] =
 			END_MSG
 		};
 
-#if READY_CHECK_FEATURE
-const char sp_ready_check_enabled_msg[] =
+#if LOW_TMP_LOCKOUT_FEATURE
+const char sp_low_tmp_lockout_enabled_msg[] =
 		{
-			CLR "READY" 		PAUSE_one_sec
-			CLR "CHECK" 		PAUSE_one_sec
-			CLR "ENABLED?"	PAUSE_one_and_half_sec
+			CLR "LO-TMP."   PAUSE_one_sec
+			CLR "LOCK-OUT"  PAUSE_one_sec
+			CLR "ENABLED?"  PAUSE_one_and_half_sec
 			CLR PAUSE_qtr_sec
 			END_MSG
 		};
-#endif // READY_CHECK_FEATURE
+#endif // LOW_TMP_LOCKOUT_FEATURE
 
 const char misc_heat_err_enabled_msg[] =
 		{

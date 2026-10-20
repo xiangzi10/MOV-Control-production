@@ -151,10 +151,14 @@ const uint16_t  default_misc_options = 0
 													+ misc_ALARM_AUTO_CANCEL
 												//	+ misc_USER_POLISH_ENABLED
 													+ misc_HEAT_ERR_ENABLED
-#if READY_CHECK_FEATURE
-// Can be enabled if READY_CHECK_FEATURE is defined.
-// If disabled, the ready check is not done on cook start.
-												//	+ misc_READY_CHECK_ENABLED		// Ready check for cook start.
+#if LOW_TMP_LOCKOUT_FEATURE
+// Can be enabled if LOW_TMP_LOCKOUT_FEATURE is defined.
+// If enabled, a low temperature will prevent a cook from starting.
+// If disabled, low temperatures do not stop a cook start.
+// NOTE:  This code also uses a seconds since ready timer which can override
+// the low temperature condition.  i.e. oil temperature is low but it's only
+// been 5 seconds since ready so allow a cook to start.
+													+ misc_LOW_TMP_LOCKOUT
 #endif
 													+ misc_AUTO_MONDAY_REPORT
 													+ misc_MODBUS_COM_ENABLED		// ModBus Enabled?

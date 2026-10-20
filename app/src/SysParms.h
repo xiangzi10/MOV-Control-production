@@ -76,17 +76,17 @@ typedef struct
      //  temperature at the rtd location, then these offsets can be used to make that adjustment.
 
 // >>> eliminate these:
-     uint8_t           rtd_user_offset_yn[NUM_RTDS];   //  = YN_YES ==> has been adjusted;  Else probably at "default" value...
+     uint8_t  rtd_user_offset_yn[NUM_RTDS];   //  = YN_YES ==> has been adjusted;  Else probably at "default" value...
 
 // >>> change these to signed char (one byte offsets)
-     int16_t      rtd_user_offset[NUM_RTDS];      //  +/- user-adjustable offset
+     int16_t  rtd_user_offset[NUM_RTDS];      //  +/- user-adjustable offset
 
 
 // >>> eliminate this:
-     uint8_t           cpu_tmp_user_offset_yn;  //  = YN_YES ==> has been adjusted;  Else probably at "default" value...
+     uint8_t  cpu_tmp_user_offset_yn;  //  = YN_YES ==> has been adjusted;  Else probably at "default" value...
 
 // >>> change this to signed char (one byte offset)
-     int16_t      cpu_tmp_user_offset;     //  +/- user-adjustable offset
+     int16_t  cpu_tmp_user_offset;     //  +/- user-adjustable offset
 
        // ----- ^^^ Values above this line we try to preserve through an initialize operation... -------
 
@@ -103,17 +103,17 @@ typedef struct
      //  ----- M i s c   O p t i o n s -----
      uint16_t  misc_options;           //  16-bit Bit mapped option flags
 
-#define misc_DDMMYY_DATE                     0x8000	//  1: Show date as Euro DD-MM-YY.  0: US MM-DD-YY.
+#define misc_DDMMYY_DATE                     0x8000 //  1: Show date as Euro DD-MM-YY.  0: US MM-DD-YY.
 
-#define misc_24HR_CLOCK                      0x4000	//  1: Time-of-day in 24-hour format. 0: Time-of-day in AM/PM format.
+#define misc_24HR_CLOCK                      0x4000 //  1: Time-of-day in 24-hour format. 0: Time-of-day in AM/PM format.
 
 #define misc_USER_POLISH_ENABLED             0x2000
 
-#define misc_HEAT_ERR_ENABLED                0x1000	//  1: Normal -- continually monitor heat working yes/no
-                                                       //  0: DON'T monitor for E-22 "No Heat" error
+#define misc_HEAT_ERR_ENABLED                0x1000 //  1: Normal -- continually monitor heat working yes/no
+                                                    //  0: DON'T monitor for E-22 "No Heat" error
 
-#define misc_READY_CHECK_ENABLED             0x0800	//  1: Ready check is enabled (for cook start)
-                                                       //  0: Ready check is disabled (for cook start)
+#define misc_LOW_TMP_LOCKOUT                 0x0800 //  1: Low temperature lockout is enabled (for cook start).
+                                                    //  0: Low temperature lockout is disabled (for cook start).
 /*	
 #define misc_HEAT_DURING_FILL_ENABLED	0x0400	//  1: AutoFilter: Turn heat on when filling, if above probe
                                                   //  0: Heat stays off until filter completed

@@ -2064,6 +2064,20 @@ static void do_indiv_cook_tmr_user_io( vat_data_type *this_vat, cook_group_type 
 				   Cook will start regardless of temperature.*/
 
 #ifndef KFC_MOV
+#if LOW_TMP_LOCKOUT_FEATURE
+				// If low tmp. lockout feature is enabled AND low temp. is occurring AND
+				// time since ready has exceeded the minimum amount of time.
+				else if ( ( sys2.misc_options & misc_LOW_TMP_LOCKOUT) &&
+						  (this_vat->low_tmp_condition == TRUE) &&
+						  ((*this_vat).secs_since_ok_to_cook > LOW_TMP_COOK_OK_SECS))
+				{
+					// If lockout feature is enabled and low tmp. condition is met and have been out of
+					// ready range for awhile, don't start cook.
+					do_bad_key_sound();
+				}
+				// If low temp. lockout feature is disabled then drop through and allow a cook to start
+				// at any temperature (and other checks below passing).
+#else
 				else if ( ((*this_vat).low_tmp_condition) 
 						&& ((*this_vat).secs_since_ok_to_cook > LOW_TMP_COOK_OK_SECS) )
 				{
@@ -2071,7 +2085,8 @@ static void do_indiv_cook_tmr_user_io( vat_data_type *this_vat, cook_group_type 
 					//  (Unless we were "ok to cook" less than 10 seconds ago -- then don't block it.)
 					do_bad_key_sound();
 				}
-#endif
+#endif // LOW_TMP_LOCKOUT_FEATURE
+#endif // (NOT) KFC_MOV
 
 #ifdef COOK_INTERVALS_SUPPORTED
                 // The rule for software with cook intervals is that only 1 cook cycle per vat

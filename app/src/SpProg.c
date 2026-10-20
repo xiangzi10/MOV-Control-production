@@ -111,13 +111,13 @@ enum eProgSteps
 	SP_OK_TO_SKIP_SKIM,								//22
 #endif
 	SP_DEEP_CLEAN_TMP,								//18 if McDonalds is included
-#if READY_CHECK_FEATURE
-     SP_READY_CHECK,								//19 if McDonalds is included
+#if LOW_TMP_LOCKOUT_FEATURE
+     SP_LOW_TMP_LOCKOUT_ENABLED,					//19 if McDonalds is included
 	//Last step
-     LAST_STEP=SP_READY_CHECK
+     LAST_STEP=SP_LOW_TMP_LOCKOUT_ENABLED
 #else
      LAST_STEP=SP_DEEP_CLEAN_TMP
-#endif
+#endif // LOW_TMP_LOCKOUT_FEATURE
 };
 
 
@@ -737,11 +737,11 @@ void do_sp_prog_mode_user_io( void )
 	            					min_deep_clean_setpt_tmp_f, max_deep_clean_setpt_tmp_f,
 									default_deep_clean_setpt_tmp_f, sp_deep_clean_tmp_setpt_f_msg );
 			break;
-#if READY_CHECK_FEATURE
-          case SP_READY_CHECK:
-               prog_sys_misc_option_no_or_yes( misc_READY_CHECK_ENABLED, sp_ready_check_enabled_msg );
+#if LOW_TMP_LOCKOUT_FEATURE
+          case SP_LOW_TMP_LOCKOUT_ENABLED:
+               prog_sys_misc_option_no_or_yes( misc_LOW_TMP_LOCKOUT, sp_low_tmp_lockout_enabled_msg );
                break;
-#endif
+#endif // LOW_TMP_LOCKOUT_FEATURE
 
       default:
 			//  Else if not "EXIT" code, step is Invalid!

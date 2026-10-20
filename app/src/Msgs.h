@@ -530,9 +530,9 @@ extern const char sp_prog_mode_intro_msg[];
 extern const char sp_quick_config_done_msg[];
 extern const char sp_quick_config_msg[];
 
-#if READY_CHECK_FEATURE
-extern const char sp_ready_check_enabled_msg[];
-#endif // READY_CHECK_FEATURE
+#if LOW_TMP_LOCKOUT_FEATURE
+extern const char sp_low_tmp_lockout_enabled_msg[];
+#endif // LOW_TMP_LOCKOUT_FEATURE
 
 extern const char sp_recovery_test_limit_secs_msg[];
 //extern const char sp_rtd_delta_assert_full_msg[];

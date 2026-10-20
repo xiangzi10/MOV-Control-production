@@ -1876,27 +1876,11 @@ void do_split_vat_cook_state_ctrl( cook_group_type *this_side )
           else (*vat_ptr).low_tmp_condition = FALSE;
           }
      else {    //  Normal mode
-#if READY_CHECK_FEATURE
-              //  Ready check enabled, and oil temperature below normal range.
-              //  NOTE:  Other exception cases for low temperature conditions are handled above.
-              if ( (sys2.misc_options & misc_READY_CHECK_ENABLED) &&
-                   ((*vat_ptr).oil_tmp_f < (*vat_ptr).cook_tmp_setpt_f-NORMAL_OK_TMP_RANGE) )
-               {
-                    (*vat_ptr).low_tmp_condition = TRUE;
-               }
-               // Ready check not enabled or oil temperature above normal range or both.
-               // If ready check is not enabled it doesn't matter what the oil temperature is.
-               else
-               {
-                    (*vat_ptr).low_tmp_condition = FALSE;
-               }
-#else
           if ( (*vat_ptr).oil_tmp_f < (*vat_ptr).cook_tmp_setpt_f-NORMAL_OK_TMP_RANGE )
                (*vat_ptr).low_tmp_condition = TRUE;
           else (*vat_ptr).low_tmp_condition = FALSE;
-#endif
           }
-     
+
      //  1 H z :   Monitor "Ready" status, etc.
      if ( (*vat_ptr).ready_status_1hz_tick )
           {
@@ -2099,25 +2083,9 @@ void do_full_vat_cook_state_ctrl( void )
           else right_vat.low_tmp_condition = FALSE;
           }
      else {    //  Normal mode
-#if READY_CHECK_FEATURE
-              //  Ready check enabled, and oil temperature below normal range.
-              //  NOTE:  Other exception cases for low temperature conditions are handled above.
-              if ( (sys2.misc_options & misc_READY_CHECK_ENABLED) &&
-                   (right_vat.oil_tmp_f < right_vat.cook_tmp_setpt_f-NORMAL_OK_TMP_RANGE) )
-               {
-                    right_vat.low_tmp_condition = TRUE;
-               }
-               // Ready check not enabled or oil temperature above normal range or both.
-               // If ready check is not enabled it doesn't matter what the oil temperature is.
-               else
-               {
-                    right_vat.low_tmp_condition = FALSE;
-               }
-#else
           if ( right_vat.oil_tmp_f < right_vat.cook_tmp_setpt_f-NORMAL_OK_TMP_RANGE )
                right_vat.low_tmp_condition = TRUE;
           else right_vat.low_tmp_condition = FALSE;
-#endif
           }
      
      //  1 H z :   Monitor "Ready" status, etc.
