@@ -2178,24 +2178,19 @@ Fixed code will:
 // --------------------------------------------------------------------------------------------------------
 2026.10.13 Tuesday - cjv.
 SRL: 2.10.
-Minor - Added the Check Ready feature (user-selectable ready range check before cooking).
+Minor - Added the Low Temp Lockout feature.
 
-Check Ready is a conditionally compiled option that can be built into any project.
+Low Temp Lockout is a conditionally compiled option that can be built into any project.
 When built in, the user can set it to Enabled or Disabled:
-Enabled  - A cook can be started only when the oil temperature is within the ready range.
-           A cook start request outside the ready range is ignored.
-Disabled - The ready range is ignored and a cook starts on user action at any oil temperature.
+Enabled  - A cook can be started only when the oil temperature is not low.
+           OR has been less than 10 seconds since being in the ready range.
+Disabled - Temperature is ignored and a cook starts on user action at any oil temperature.
 
-When Check Ready is not built into a project, behavior is unchanged: the ready range is
-always checked before a cook is allowed to start.
+When Low Temp Lockout is not built into a project, behavior is unchanged: the low temp
+lockout conditioned are always checked before a cook is allowed to start.
 
 The benefit of the feature is that it lets customers who want to cook at any oil temperature to
-turn the ready check off.
-
-Two rules always take precedence over the Check Ready setting, even when it is Disabled:
-1. A cold start must be completed before a cook is allowed when the oil temperature is
-   below set point - 5.
-2. The existing cooking rule range of set point - 45 still applies.
+turn the low temp lockout check off.
 
 Cold starts are triggered by the vat oil temperature being very cold relative to cooking temperatures.
 Examples are start of day or after a filter operation when the oil is cooled by the filter pan.
@@ -2208,6 +2203,8 @@ XMLTagHandlers.c:  Removed BACKDOOR_CHECKSUM_ENABLED as it was not being used in
 Added CCFlags.md which explains conditional compile flags available in the project.
 Linked CCFlags.md in README.md.
 Added a new cc flag:  DICOS.
+
+Forced an auto update when this software is installed on existing field controls.
 
 // --------------------------------------------------------------------------------------------------------
 

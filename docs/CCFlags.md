@@ -62,7 +62,9 @@ _NOTE: All other customers block a cook start (with a bad key sound) when in low
 
 ### Feature cc flags
 
-- READY_CHECK_FEATURE:  Build in the Ready Check feature that looks for ready range if enabled before allowing a cook.  Ready range is a temperature range around the product's setpoint where the fryer is considered "READY" to cook.  The temperature range can be a global or customer specific range.  
+- LOW_TMP_LOCKOUT_FEATURE:  Build in the low temperature lockout feature that looks for if the feature is enabled or disabled.
+  - Disabled:  The temperature check is skipped and a cook can be started.  
+  - Enabled:  If the temperature is low and vat temperature is outside ready range longer than 10 seconds disallow a cook start.  
 - COOK_INTERVALS_SUPPORTED:  Multi-stage product cook profile feature.  
 - COOK_QUANTITY_ENABLED:  If feature is built into project then user will be prompted for a product quantity when starting a cook cycle if that product has the feature enabled by setting PRODUCT_FLAG_QUANTITY_INPUT_REQUIRED bit in product_flags.  
 - PROD_REC_NUM_ALARMS:  Set to 2 in MyDefs.h for McDonalds.  All other customers set value to 3.  
@@ -78,7 +80,7 @@ _NOTE: All other customers block a cook start (with a bad key sound) when in low
 - Dicos:  
   - CC Flags used:  DICOS, GVE.  
 - General Market (GenMkt):  
-  - CC Flags used:  GVE, READY_CHECK_FEATURE.  
+  - CC Flags used:  GVE, LOW_TMP_LOCKOUT_FEATURE.  
 - KFC China:  
   - CC Flags used:  KFC_MOV, COOK_QUANTITY_ENABLED.  
 - McD China:  
@@ -91,7 +93,7 @@ _NOTE: All other customers block a cook start (with a bad key sound) when in low
 - Debug Dicos: (Not created yet.)  
   - CC Flags used:  DEBUG_VOLUME.  
 - Debug General Market:  
-  - CC Flags used:  DEBUG_VOLUME, GVE, READY_CHECK_FEATURE.  
+  - CC Flags used:  DEBUG_VOLUME, GVE, LOW_TMP_LOCKOUT_FEATURE.  
 - Debug KFC China:  
   - CC Flags used:  COOK_QUANTITY_ENABLED, DEBUG_VOLUME, KFC_MOV.  
 - Debug McDonald's MOV:  

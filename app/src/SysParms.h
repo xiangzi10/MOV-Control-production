@@ -20,7 +20,7 @@
 
 // This value will change if any variable is added to the sys1,2,3 structs.
 // It will be stored in sys1.sys_version.
-#define CURRENT_SYS_VERSION 1      
+#define CURRENT_SYS_VERSION 2 // last update:  misc_options, misc_LOW_TMP_LOCKOUT bit added.
 
 //  C h e c k v a l u e   P r o t e c t e d   S y s t e m   S e t t i n g s 
 //  The variables in this block represent programmable "system" settings,

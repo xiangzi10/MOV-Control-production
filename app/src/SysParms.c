@@ -1237,6 +1237,13 @@ void pu_init1_load_sys_settings( void )
 			}
 		}
 	}
+	else if ( sys1.sys_version != CURRENT_SYS_VERSION )
+	{
+		init_sys_settings_and_save();
+		rt_auto_init_cnt++;
+		//  Flag for Pwr Up Display routine...
+		pwr_up_intro_sys_init_flag = 1;    //  "Sys Init" message
+	}
 
 	//  All "Sys" records are now available in RAM
 	sys_settings_available = TRUE;
