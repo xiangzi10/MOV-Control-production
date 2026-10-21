@@ -2078,6 +2078,8 @@ static void do_indiv_cook_tmr_user_io( vat_data_type *this_vat, cook_group_type 
 				// If low temp. lockout feature is disabled then drop through and allow a cook to start
 				// at any temperature (and other checks below passing).
 #else
+				// Code that doesn't have the ability to turn the lo tmp check on or off acts as if the
+				// feature is enabled (always).
 				else if ( ((*this_vat).low_tmp_condition) 
 						&& ((*this_vat).secs_since_ok_to_cook > LOW_TMP_COOK_OK_SECS) )
 				{
