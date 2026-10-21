@@ -126,10 +126,13 @@ uint8_t  cm_any_alarm_or_eoc_right_now;  //  *any* alarm, Cook EOC, QT EOC
 // 5/4/2018:  Changed by Eric Raderer, Max Chen and Sam Bailey.
 // These defines are used to determine if the seconds since ready for button[x] clk is
 // allowed to increment based on the current oil temperature relative to the ready range.
-// They are not used for any other purpose such as displaying the ready status.
 // If oil temperature is within the ready range, seconds since ready is reset to 0.
 // If oil temperature is outside the ready range, seconds since ready increments.
 // The seconds since ready clock maxes out at 0xFF.
+// -----
+// These defines are also used to set the ready_status_code values of RSC_BELOW_READY,
+// RSC_READY, and RSC_ABOVE_READY.  Ready_status_code is used as a reference for
+// clearing the auto idle clock when the vat temperature is not in the ready range.
 
 #ifdef KFC_MOV
 #define READY_RANGE_BELOW_F  2     /*  Ready range starts x deg F below setpoint  */

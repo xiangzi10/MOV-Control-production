@@ -62,9 +62,13 @@ _NOTE: All other customers block a cook start (with a bad key sound) when in low
 
 ### Feature cc flags
 
-- LOW_TMP_LOCKOUT_FEATURE:  Build in the low temperature lockout feature that looks for if the feature is enabled or disabled.
-  - Disabled:  The temperature check is skipped and a cook can be started.  
-  - Enabled:  If the temperature is low and vat temperature is outside ready range longer than 10 seconds disallow a cook start.  
+- LOW_TMP_LOCKOUT_FEATURE:  Build in the low temperature lockout feature, which can then be enabled or disabled at run time through the system misc option (misc_LOW_TMP_LOCKOUT).  
+  - Disabled:  The temperature check is skipped and a cook can be started at any temperature.  
+  - Enabled:  A cook start is rejected (with a bad key sound) when the vat is in a low temperature condition and has not been ok to cook for more than 10 seconds (LOW_TMP_COOK_OK_SECS).  If the vat dropped into low temperature within the last 10 seconds, the cook is still allowed.  
+    - The "seconds since ok to cook" counter (per vat, updated at 1 Hz) behaves as follows:  
+      - Set to the max value (0xFF) when the vat set point changes or a cold start is in progress.  
+      - Reset to 0 when a cold start is not in progress and vat temperature is greater than or equal to set point - 15 (NORMAL_OK_TMP_RANGE).  
+      - Incremented each second when a cold start is not in progress and vat temperature is less than set point - 15.  It saturates at 0xFF and is never decremented.  
 - COOK_INTERVALS_SUPPORTED:  Multi-stage product cook profile feature.  
 - COOK_QUANTITY_ENABLED:  If feature is built into project then user will be prompted for a product quantity when starting a cook cycle if that product has the feature enabled by setting PRODUCT_FLAG_QUANTITY_INPUT_REQUIRED bit in product_flags.  
 - PROD_REC_NUM_ALARMS:  Set to 2 in MyDefs.h for McDonalds.  All other customers set value to 3.  
