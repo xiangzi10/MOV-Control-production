@@ -95,7 +95,7 @@ _NOTE: All other customers block a cook start (with a bad key sound) when in low
 ### Debug Output Generation - using cc flags.
 
 - Debug Dicos: (Not created yet.)  
-  - CC Flags used:  DEBUG_VOLUME.  
+  - CC Flags used:  DEBUG_VOLUME, DICOS, GVE.  
 - Debug General Market:  
   - CC Flags used:  DEBUG_VOLUME, GVE, LOW_TMP_LOCKOUT_FEATURE.  
 - Debug KFC China:  

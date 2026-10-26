@@ -447,10 +447,12 @@ const char lcoded_too_high_text8[MAX_LCODE+1][9]=
 
    // French should be "TROP HAUTE"...  "TROP BASSE"...
 
+/* Currently not used but retain for future use.
 // " R E A D Y " (ready temp reached )
 const char ready_msg_text8[MAX_LCODE+1][9]=
 	//  English     French       CanFrench    Spanish    Portuguese   German        Swedish     Russian
 	{"  READY ", "  PRET  ",  "  PRET  ",  "  LISTO ", " PRONTO ",  " FERTIG ",  "  REDO  ", "  READY " };
+*/
 
 // " R E A D Y " (ready temp reached )
 const char short_ready_msg_text4[MAX_LCODE+1][5]=
