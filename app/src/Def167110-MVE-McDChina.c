@@ -152,7 +152,23 @@ const uint16_t  default_misc_options = 0
 												//	+ misc_ALARM_AUTO_CANCEL	-- McD has Manual Cancel alarms
 												//	+ misc_USER_POLISH_ENABLED
 													+ misc_HEAT_ERR_ENABLED
-												//	+ misc_MODBUS_COM_ENABLED
+#if LOW_TMP_LOCKOUT_FEATURE
+// 10/22/2026:  This project does not conditionally compile the low temperature lockout feature into the code
+// at this time.  The software today always checks for low temperature conditions while attempting to start a cook.
+// If the feature was added then misc_LOW_TMP_LOCKOUT should be set so that software would go into low temperature
+// lockout mode when appropriate as operates today.
+// If the feature was added and disabled (misc_LOW_TMP_LOCKOUT not set), the software would ignore low temperature
+// conditions while attempting to start a cook.
+//
+// Should be enabled if LOW_TMP_LOCKOUT_FEATURE is defined in project.
+// If enabled, a low temperature will prevent a cook from starting.
+// If disabled, low temperatures do not stop a cook start.
+// NOTE:  This code also uses a seconds since ready timer which can override
+// the low temperature condition.  i.e. oil temperature is low but it's only
+// been 5 seconds since ready so allow a cook to start.
+													+ misc_LOW_TMP_LOCKOUT
+#endif
+                                                            //	+ misc_MODBUS_COM_ENABLED
 												//	+ misc_OK_TO_SKIP_SKIM
 													;
 

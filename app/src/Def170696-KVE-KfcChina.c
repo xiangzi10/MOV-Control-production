@@ -151,6 +151,20 @@ const uint16_t  default_misc_options = 0
 													+ misc_ALARM_AUTO_CANCEL
 													+ misc_USER_POLISH_ENABLED		// KFC asked for the User Polish feature.
 													+ misc_HEAT_ERR_ENABLED
+#if LOW_TMP_LOCKOUT_FEATURE
+// 10/22/2026:  This project does not conditionally compile the low temperature lockout feature into
+// the code at this time.  In fact this feature is specifically not included in the current build
+// for KFC China.  The software today always ignores low temperature conditions while attempting to start a
+// cook.  This would be the same as adding the feature but having it disabled (misc_LOW_TMP_LOCKOUT not set).
+//
+// Can be enabled if LOW_TMP_LOCKOUT_FEATURE is defined in project.
+// If enabled, a low temperature will prevent a cook from starting.
+// If disabled, low temperatures do not stop a cook start. <-- This is the current behavior for KFC China.
+// NOTE:  This code also uses a seconds since ready timer which can override
+// the low temperature condition.  i.e. oil temperature is low but it's only
+// been 5 seconds since ready so allow a cook to start.
+													// + misc_LOW_TMP_LOCKOUT
+#endif
 													+ misc_AUTO_MONDAY_REPORT
 													+ misc_MODBUS_COM_ENABLED		// ModBus enabled?
 													+ misc_OK_TO_SKIP_SKIM

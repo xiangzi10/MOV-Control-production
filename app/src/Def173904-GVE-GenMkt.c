@@ -152,12 +152,14 @@ const uint16_t  default_misc_options = 0
 												//	+ misc_USER_POLISH_ENABLED
 													+ misc_HEAT_ERR_ENABLED
 #if LOW_TMP_LOCKOUT_FEATURE
-// Can be enabled if LOW_TMP_LOCKOUT_FEATURE is defined.
+// 10/22/2026:  General Market software conditionally compiles this feature into the project.
 // If enabled, a low temperature will prevent a cook from starting.
-// If disabled, low temperatures do not stop a cook start.
+// If disabled, low temperatures are not checked and do not stop a cook start.
 // NOTE:  This code also uses a seconds since ready timer which can override
 // the low temperature condition.  i.e. oil temperature is low but it's only
-// been 5 seconds since ready so allow a cook to start.
+// been 10 seconds or less since ready so allow a cook to start.
+// Since this feature is conditionally compiled, turn the feauture on by default.
+// NOTE:  The user has the option to disable this feature in Special Programming.
 													+ misc_LOW_TMP_LOCKOUT
 #endif
 													+ misc_AUTO_MONDAY_REPORT
