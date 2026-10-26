@@ -32,9 +32,9 @@
 /*  Henny Penny Part Number for programmed chip (EPROM or PSD, etc.),  */
 /*  plus corresponding identifier for customer-specific software.      */
 
-const char software_hp_part_num_text7[8] = "167110G";
+const char software_hp_part_num_text7[8] = "167110H";
 
-const char software_id_text8[9] =  "McD MOV";
+const char software_id_text8[9] =  "McD MOV ";
 
 const uint8_t show_henny_penny_for_intro = FALSE;
 
