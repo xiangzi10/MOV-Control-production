@@ -144,7 +144,7 @@ extern uint8_t  err_comm_failed_yna;   //  Ring comm. network failure (display) 
 
 //  W a r n i n g   l e v e l   e r r o r s  -- don't force shutdown...
 
-#define  E21_SLOW_RECOVERY             21    //  Timed heat-up 250-300�F took longer than allowed
+#define  E21_SLOW_RECOVERY             21    //  Timed heat-up 250-300°F took longer than allowed
 
 #define  E41_DATA_LOSS                 41 
 

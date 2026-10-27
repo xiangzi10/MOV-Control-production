@@ -980,7 +980,7 @@ static void do_intvl_tmp_step(void)
         /*  Display the parameter ID after the interval number  */
         disp_msg(prog_intvl_tmp_msg, &main_disp.digit[2], 8);
 
-        //  Display the current (data entry) temperature as "XXX�F" or "XXX�C".
+        //  Display the current (data entry) temperature as "XXX°F" or "XXX°C".
         //  (Except not while displaying "entry rejected" message)
         if ( de_data_entry_step != de_REJECTING )
         {
@@ -1147,7 +1147,7 @@ static void do_cook_tmp_step( void )
 
           disp_msg( prog_cook_tmp_msg, &main_disp.digit[0], 8 );
           
-          //  Display the current (data entry) temperature as "XXX�F" or "XXX�C".
+          //  Display the current (data entry) temperature as "XXX°F" or "XXX°C".
           //  (Except not while displaying "entry rejected" message)
           if ( de_data_entry_step != de_REJECTING )
                {
@@ -1318,7 +1318,7 @@ static void do_load_comp_ref_step( void )
 
           disp_msg( prog_load_comp_ref_msg, &main_disp.digit[0], 8 );
           
-          //  Display the current (data entry) temperature as "XXX�F" or "XXX�C".
+          //  Display the current (data entry) temperature as "XXX°F" or "XXX°C".
           //  (but don't mess up "entry rejected" messages...)
           if ( de_data_entry_step != de_REJECTING )
                {
@@ -1547,11 +1547,11 @@ static void do_cooking_pc_factor_step( void )
           {
           BIT_SET( misc_leds, UP_ARROW_LED+DOWN_ARROW_LED+PROG_EXIT_LED );
 
-          //  COOK PC      XX�F
+          //  COOK PC      XX°F
           //  ........   ........
           disp_msg( prog_cooking_pc_factor_msg, &main_disp.digit[0], 8 );
           
-          //  Display the units (�F or �C)
+          //  Display the units (°F or °C)
           //  (but don't mess up "entry rejected" messages...)
           if ( de_data_entry_step != de_REJECTING )
                {

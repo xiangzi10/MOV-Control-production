@@ -333,13 +333,13 @@ const char melt_exit_at_xxx_msg[] =
 			"CHAUFFE JUSQU' A"       //  (from Jean Richard)
 
 			ELSE_IF GERMAN
-			"VORWARMEN BIS"//  Babelfish: "w�rmen Sie bis 123 vor"  / "vorw�rmen bis 123"
+			"VORWARMEN BIS"//  Babelfish: "wärmen Sie bis 123 vor"  / "vorwärmen bis 123"
 
 			ELSE_IF SPANISH
 			"PRECALEN HASTA"//  Precalentamiento
 
 			ELSE_IF PORTUGUESE
-			"PRE-AQUECA ATE"//  Babelfish -- "pr�-aque�a at� 123"
+			"PRE-AQUECA ATE"//  Babelfish -- "pré-aqueça até 123"
 
 			ELSE_IF SWEDISH
 			"SMALT UTFORT VID"//  A and O should each have two dots over them
@@ -377,7 +377,7 @@ const char melt_confirm_exit_yes_no_msg[] =
 			CLR "PRECAL ?" PAUSE_one_and_half_sec
 
 			ELSE_IF PORTUGUESE
-			"  RETIRE PRE-AQ ?  "//  Babelfish: "retire pr�-aquecem?"
+			"  RETIRE PRE-AQ ?  "//  Babelfish: "retire pré-aquecem?"
 
 			ELSE_IF SWEDISH
 			"AR SMALT" PAUSE_one_sec//  All A's and O's should have two dots
@@ -1378,15 +1378,15 @@ const char prog_chained_intvl_time_msg[] =
 
 const char prog_intvl_tmp_msg[] =
 {
-	/*  Temperature Setting "XXX�F"         */
-	/*    I.b _ _ _ _ _ _ _ _ b X X X � F   */
+	/*  Temperature Setting "XXX°F"         */
+	/*    I.b _ _ _ _ _ _ _ _ b X X X ° F   */
 	/*  8 characters available for legend   */
 
 	CLR
 
 	/*   "xxxxxxxx"   */
 	IF FRENCH
-	"TEMPER."      // "la temp�rature" (temperature)
+	"TEMPER."      // "la température" (temperature)
 	ELSE_IF GERMAN
 	"HEITZEN"
 	ELSE_IF SPANISH
@@ -1443,7 +1443,7 @@ const char prog_cook_tmp_msg[] =
 
 		//   "xxxxxxxx"
 			IF FRENCH
-			"TEMPERAT"// "temp�rature" (temperature)
+			"TEMPERAT"// "température" (temperature)
 
 			ELSE_IF GERMAN
 			"TEMP"
@@ -5232,7 +5232,7 @@ const char ask_fill_vat_msg[] =
 		CLR " SI"
 
 		ELSE_IF PORTUGUESE
-		"ENCHA ?" PAUSE_one_and_half_sec         // "encha com o �leo" ==> "fill with oil"
+		"ENCHA ?" PAUSE_one_and_half_sec         // "encha com o óleo" ==> "fill with oil"
 			CLR " SIM"
 
 			ELSE_IF SWEDISH
@@ -6798,7 +6798,7 @@ const char gas_heat_failure_error_msg[] =
 			CLR PAUSE_qtr_sec
 			CLR "VERIFIER" PAUSE_one_sec
 			CLR "MV  ET" PAUSE_one_sec
-			CLR "BRULEURS" PAUSE_two_sec// babelfish: check the burners = v�rifiez les br�leurs
+			CLR "BRULEURS" PAUSE_two_sec// babelfish: check the burners = vérifiez les brûleurs
 
 			ELSE_IF GERMAN//  Matthias Hartmann 2009.08.03
 			"  KEIN HAUPTSTROM  "// scrolling
@@ -6850,7 +6850,7 @@ const char elec_heat_failure_error_msg[] =
 			ELSE_IF GERMAN//  Matthias Hartmann 2009.08.03
 			"  KEIN HAUPTSTROM  "// scrolling
 			CLR PAUSE_qtr_sec
-			"  ALLE KABEL UEBERPRUEFEN  "// scrolling   "�berpr�fen"
+			"  ALLE KABEL UEBERPRUEFEN  "// scrolling   "überprüfen"
 
 			ELSE_IF SPANISH//  JP Perdomo 2009.08.03
 			"NO CALOR" PAUSE_two_sec

@@ -159,11 +159,11 @@ const char lcoded_disabled_text8[MAX_LCODE+1][9]=
 
 
 //  English:    month, day (date), year
-//  French:     mois, jour (date), ann�e
-//  Spanish:    mes, d�a (fecha), a�o
-//  Portuguese: m�s, dia (data), ano
+//  French:     mois, jour (date), année
+//  Spanish:    mes, día (fecha), año
+//  Portuguese: mês, dia (data), ano
 //  German:     Monat, Tag (datum), Jahr
-//  Swedish:    m�nad, dygn (datum), �r
+//  Swedish:    månad, dygn (datum), år
 //  Russian:    MECRU, DEHb, GOD   (R = backwards R, D = chair-like character, G = "gamma")
 
 //  " M M - D D - Y Y "    Month-Day-Year date format
@@ -309,7 +309,7 @@ const char lcoded_polish_done_text4[MAX_LCODE+1][5]=
 
 
 
-//  R e c o v e r y   (timed heat-up from 250�F to 300�F)
+//  R e c o v e r y   (timed heat-up from 250°F to 300°F)
 const char lcoded_recovery_text4[MAX_LCODE+1][5]=
   // English    French    CanFrench   Spanish   Portuguese   German    Swedish    Russian
    { "REC ",    "REC ",    "REC ",    "REC ",    "REC ",    "REC ",    "ATER",   "\xC2\xD0\xC5\xCC"  };

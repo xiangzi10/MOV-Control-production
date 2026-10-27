@@ -204,7 +204,7 @@ extern const uint8_t  default_split_vat_global_filter_cycles;
 extern const uint8_t  default_full_vat_global_filter_cycles;
 extern const uint16_t  default_global_filter_time;
 
-//  Recovery test (timed heatup 250-300�F)
+//  Recovery test (timed heatup 250-300°F)
 extern const uint8_t  default_full_elec_recovery_test_limit_secs;
 extern const uint8_t  default_full_gas_recovery_test_limit_secs;
 extern const uint8_t  default_split_elec_recovery_test_limit_secs;

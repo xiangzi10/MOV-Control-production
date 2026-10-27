@@ -465,7 +465,7 @@ static void do_tmp_inp_cal_ofs_high( const char *analog_id_msg_ptr, analog_input
                else {
                     /*  Currently doing "press and hold button #2"  */
                     BIT_SET( number_btn_leds, N2_BTN_LED );
-                    /*  Else must be Offset display:  "-xx�F"   */
+                    /*  Else must be Offset display:  "-xx°F"   */
                     /*  Identify "OFFSET" display  */
                     put_ptr = &main_disp.digit[0];
                     put_text( "OFST ADJ" );
@@ -706,7 +706,7 @@ static void do_rtd_i_ofs_cal( uint8_t i )
                else {
                     //  Currently doing "press and hold button #2"
                     BIT_SET( number_btn_leds, N2_BTN_LED );
-                    //  Else must be Offset display:  "-xx�F" 
+                    //  Else must be Offset display:  "-xx°F" 
                     //  Identify "OFFSET" display
                     put_ptr = &main_disp.digit[0];
                     put_text( "OFST ADJ" );
@@ -1702,13 +1702,13 @@ static void mfg_calibrate_both_probes( void )
      int16_t        TempInt16;
 
      //  These variables declared "static" for efficiency only
-     static uint8_t in_100_range_cnt;      //  # probes within range for 100� calibration
-     static uint8_t in_500_range_cnt;      //  # probes within range for 500� calibration
-     static uint8_t on_100_cnt;            //  # probes exactly on 100�
-     static uint8_t on_500_cnt;            //  # probes exactly on 500�
-     static uint8_t in_100_range[2];       //  rtd[n] within range for 100� calibration
-     static uint8_t in_500_range[2];       //  rtd[n] within range for 500� calibration
-     static uint8_t on_100_or_500[2];      //  rtd[n] exactly on 100� or 500�
+     static uint8_t in_100_range_cnt;      //  # probes within range for 100° calibration
+     static uint8_t in_500_range_cnt;      //  # probes within range for 500° calibration
+     static uint8_t on_100_cnt;            //  # probes exactly on 100°
+     static uint8_t on_500_cnt;            //  # probes exactly on 500°
+     static uint8_t in_100_range[2];       //  rtd[n] within range for 100° calibration
+     static uint8_t in_500_range[2];       //  rtd[n] within range for 500° calibration
+     static uint8_t on_100_or_500[2];      //  rtd[n] exactly on 100° or 500°
 
      static uint8_t rtd_num;          //  index into rtd[n] analog inputs array (not same as view order)
 
@@ -1737,10 +1737,10 @@ static void mfg_calibrate_both_probes( void )
 
 
      //  Summarize the status of each probe
-     in_100_range_cnt = 0;    //  # probes within range for 100� calibration
-     in_500_range_cnt = 0;    //  # probes within range for 500� calibration
-     on_100_cnt = 0;          //  # probes exactly on 100�
-     on_500_cnt = 0;          //  # probes exactly on 500�
+     in_100_range_cnt = 0;    //  # probes within range for 100° calibration
+     in_500_range_cnt = 0;    //  # probes within range for 500° calibration
+     on_100_cnt = 0;          //  # probes exactly on 100°
+     on_500_cnt = 0;          //  # probes exactly on 500°
 
      for ( rtd_num = 0; rtd_num <= 1; rtd_num++ )
           {
@@ -1749,14 +1749,14 @@ static void mfg_calibrate_both_probes( void )
           in_100_range[rtd_num] = FALSE;
           in_500_range[rtd_num] = FALSE;
 
-          //  Is this *raw* input within the calibration range for a 100� reference?
+          //  Is this *raw* input within the calibration range for a 100° reference?
           if ( (TempInt16 >= MIN_RTD_CALIB_RDG1_TMP_F)
                      && (TempInt16 <= MAX_RTD_CALIB_RDG1_TMP_F)  )
                {
                in_100_range[rtd_num] = TRUE;
                in_100_range_cnt++;
                }
-          //  Is this *raw* input within the calibration range for a 500� reference?
+          //  Is this *raw* input within the calibration range for a 500° reference?
           else if ( (TempInt16 >= MIN_RTD_CALIB_RDG2_TMP_F)
                      && (TempInt16 <= MAX_RTD_CALIB_RDG2_TMP_F)  )
                {
@@ -1764,7 +1764,7 @@ static void mfg_calibrate_both_probes( void )
                in_500_range_cnt++;
                }
 
-          //  Is this *calibrated* input (user value) exactly on 100� or 500�?
+          //  Is this *calibrated* input (user value) exactly on 100° or 500°?
           on_100_or_500[rtd_num] = FALSE;
 
           if ( rtd[rtd_num].user_value == 100 )
@@ -1832,10 +1832,10 @@ static void mfg_calibrate_both_probes( void )
                          main_disp.digit[15] = CHAR_CHECKMARK;
                     }
                     
-               //  If ALL probes are in range to do 100� calib, light the Tmr1 LED
+               //  If ALL probes are in range to do 100° calib, light the Tmr1 LED
                if ( (in_100_range_cnt == 2) && (prog_tmr == 0) )
                     BIT_SET( misc_leds, RIGHT_TMR1_BTN_LED );
-               //  Else if ALL probes are in range to do 500� calib, light the Tmr2 LED
+               //  Else if ALL probes are in range to do 500° calib, light the Tmr2 LED
                else if ( (in_500_range_cnt == 2) && (prog_tmr == 0) )
                     BIT_SET( misc_leds, RIGHT_TMR2_BTN_LED );
                }
@@ -1851,7 +1851,7 @@ static void mfg_calibrate_both_probes( void )
                //  "Calibrate 100" button:  ALL 6 probes must be in calibration range
                if ( (in_100_range_cnt == 2) && (prog_tmr == 0) )
                     {
-                    //  Re-calibrate the 100� point for each of the 6 probes
+                    //  Re-calibrate the 100° point for each of the 6 probes
                     for ( i = 0; i <= 1; i++ )
                          {
                          //  Update (X1,Y1) values, recalc m & b.
@@ -1876,7 +1876,7 @@ static void mfg_calibrate_both_probes( void )
                //  "Calibrate 500" button:  ALL 6 probes must be in calibration range
                if ( (in_500_range_cnt == 2) && (prog_tmr == 0) )
                     {
-                    //  Re-calibrate the 100� point for each of the 6 probes
+                    //  Re-calibrate the 100° point for each of the 6 probes
                     for ( i = 0; i <= 1; i++ )
                          {
                          //  Update (X1,Y1) values, recalc m & b.
@@ -2037,7 +2037,7 @@ static void mfg_calibrate_both_probes( void )
           //  D i s p l a y s
           if ( need_disp_update )
                {
-               //   C 1   R 1 0 0 �          1 2 3.4 5
+               //   C 1   R 1 0 0 °          1 2 3.4 5
                //   - - - - - - - -    - - - - - - - -
                put_ptr = &main_disp.digit[0];
                put_text( "C1 R" );
@@ -2108,7 +2108,7 @@ static void mfg_calibrate_both_probes( void )
           //  D i s p l a y s
           if ( need_disp_update )
                {
-               //   C 2   R 5 0 0 �          1 2 3.4 5
+               //   C 2   R 5 0 0 °          1 2 3.4 5
                //   - - - - - - - -    - - - - - - - -
                put_ptr = &main_disp.digit[0];
                put_text( "C2 R" );
@@ -2228,7 +2228,7 @@ static void mfg_calibrate_both_probes( void )
  *  m f g _ d o _ s a f e t y _ c i r c u i t _ t e s t 
  *
  *  This routine will assist testing the safety circuit, which is the rtd-input based output-disable circuit
- *  that should disable the heat output anytime the rtd input is disconnected, or is above 450�F (typ.).
+ *  that should disable the heat output anytime the rtd input is disconnected, or is above 450°F (typ.).
  *
  *  This routine uses the "a-to-d channel x" input to monitor the comparator that feeds the transistor.
  *---------------------------------------------------------------------------------------------------------------- */
@@ -2286,8 +2286,8 @@ static void mfg_do_safety_circuit_test( vat_data_type *this_vat )
 
 	/*  substep 1:  Legend step -- waiting for Start button to begin test...?
 	 *  substep 2:  Initial delay -- waiting for ad-channel "x" input to stabilize
-	 *  substep 3:  Safety circuit "good" -- watching for cut-out (typ at 450�F)
-	 *  substep 4:  Safety circuit "out" -- watching for cut-in (typ at 400�F) 
+	 *  substep 3:  Safety circuit "good" -- watching for cut-out (typ at 450°F)
+	 *  substep 4:  Safety circuit "out" -- watching for cut-in (typ at 400°F) 
 	 *  substep 5:  "Too Fast" warning -- if user turned pot too fast to catch cut-out or cut-in,
 	 *               we'll display warning message and then reset to try again.
 	 * 
@@ -2317,7 +2317,7 @@ static void mfg_do_safety_circuit_test( vat_data_type *this_vat )
 			/*  Was the user going too fast?  Ie tmp jump from last time too big to
 							*  get a reliable reading of the cut-out point?  If so, warn user & reset.
 							*  (Note: "tmp last time" always recorded in tmp3 as we leave this routine)  */
-			if ( prog_tmp2_f - prog_tmp3_f > 3 )    /*  Allow 3�F jump: value = +0, +1, or +2 of true.  */
+			if ( prog_tmp2_f - prog_tmp3_f > 3 )    /*  Allow 3°F jump: value = +0, +1, or +2 of true.  */
 			{
 				/*  Go to the "TOO FAST" message display substep  */
 				prog_substep = 5;
@@ -2349,7 +2349,7 @@ static void mfg_do_safety_circuit_test( vat_data_type *this_vat )
 			/*  Was the user going too fast?  Ie tmp jump from last time too big to
 							*  get a reliable reading of the cut-in point?  If so, warn user & reset.
 							*  (Note: "tmp last time" always recorded in tmp3 as we leave this routine)  */
-			if ( prog_tmp3_f - prog_tmp1_f > 3 )      /*  Allow 3�F jump: value = -0, -1, or -2 of true.  */
+			if ( prog_tmp3_f - prog_tmp1_f > 3 )      /*  Allow 3°F jump: value = -0, -1, or -2 of true.  */
 			{
 				/*  Go to the "TOO FAST" message display substep  */
 				prog_substep = 5;
@@ -2763,11 +2763,11 @@ static void mfg_do_deg_f_c_select_step( void )
           //  Display the ID message sequence in first 8 digits 
           disp_prog_step_id( sp_deg_f_c_msg, 8 );
                
-          //  "deg_c_pref" settings:  0 ==> " �F ",  1 ==> " �C "
+          //  "deg_c_pref" settings:  0 ==> " °F ",  1 ==> " °C "
           main_disp.digit[9] = CHAR_DEGREE;
           if ( sys3.deg_c_pref == FALSE )     /*  deg_c_pref?  */
-               main_disp.digit[10] = 'F';    /*  False ==> �F */
-          else main_disp.digit[10] = 'C';    /*  True ==> �C  */
+               main_disp.digit[10] = 'F';    /*  False ==> °F */
+          else main_disp.digit[10] = 'C';    /*  True ==> °C  */
           }
      
      //  K E Y   H A N D L E R 
@@ -3151,7 +3151,7 @@ void do_one_side_mfg_runtest( vat_data_type *this_vat )
                     BIT_SET( number_btn_leds, N10_BTN_LED );   // #10 to view CPU temperature
 
                     //  If Heat OFF:  "  HT  STOP"
-                    //  If Heat ON:   " 1:23 STOP"  alternate with "158� STOP"
+                    //  If Heat ON:   " 1:23 STOP"  alternate with "158° STOP"
                     BIT_SET( misc_leds, (*this_vat).yes_btn_led + (*this_vat).no_btn_led );
 
                     put_ptr = (*this_vat).disp8_ptr;
@@ -3159,7 +3159,7 @@ void do_one_side_mfg_runtest( vat_data_type *this_vat )
                     //  Display the current pot temperature 
                     if ( key_is_pressed(TMP_KEY) )
                          {
-                         //  This prints "123�F", but we'll overwrite the "F" with "STOP"
+                         //  This prints "123°F", but we'll overwrite the "F" with "STOP"
                          put_tmp_reading( (*this_vat).oil_tmp_f, (*this_vat).oil_tmp_status );
                          }
                     else if ( (*this_vat).runtest_step == FT_MANUAL_HT_OFF )
@@ -3174,7 +3174,7 @@ void do_one_side_mfg_runtest( vat_data_type *this_vat )
                          }
                     else if ( prog_tmr < FT_DISP_TMP_16THS )
                          {
-                         //  This prints "123�F", but we'll overwrite the "F" with "STOP"
+                         //  This prints "123°F", but we'll overwrite the "F" with "STOP"
                          put_tmp_reading( (*this_vat).oil_tmp_f, (*this_vat).oil_tmp_status );
                          }
                     else {
@@ -4018,7 +4018,7 @@ void do_mfg_test_mode_user_io( void )
                     break;
 
                //   - - - - - - - - -  A f t e r   i n i t i a l i z e   - - - - - - - - -
-               //   �F/�C, and select Language before pwr down & ship
+               //   °F/°C, and select Language before pwr down & ship
                case EA+22:
                     mfg_do_deg_f_c_select_step();
                     break;
@@ -4293,7 +4293,7 @@ void do_mfg_test_mode_user_io( void )
                          {
                          sys_record_vat_config_item_changed = TRUE;
 
-                         //  Automatically set �F/C, 12/24-hr clock, MM-DD-YY or DD-MM-YY, etc.
+                         //  Automatically set °F/C, 12/24-hr clock, MM-DD-YY or DD-MM-YY, etc.
                          if ( sys3.world_zone == wz_US )
                               sys_set_USA_defaults_and_save();
                          // Handles Europe and Other zones.
@@ -4563,7 +4563,7 @@ void do_mfg_test_mode_user_io( void )
                          {
                          sys_record_vat_config_item_changed = TRUE;
 
-                         //  Automatically set �F/C, 12/24-hr clock, MM-DD-YY or DD-MM-YY, etc.
+                         //  Automatically set °F/C, 12/24-hr clock, MM-DD-YY or DD-MM-YY, etc.
                          if ( sys3.world_zone == wz_US )
                               sys_set_USA_defaults_and_save();
                          // Handles Europe and other zones.

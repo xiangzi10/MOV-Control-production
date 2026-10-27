@@ -371,7 +371,7 @@ void legacyMain( void )
 #endif
 	
     // Versions before 1.21 did not have a programmable deep clean temp.
-	// sys2.deep_clean_setpt_tmp_f was allocated from �spare� bytes previously initialized to 0.
+	// sys2.deep_clean_setpt_tmp_f was allocated from "spare" bytes previously initialized to 0.
     if ( sys2.deep_clean_setpt_tmp_f == 0 )
     {
     	sys2.deep_clean_setpt_tmp_f = default_deep_clean_setpt_tmp_f;
@@ -722,7 +722,7 @@ void legacyMain( void )
 			//  Also, update trending, rate-of-rise, history values, as needed.
 			upd_left_analog_user_values_4hz(); 
 			
-			//  We run an automatic Heat-up test from 250�F to 300�F at each cold start.
+			//  We run an automatic Heat-up test from 250°F to 300°F at each cold start.
 			if ( (sys1.fryer_type & ft_SPLIT_VAT) && (left_vat.recovery_test_state < rts_COMPLETE) )
 				oc_monitor_recovery_test( &left_vat );
 
@@ -735,7 +735,7 @@ void legacyMain( void )
 			//  Also, update trending, rate-of-rise, history values, as needed.
 			upd_right_analog_user_values_4hz(); 
 			
-			//  We run an automatic Heat-up test from 250�F to 300�F at each cold start.
+			//  We run an automatic Heat-up test from 250°F to 300°F at each cold start.
 			if ( right_vat.recovery_test_state < rts_COMPLETE )
 				oc_monitor_recovery_test( &right_vat );
 

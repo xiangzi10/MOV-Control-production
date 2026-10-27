@@ -181,8 +181,8 @@ extern const char ad_ch_x_id_text8[AD_MAX_INDEX+1][9];
  *  For example, a single temperature display routine could service both RTD inputs and Thermistor input.
  *  The display routine would simply examine the sensor_x.status flag to determine whether to display
  *  "High", "low", or a temperature value, without having to know anything specific about the input.
- *  That is, the RTD inputs might be displayable to 700�F before showing "High", while the thermistor
- *  might top out at 180�.  These limitations would only need to be known to the analog input routines,
+ *  That is, the RTD inputs might be displayable to 700°F before showing "High", while the thermistor
+ *  might top out at 180°.  These limitations would only need to be known to the analog input routines,
  *  however, so it can set the status flag appropriately.  The display routine will simply check the status
  *  flag, without having to worry about the actual high and low limit values.  */
 
@@ -266,19 +266,19 @@ typedef struct
  *  LOCATION.  If measuring temperature with an RTD, for example, this "sensor_value" indicates our best
  *  determination of the actual temperature at the RTD location.  This value WILL NOT, however, include
  *  fixed offsets or similar "user offset" adjustments.  For example, if we detemine that a the temperature
- *  in the middle of a holding cabinet is typically 10�F higher than the temperature at the RTD, then the
- *  "user_value" variable would have this permanent 10� offset applied, but not the "sensor_value".
+ *  in the middle of a holding cabinet is typically 10°F higher than the temperature at the RTD, then the
+ *  "user_value" variable would have this permanent 10° offset applied, but not the "sensor_value".
  *
  *  Example:
  *     read in 2095 from a-to-d:                             ad_bits = 2095
- *     raw_value = conv_ad_to_degf( ad_bits );               raw_value = 328�F
- *     sensor_value = gain_ofs_compensation( raw_value );    sensor_value = 325�F
- *     user_value = adj_value + user_offset;                 user_value = 335�F
+ *     raw_value = conv_ad_to_degf( ad_bits );               raw_value = 328°F
+ *     sensor_value = gain_ofs_compensation( raw_value );    sensor_value = 325°F
+ *     user_value = adj_value + user_offset;                 user_value = 335°F
  *
- *  In this example, we have determined that the RTD temperature is 325�F.  However, a "user offset" of 10�F is
- *  applied, so the "user value" is then 335� (325+10).  The fryer would display the oil temp as "335�F", and
- *  would regulate based on the "user_value".  For example, if the setpoint was 330� the heat would be OFF,
- *  even though the probe is actually measuring 325�F.  */
+ *  In this example, we have determined that the RTD temperature is 325°F.  However, a "user offset" of 10°F is
+ *  applied, so the "user value" is then 335° (325+10).  The fryer would display the oil temp as "335°F", and
+ *  would regulate based on the "user_value".  For example, if the setpoint was 330° the heat would be OFF,
+ *  even though the probe is actually measuring 325°F.  */
 
 
 /*  C a l i b r a t i o n   V a l u e s   a n d   L i m i t s  */

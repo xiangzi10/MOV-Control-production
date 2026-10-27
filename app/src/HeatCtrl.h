@@ -159,16 +159,16 @@
 
 //extern uint8_t  hc_pc_factor;              /*  Proportional Control factor -- deg spread from 100% to 0% pulsing  */
 
-extern uint8_t  hc_not_cooking_rise_adj;   /*  Degrees of tmp that we'll credit for 1�F/sec rate of rise.    */
-                                        /*  ie if credit setting = 20, rate of rise = 1�F/sec,            */
+extern uint8_t  hc_not_cooking_rise_adj;   /*  Degrees of tmp that we'll credit for 1°F/sec rate of rise.    */
+                                        /*  ie if credit setting = 20, rate of rise = 1°F/sec,            */
                                         /*   and pot tmp = 340, we'll use working tmp of 340+20 = 360...  */
 
 extern uint8_t  hc_at_setpt_pcnt;          /*  Degrees offset of the proportional range.  */
                                         /*  Equiv to number of deg below setpoint that we stabilize at when  */
                                         /*  applying heat pulses with debit setting = 0. (PID "error" term)  */
 
-//extern uint8_t  hc_cooking_rise_adj;       /*  Degrees of tmp that we'll credit for 1�F/sec rate of rise.    */
-                                        /*  ie if credit setting = 20, rate of rise = 1�F/sec,            */
+//extern uint8_t  hc_cooking_rise_adj;       /*  Degrees of tmp that we'll credit for 1°F/sec rate of rise.    */
+                                        /*  ie if credit setting = 20, rate of rise = 1°F/sec,            */
                                         /*   and pot tmp = 340, we'll use working tmp of 340+20 = 360...  */
 
 

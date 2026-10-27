@@ -23,16 +23,16 @@
 
 /*   V A R I A B L E   D E C L A R A T I O N S    */
 
-uint8_t  hc_pc_factor;           	//  Proportional Control factor -- deg spread from 100% to 0% pulsing  
-uint8_t  hc_not_cooking_rise_adj;   //  Degrees of tmp that we'll credit for 1�F/sec rate of rise.    
-                                    //  ie if credit setting = 20, rate of rise = 1�F/sec,            
-                                    //   and pot tmp = 340, we'll use working tmp of 340+20 = 360...  
-uint8_t  hc_at_setpt_pcnt;          //  Degrees offset of the proportional range.  
-                                    //  Equiv to number of deg below setpoint that we stabilize at when  
-                                    //  applying heat pulses with debit setting = 0. (PID "error" term)  
-uint8_t  hc_cooking_rise_adj;       //  Degrees of tmp that we'll credit for 1�F/sec rate of rise.    
-                                    //  ie if credit setting = 20, rate of rise = 1�F/sec,            
-                                    //   and pot tmp = 340, we'll use working tmp of 340+20 = 360...  
+uint8_t  hc_pc_factor;           	//  Proportional Control factor -- deg spread from 100% to 0% pulsing
+uint8_t  hc_not_cooking_rise_adj;   //  Degrees of tmp that we'll credit for 1°F/sec rate of rise.
+                                    //  ie if credit setting = 20, rate of rise = 1°F/sec,
+                                    //   and pot tmp = 340, we'll use working tmp of 340+20 = 360...
+uint8_t  hc_at_setpt_pcnt;          //  Degrees offset of the proportional range.
+                                    //  Equiv to number of deg below setpoint that we stabilize at when
+                                    //  applying heat pulses with debit setting = 0. (PID "error" term)
+uint8_t  hc_cooking_rise_adj;       //  Degrees of tmp that we'll credit for 1°F/sec rate of rise.
+                                    //  ie if credit setting = 20, rate of rise = 1°F/sec,
+                                    //   and pot tmp = 340, we'll use working tmp of 340+20 = 360...
 uint16_t  hc_pulse_cycle_10ths;     //  10ths of a second total on/off cycle time  
 
 
@@ -443,7 +443,7 @@ void do_melt_heat_ctrl( vat_data_type *this_vat )
                     {
                     //  Heat is currently ON -- have we acheived our ON time yet?  
                     //  NOTE: "solid" melt parameters used for any option != LIQUID...  at least up to
-                    //  175�F, where we presume solid shortening has liquified and we switch to liquid pulses.
+                    //  175°F, where we presume solid shortening has liquified and we switch to liquid pulses.
                     if  ( (sys2.melt_cycle_option == MCO_LIQUID) || ((*this_vat).oil_tmp_f > 175) )
                          temp_word = melt_liquid_on_pulse_10ths;
                     else if ( sys1.fryer_type & ft_GAS )
@@ -502,7 +502,7 @@ void do_melt_heat_ctrl( vat_data_type *this_vat )
                     {
                     //  Heat is currently OFF -- have we acheived our OFF time yet?  
                     //  NOTE: "solid" melt parameters used for any option != LIQUID...  at least up to
-                    //  175�F, where we presume solid shortening has liquified and we switch to liquid pulses.
+                    //  175°F, where we presume solid shortening has liquified and we switch to liquid pulses.
                     if  ( (sys2.melt_cycle_option == MCO_LIQUID) || ((*this_vat).oil_tmp_f > 175) )
                          temp_word = melt_liquid_off_pulse_10ths;
                     else if ( sys1.fryer_type & ft_GAS )

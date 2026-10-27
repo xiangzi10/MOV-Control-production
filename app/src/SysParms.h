@@ -72,7 +72,7 @@ typedef struct
      //  ----- User-adjustable Calibration information -----
      //  These simple offset corrections may be used to correct offset errors in the RTD sensors, 
      //  or to adjust temperature inputs so as to estimate temperatures elsewhere in the equipment.
-     //  For example, if the temperature in the middle of the pot is typically 10�F higher than the
+     //  For example, if the temperature in the middle of the pot is typically 10°F higher than the
      //  temperature at the rtd location, then these offsets can be used to make that adjustment.
 
 // >>> eliminate these:
@@ -155,8 +155,8 @@ typedef struct
      // ----- Heat Control settings ----- 
      uint8_t  hc_not_cooking_pc_factor;    //  Heat Control:  Proportional Control factor
 
-     uint8_t  hc_not_cooking_rise_adj;     //  Degrees of tmp that we'll credit for 1�F/sec rate of rise.
-                                        //  ie if credit setting = 20, rate of rise = 1�F/sec,
+     uint8_t  hc_not_cooking_rise_adj;     //  Degrees of tmp that we'll credit for 1°F/sec rate of rise.
+                                        //  ie if credit setting = 20, rate of rise = 1°F/sec,
                                         //   and pot tmp = 340, we'll use working tmp of 340+20 = 360...
 
      uint8_t  hc_at_setpt_pcnt;       //  Fixed duty percent to apply when exactly on setpoint
@@ -274,7 +274,7 @@ typedef struct
      #define SECOND_SPKR_VOL_NONE 0xFF   //  (0xFF means 2nd volume feature disabled)
 
      // ----- R e c o v e r y   T e s t -----
-     //  (Automatically time each heatup, 250-300�F)
+     //  (Automatically time each heatup, 250-300°F)
      uint8_t  recovery_test_limit_secs;    //  If recovery time > this value, generate an error
                                               
      // ----- P r o d u c t   B u t t o n   A s s i g n m e n t s -----

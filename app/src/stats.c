@@ -1031,7 +1031,7 @@ static void add_rt_accums_to_stats_record( void )
 			rt_right_vat_disposed_event_yn = YN_NO;
 		}
 
-		//  Recovery Test (time heat-up from 250�F to 300�F)
+		//  Recovery Test (time heat-up from 250°F to 300°F)
 		//  NOTE: recov time MSB = 1 ==> recovery test was QUIT -- did not complete
 		if ( rt_left_vat_recovery_test_event_yn == YN_YES )
 		{

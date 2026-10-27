@@ -272,7 +272,7 @@ typedef struct      //  * N O T E *   Size must stay at 255 bytes or less!!!
      uint8_t  day_left_vat_disposed_cnt[7];     //  Number of times user did the "Dispose" function
      uint8_t  day_right_vat_disposed_cnt[7];    //  (discard oil).  Generally once every 2-3 weeks?
 
-     uint16_t  day_left_recovery_test_secs[7];   //  Seconds to heat from 250�F to 300�F (cold start)
+     uint16_t  day_left_recovery_test_secs[7];   //  Seconds to heat from 250°F to 300°F (cold start)
      uint16_t  day_right_recovery_test_secs[7];  //  NOTE: If top bit = 1 ==> Test was Quit early -- 
                                              //     did not actually reach the final temperature!
 

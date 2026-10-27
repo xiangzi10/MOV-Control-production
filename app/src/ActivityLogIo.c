@@ -675,7 +675,7 @@ void aio_get_log_x_activity_code_msgs_1_to_3( void )
 			put_text( "PULSE" );
 
 			//  Left, Right delta values are stored as signed, 8 bit numbers, -128 to +127.
-			//  NOTE: Internally, a level probe that is 15�F *colder* than the oil tmp
+			//  NOTE: Internally, a level probe that is 15°F *colder* than the oil tmp
 			//  has a delta value of 15.  However, for display we will show as "-15".
 			//  NOTE: ONLY HAVE ROOM FOR "SIGN + 2 DIGITS"  (-99 to +99)
 			put_ptr = &aio_log_x_msg3[0];

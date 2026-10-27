@@ -40,7 +40,7 @@
 *  the hardcoded (constant) message definition.  This tells the
 *  message display routine to get the corresponding ascii characters
 *  from the msg_sub_digit's array.  At run-time, then, we simply need
-*  to put the appropriate temperature ("123�F") into the 
+*  to put the appropriate temperature ("123°F") into the 
 *  msg_sub_digit[0]..[4] characters.  If we continue to update the
 *  temperature value there, it will even change appropriately as the
 *  message scrolls across the displays.

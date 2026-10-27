@@ -520,7 +520,7 @@ void do_sp_prog_mode_user_io( void )
 			{
 				sys_record_vat_config_item_changed = TRUE;
 
-				//  Automatically set �F/C, 12/24-hr clock, MM-DD-YY or DD-MM-YY, etc.
+				//  Automatically set °F/C, 12/24-hr clock, MM-DD-YY or DD-MM-YY, etc.
 				if ( sys3.world_zone == wz_US ) sys_set_USA_defaults_and_save();
 				// Handles Europe and other zones.
 				else sys_set_NON_USA_defaults_and_save();
