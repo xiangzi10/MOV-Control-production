@@ -263,7 +263,7 @@ void finish_sys3_edit_and_save( uint8_t save_delay_16ths )
 //  i n i t _ U S A _ d e f a u l t s
 //
 //  This routine assigns default values for time/temp settings when world zone has
-//  been set to USA.  For example, set �F mode, 12-hour-clock, MM-DD-YY data,
+//  been set to USA.  For example, set °F mode, 12-hour-clock, MM-DD-YY data,
 //  US Daylight Saving Time.  This routine DOES NOT do anything with product settings.
 //  This routine does not "finish and save" the changes.
 //---------------------------------------------------------------------------------------
@@ -298,7 +298,7 @@ static void init_USA_defaults( void )
 //  i n i t _ N O N _ U S A _ d e f a u l t s
 //
 //  This routine assigns default values for time/temp settings when world zone has
-//  been set to NON-USA.  For example, set �C mode, 24-hour-clock, DD-MM-YY data,
+//  been set to NON-USA.  For example, set °C mode, 24-hour-clock, DD-MM-YY data,
 //  No Daylight Saving Time.  This routine DOES NOT do anything with product settings.
 //  This routine does not "finish and save" the changes.
 //---------------------------------------------------------------------------------------
@@ -342,7 +342,7 @@ static void init_NON_USA_defaults( void )
 //  s y s _ s e t _ U S A _ d e f a u l t s _ a n d _ s a v e 
 //
 //  This routine assigns default values for time/temp settings when world zone has
-//  been set to USA.  For example, set �F mode, 12-hour-clock, MM-DD-YY data,
+//  been set to USA.  For example, set °F mode, 12-hour-clock, MM-DD-YY data,
 //  US Daylight Saving Time.  This routine DOES NOT do anything with product settings.
 //---------------------------------------------------------------------------------------
 
@@ -360,7 +360,7 @@ void sys_set_USA_defaults_and_save( void )
 //  s y s _ s e t _ N O N _ U S A _ d e f a u l t s _ a n d _ s a v e
 //
 //  This routine assigns default values for time/temp settings when world zone has
-//  been set to NON-USA.  For example, set �C mode, 24-hour-clock, DD-MM-YY data,
+//  been set to NON-USA.  For example, set °C mode, 24-hour-clock, DD-MM-YY data,
 //  No Daylight Saving Time.  This routine DOES NOT do anything with product settings.
 //---------------------------------------------------------------------------------------
 
@@ -812,7 +812,7 @@ void init_sys_settings_and_save( void )
 	sys3.user_defined_spkr_tone = default_spkr_tone;
 	sys3.second_spkr_vol = default_second_spkr_vol;
 
-	//  Language, Second Language, �F/C, 12-/24-Hr, MM-DD-YY/DD-MM-YY, 
+	//  Language, Second Language, °F/C, 12-/24-Hr, MM-DD-YY/DD-MM-YY, 
 	//  Daylight Saving Time, etc., depend on current US/NON-US Zone setting
 	sys3.language_code = LCODE_ENGLISH;
 	if ( sys3.world_zone == wz_US )
@@ -1236,6 +1236,15 @@ void pu_init1_load_sys_settings( void )
 				run_sys_rd_wr_mgr();
 			}
 		}
+	}
+
+	// It is possible above to recover an old record.  So keep this an independent check (not an else if).
+	if ( sys1.sys_version != CURRENT_SYS_VERSION )
+	{
+		init_sys_settings_and_save();
+		rt_auto_init_cnt++;
+		//  Flag for Pwr Up Display routine...
+		pwr_up_intro_sys_init_flag = 1;    //  "Sys Init" message
 	}
 
 	//  All "Sys" records are now available in RAM

@@ -139,14 +139,14 @@ const char ad_ARM_ch_x_id_text8[AD_ARM_MAX_CH+1][9] =
  *  Normally, we read a very high temperature when no probe is plugged in, but we detect this "open" condition 
  *  and simply avoid displaying and logging the probe temperature.  When a probe is then plugged in, our averaging
  *  values filter down from high temperatures down to the current temperature.  We see might see "-HI-",
- *  "580�F", "410�F", "302�F", ... etc., until the average gets down to the actual temperature "163�F".
+ *  "580°F", "410°F", "302°F", ... etc., until the average gets down to the actual temperature "163°F".
  *
  *  In order to avoid this minor visual problem -- and in order to avoid logging these artificially high temperatures
  *  as record high's -- we will mark the probe temperature as "unavailable" for a brief time after the probe is
  *  plugged in.  When we go from an "open" condition to a "probe plugged in" condition, we will start a countdown
  *  variable that marks the reading as "unavailable" for a specific (fixed) number of readings.  This gives
  *  us time to average the reading down to near the true current value before we begin displaying it. 
- *  We avoid seeing "-HI-" and the 500�-300� values, etc.  We might still see the value filtering down, but only 
+ *  We avoid seeing "-HI-" and the 500°-300° values, etc.  We might still see the value filtering down, but only 
  *  at a value much closer to the final value.   */
 
 
@@ -213,7 +213,7 @@ analog_input_t    rtd[NUM_RTDS];	//  6 RTD inputs on split vat: 2 for temperatur
 int16_t  right_oil_tmp_history_4f[8];         /*  [12i:4f],  [0] = oldest,  [7] = newest  */
 
 
-//  NOTE: These Aux values are NOT clipped to 500�F.
+//  NOTE: These Aux values are NOT clipped to 500°F.
 int16_t  left_oil_tmp_history_4f[8];         /*  [12i:4f],  [0] = oldest,  [7] = newest  */
 
 
@@ -228,8 +228,8 @@ int16_t  left_oil_tmp_history_4f[8];         /*  [12i:4f],  [0] = oldest,  [7] =
 *   our temperature values to step up or down about 0.3 to 0.4 deg F at a time.  When our temperature is
 *   almost flat, but periodically steps up or down another 0.3 - 0.4, we end up getting little spikes at
 *   each step.  By using these averaged temperature values, we stretch out and flatten the spikes, resulting
-*   in a smoother "deg_per_second" calculation.  A single step of 0.4�F in the pot temperature history would 
-*   effectively be broken down into 8 smaller steps of 0.4/8�F in the averaged pot temperature history.
+*   in a smoother "deg_per_second" calculation.  A single step of 0.4°F in the pot temperature history would 
+*   effectively be broken down into 8 smaller steps of 0.4/8°F in the averaged pot temperature history.
 *
 *   Each value stored here is the average of 8 normal [12i:4f] temperature values -- the contents of the
 *   oil_tmp_history array.  Since the values in "oil_tmp_history[]" are clipped to the range 0..500,
@@ -905,7 +905,7 @@ static void upd_rtd_tmp_and_status( uint8_t rtd_num )
 
      //  " U n a v a i l a b l e "   o v e r r i d e ?        
      //  We need to keep probe reading "unavailable" for a second or two after an E-6 has occured and
-     //  then vanished, to avoid seeing "-HI-", "532�F", "481�F", etc, as the average value filters down...
+     //  then vanished, to avoid seeing "-HI-", "532°F", "481°F", etc, as the average value filters down...
      if ( (*rtd_ptr).status >= AINP_FAILED )
           {
           //  If probe is *currently* open or shorted, keep the "unavail" count stuffed full, so when we 
@@ -1050,7 +1050,7 @@ static void upd_left_oil_tmp_trending_1hz( void )
                                                // Else [12i:4f] value okay as is
 
           //  To smooth out our rate-of-rise formula and make it much less sensitive to 
-          //  the a-to-d bit stairsteps (1 a-to-d bit change = approx 0.3 - 0.4�F change),
+          //  the a-to-d bit stairsteps (1 a-to-d bit change = approx 0.3 - 0.4°F change),
           //  we'll calculate an 8-second average temperature value once each second, and
           //  use these averaged temperatures as the basis for our rate of rise 
           //  calculation.  We'll keep a history of the last 9 averaged temps, in slots
@@ -1226,7 +1226,7 @@ static void upd_right_oil_tmp_trending_1hz( void )
 
   
           /*  To smooth out our rate-of-rise formula and make it much less sensitive to the a-to-d bit
-          *   stairsteps (1 a-to-d bit change = approx 0.3 - 0.4�F change), we'll calculate an 8-second average
+          *   stairsteps (1 a-to-d bit change = approx 0.3 - 0.4°F change), we'll calculate an 8-second average
           *   temperature value once each second, and use these averaged temperatures as the basis for our
           *   rate of rise calculation.  We'll keep a history of the last 9 averaged temps, in slots [8]..[16],
           *   and we'll store the averages in [10i:6f] format, in order to improve our precision.  */
@@ -1324,42 +1324,42 @@ static void create_fake_left_vat_tmps( void )
      //  >>> DEMO: CREATE FAKE TEMPERATURES!
      if ( sys1.fryer_type & ft_SPLIT_VAT )
           {
-          //  If more than 50�F under COOK setpt, jump to setpt-50�F
+          //  If more than 50°F under COOK setpt, jump to setpt-50°F
           if ( rtd[LEFT_TMP].raw_value < ((left_vat.cook_tmp_setpt_f-50) << 4) )
                rtd[LEFT_TMP].raw_value = (left_vat.cook_tmp_setpt_f-50) << 4;
 
-          //  Else if more than 20�F over COOK setpt, jump to setpt+20�F
+          //  Else if more than 20°F over COOK setpt, jump to setpt+20°F
           else if ( rtd[LEFT_TMP].raw_value > ((left_vat.cook_tmp_setpt_f+20) << 4) )
                rtd[LEFT_TMP].raw_value = (left_vat.cook_tmp_setpt_f+20) << 4;
 
           //  Else if we are in IDLE mode, let the temperature drop
-          //  the temperature should drop about X� per second, but only down to setpt-50
+          //  the temperature should drop about X° per second, but only down to setpt-50
           else if ( left_vat.fryer_mode == fm_IDLE_MODE ) 
                {
                if ( rtd[LEFT_TMP].raw_value > ((left_vat.cook_tmp_setpt_f-50) << 4) )
                     rtd[LEFT_TMP].raw_value -= 0x0001;      // -1/16th of a degree every 1/4 sec
                }
           //  Else if we are in the first part of the cook cycle, or we are filtering,
-          //  the temperature should drop about X� per second, but only down to setpt-20
+          //  the temperature should drop about X° per second, but only down to setpt-20
           else if ( (left_vat.hc_load_anticip_heat_required)
                       && (rtd[LEFT_TMP].raw_value > ((left_vat.cook_tmp_setpt_f-20) << 4)) )
                {
                rtd[LEFT_TMP].raw_value -= 0x0006;      // -3/8th of a degree every 1/4 sec
                }
           //  Else if we are filtering,
-          //  the temperature should drop about X� per second, but only down to setpt-20
+          //  the temperature should drop about X° per second, but only down to setpt-20
           else if (left_vat.oil_mgmt_mode == AUTO_FILTER)
                {
                if ((left_vat.omm_state >= af_DRAINING)
                       && (rtd[LEFT_TMP].raw_value > ((left_vat.cook_tmp_setpt_f-20) << 4)) )
                  rtd[LEFT_TMP].raw_value -= 0x0002;      // -1/8th of a degree every 1/4 sec
                }
-          //  Else if we are more than 3� below setpoint, head back toward setpoint
+          //  Else if we are more than 3° below setpoint, head back toward setpoint
           else if ( rtd[LEFT_TMP].raw_value < ((left_vat.cook_tmp_setpt_f-3) << 4) )
                {
                rtd[LEFT_TMP].raw_value += 0x0004;      // -1/4th of a degree every 1/4 sec
                }
-          //  Else if we are more than 3� above setpoint, head back toward setpoint
+          //  Else if we are more than 3° above setpoint, head back toward setpoint
           else if ( rtd[LEFT_TMP].raw_value > ((left_vat.cook_tmp_setpt_f+3) << 4) )
                {
                rtd[LEFT_TMP].raw_value -= 0x0004;      // -1/4th of a degree every 1/4 sec
@@ -1432,42 +1432,42 @@ static void create_fake_right_vat_tmps( void )
      uint8_t random;
      
      //  >>> DEMO: CREATE FAKE TEMPERATURES!
-     //  If more than 20�F under COOK setpt, jump to setpt-50�F
+     //  If more than 20°F under COOK setpt, jump to setpt-50°F
      if ( rtd[RIGHT_TMP].raw_value < ((right_vat.cook_tmp_setpt_f-50) << 4) )
           rtd[RIGHT_TMP].raw_value = (right_vat.cook_tmp_setpt_f-50) << 4;
 
-     //  Else if more than 20�F over COOK setpt, jump to setpt+20�F
+     //  Else if more than 20°F over COOK setpt, jump to setpt+20°F
      else if ( rtd[RIGHT_TMP].raw_value > ((right_vat.cook_tmp_setpt_f+20) << 4) )
           rtd[RIGHT_TMP].raw_value = (right_vat.cook_tmp_setpt_f+20) << 4;
 
      //  Else if we are in IDLE mode, let the temperature drop
-     //  the temperature should drop about X� per second, but only down to setpt-20
+     //  the temperature should drop about X° per second, but only down to setpt-20
      else if ( (right_vat.fryer_mode == fm_IDLE_MODE) 
                     && (rtd[RIGHT_TMP].raw_value > ((right_vat.cook_tmp_setpt_f-50) << 4)) )
           {
           rtd[RIGHT_TMP].raw_value -= 0x0001;      // -1/16th of a degree every 1/4 sec
           }
      //  Else if we are in the first part of the cook cycle,
-     //  the temperature should drop about X� per second, but only down to setpt-20
+     //  the temperature should drop about X° per second, but only down to setpt-20
      else if ( (right_vat.hc_load_anticip_heat_required)
                && (rtd[RIGHT_TMP].raw_value > ((right_vat.cook_tmp_setpt_f-20) << 4)) )
           {
           rtd[RIGHT_TMP].raw_value -= 0x0006;      // -3/8th of a degree every 1/4 sec
           }
      //  Else if we are filtering,
-     //  the temperature should drop about X� per second, but only down to setpt-20
+     //  the temperature should drop about X° per second, but only down to setpt-20
      else if ( right_vat.oil_mgmt_mode == AUTO_FILTER )
           {
           if ((right_vat.omm_state >= af_DRAINING) &&
               ( rtd[RIGHT_TMP].raw_value > ((right_vat.cook_tmp_setpt_f-20) << 4) ) )
                 rtd[RIGHT_TMP].raw_value -= 0x0002;      // -1/8th of a degree every 1/4 sec
           }
-     //  Else if we are more than 3� below setpoint, head back toward setpoint
+     //  Else if we are more than 3° below setpoint, head back toward setpoint
      else if ( rtd[RIGHT_TMP].raw_value < ((right_vat.cook_tmp_setpt_f-3) << 4) )
           {
           rtd[RIGHT_TMP].raw_value += 0x0004;      // -1/4th of a degree every 1/4 sec
           }
-     //  Else if we are more than 3� above setpoint, head back toward setpoint
+     //  Else if we are more than 3° above setpoint, head back toward setpoint
      else if ( rtd[RIGHT_TMP].raw_value > ((right_vat.cook_tmp_setpt_f+3) << 4) )
           {
           rtd[RIGHT_TMP].raw_value -= 0x0004;      // -1/4th of a degree every 1/4 sec

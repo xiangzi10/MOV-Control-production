@@ -34,8 +34,7 @@
 /*  Henny Penny Part Number for programmed chip (EPROM or PSD, etc.),  */
 /*  plus corresponding identifier for customer-specific software.      */
 
-const char software_hp_part_num_text7[8] = "175234E";
-//const char software_hp_part_num_text7[8] = "175234X";
+const char software_hp_part_num_text7[8] = "175234F";
 
 const char software_id_text8[9] =  "DICOS   ";
 
@@ -46,11 +45,9 @@ const uint8_t thisSoftwareGetsProdProgAllAccess = FALSE;	// Hide the advanced se
 
 //  In Mfg Mode *EA Test ONLY* we will set fryer type to this default value.
 //  In all other inits, we will preserve fryer type through an init operation.
-const uint8_t default_fryer_type = 0;	//  default to Elec, Full vat, no bulk supply or dispose
-													//  automatic drains - l/r manual drain bits are cleared.
-    // i.e. ft_GAS, ft_SPLIT_VAT, ft_ROTARY_VALVE, BULK SUPPLY/DISPOSE bits all OFF
+const uint8_t default_fryer_type = 0;  //  default to Elec, Full vat.  Not Gas, not split.
 
-const uint8_t default_world_zone = wz_CHINA;		// Set only in EA Test Mode.
+const uint8_t default_world_zone = wz_CHINA;  // Set only in EA Test Mode.
 
 
 //  P a s s w o r d s
@@ -153,6 +150,15 @@ const uint16_t  default_misc_options = 0
 													 + misc_ALARM_AUTO_CANCEL
 												//	+ misc_USER_POLISH_ENABLED
 													+ misc_HEAT_ERR_ENABLED
+#if LOW_TMP_LOCKOUT_FEATURE
+// 10/22/2026:  This project does not conditionally compile the low temperature lockout feature into the code
+// at this time.  The software today always checks for low temperature conditions while attempting to start a cook.
+// Adding in the feature would allow the software to ignore low temperature conditions while attempting to start a
+// cook if lock out is disabled (misc_LOW_TMP_LOCKOUT not set).
+// If the feature was added then misc_LOW_TMP_LOCKOUT should be set so that software would go into low temperature
+// lockout mode when appropriate as operates today.
+													+ misc_LOW_TMP_LOCKOUT
+#endif
 													+ misc_AUTO_MONDAY_REPORT
 													+ misc_MODBUS_COM_ENABLED
 												//	+ misc_OK_TO_SKIP_SKIM
@@ -241,9 +247,9 @@ const prod_type empty_prod =
 // Translations added by me from Google Translate. The product name letters come from the Romanized
 // version of the Chinese words.
 //
-// For example, Product "æ‰‹æžªè…¿" is called "SQT" for "ShÇ’uqiÄ�ng tuÇ�", which is "Pistol leg" in English.
+// For example, Product "手枪腿" is called "SQT" for "Shǒuqiāng tuǐ", which is "Pistol leg" in English.
 
-const prod_init_type SQT_default_data =		// ShÇ’uqiÄ�ng tuÇ� -- Pistol Leg
+const prod_init_type SQT_default_data =		// Shǒuqiāng tuǐ -- Pistol Leg
 {
      // English     French     CanFrench    Spanish    Portuguese   German      Swedish     Russian
      { "SQT     ", "SQT     ", "SQT     ", "SQT     ", "SQT     ", "SQT     ", "SQT     ", "SQT     " },
@@ -292,7 +298,7 @@ const prod_init_type SQT_default_data =		// ShÇ’uqiÄ�ng tuÇ� -- Pistol 
 
 
 
-const prod_init_type ZJ_default_data =		// ZhÃ¡ jÄ« -- Fried chicken
+const prod_init_type ZJ_default_data =		// Zhá jī -- Fried chicken
 {
      // English     French     CanFrench    Spanish    Portuguese   German      Swedish     Russian
      { "ZJ      ", "ZJ      ", "ZJ      ", "ZJ      ", "ZJ      ", "ZJ      ", "ZJ      ", "ZJ      " },
@@ -340,7 +346,7 @@ const prod_init_type ZJ_default_data =		// ZhÃ¡ jÄ« -- Fried chicken
 };
 
 
-const prod_init_type LC_default_data =			// XiÄ�ng lÃ  jÄ«chÃ¬ -- Spicy chicken wings
+const prod_init_type LC_default_data =			// Xiāng là jīchì -- Spicy chicken wings
 {
      // English     French     CanFrench    Spanish    Portuguese   German      Swedish     Russian
      { "LC      ", "LC      ", "LC      ", "LC      ", "LC      ", "LC      ", "LC      ", "LC      " },
@@ -388,7 +394,7 @@ const prod_init_type LC_default_data =			// XiÄ�ng lÃ  jÄ«chÃ¬ -- Spicy
 };
 
 
-const prod_init_type TR_default_data =			// TuÇ� rÃ²u -- Thigh
+const prod_init_type TR_default_data =			// Tuǐ ròu -- Thigh
 {
      // English     French     CanFrench    Spanish    Portuguese   German      Swedish     Russian
      { "TR      ", "TR      ", "TR      ", "TR      ", "TR      ", "TR      ", "TR      ", "TR      " },
@@ -435,7 +441,7 @@ const prod_init_type TR_default_data =			// TuÇ� rÃ²u -- Thigh
 
 };
 
-const prod_init_type XXR_default_data =			// XiÇŽo xiÅ�ng rÃ²u -- Small brisket
+const prod_init_type XXR_default_data =			// Xiǎo xiōng ròu -- Small brisket
 {
      // English     French     CanFrench    Spanish    Portuguese   German      Swedish     Russian
      { "XXR     ", "XXR     ", "XXR     ", "XXR     ", "XXR     ", "XXR     ", "XXR     ", "XXR     " },
@@ -480,7 +486,7 @@ const prod_init_type XXR_default_data =			// XiÇŽo xiÅ�ng rÃ²u -- Small b
      }
 };
 
-const prod_init_type TY_default_data =				// TÃ¡ng yÃ¡ng jÄ« kuÃ i -- Tang Yang Chicken Nuggets
+const prod_init_type TY_default_data =				// Táng yáng jī kuài -- Tang Yang Chicken Nuggets
 {
      // English     French     CanFrench    Spanish    Portuguese   German      Swedish     Russian
      { "TYJK    ", "TYJK    ", "TYJK    ", "TYJK    ", "TYJK    ", "TYJK    ", "TYJK    ", "TYJK    " },
@@ -526,7 +532,7 @@ const prod_init_type TY_default_data =				// TÃ¡ng yÃ¡ng jÄ« kuÃ i -- Ta
 };
 
 
-const prod_init_type ZR_default_data =				// ZÄ« rÃ¡n jÄ« liÇ” -- Cumin Chicken Fillet
+const prod_init_type ZR_default_data =				// Zī rán jī liǔ -- Cumin Chicken Fillet
 {
      // English     French     CanFrench    Spanish    Portuguese   German      Swedish     Russian
      { "ZRJL    ", "ZRJL    ", "ZRJL    ", "ZRJL    ", "ZRJL    ", "ZRJL    ", "ZRJL    ", "ZRJL    " },
@@ -572,7 +578,7 @@ const prod_init_type ZR_default_data =				// ZÄ« rÃ¡n jÄ« liÇ” -- Cumin
 };
 
 
-const prod_init_type JP_default_data =				// JÄ« pÃ¡i -- Chicken chop
+const prod_init_type JP_default_data =				// Jī pái -- Chicken chop
 {
      // English     French     CanFrench    Spanish    Portuguese   German      Swedish     Russian
      { "JP      ", "JP      ", "JP      ", "JP      ", "JP      ", "JP      ", "JP      ", "JP      " },
@@ -707,7 +713,7 @@ const prod_init_type MFJ_default_data =				// Magic Chicken Nuggets
      }
 };
 
-const prod_init_type ST_default_data =			// ShÇ” tiÃ¡o -- French fries
+const prod_init_type ST_default_data =			// Shǔ tiáo -- French fries
 {
      // English     French     CanFrench    Spanish    Portuguese   German      Swedish     Russian
      { "ST      ", "ST      ", "ST      ", "ST      ", "ST      ", "ST      ", "ST      ", "ST      " },
@@ -753,7 +759,7 @@ const prod_init_type ST_default_data =			// ShÇ” tiÃ¡o -- French fries
 };
 
 
-const prod_init_type DK_default_data =				// DÃ© kuÃ i -- De block (?)
+const prod_init_type DK_default_data =				// Dé kuài -- De block (?)
 {
      // English     French     CanFrench    Spanish    Portuguese   German      Swedish     Russian
      { "DKZJK   ", "DKZJK   ", "DKZJK   ", "DKZJK   ", "DKZJK   ", "DKZJK   ", "DKZJK   ", "DKZJK   " },
@@ -798,7 +804,7 @@ const prod_init_type DK_default_data =				// DÃ© kuÃ i -- De block (?)
      }
 };
 
-const prod_init_type XP_default_data =					// XiÄ� pÃ¡i -- Shrimp steak
+const prod_init_type XP_default_data =					// Xiā pái -- Shrimp steak
 {
      // English     French     CanFrench    Spanish    Portuguese   German      Swedish     Russian
      { "XP      ", "XP      ", "XP      ", "XP      ", "XP      ", "XP      ", "XP      ", "XP      " },
@@ -843,7 +849,7 @@ const prod_init_type XP_default_data =					// XiÄ� pÃ¡i -- Shrimp steak
      }
 };
 
-const prod_init_type SB_default_data =				// ShÇ” bÇ�ng -- Potato cake
+const prod_init_type SB_default_data =				// Shǔ bǐng -- Potato cake
 {
      // English     French     CanFrench    Spanish    Portuguese   German      Swedish     Russian
      { "SB      ", "SB      ", "SB      ", "SB      ", "SB      ", "SB      ", "SB      ", "SB      " },
@@ -888,7 +894,7 @@ const prod_init_type SB_default_data =				// ShÇ” bÇ�ng -- Potato cake
      }
 };
 
-const prod_init_type DYS_default_data =	// DiÄ�o yÃº shÄ�o -- Taiyaki (fish shaped batter, red bean filling)
+const prod_init_type DYS_default_data =	// Diāo yú shāo -- Taiyaki (fish shaped batter, red bean filling)
 {
      // English     French     CanFrench    Spanish    Portuguese   German      Swedish     Russian
      { "DYS     ", "DYS     ", "DYS     ", "DYS     ", "DYS     ", "DYS     ", "DYS     ", "DYS     " },
@@ -933,7 +939,7 @@ const prod_init_type DYS_default_data =	// DiÄ�o yÃº shÄ�o -- Taiyaki (f
      }
 };
 
-const prod_init_type YT_default_data =					// YÃ³utiÃ¡o -- like a churro, fried dough stick
+const prod_init_type YT_default_data =					// Yóutiáo -- like a churro, fried dough stick
 {
      // English     French     CanFrench    Spanish    Portuguese   German      Swedish     Russian
      { "YT      ", "YT      ", "YT      ", "YT      ", "YT      ", "YT      ", "YT      ", "YT      " },

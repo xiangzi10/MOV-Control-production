@@ -46,11 +46,9 @@ const uint8_t thisSoftwareGetsProdProgAllAccess = TRUE;	// Gen Mkt sees ALL prod
 
 //  In Mfg Mode *EA Test ONLY* we will set fryer type to this default value.
 //  In all other inits, we will preserve fryer type through an init operation.
-const uint8_t default_fryer_type = 0;	//  default to Elec, Full vat, no bulk supply or dispose
-													//  automatic drains - l/r manual drain bits are cleared.
-    // i.e. ft_GAS, ft_SPLIT_VAT, ft_ROTARY_VALVE, BULK SUPPLY/DISPOSE bits all OFF
+const uint8_t default_fryer_type = 0;  //  default to Elec, Full vat.  Not Gas, not split.
 
-const uint8_t default_world_zone = wz_US;			// Set only in EA Test Mode.
+const uint8_t default_world_zone = wz_US;  // Set only in EA Test Mode.
 
 
 //  P a s s w o r d s
@@ -154,6 +152,16 @@ const uint16_t  default_misc_options = 0
 													+ misc_ALARM_AUTO_CANCEL
 												//	+ misc_USER_POLISH_ENABLED
 													+ misc_HEAT_ERR_ENABLED
+#if LOW_TMP_LOCKOUT_FEATURE
+// 10/22/2026:  This project does not conditionally compile the low temperature lockout feature into the code
+// at this time.  The software today always checks for low temperature conditions while attempting to start a cook.
+// Adding in the feature would allow the software to ignore low temperature conditions while attempting to start a
+// cook if lock out is disabled (misc_LOW_TMP_LOCKOUT not set).
+// If the feature was added then misc_LOW_TMP_LOCKOUT should be set so that software would go into low temperature
+// lockout mode when appropriate as operates today.
+//
+													+ misc_LOW_TMP_LOCKOUT
+#endif
 													+ misc_AUTO_MONDAY_REPORT
 													+ misc_MODBUS_COM_ENABLED		// ModBus Enabled?
 													+ misc_OK_TO_SKIP_SKIM

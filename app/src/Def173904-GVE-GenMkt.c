@@ -34,8 +34,7 @@
 /*  Henny Penny Part Number for programmed chip (EPROM or PSD, etc.),  */
 /*  plus corresponding identifier for customer-specific software.      */
 
-const char software_hp_part_num_text7[8] = "173904F";
-//const char software_hp_part_num_text7[8] = "173904X";
+const char software_hp_part_num_text7[8] = "173904G";
 
 const char software_id_text8[9] =  "GEN MKT ";
 
@@ -46,11 +45,9 @@ const uint8_t thisSoftwareGetsProdProgAllAccess = TRUE;	// Gen Mkt sees ALL prod
 
 //  In Mfg Mode *EA Test ONLY* we will set fryer type to this default value.
 //  In all other inits, we will preserve fryer type through an init operation.
-const uint8_t default_fryer_type = 0;	//  default to Elec, Full vat, no bulk supply or dispose
-													//  automatic drains - l/r manual drain bits are cleared.
-    // i.e. ft_GAS, ft_SPLIT_VAT, ft_ROTARY_VALVE, BULK SUPPLY/DISPOSE bits all OFF
+const uint8_t default_fryer_type = 0;  //  default to Elec, Full vat.  Not Gas, not split.
 
-const uint8_t default_world_zone = wz_US;			// Set only in EA Test Mode.
+const uint8_t default_world_zone = wz_US;  // Set only in EA Test Mode.
 
 
 //  P a s s w o r d s
@@ -154,6 +151,17 @@ const uint16_t  default_misc_options = 0
 													+ misc_ALARM_AUTO_CANCEL
 												//	+ misc_USER_POLISH_ENABLED
 													+ misc_HEAT_ERR_ENABLED
+#if LOW_TMP_LOCKOUT_FEATURE
+// 10/22/2026:  General Market software conditionally compiles this feature into the project.
+// If enabled, a low temperature will prevent a cook from starting.
+// If disabled, low temperatures are not checked and do not stop a cook start.
+// NOTE:  This code also uses a seconds since ready timer which can override
+// the low temperature condition.  i.e. oil temperature is low but it's only
+// been 10 seconds or less since ready so allow a cook to start.
+// Since this feature is conditionally compiled, turn the feauture on by default.
+// NOTE:  The user has the option to disable this feature in Special Programming.
+													+ misc_LOW_TMP_LOCKOUT
+#endif
 													+ misc_AUTO_MONDAY_REPORT
 													+ misc_MODBUS_COM_ENABLED		// ModBus Enabled?
 													+ misc_OK_TO_SKIP_SKIM

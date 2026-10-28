@@ -556,16 +556,16 @@ extern alog_wr_cache_t alog_wr_cache;	// __attribute__((section("aLogBattBup_noi
 
 //  T e m p e r a t u r e   L o g
 //  We can log all three vat temperatures.  Oil Tmp is tmp-div-2, like normal.
-//  Level Sensors use a special coding that give 1� resolution in "normal" working range.
+//  Level Sensors use a special coding that give 1° resolution in "normal" working range.
 #define  log_VAT_TMPS              172       //  subcode1 left lvl sensor tmp*, subcode 2 = right
 
-//  NOTE: During filtering, our main area of interest for level probes is 230�F - 329�F.
+//  NOTE: During filtering, our main area of interest for level probes is 230°F - 329°F.
 //  The level sensor temperatures will be specially encoded (i.e. NOT just tmp-div-by-2)
-//  so that we can get 1�F precision in the range 230-329�F, and 2�F precision in the
-//  ranges 0�F to 229�F, and 330�F to 410�F.  410�F will be the highest temperature
+//  so that we can get 1°F precision in the range 230-329°F, and 2°F precision in the
+//  ranges 0°F to 229°F, and 330°F to 410°F.  410°F will be the highest temperature
 //  we can store in the 8-bit subcode variable.  The oil temperature logged with these
 //  events will still use the normal "oil-tmp-div-by-2" function, which can store a tmp
-//  from 0 to 510�F, to the nearest 2�F.
+//  from 0 to 510°F, to the nearest 2°F.
 
 
 #if 0

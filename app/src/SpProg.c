@@ -106,12 +106,18 @@ enum eProgSteps
 #ifndef McDONALDS_MOV
 	SP_ALARM_AUTO_CANCEL,							//18
 	SP_ALARM_MAX_TIME,								//19
-	SP_DUTY_AUTO_CANCEL_SEC,						//20
+	SP_DUTY_AUTO_CANCEL_SEC,							//20
 	SP_USER_POLISH_ENABLED,							//21
 	SP_OK_TO_SKIP_SKIM,								//22
 #endif
 	SP_DEEP_CLEAN_TMP,								//18 if McDonalds is included
-	LAST_STEP=SP_DEEP_CLEAN_TMP									//Last step
+#if LOW_TMP_LOCKOUT_FEATURE
+     SP_LOW_TMP_LOCKOUT_ENABLED,					//19 if McDonalds is included
+	//Last step
+     LAST_STEP=SP_LOW_TMP_LOCKOUT_ENABLED
+#else
+     LAST_STEP=SP_DEEP_CLEAN_TMP
+#endif // LOW_TMP_LOCKOUT_FEATURE
 };
 
 
@@ -514,7 +520,7 @@ void do_sp_prog_mode_user_io( void )
 			{
 				sys_record_vat_config_item_changed = TRUE;
 
-				//  Automatically set �F/C, 12/24-hr clock, MM-DD-YY or DD-MM-YY, etc.
+				//  Automatically set °F/C, 12/24-hr clock, MM-DD-YY or DD-MM-YY, etc.
 				if ( sys3.world_zone == wz_US ) sys_set_USA_defaults_and_save();
 				// Handles Europe and other zones.
 				else sys_set_NON_USA_defaults_and_save();
@@ -731,6 +737,11 @@ void do_sp_prog_mode_user_io( void )
 	            					min_deep_clean_setpt_tmp_f, max_deep_clean_setpt_tmp_f,
 									default_deep_clean_setpt_tmp_f, sp_deep_clean_tmp_setpt_f_msg );
 			break;
+#if LOW_TMP_LOCKOUT_FEATURE
+          case SP_LOW_TMP_LOCKOUT_ENABLED:
+               prog_sys_misc_option_no_or_yes( misc_LOW_TMP_LOCKOUT, sp_low_tmp_lockout_enabled_msg );
+               break;
+#endif // LOW_TMP_LOCKOUT_FEATURE
 
       default:
 			//  Else if not "EXIT" code, step is Invalid!

@@ -20,7 +20,7 @@
 
 // This value will change if any variable is added to the sys1,2,3 structs.
 // It will be stored in sys1.sys_version.
-#define CURRENT_SYS_VERSION 1      
+#define CURRENT_SYS_VERSION 2 // last update:  misc_options, misc_LOW_TMP_LOCKOUT bit added.
 
 //  C h e c k v a l u e   P r o t e c t e d   S y s t e m   S e t t i n g s 
 //  The variables in this block represent programmable "system" settings,
@@ -45,7 +45,7 @@ typedef struct
      //  ----- S e r i a l   N u m b e r -----
 
 #define FRYER_SERIAL_NUMBER_CHARS 9
-	  
+
      char /*uint8_t*/  fryer_serial_num[FRYER_SERIAL_NUMBER_CHARS];    //  Fryer serial number: BHyymm999 for LVE, BUyymm999 for LVG
 
      uint8_t  sys_version;       //  Identifies version of this "sys" block. (a software upgrade might
@@ -55,10 +55,9 @@ typedef struct
      uint8_t  fryer_type;             //  Bit mapped features of the fryer
 
 #define ft_GAS                0x02      //  1 = Gas, 0 = Electric
-
 #define ft_SPLIT_VAT          0x01      //  1 = Split vat, 0 = Full vat
 
-#define ft_DEFINED_BITS       0xBB      //  Mask to zero out unused bits.
+#define ft_DEFINED_BITS       0x03      //  Mask to zero out unused bits.
 
 
      //  ----- C a l i b r a t i o n -----
@@ -73,23 +72,23 @@ typedef struct
      //  ----- User-adjustable Calibration information -----
      //  These simple offset corrections may be used to correct offset errors in the RTD sensors, 
      //  or to adjust temperature inputs so as to estimate temperatures elsewhere in the equipment.
-     //  For example, if the temperature in the middle of the pot is typically 10�F higher than the
+     //  For example, if the temperature in the middle of the pot is typically 10°F higher than the
      //  temperature at the rtd location, then these offsets can be used to make that adjustment.
 
 // >>> eliminate these:
-     uint8_t           rtd_user_offset_yn[NUM_RTDS];   //  = YN_YES ==> has been adjusted;  Else probably at "default" value...
+     uint8_t  rtd_user_offset_yn[NUM_RTDS];   //  = YN_YES ==> has been adjusted;  Else probably at "default" value...
 
 // >>> change these to signed char (one byte offsets)
-     int16_t      rtd_user_offset[NUM_RTDS];      //  +/- user-adjustable offset
+     int16_t  rtd_user_offset[NUM_RTDS];      //  +/- user-adjustable offset
 
 
 // >>> eliminate this:
-     uint8_t           cpu_tmp_user_offset_yn;  //  = YN_YES ==> has been adjusted;  Else probably at "default" value...
+     uint8_t  cpu_tmp_user_offset_yn;  //  = YN_YES ==> has been adjusted;  Else probably at "default" value...
 
 // >>> change this to signed char (one byte offset)
-     int16_t      cpu_tmp_user_offset;     //  +/- user-adjustable offset
+     int16_t  cpu_tmp_user_offset;     //  +/- user-adjustable offset
 
-	  // ----- ^^^ Values above this line we try to preserve through an initialize operation... -------
+       // ----- ^^^ Values above this line we try to preserve through an initialize operation... -------
 
 
 } sys1_type;
@@ -104,26 +103,25 @@ typedef struct
      //  ----- M i s c   O p t i o n s -----
      uint16_t  misc_options;           //  16-bit Bit mapped option flags
 
-#define misc_DDMMYY_DATE					0x8000	//  1: Show date as Euro DD-MM-YY.  0: US MM-DD-YY.
-	
-#define misc_24HR_CLOCK						0x4000	//  1: Time-of-day in 24-hour format. 0: Time-of-day in AM/PM format.
+#define misc_DDMMYY_DATE                     0x8000 //  1: Show date as Euro DD-MM-YY.  0: US MM-DD-YY.
 
-#define misc_USER_POLISH_ENABLED			0x2000
-	  
+#define misc_24HR_CLOCK                      0x4000 //  1: Time-of-day in 24-hour format. 0: Time-of-day in AM/PM format.
 
-#define misc_HEAT_ERR_ENABLED				0x1000	//  1: Normal -- continually monitor heat working yes/no
-                                             	//  0: DON'T monitor for E-22 "No Heat" error
-	
+#define misc_USER_POLISH_ENABLED             0x2000
+
+#define misc_HEAT_ERR_ENABLED                0x1000 //  1: Normal -- continually monitor heat working yes/no
+                                                    //  0: DON'T monitor for E-22 "No Heat" error
+
+#define misc_LOW_TMP_LOCKOUT                 0x0800 //  1: Low temperature lockout is enabled (for cook start).
+                                                    //  0: Low temperature lockout is disabled (for cook start).
 /*	
-#define misc_ALWAYS_ASK_IS_POT_FILLED	0x0800	//  1: Always ask "Is Pot Filled" at end of filter
-	
 #define misc_HEAT_DURING_FILL_ENABLED	0x0400	//  1: AutoFilter: Turn heat on when filling, if above probe
-                                             	//  0: Heat stays off until filter completed
-	
+                                                  //  0: Heat stays off until filter completed
+
 #define misc_PILOT_DURING_FILTER_OK		0x0200	//  1: Ok to leave pilot on during drain, wash, fill
-                                             	//  0: Fan and pilot turned off during drain, wash, fill
+                                                  //  0: Fan and pilot turned off during drain, wash, fill
 */
-	
+
 #define misc_ENERGY_SAVE_ENABLED			0x0100	//  1: Energy Save Mode is enabled (Gas Fryers)
                                                 //  0: Energy Save Mode is disabled
 
@@ -132,34 +130,33 @@ typedef struct
 //#define misc_NEED_TO_DO_ZONE            0x0080    //  1: Zone has not been set yet
                                                     //  0: Zone has been set - hide it in Setup mode
 #define misc_ALARM_AUTO_CANCEL			0x0080	//  1: Auto Cancel - uses the alarm_max_active_secs parameter
-     	  	  	  	  	  	  	  	  	  	  	  	  	  	   //  0: Manual - must press button to stop the alarm
+                                                                                                        //  0: Manual - must press button to stop the alarm
 
-#define misc_NEED_TO_DO_SETUP				0x0040	//  1: (new fryer) Activate "Set-up" (install) mode on power up
-	
-#define misc_IDLE_MODE_ENABLED         0x0020	//  1: Idle Mode is enabled   // IDLE ADDED: 1/10/2013 JLD   */
+#define misc_NEED_TO_DO_SETUP                0x0040	//  1: (new fryer) Activate "Set-up" (install) mode on power up
+
+#define misc_IDLE_MODE_ENABLED               0x0020	//  1: Idle Mode is enabled   // IDLE ADDED: 1/10/2013 JLD   */
                                                 //  0: Idle Mode is disabled   // IDLE ADDED: 1/10/2013 JLD
 
-#define misc_IDLE_BTN_ENABLED          0x0010	//  1: Btn 0 (last prod btn) is manual Idle button   // IDLE ADDED: 1/10/2013 JLD
+#define misc_IDLE_BTN_ENABLED                0x0010	//  1: Btn 0 (last prod btn) is manual Idle button   // IDLE ADDED: 1/10/2013 JLD
                                                 //  0: Btn 0 is a normal product button            // IDLE ADDED: 1/10/2013 JLD
-	  
-	
+
 #define misc_OK_TO_SKIP_SKIM				0x0008	//  1: User can skip ahead on the "SKIM VAT" prompt.
-     	  	  	  	  	  	  	  	  	  	  	  	  	  	   //  0: User has to wait out the "SKIM VAT" prompt.
- 	
-#define misc_DISPOSE_REQUIRES_PWD		0x0004	//  1: User must enter USG password to access dispose
-                                             	//  Since we don't have RTI keyswitch to lock out unauthorized
-                                             	//  oil disposals, we'll have a password option.
-	
+                                                                                                        //  0: User has to wait out the "SKIM VAT" prompt.
+
+#define misc_DISPOSE_REQUIRES_PWD  0x0004	//  1: User must enter USG password to access dispose
+                                                  //  Since we don't have RTI keyswitch to lock out unauthorized
+                                                  //  oil disposals, we'll have a password option.
+
 #define misc_MODBUS_COM_ENABLED			0x0002	//  1: A modbus comm system such as LONWorks is running.
 
 #define misc_AUTO_MONDAY_REPORT			0x0001	//  1: Automatically print a report Monday mornings
-																//  if datalogging is enabled	  
+                                                       //  if datalogging is enabled
 
      // ----- Heat Control settings ----- 
      uint8_t  hc_not_cooking_pc_factor;    //  Heat Control:  Proportional Control factor
 
-     uint8_t  hc_not_cooking_rise_adj;     //  Degrees of tmp that we'll credit for 1�F/sec rate of rise.
-                                        //  ie if credit setting = 20, rate of rise = 1�F/sec,
+     uint8_t  hc_not_cooking_rise_adj;     //  Degrees of tmp that we'll credit for 1°F/sec rate of rise.
+                                        //  ie if credit setting = 20, rate of rise = 1°F/sec,
                                         //   and pot tmp = 340, we'll use working tmp of 340+20 = 360...
 
      uint8_t  hc_at_setpt_pcnt;       //  Fixed duty percent to apply when exactly on setpoint
@@ -197,37 +194,37 @@ typedef struct
      
 
    // DATA LOGGING
-	uint8_t  dataLoggingEnabled;			// TRUE ==> data logging feature is enabled
-	DataLogOutputTo  dataLogOutputTo;	// What communications system is normally enabled?
-													//  RS232, USB File, (see dataLog.h)
-	DataLogContent  dataLogContent;		// What type of data are we logging?
-													//  Activity Log, Lab data, Summary, (see dataLog.h)
-	uint8_t  dataLogPeriodSeconds;  		// Logging Period in seconds, for auto timed logging
-		
-
-	//  ----- M o d b u s   /   L o n W o r k s   /   C o m m -----
-
-	uint8_t my_ctrl_posn_id;        //  For internal gateway, my ctrl posn.  Usually is connection # from AIF board,
-										  	  //  but we need to store here so we can communicate even if AIF board fails.
-
-	uint8_t my_alt_device_id;       //  For external modbus with both fryers connected, unique device address.
-										  	  //  Default 11, 12, 13 for Full Vat, 21, 22, 23 for Split Vat.
+     uint8_t  dataLoggingEnabled;			// TRUE ==> data logging feature is enabled
+     DataLogOutputTo  dataLogOutputTo;	// What communications system is normally enabled?
+                                                                 //  RS232, USB File, (see dataLog.h)
+     DataLogContent  dataLogContent;		// What type of data are we logging?
+                                                                 //  Activity Log, Lab data, Summary, (see dataLog.h)
+     uint8_t  dataLogPeriodSeconds;  		// Logging Period in seconds, for auto timed logging
 
 
-	//  A u t o F i l t e r ,   M a i n t e n a n c e   F i l t e r 
-	//  Parameters that control the filtering sequences
-	uint8_t  oil_drain_secs;				// How long it takes for oil to drain from frypot.
+     //  ----- M o d b u s   /   L o n W o r k s   /   C o m m -----
 
-	uint8_t  oil_wash_secs;					// How long to "wash" (filter) the oil.
+     uint8_t my_ctrl_posn_id;        //  For internal gateway, my ctrl posn.  Usually is connection # from AIF board,
+                                                           //  but we need to store here so we can communicate even if AIF board fails.
 
-	uint8_t  oil_fill_secs;					// How long it takes for oil to refill the frypot.
+     uint8_t my_alt_device_id;       //  For external modbus with both fryers connected, unique device address.
+                                                           //  Default 11, 12, 13 for Full Vat, 21, 22, 23 for Split Vat.
 
 
-	uint8_t	alarm_max_active_secs;		// How long to beep alarm before auto-cancel.
+     //  A u t o F i l t e r ,   M a i n t e n a n c e   F i l t e r
+     //  Parameters that control the filtering sequences
+     uint8_t  oil_drain_secs;				// How long it takes for oil to drain from frypot.
 
-	int16_t deep_clean_setpt_tmp_f; 			//Set point temp for deep clean (water clean-out)
-	// SPARE BYTES for future use.  Will initialize to 0's.
-	uint8_t	spare[8];						// Can add items in the future using these spare bytes.
+     uint8_t  oil_wash_secs;					// How long to "wash" (filter) the oil.
+
+     uint8_t  oil_fill_secs;					// How long it takes for oil to refill the frypot.
+
+
+     uint8_t	alarm_max_active_secs;		// How long to beep alarm before auto-cancel.
+
+     int16_t deep_clean_setpt_tmp_f; 			//Set point temp for deep clean (water clean-out)
+     // SPARE BYTES for future use.  Will initialize to 0's.
+     uint8_t	spare[8];						// Can add items in the future using these spare bytes.
 
 } sys2_type;
 
@@ -258,7 +255,7 @@ typedef struct
      uint8_t  world_zone;             //  Zone, Locale, Region: US, Non-US, Europe, Asia, etc.
      #define  wz_US       0        //  United States (& Canada, etc.)
      #define  wz_EUROPE   1        //  Europe
-	  #define  wz_CHINA    2        //  China
+     #define  wz_CHINA    2        //  China
      #define  wz_OTHER    3        //  Previous name was wz_NON_US.  Everybody else.
      #define  wz_MAX_VALUE 3
 
@@ -277,7 +274,7 @@ typedef struct
      #define SECOND_SPKR_VOL_NONE 0xFF   //  (0xFF means 2nd volume feature disabled)
 
      // ----- R e c o v e r y   T e s t -----
-     //  (Automatically time each heatup, 250-300�F)
+     //  (Automatically time each heatup, 250-300°F)
      uint8_t  recovery_test_limit_secs;    //  If recovery time > this value, generate an error
                                               
      // ----- P r o d u c t   B u t t o n   A s s i g n m e n t s -----

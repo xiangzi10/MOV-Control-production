@@ -314,10 +314,10 @@ void prog_sys_time_xx_xx_var( uint16_t *sys_var_ptr,               /*  Pointer t
 *  low and high limits and default value into this routine.
 *
 *  This is done so we can have "nice" limits for Celsius settings, rather than simply working
-*  with Fahrenheit limits converted to Celsius.  For example, Fahrenheit values might be 180�F-380�F, 
-*  with a default value of 350�F.  If we simply converted these values for Celsius operation, we would
-*  end up with a programming range 82�C-193�C, and a default value of 177�C.  If we have the caller
-*  send us Celsius limits instead, we can specify 80�C-190�C limits, and a default of 175�C, which
+*  with Fahrenheit limits converted to Celsius.  For example, Fahrenheit values might be 180°F-380°F, 
+*  with a default value of 350°F.  If we simply converted these values for Celsius operation, we would
+*  end up with a programming range 82°C-193°C, and a default value of 177°C.  If we have the caller
+*  send us Celsius limits instead, we can specify 80°C-190°C limits, and a default of 175°C, which
 *  basically just has a better appearance for someone programming in Celsius.
 *
 *----------------------------------------------------------------------------------------------------------------- */
@@ -362,7 +362,7 @@ void prog_sys_tmp_var( 	int16_t *sys_var_ptr,               /*  Pointer to the s
 
 		disp_prog_step_id( sys_var_id_msg_ptr, 8 );
 		
-		//  Display the current (data entry) temperature as "XXX �F" or "XXX �C".
+		//  Display the current (data entry) temperature as "XXX °F" or "XXX °C".
 		if ( de_data_entry_step != de_REJECTING )
 		{
 			main_disp.digit[13] = CHAR_DEGREE;
@@ -486,7 +486,7 @@ void prog_sys_pcnt_var( uint8_t *sys_var_ptr,               /*  Pointer to the s
 *  should be indicated --  0 = "NO",  1 = "YES",   or 0 = "OFF", 1 = "ON", etc.
 *  The available list options are pretty much targetted to the various 
 *  system parameter variables -- ie normal no/yes or off/on settings, plus
-*  list of available language codes, and list allowing selection of �F/�C.
+*  list of available language codes, and list allowing selection of °F/°C.
 *-----------------------------------------------------------------------------*/
 
 /*  NOTE: list_code values are defined in the PROG.H header file  */
@@ -545,7 +545,7 @@ void prog_sys_list_var( uint8_t  *sys_var_ptr,                  /*  Pointer to t
 			//  Display the ID message sequence in first 8 digits 
 			if ( list_code == LIST_F_C )
 			{
-				//  "deg_c_pref" settings:  0 ==> " �F ",  1 ==> " �C "
+				//  "deg_c_pref" settings:  0 ==> " °F ",  1 ==> " °C "
 				main_disp.digit[9] = CHAR_DEGREE;
 				if ( de_data_entry_value == 0 ) main_disp.digit[10] = 'F';
 				else main_disp.digit[10] = 'C';    								

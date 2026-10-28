@@ -167,7 +167,7 @@ int16_t int_mx_b_calc( int16_t input_x, int_mx_b_type *mx_b_ptr )
 *  passed here.
 *
 *  NOTE:  This routine handles SIGNED INTEGER values.  A negative value will
-*  be returned for Fahrenheit values below 32�F.
+*  be returned for Fahrenheit values below 32°F.
 *
 *-----------------------------------------------------------------------------*/
         

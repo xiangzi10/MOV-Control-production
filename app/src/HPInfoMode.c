@@ -425,7 +425,7 @@ void show_err_log_info( void )
 					main_disp.digit[15] = elog_letter;
 
 					//  S u b c o d e :
-					//  Some errors store a Pot Tmp or CPU Tmp (�F) in data field (data = Tmp/2). 
+					//  Some errors store a Pot Tmp or CPU Tmp (°F) in data field (data = Tmp/2). 
 					//  Else for other errors: if subcode > 0, show subcodes 1..N as A,B,C, etc.
 					if ( (elog_code == E4_CPU_TOO_HOT) || (elog_code == E5_OIL_TMP_TOO_HOT) ||
 						  (elog_code == E10_MECH_HIGH_LIMIT) )
@@ -1786,7 +1786,7 @@ void show_last_load_info( uint8_t ll_mode )     //  'L' = last load on left side
 			{
 				uint8_t i;
 				//  During cook cycle, show actual tmp and load compensation info
-				//        3 1 5 � F   L C - X X �   x.x x 
+				//        3 1 5 ° F   L C - X X °   x.x x 
 				if ( (sys1.fryer_type & ft_SPLIT_VAT) && (tmr_posn <= 1) ) i = LEFT_TMP;
 				else i = RIGHT_TMP;
 				put_ptr = &main_disp.digit[0];
@@ -2793,7 +2793,7 @@ static void show_cpu_tmp_and_cpu_info( void )
 		}
 
 		else {
-			//  N.C P U   T M P          1 2 3 � F 
+			//  N.C P U   T M P          1 2 3 ° F 
 			//  - - - - - - - -    - - - - - - - - 
 
 			//  Display info step id
@@ -3322,7 +3322,7 @@ void do_two_btn_info_mode_user_io( void )
 		break;
 
 	case INFO+7:
-		//  View current Oil Temperatures (or status)...   8. OIL  111� 222�
+		//  View current Oil Temperatures (or status)...   8. OIL  111° 222°
 
 		//  I n i t ?
 		if (prog_substep == 0)
@@ -3338,16 +3338,16 @@ void do_two_btn_info_mode_user_io( void )
 		put_text( "OIL TMP" );
 		if ( sys1.fryer_type & ft_SPLIT_VAT )
 		{
-			//  We want each temp with deg symbol only -- no room for F/C:  111�222�
-			//  Risplay right side tmp first: 222�F.  Then slide right and overwrite
+			//  We want each temp with deg symbol only -- no room for F/C:  111°222°
+			//  Risplay right side tmp first: 222°F.  Then slide right and overwrite
 			//  the "F".
 			put_ptr = &main_disp.digit[11];
 			put_tmp_reading( right_vat.oil_tmp_f, right_vat.oil_tmp_status );
-			//  Now slide 222� to the right one char posn (move 4 characters):
+			//  Now slide 222° to the right one char posn (move 4 characters):
 			memmove ( &main_disp.digit[12], &main_disp.digit[11], 4);  
 			
 			//  Now do a similar thing for the left side temperature:
-			//  Display 111�F, then slide right one place and overwrite the F
+			//  Display 111°F, then slide right one place and overwrite the F
 			put_ptr = &main_disp.digit[7];
 			put_tmp_reading( left_vat.oil_tmp_f, left_vat.oil_tmp_status );
 			memmove ( &main_disp.digit[8], &main_disp.digit[7], 4);  
@@ -3357,7 +3357,7 @@ void do_two_btn_info_mode_user_io( void )
 		}
 		else 
 		{
-			//  Else if full vat, just display normal "222�F" temperature
+			//  Else if full vat, just display normal "222°F" temperature
 			put_ptr = &main_disp.digit[11];
 			put_tmp_reading( right_vat.oil_tmp_f, right_vat.oil_tmp_status );
 		}

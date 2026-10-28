@@ -980,7 +980,7 @@ static void do_intvl_tmp_step(void)
         /*  Display the parameter ID after the interval number  */
         disp_msg(prog_intvl_tmp_msg, &main_disp.digit[2], 8);
 
-        //  Display the current (data entry) temperature as "XXX�F" or "XXX�C".
+        //  Display the current (data entry) temperature as "XXX°F" or "XXX°C".
         //  (Except not while displaying "entry rejected" message)
         if ( de_data_entry_step != de_REJECTING )
         {
@@ -1147,7 +1147,7 @@ static void do_cook_tmp_step( void )
 
           disp_msg( prog_cook_tmp_msg, &main_disp.digit[0], 8 );
           
-          //  Display the current (data entry) temperature as "XXX�F" or "XXX�C".
+          //  Display the current (data entry) temperature as "XXX°F" or "XXX°C".
           //  (Except not while displaying "entry rejected" message)
           if ( de_data_entry_step != de_REJECTING )
                {
@@ -1318,7 +1318,7 @@ static void do_load_comp_ref_step( void )
 
           disp_msg( prog_load_comp_ref_msg, &main_disp.digit[0], 8 );
           
-          //  Display the current (data entry) temperature as "XXX�F" or "XXX�C".
+          //  Display the current (data entry) temperature as "XXX°F" or "XXX°C".
           //  (but don't mess up "entry rejected" messages...)
           if ( de_data_entry_step != de_REJECTING )
                {
@@ -1547,11 +1547,11 @@ static void do_cooking_pc_factor_step( void )
           {
           BIT_SET( misc_leds, UP_ARROW_LED+DOWN_ARROW_LED+PROG_EXIT_LED );
 
-          //  COOK PC      XX�F
+          //  COOK PC      XX°F
           //  ........   ........
           disp_msg( prog_cooking_pc_factor_msg, &main_disp.digit[0], 8 );
           
-          //  Display the units (�F or �C)
+          //  Display the units (°F or °C)
           //  (but don't mess up "entry rejected" messages...)
           if ( de_data_entry_step != de_REJECTING )
                {
@@ -2069,10 +2069,15 @@ static void do_qty_input_reqd_step( void )
 
    if ( de_got_new_value )
    {
+      // do_option_select_data_entry only sets the got new value flag if it EXITS with a different value then
+      // it started with.  The value could be toggled several times with no save here, do_option_select_data_entry
+      // must determine that a button that triggers an exit (move forward/backward to the next step) occurred.
+
       //  Copy the data entry value into the prog_prod record
       //  If "GLOBAL" mode and "include" = YES, then save value as current "global cycles" setting.
       //  (This helps if user later changes to Mixed mode -- see comments above.)
-      if ( de_data_entry_value )
+
+      if ( de_data_entry_value == 0  )
       {
          prog_prod.product_flags &= ~PRODUCT_FLAG_QUANTITY_INPUT_REQUIRED;
       }

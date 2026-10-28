@@ -2175,6 +2175,71 @@ Fixed code will:
 2) Track manual filter states (in or not in progress).
 3) Clear drain open clock when manual filter has been completed and credited.
 
+// --------------------------------------------------------------------------------------------------------
+2026.10.13 Tuesday - cjv.
+
+Release Candidates:
+MVE McD China - 167110H.
+KVE KFC China - 170696H.
+GVE GenMkt - 173904G.
+GVE Dicos - 175234F.
+
+Not releasing at this time:
+GVE Popeyes - 187180A.
+Popeyes will remain unchanged since not released yet.
+Also, it has other changes to do before being released.
+
+SRL: 2.10.
+Minor - Added the Low Temp Lockout feature.
+
+Low Temp Lockout is a conditionally compiled option that can be built into any project.
+Add define LOW_TMP_LOCKOUT_FEATURE to a project to conditionally compile in the code for the feature.
+When built in, the user can set it to Enabled or Disabled:
+Enabled  - A cook can be started only when the oil temperature is not low.
+           OR has been less than 10 seconds since being in the ready range.
+Disabled - Temperature is ignored and a cook starts on user action at any oil temperature.
+
+When Low Temp Lockout is not built into a project, behavior is unchanged: the low temp
+lockout conditioned are always checked before a cook is allowed to start.
+
+The benefit of the feature is that it lets customers who want to start cooks at any oil temperature to
+turn the low temp lockout check off.
+
+Cold starts are triggered by the vat oil temperature being very cold relative to cooking temperatures.
+Examples are start of day or after a filter operation when the oil is cooled by the filter pan.
+
+DefCommon.c:  Fixed McDonalds CC flag so that polish time is returned to original value of 5 minutes.
+mbModbusPacketContent.c:  Fixed bug in reporting 4th byte of abbreviation.
+Text.c:  Fixed McDonalds CC flag so that "PULL" is shown instead of "DONE" as originally intended.
+XMLTagHandlers.c:  Removed BACKDOOR_CHECKSUM_ENABLED as it was not being used in project.
+
+Fixed a bug in do_qty_input_reqd_step that was inverting the bit on the save of the bit.
+
+Cleared unused bits in each product's product_flags variable.
+
+Added CCFlags.md which explains conditional compile flags available in the project.
+Linked CCFlags.md in README.md.
+Added a new cc flag:  DICOS.
+
+Changed ft_DEFINED_BITS (a mask for good fryer_type bits) from value 0xBB to 0x03.
+The wrong value was from LOV which has other options available in fryer_type.
+
+Forced an auto update when this software is installed on existing field controls.
+Changing sys's CURRENT_SYS_VERSION from 1->2 because misc_LOW_TMP_LOCKOUT bit was added triggers auto update.
+
+Used "RDY " or " ---" on timer display when not cooking or runnning quality timer.
+Got rid of comments around the use of "READY" as the abbreviated "RDY " replaces.
+
+Used AI to scan and fix broken degrees and other characters in comments.
+The � is the Unicode replacement character U + FFFD, stored in the file as the bytes EF BF BD.
+Since the degrees symbol can be represented as 0xB0 in Windows-1252 and as 0xC2B0 in UTF8, sometimes
+switching betweens IDEs messes up the encoding of the character and the � is substituted.
+A lone 0xB0 is not valid UTF8 and therefore is sometimes replaced with the Unicode replacement char.
+
+// --------------------------------------------------------------------------------------------------------
+
+This is the end my friend.
+
 xxxxxxxxxxxxxxxxx
 
 

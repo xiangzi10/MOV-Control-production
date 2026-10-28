@@ -60,6 +60,7 @@
 								</option>
 								<option id="com.atollic.truestudio.gcc.symbols.defined.1933873090" name="Defined symbols" superClass="com.atollic.truestudio.gcc.symbols.defined" useByScannerDiscovery="false" valueType="definedSymbols">
 									<listOptionValue builtIn="false" value="McDONALDS_MOV=1"/>
+									<listOptionValue builtIn="false" value="DEBUG_VOLUME=1"/>
 								</option>
 								<inputType id="com.atollic.truestudio.gcc.input.176437433" superClass="com.atollic.truestudio.gcc.input"/>
 							</tool>
@@ -109,7 +110,7 @@
 						</toolChain>
 					</folderInfo>
 					<sourceEntries>
-						<entry excluding="src/Def187180-MOV-PopeyesChina.c|src/Def175234-GVE-Dicos.c|src/Def173904-GVE-GenMkt.c|src/Def171886-GVE-GenMkt.c|src/Def170696-KVE-KfcChina.c|src/Def171886.c|src/Def170696.c|src/Def90352.c|src/Def90352 xxxx.c|src/Def83829.c|src/Def73658.c|sys|src/Task_Parse.c|src/Def83829Demo.c" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name=""/>
+						<entry excluding="src/Def187180-GVE-PopeyesChina.c|src/Def187180-MOV-PopeyesChina.c|src/Def175234-GVE-Dicos.c|src/Def173904-GVE-GenMkt.c|src/Def171886-GVE-GenMkt.c|src/Def170696-KVE-KfcChina.c|src/Def171886.c|src/Def170696.c|src/Def90352.c|src/Def90352 xxxx.c|src/Def83829.c|src/Def73658.c|sys|src/Task_Parse.c|src/Def83829Demo.c" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name=""/>
 					</sourceEntries>
 				</configuration>
 			</storageModule>
@@ -224,7 +225,7 @@
 						</toolChain>
 					</folderInfo>
 					<sourceEntries>
-						<entry excluding="src/Def187180-MOV-PopeyesChina.c|src/Def175234-GVE-Dicos.c|src/Def173904-GVE-GenMkt.c|src/Def171886-GVE-GenMkt.c|src/Def170696-KVE-KfcChina.c|src/Def175234.c|src/Def173904.c|src/Def171886.c|src/Def170696.c" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name=""/>
+						<entry excluding="src/Def187180-GVE-PopeyesChina.c|src/Def187180-MOV-PopeyesChina.c|src/Def175234-GVE-Dicos.c|src/Def173904-GVE-GenMkt.c|src/Def171886-GVE-GenMkt.c|src/Def170696-KVE-KfcChina.c|src/Def175234.c|src/Def173904.c|src/Def171886.c|src/Def170696.c" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name=""/>
 					</sourceEntries>
 				</configuration>
 			</storageModule>
@@ -292,7 +293,7 @@
 								<option id="com.atollic.truestudio.gcc.optimization.prep_garbage.1917700773" name="Prepare dead code removal " superClass="com.atollic.truestudio.gcc.optimization.prep_garbage" useByScannerDiscovery="false" value="true" valueType="boolean"/>
 								<option id="com.atollic.truestudio.gcc.optimization.prep_data.1648386396" name="Prepare dead data removal" superClass="com.atollic.truestudio.gcc.optimization.prep_data" useByScannerDiscovery="false" value="true" valueType="boolean"/>
 								<option id="com.atollic.truestudio.gcc.warnings.missing_include_dirs.1589831648" name="Warn if a user-supplied include directory does not exist" superClass="com.atollic.truestudio.gcc.warnings.missing_include_dirs" useByScannerDiscovery="false" value="true" valueType="boolean"/>
-								<option id="com.atollic.truestudio.gcc.warnings.w_switch_default.368425844" name="Warn when switch statement does not have a default case" superClass="com.atollic.truestudio.gcc.warnings.w_switch_default" useByScannerDiscovery="false" value="true" valueType="boolean"/>
+								<option id="com.atollic.truestudio.gcc.warnings.w_switch_default.368425844" name="Warn when switch statement does not have a default case" superClass="com.atollic.truestudio.gcc.warnings.w_switch_default" useByScannerDiscovery="false" value="false" valueType="boolean"/>
 								<option id="com.atollic.truestudio.gcc.warnings.extra.1315838489" name="Enable extra warning flags" superClass="com.atollic.truestudio.gcc.warnings.extra" useByScannerDiscovery="false" value="true" valueType="boolean"/>
 								<inputType id="com.atollic.truestudio.gcc.input.747601169" superClass="com.atollic.truestudio.gcc.input"/>
 							</tool>
@@ -340,7 +341,7 @@
 						</toolChain>
 					</folderInfo>
 					<sourceEntries>
-						<entry excluding="src/Def187180-MOV-PopeyesChina.c|src/Def173904-GVE-GenMkt.c|src/Def175234-GVE-Dicos.c|src/Def171886-GVE-GenMkt.c|src/Def167110-MVE-McDChina.c|src/Def175234.c|src/Def173904.c|src/Def171886.c|src/Def167110.c" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name=""/>
+						<entry excluding="src/Def187180-GVE-PopeyesChina.c|src/Def187180-MOV-PopeyesChina.c|src/Def173904-GVE-GenMkt.c|src/Def175234-GVE-Dicos.c|src/Def171886-GVE-GenMkt.c|src/Def167110-MVE-McDChina.c|src/Def175234.c|src/Def173904.c|src/Def171886.c|src/Def167110.c" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name=""/>
 					</sourceEntries>
 				</configuration>
 			</storageModule>
@@ -400,8 +401,8 @@
 									<listOptionValue builtIn="false" value="&quot;${WorkspaceDirPath}\sys\STM32F2xx_StdPeriph_Lib_V1.1.0\Libraries\STM32F2xx_StdPeriph_Driver\inc&quot;"/>
 								</option>
 								<option id="com.atollic.truestudio.gcc.symbols.defined.1545657108" name="Defined symbols" superClass="com.atollic.truestudio.gcc.symbols.defined" useByScannerDiscovery="false" valueType="definedSymbols">
-									<listOptionValue builtIn="false" value="GEN_MKT"/>
-									<listOptionValue builtIn="false" value="GVE"/>
+									<listOptionValue builtIn="false" value="GVE=1"/>
+									<listOptionValue builtIn="false" value="LOW_TMP_LOCKOUT_FEATURE=1"/>
 								</option>
 								<option id="com.atollic.truestudio.exe.release.toolchain.gcc.debug.info.993842014" name="Debug Level" superClass="com.atollic.truestudio.exe.release.toolchain.gcc.debug.info" useByScannerDiscovery="false" value="com.atollic.truestudio.gcc.debug.info.2" valueType="enumerated"/>
 								<option id="com.atollic.truestudio.exe.release.toolchain.gcc.optimization.level.1227403597" name="Optimization Level" superClass="com.atollic.truestudio.exe.release.toolchain.gcc.optimization.level" useByScannerDiscovery="false" value="com.atollic.truestudio.gcc.optimization.level.0s" valueType="enumerated"/>
@@ -453,7 +454,7 @@
 						</toolChain>
 					</folderInfo>
 					<sourceEntries>
-						<entry excluding="src/Def187180-MOV-PopeyesChina.c|src/Def175234-GVE-Dicos.c|src/Def171886-GVE-GenMkt.c|src/Def170696-KVE-KfcChina.c|src/Def167110-MVE-McDChina.c|src/Def175234.c|src/Def171886.c|src/Def170696.c|src/Def167110.c|src/Task_Parse.c" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name=""/>
+						<entry excluding="src/Def187180-GVE-PopeyesChina.c|src/Def187180-MOV-PopeyesChina.c|src/Def175234-GVE-Dicos.c|src/Def171886-GVE-GenMkt.c|src/Def170696-KVE-KfcChina.c|src/Def167110-MVE-McDChina.c|src/Def175234.c|src/Def171886.c|src/Def170696.c|src/Def167110.c|src/Task_Parse.c" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name=""/>
 					</sourceEntries>
 				</configuration>
 			</storageModule>
@@ -517,8 +518,9 @@
 									<listOptionValue builtIn="false" value="&quot;${WorkspaceDirPath}/sys/STM32F2xx_StdPeriph_Lib_V1.1.0/Libraries/STM32F2xx_StdPeriph_Driver/inc&quot;"/>
 								</option>
 								<option id="com.atollic.truestudio.gcc.symbols.defined.1563283941" name="Defined symbols" superClass="com.atollic.truestudio.gcc.symbols.defined" useByScannerDiscovery="false" valueType="definedSymbols">
-									<listOptionValue builtIn="false" value="GEN_MKT"/>
-									<listOptionValue builtIn="false" value="GVE"/>
+									<listOptionValue builtIn="false" value="GVE=1"/>
+									<listOptionValue builtIn="false" value="DEBUG_VOLUME=1"/>
+									<listOptionValue builtIn="false" value="LOW_TMP_LOCKOUT_FEATURE=1"/>
 								</option>
 								<inputType id="com.atollic.truestudio.gcc.input.1756307848" superClass="com.atollic.truestudio.gcc.input"/>
 							</tool>
@@ -568,7 +570,7 @@
 						</toolChain>
 					</folderInfo>
 					<sourceEntries>
-						<entry excluding="src/Def187180-MOV-PopeyesChina.c|src/Def175234-GVE-Dicos.c|src/Def171886-GVE-GenMkt.c|src/Def170696-KVE-KfcChina.c|src/Def167110-MVE-McDChina.c|src/Def171886.c|src/Def167110.c|src/Def170696.c|src/Def90352.c|src/Def90352 xxxx.c|src/Def83829.c|src/Def73658.c|sys|src/Task_Parse.c|src/Def83829Demo.c" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name=""/>
+						<entry excluding="src/Def187180-GVE-PopeyesChina.c|src/Def187180-MOV-PopeyesChina.c|src/Def175234-GVE-Dicos.c|src/Def171886-GVE-GenMkt.c|src/Def170696-KVE-KfcChina.c|src/Def167110-MVE-McDChina.c|src/Def171886.c|src/Def167110.c|src/Def170696.c|src/Def90352.c|src/Def90352 xxxx.c|src/Def83829.c|src/Def73658.c|sys|src/Task_Parse.c|src/Def83829Demo.c" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name=""/>
 					</sourceEntries>
 				</configuration>
 			</storageModule>
@@ -630,6 +632,7 @@
 								<option id="com.atollic.truestudio.gcc.symbols.defined.1964809363" name="Defined symbols" superClass="com.atollic.truestudio.gcc.symbols.defined" useByScannerDiscovery="false" valueType="definedSymbols">
 									<listOptionValue builtIn="false" value="KFC_MOV=1"/>
 									<listOptionValue builtIn="false" value="COOK_QUANTITY_ENABLED=1"/>
+									<listOptionValue builtIn="false" value="DEBUG_VOLUME=1"/>
 								</option>
 								<option id="com.atollic.truestudio.exe.release.toolchain.gcc.debug.info.1484828041" name="Debug Level" superClass="com.atollic.truestudio.exe.release.toolchain.gcc.debug.info" useByScannerDiscovery="false" value="com.atollic.truestudio.gcc.debug.info.3" valueType="enumerated"/>
 								<option id="com.atollic.truestudio.exe.release.toolchain.gcc.optimization.level.1574920345" name="Optimization Level" superClass="com.atollic.truestudio.exe.release.toolchain.gcc.optimization.level" useByScannerDiscovery="false" value="com.atollic.truestudio.gcc.optimization.level.0g" valueType="enumerated"/>
@@ -682,7 +685,7 @@
 						</toolChain>
 					</folderInfo>
 					<sourceEntries>
-						<entry excluding="src/Def187180-MOV-PopeyesChina.c|src/Def175234-GVE-Dicos.c|src/Def173904-GVE-GenMkt.c|src/Def171886-GVE-GenMkt.c|src/Def167110-MVE-McDChina.c|src/Def171886.c|src/Def90352.c|src/Def167110.c|src/Def83829.c|sys|src/Task_Parse.c|src/Def83829Demo.c" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name=""/>
+						<entry excluding="src/Def187180-GVE-PopeyesChina.c|src/Def187180-MOV-PopeyesChina.c|src/Def175234-GVE-Dicos.c|src/Def173904-GVE-GenMkt.c|src/Def171886-GVE-GenMkt.c|src/Def167110-MVE-McDChina.c|src/Def171886.c|src/Def90352.c|src/Def167110.c|src/Def83829.c|sys|src/Task_Parse.c|src/Def83829Demo.c" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name=""/>
 					</sourceEntries>
 				</configuration>
 			</storageModule>
@@ -742,8 +745,8 @@
 									<listOptionValue builtIn="false" value="&quot;${WorkspaceDirPath}\sys\STM32F2xx_StdPeriph_Lib_V1.1.0\Libraries\STM32F2xx_StdPeriph_Driver\inc&quot;"/>
 								</option>
 								<option id="com.atollic.truestudio.gcc.symbols.defined.202149293" name="Defined symbols" superClass="com.atollic.truestudio.gcc.symbols.defined" useByScannerDiscovery="false" valueType="definedSymbols">
-									<listOptionValue builtIn="false" value="GEN_MKT"/>
-									<listOptionValue builtIn="false" value="GVE"/>
+									<listOptionValue builtIn="false" value="GVE=1"/>
+									<listOptionValue builtIn="false" value="DICOS=1"/>
 								</option>
 								<option id="com.atollic.truestudio.exe.release.toolchain.gcc.debug.info.754075409" name="Debug Level" superClass="com.atollic.truestudio.exe.release.toolchain.gcc.debug.info" useByScannerDiscovery="false" value="com.atollic.truestudio.gcc.debug.info.2" valueType="enumerated"/>
 								<option id="com.atollic.truestudio.exe.release.toolchain.gcc.optimization.level.248704697" name="Optimization Level" superClass="com.atollic.truestudio.exe.release.toolchain.gcc.optimization.level" useByScannerDiscovery="false" value="com.atollic.truestudio.gcc.optimization.level.0s" valueType="enumerated"/>
@@ -794,33 +797,8 @@
 							</tool>
 						</toolChain>
 					</folderInfo>
-					<fileInfo id="com.atollic.truestudio.configuration.release.518985489.876651117.1612828153.1637629180.src/CookMode.c" name="CookMode.c" rcbsApplicability="disable" resourcePath="src/CookMode.c" toolsToInvoke="com.atollic.truestudio.exe.release.toolchain.gcc.1275240804">
-						<tool id="com.atollic.truestudio.exe.release.toolchain.gcc.1275240804" name="C Compiler" superClass="com.atollic.truestudio.exe.release.toolchain.gcc.156017673">
-							<option id="com.atollic.truestudio.exe.release.toolchain.gcc.optimization.level.601511946" name="Optimization Level" superClass="com.atollic.truestudio.exe.release.toolchain.gcc.optimization.level" useByScannerDiscovery="false" value="com.atollic.truestudio.gcc.optimization.level.00" valueType="enumerated"/>
-							<option id="com.atollic.truestudio.exe.release.toolchain.gcc.debug.info.530781541" name="Debug Level" superClass="com.atollic.truestudio.exe.release.toolchain.gcc.debug.info" useByScannerDiscovery="false" value="com.atollic.truestudio.gcc.debug.info.0" valueType="enumerated"/>
-							<inputType id="com.atollic.truestudio.gcc.input.177462658" superClass="com.atollic.truestudio.gcc.input"/>
-						</tool>
-						<tool customBuildStep="true" id="org.eclipse.cdt.managedbuilder.ui.rcbs.1332588425.691971015" name="Resource Custom Build Step">
-							<inputType id="org.eclipse.cdt.managedbuilder.ui.rcbs.inputtype.1742918694.2126771179" name="Resource Custom Build Step Input Type">
-								<additionalInput kind="additionalinputdependency" paths=""/>
-							</inputType>
-							<outputType id="org.eclipse.cdt.managedbuilder.ui.rcbs.outputtype.737775857.2004599661" name="Resource Custom Build Step Output Type"/>
-						</tool>
-					</fileInfo>
-					<fileInfo id="com.atollic.truestudio.configuration.release.518985489.876651117.1612828153.1637629180.src/SpProg.c" name="SpProg.c" rcbsApplicability="disable" resourcePath="src/SpProg.c" toolsToInvoke="com.atollic.truestudio.exe.release.toolchain.gcc.564571607">
-						<tool id="com.atollic.truestudio.exe.release.toolchain.gcc.564571607" name="C Compiler" superClass="com.atollic.truestudio.exe.release.toolchain.gcc.156017673">
-							<option id="com.atollic.truestudio.exe.release.toolchain.gcc.optimization.level.1998887461" name="Optimization Level" superClass="com.atollic.truestudio.exe.release.toolchain.gcc.optimization.level" useByScannerDiscovery="false" value="com.atollic.truestudio.gcc.optimization.level.00" valueType="enumerated"/>
-							<inputType id="com.atollic.truestudio.gcc.input.160787557" superClass="com.atollic.truestudio.gcc.input"/>
-						</tool>
-						<tool customBuildStep="true" id="org.eclipse.cdt.managedbuilder.ui.rcbs.1007957152.1708923364" name="Resource Custom Build Step">
-							<inputType id="org.eclipse.cdt.managedbuilder.ui.rcbs.inputtype.640978512.859873768" name="Resource Custom Build Step Input Type">
-								<additionalInput kind="additionalinputdependency" paths=""/>
-							</inputType>
-							<outputType id="org.eclipse.cdt.managedbuilder.ui.rcbs.outputtype.845694647.16945955" name="Resource Custom Build Step Output Type"/>
-						</tool>
-					</fileInfo>
 					<sourceEntries>
-						<entry excluding="src/Def187180-MOV-PopeyesChina.c|src/Def173904-GVE-GenMkt.c|src/Def171886-GVE-GenMkt.c|src/Def170696-KVE-KfcChina.c|src/Def167110-MVE-McDChina.c|src/Def173904.c|src/Def171886.c|src/Def170696.c|src/Def90352.c|src/Def167110.c|src/Def83829.c|sys|src/Task_Parse.c|src/Def83829Demo.c" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name=""/>
+						<entry excluding="src/Def187180-GVE-PopeyesChina.c|src/Def187180-MOV-PopeyesChina.c|src/Def173904-GVE-GenMkt.c|src/Def171886-GVE-GenMkt.c|src/Def170696-KVE-KfcChina.c|src/Def167110-MVE-McDChina.c|src/Def173904.c|src/Def171886.c|src/Def170696.c|src/Def90352.c|src/Def167110.c|src/Def83829.c|sys|src/Task_Parse.c|src/Def83829Demo.c" flags="VALUE_WORKSPACE_PATH|RESOLVED" kind="sourcePath" name=""/>
 					</sourceEntries>
 				</configuration>
 			</storageModule>
@@ -884,7 +862,9 @@
 									<listOptionValue builtIn="false" value="&quot;${WorkspaceDirPath}/sys/STM32F2xx_StdPeriph_Lib_V1.1.0/Libraries/STM32F2xx_StdPeriph_Driver/inc&quot;"/>
 								</option>
 								<option id="com.atollic.truestudio.gcc.symbols.defined.299093622" name="Defined symbols" superClass="com.atollic.truestudio.gcc.symbols.defined" useByScannerDiscovery="false" valueType="definedSymbols">
-									<listOptionValue builtIn="false" value="COOK_INTERVALS_SUPPORTED"/>
+									<listOptionValue builtIn="false" value="COOK_INTERVALS_SUPPORTED=1"/>
+									<listOptionValue builtIn="false" value="POPEYES_CHINA=1"/>
+									<listOptionValue builtIn="false" value="DEBUG_VOLUME=1"/>
 								</option>
 								<inputType id="com.atollic.truestudio.gcc.input.2075449805" superClass="com.atollic.truestudio.gcc.input"/>
 							</tool>
@@ -994,8 +974,8 @@
 									<listOptionValue builtIn="false" value="&quot;${WorkspaceDirPath}\sys\STM32F2xx_StdPeriph_Lib_V1.1.0\Libraries\STM32F2xx_StdPeriph_Driver\inc&quot;"/>
 								</option>
 								<option id="com.atollic.truestudio.gcc.symbols.defined.454445197" name="Defined symbols" superClass="com.atollic.truestudio.gcc.symbols.defined" useByScannerDiscovery="false" valueType="definedSymbols">
-									<listOptionValue builtIn="false" value="COOK_INTERVALS_SUPPORTED"/>
-									<listOptionValue builtIn="false" value="POPEYES_CHINA"/>
+									<listOptionValue builtIn="false" value="COOK_INTERVALS_SUPPORTED=1"/>
+									<listOptionValue builtIn="false" value="POPEYES_CHINA=1"/>
 								</option>
 								<option id="com.atollic.truestudio.exe.release.toolchain.gcc.debug.info.440676067" name="Debug Level" superClass="com.atollic.truestudio.exe.release.toolchain.gcc.debug.info" useByScannerDiscovery="false" value="com.atollic.truestudio.gcc.debug.info.2" valueType="enumerated"/>
 								<option id="com.atollic.truestudio.exe.release.toolchain.gcc.optimization.level.1383311894" name="Optimization Level" superClass="com.atollic.truestudio.exe.release.toolchain.gcc.optimization.level" useByScannerDiscovery="false" value="com.atollic.truestudio.gcc.optimization.level.0s" valueType="enumerated"/>
@@ -1080,13 +1060,13 @@
 	</storageModule>
 	<storageModule moduleId="scannerConfiguration">
 		<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId=""/>
+		<scannerConfigBuildInfo instanceId="com.atollic.truestudio.exe.debug.1798660691.980416042.537705600;com.atollic.truestudio.exe.debug.1798660691.980416042.537705600.;com.atollic.truestudio.exe.debug.toolchain.gcc.1476998086;com.atollic.truestudio.gcc.input.2075449805">
+			<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId="com.atollic.truestudio.mbs.ARMToolsPerProjectProfileC"/>
+		</scannerConfigBuildInfo>
 		<scannerConfigBuildInfo instanceId="com.atollic.truestudio.configuration.release.518985489.876651117;com.atollic.truestudio.configuration.release.518985489.876651117.;com.atollic.truestudio.exe.release.toolchain.gcc.1893634686;com.atollic.truestudio.gcc.input.747601169">
 			<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId="com.atollic.truestudio.mbs.ARMToolsPerProjectProfileC"/>
 		</scannerConfigBuildInfo>
 		<scannerConfigBuildInfo instanceId="com.atollic.truestudio.exe.debug.1798660691.980416042;com.atollic.truestudio.exe.debug.1798660691.980416042.;com.atollic.truestudio.exe.debug.toolchain.gcc.1798508378;com.atollic.truestudio.gcc.input.176437433">
-			<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId="com.atollic.truestudio.mbs.ARMToolsPerProjectProfileC"/>
-		</scannerConfigBuildInfo>
-		<scannerConfigBuildInfo instanceId="com.atollic.truestudio.configuration.release.518985489;com.atollic.truestudio.configuration.release.518985489.;com.atollic.truestudio.exe.release.toolchain.gcc.2010647769;com.atollic.truestudio.gcc.input.1440877289">
 			<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId="com.atollic.truestudio.mbs.ARMToolsPerProjectProfileC"/>
 		</scannerConfigBuildInfo>
 		<scannerConfigBuildInfo instanceId="com.atollic.truestudio.configuration.release.518985489.1263140355;com.atollic.truestudio.configuration.release.518985489.1263140355.;com.atollic.truestudio.exe.release.toolchain.gcc.462238596;com.atollic.truestudio.gcc.input.142840427">
@@ -1095,16 +1075,22 @@
 		<scannerConfigBuildInfo instanceId="com.atollic.truestudio.configuration.release.518985489.876651117.1612828153;com.atollic.truestudio.configuration.release.518985489.876651117.1612828153.;com.atollic.truestudio.exe.release.toolchain.gcc.824439498;com.atollic.truestudio.gcc.input.1457969306">
 			<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId="com.atollic.truestudio.mbs.ARMToolsPerProjectProfileC"/>
 		</scannerConfigBuildInfo>
-		<scannerConfigBuildInfo instanceId="com.atollic.truestudio.exe.debug.1798660691;com.atollic.truestudio.exe.debug.1798660691.;com.atollic.truestudio.exe.debug.toolchain.gcc.277744876;com.atollic.truestudio.gcc.input.1845301907">
+		<scannerConfigBuildInfo instanceId="com.atollic.truestudio.configuration.release.518985489.876651117.1612828153.1847604047;com.atollic.truestudio.configuration.release.518985489.876651117.1612828153.1847604047.;com.atollic.truestudio.exe.release.toolchain.gcc.390566706;com.atollic.truestudio.gcc.input.923027193">
 			<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId="com.atollic.truestudio.mbs.ARMToolsPerProjectProfileC"/>
 		</scannerConfigBuildInfo>
 		<scannerConfigBuildInfo instanceId="com.atollic.truestudio.configuration.release.518985489.876651117.1043755148;com.atollic.truestudio.configuration.release.518985489.876651117.1043755148.;com.atollic.truestudio.exe.release.toolchain.gcc.533474162;com.atollic.truestudio.gcc.input.1951328254">
 			<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId="com.atollic.truestudio.mbs.ARMToolsPerProjectProfileC"/>
 		</scannerConfigBuildInfo>
-		<scannerConfigBuildInfo instanceId="com.atollic.truestudio.configuration.release.518985489.876651117.1612828153.1637629180;com.atollic.truestudio.configuration.release.518985489.876651117.1612828153.1637629180.;com.atollic.truestudio.exe.release.toolchain.gcc.156017673;com.atollic.truestudio.gcc.input.915010543">
+		<scannerConfigBuildInfo instanceId="com.atollic.truestudio.exe.debug.1798660691.980416042.1240667219;com.atollic.truestudio.exe.debug.1798660691.980416042.1240667219.;com.atollic.truestudio.exe.debug.toolchain.gcc.1050857371;com.atollic.truestudio.gcc.input.1756307848">
 			<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId="com.atollic.truestudio.mbs.ARMToolsPerProjectProfileC"/>
 		</scannerConfigBuildInfo>
-		<scannerConfigBuildInfo instanceId="com.atollic.truestudio.exe.debug.1798660691.980416042.1240667219;com.atollic.truestudio.exe.debug.1798660691.980416042.1240667219.;com.atollic.truestudio.exe.debug.toolchain.gcc.1050857371;com.atollic.truestudio.gcc.input.1756307848">
+		<scannerConfigBuildInfo instanceId="com.atollic.truestudio.configuration.release.518985489;com.atollic.truestudio.configuration.release.518985489.;com.atollic.truestudio.exe.release.toolchain.gcc.2010647769;com.atollic.truestudio.gcc.input.1440877289">
+			<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId="com.atollic.truestudio.mbs.ARMToolsPerProjectProfileC"/>
+		</scannerConfigBuildInfo>
+		<scannerConfigBuildInfo instanceId="com.atollic.truestudio.exe.debug.1798660691;com.atollic.truestudio.exe.debug.1798660691.;com.atollic.truestudio.exe.debug.toolchain.gcc.277744876;com.atollic.truestudio.gcc.input.1845301907">
+			<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId="com.atollic.truestudio.mbs.ARMToolsPerProjectProfileC"/>
+		</scannerConfigBuildInfo>
+		<scannerConfigBuildInfo instanceId="com.atollic.truestudio.configuration.release.518985489.876651117.1612828153.1637629180;com.atollic.truestudio.configuration.release.518985489.876651117.1612828153.1637629180.;com.atollic.truestudio.exe.release.toolchain.gcc.156017673;com.atollic.truestudio.gcc.input.915010543">
 			<autodiscovery enabled="true" problemReportingEnabled="true" selectedProfileId="com.atollic.truestudio.mbs.ARMToolsPerProjectProfileC"/>
 		</scannerConfigBuildInfo>
 	</storageModule>

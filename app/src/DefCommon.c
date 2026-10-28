@@ -58,7 +58,7 @@ const uint8_t  default_elec_hc_not_cooking_pc_factor = 9;
 
 const uint8_t  default_elec_hc_at_setpt_pcnt = 9;          //  Pcnt duty cycle to apply when we are right on setpoint
 
-const uint8_t  default_elec_hc_not_cooking_rise_adj = 30;  //  At 1�F/sec rate of rise, we expect 25 deg overshoot
+const uint8_t  default_elec_hc_not_cooking_rise_adj = 30;  //  At 1°F/sec rate of rise, we expect 25 deg overshoot
 
 const uint8_t  default_elec_hc_not_cooking_pulse_cycle_secs = 60;   //  Use 60-second heat cycle while idle
 
@@ -72,7 +72,7 @@ const uint8_t  default_gas_hc_not_cooking_pc_factor = 9;
 
 const uint8_t  default_gas_hc_at_setpt_pcnt = 9;          //  Pcnt duty cycle to apply when we are right on setpoint
 
-const uint8_t  default_gas_hc_not_cooking_rise_adj = 30;  //  At 1�F/sec rate of rise, we expect xx deg overshoot
+const uint8_t  default_gas_hc_not_cooking_rise_adj = 30;  //  At 1°F/sec rate of rise, we expect xx deg overshoot
 
 const uint8_t  default_gas_hc_not_cooking_pulse_cycle_secs = 60;   //  Use 60-second heat cycle while idle
 
@@ -100,7 +100,7 @@ const uint16_t melt_gas_solid_off_pulse_10ths = (25*10);
 const int16_t melt_solid_exit_tmp_f = (180);
 
 //  LIQUID shortening (gas & electric both the same)
-//  NOTE: Solid shortening automatically switches over to liquid pulse rates once we reach 175�F.
+//  NOTE: Solid shortening automatically switches over to liquid pulse rates once we reach 175°F.
 const uint16_t melt_liquid_on_pulse_10ths = (15*10);
 const uint16_t melt_liquid_off_pulse_10ths = (15*10);
 const int16_t	melt_liquid_exit_tmp_f = (180);
@@ -109,8 +109,8 @@ const int16_t	melt_liquid_exit_tmp_f = (180);
 //  C l e a n - o u t  (fryer boil-out mode)
 const uint8_t  max_clean_out_minutes = 60;      //  How long to run the cleaning function
 
-const int16_t  max_clean_out_tmp_f = 195;       //  Phil Deacon requested clean-out tmp limited to 195�F
-const int16_t  min_clean_out_tmp_f = 100;       //  (Previously we allowed prog to 212�F)
+const int16_t  max_clean_out_tmp_f = 195;       //  Phil Deacon requested clean-out tmp limited to 195°F
+const int16_t  min_clean_out_tmp_f = 100;       //  (Previously we allowed prog to 212°F)
 
 const int16_t  max_clean_out_tmp_c = 90;        //  (90C = 194F)
 const int16_t  min_clean_out_tmp_c = 40;
@@ -129,7 +129,7 @@ const uint8_t  default_dataLogPeriodSeconds = 1;     //  Logging Period in secon
 
 
 
-//  Recovery test (timed heatup 250-300�F)
+//  Recovery test (timed heatup 250-300°F)
 const uint8_t  default_full_elec_recovery_test_limit_secs = 100;    // 1 min 40 sec
 const uint8_t  default_split_elec_recovery_test_limit_secs = 100;
 const uint8_t  default_full_gas_recovery_test_limit_secs = 145;     // 2 min 25 sec
@@ -138,7 +138,7 @@ const uint8_t  default_split_gas_recovery_test_limit_secs = 145;
 //  O i l   M a n a g e m e n t
 
 //  Programmable polish
-#ifdef	McDONALDS
+#ifdef	McDONALDS_MOV // was McDONALDS (now McDONALDS_MOV) which was never defined before.
 const uint16_t  default_polish_secs = (5*60);    //  Default to 5 minutes
 #else
 const uint16_t  default_polish_secs = (15*60);    //  Default to 15 minutes
@@ -201,7 +201,7 @@ const uint8_t  min_filter_cycles = 0;      //  Min filter cycles setting
 //  S P E C I A L   E R R O R   L I M I T S
 //  The "pot temperature software high limit" value is defined here in the
 //  "custom values" file so that it can be lowered for special production
-//  low-temperature units (ie prog temperatures limited to 250�F, etc.).
+//  low-temperature units (ie prog temperatures limited to 250°F, etc.).
 //  The cpu tmp high limit is defined here just for the convenience of
 //  keeping it with the oil tmp high tmp limit.
 
@@ -218,7 +218,7 @@ const int16_t cpu_tmp_high_limit_f = 180;	// original value was 160.  Raised to 
 /*  when the current temperature exceeds these hardcoded limits, we protect       */
 /*  ourselves from runaway or invalid setpoint requests.  (Without these guard    */
 /*  values, the heat control routines would continue heating if they were given   */
-/*  an invalid setpt temp of 900�F, for example.)                                 */
+/*  an invalid setpt temp of 900°F, for example.)                                 */
 
 const int16_t heat_on_tmp_limit_f = 375;      /*  Heat kept off if tmp > limit */
 

@@ -290,7 +290,7 @@ void TIM5_CallBack(void)
              disp_update_tmr--;
 
              //  R e c o v e r y   T e s t 
-             //  We automatically time heat-up from 250�F to 300�F
+             //  We automatically time heat-up from 250°F to 300°F
              if ( (left_vat.recovery_test_state == rts_TIMING) 
                                            && (left_vat.recovery_test_secs < 0xFFFF) )
                   left_vat.recovery_test_secs++;

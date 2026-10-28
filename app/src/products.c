@@ -244,13 +244,13 @@ void init_prod_record( prod_type *prod_ptr, uint8_t prod_idx )
 #endif
         (*prod_ptr).quality_secs = (*prod_init_ptr).core_settings.quality_secs;
 
+        // Clear the product flags before setting any specific ones.
+        (*prod_ptr).product_flags = 0;
+
+        //  Set the AIF disable flag if specified in the core settings.
         if ( (*prod_init_ptr).core_settings.aif_disable )
         {
             (*prod_ptr).product_flags |= PRODUCT_FLAG_AIF_DISABLE;
-        }
-        else
-        {
-            (*prod_ptr).product_flags &= ~PRODUCT_FLAG_AIF_DISABLE;
         }
 
         //  The cook settings depend on world zone (US, Europe, Other), and depend on gas or elec
@@ -317,13 +317,10 @@ void init_prod_record( prod_type *prod_ptr, uint8_t prod_idx )
         (*prod_ptr).name_was_edited = FALSE;
 
         // Require quantity input at start of cook?
+        // NOTE: Product flags are cleared above, so only need to set the quantity input required flag if specified.
         if ( (*prod_init_ptr).core_settings.quantity_input_required )
         {
             (*prod_ptr).product_flags |= PRODUCT_FLAG_QUANTITY_INPUT_REQUIRED;
-        }
-        else
-        {
-            (*prod_ptr).product_flags &= ~PRODUCT_FLAG_QUANTITY_INPUT_REQUIRED;
         }
 
         //  Finally, calculate the "check value" for this product record

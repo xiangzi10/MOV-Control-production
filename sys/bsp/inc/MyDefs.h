@@ -522,6 +522,9 @@ typedef struct
 #define PRODUCT_FLAG_QUANTITY_INPUT_REQUIRED    0x02   // Setting this bit means the operator will be asked for a quantity when
                                                        // cooking this product. Clearing the bit means the operator will not be asked.
 
+//  Mask of all valid product flags.  Used to validate product_flags field in product records.
+#define PRODUCT_FLAGS_VALID_MASK  (PRODUCT_FLAG_AIF_DISABLE | PRODUCT_FLAG_QUANTITY_INPUT_REQUIRED)
+
 // Note:  Watch out for this one it is a NOT defined.  There is a pack already triggered above for cook interval code.
 #ifndef COOK_INTERVALS_SUPPORTED
 #pragma pack(1)
@@ -598,9 +601,11 @@ typedef struct
 
 } prod_type;
 
-/*  Cook Quantity - used for SCK  */
+#if COOK_QUANTITY_ENABLED
+
 #define COOK_QUANTITY_MIN         0
 #define COOK_QUANTITY_MAX         255
+
 #if COOK_QUANTITY_MAX > 999
    #define COOK_QUANTITY_WIDTH   4
 #elif COOK_QUANTITY_MAX > 99
@@ -611,6 +616,7 @@ typedef struct
    #define COOK_QUANTITY_WIDTH   1
 #endif
 
+#endif // COOK_QUANTITY_ENABLED
 
 #pragma pack()
 
@@ -903,6 +909,9 @@ typedef struct
 	uint8_t   oil_tmp_status;    //  AINP_NORMAL, AINP_FAILED, etc.
 	
 	//  R e a d y   S t a t u s
+	// The ready status code is determined by comparing the current oil temperature
+	// against the ready range thresholds.  The ready range thresholds are defined in CookMode.c.
+	// In particular, the defines are READY_RANGE_BELOW_F and READY_RANGE_ABOVE_F.
 	uint8_t  ready_status_code;
 
 	#define RSC_INIT          0        // "RSC" = "ready status code"...

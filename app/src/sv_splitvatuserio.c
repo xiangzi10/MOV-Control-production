@@ -71,7 +71,7 @@ enum eQTY_STATES
   QTY_STATE_REQUESTING_INPUT,
 #if HAS_SCK_COMMS
   QTY_STATE_SEND_RESULT,
-#endif
+#endif // HAS_SCK_COMMS
   QTY_STATE_FINISHED,
   NUM_QTY_STATE
 };
@@ -2064,6 +2064,22 @@ static void do_indiv_cook_tmr_user_io( vat_data_type *this_vat, cook_group_type 
 				   Cook will start regardless of temperature.*/
 
 #ifndef KFC_MOV
+#if LOW_TMP_LOCKOUT_FEATURE
+				// If low tmp. lockout feature is enabled AND low temp. is occurring AND
+				// time since ready has exceeded the minimum amount of time.
+				else if ( ( sys2.misc_options & misc_LOW_TMP_LOCKOUT) &&
+						  (this_vat->low_tmp_condition == TRUE) &&
+						  ((*this_vat).secs_since_ok_to_cook > LOW_TMP_COOK_OK_SECS))
+				{
+					// If lockout feature is enabled and low tmp. condition is met and have been out of
+					// ready range for awhile, don't start cook.
+					do_bad_key_sound();
+				}
+				// If low temp. lockout feature is disabled then drop through and allow a cook to start
+				// at any temperature (and other checks below passing).
+#else
+				// Code that doesn't have the ability to turn the lo tmp check on or off acts as if the
+				// feature is enabled (always).
 				else if ( ((*this_vat).low_tmp_condition) 
 						&& ((*this_vat).secs_since_ok_to_cook > LOW_TMP_COOK_OK_SECS) )
 				{
@@ -2071,7 +2087,8 @@ static void do_indiv_cook_tmr_user_io( vat_data_type *this_vat, cook_group_type 
 					//  (Unless we were "ok to cook" less than 10 seconds ago -- then don't block it.)
 					do_bad_key_sound();
 				}
-#endif
+#endif // LOW_TMP_LOCKOUT_FEATURE
+#endif // (NOT) KFC_MOV
 
 #ifdef COOK_INTERVALS_SUPPORTED
                 // The rule for software with cook intervals is that only 1 cook cycle per vat
@@ -2350,18 +2367,13 @@ static void do_indiv_cook_tmr_user_io( vat_data_type *this_vat, cook_group_type 
 				}
 				else 
 				{
-					//  MULTI mode: Show dashes -- user must select product before cooking
+					// MULTI mode:
 					put_ptr = (*cook_tmr_ptr).tmr_disp_ptr;
-#ifdef GVE
+#ifdef GVE // General Market and Dicos builds.
+					// Show "RDY ".  User must select product before cooking.
 					put_text(short_ready_msg_text4[language_code]);
-					for ( int i = 0; i <= MAX_PROD_BTN_NUM; i++ )
-					{
-						if ( sys3.prod_btn_assign[i] != 0xFF )
-							BIT_SET( number_btn_leds, prod_leds_tbl[i] );
-					}
 #else
-					//  MULTI mode: Show dashes -- user must select product before cooking
-
+					// Show " ---".  User must select product before cooking.
 					put_text( " ---" );
 #endif // #ifdef GVE
 				}
@@ -2665,12 +2677,13 @@ static void do_split_vat_cook_mode_user_io( vat_data_type *this_vat, cook_group_
             {
                 if( (( *this_side).cooking_cnt == 0) && ((*this_side).quality_tmr_cnt == 0) )
                 {
-// READY in display is written over with " ---" by do_indiv_cook_tmr_user_io below.
-// If a READY indicator is needed, set (*this_vat).main_disp_already_done = TRUE to stop timer handler from updating display.
-//                    memcpy( (*this_vat).disp8_ptr, (char*) &(ready_msg_text8[language_code]), 8);
+                    // Handle blinking of product LEDs when no cooking or quality timer is active here
+                    // verses in the do_indiv_cook_tmr_user_io() function.
+                    // Only buttons with assigned products will have their LEDs blinked.
+                    // NOTE:  Each timer's display will be updated by do_indiv_cook_tmr_user_io() and not here.
                     if ( blink_tmr & BLINK_1HZ )
                     {
-                        for( int i = 0; i<10 ; ++i)
+                        for( int i = 0; i <= MAX_PROD_BTN_NUM ; ++i)
                         {
                             if (sys3.buttonToProductIdx[i] != 0xFF)
                             {
@@ -2908,18 +2921,17 @@ static void do_full_vat_cook_mode_user_io( void )
                     (left_side.cooking_cnt == 0) &&
                     (left_side.quality_tmr_cnt == 0) )
                 {
-// READY in display is written over with " ---" by do_indiv_cook_tmr_user_io below.
-// If a READY indicator is needed, set right_vat.main_disp_already_done = TRUE to stop timer handler from updating display.
-//                    memcpy( &main_disp.digit[0], (char*) &(ready_msg_text8[language_code]), 8 );
-//                    memcpy( &main_disp.digit[8], (char*) &(ready_msg_text8[language_code]), 8);
-
+                    // Handle blinking of product LEDs when no cooking or quality timer is active here
+                    // verses in the do_indiv_cook_tmr_user_io() function.
+                    // Only buttons with assigned products will have their LEDs blinked.
+                    // NOTE:  Each timer's display will be updated by do_indiv_cook_tmr_user_io() and not here.
                     if ( blink_tmr & BLINK_1HZ )
                     {
-                        for( int i = 0; i<10 ; ++i)
+                        for( int i = 0; i <= MAX_PROD_BTN_NUM ; ++i)
                         {
                             if (sys3.buttonToProductIdx[i] != 0xFF)
                             {
-                                BIT_SET(number_btn_leds, prod_leds_tbl[i]);
+                               BIT_SET(number_btn_leds, prod_leds_tbl[i]);
                             }
                         }
                     }

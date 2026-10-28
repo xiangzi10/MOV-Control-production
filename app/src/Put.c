@@ -870,14 +870,14 @@ void put_tmp_ofs( int16_t tmp_ofs_value )   //  tmp value always passed here in 
 
 
 //-----------------------------------------------------------------------------------------------------------
-//  p u t _ t m p _ v a l u e _ x x x d   (Put Temperature Value) routine   (range: -99� to 999�)
+//  p u t _ t m p _ v a l u e _ x x x d   (Put Temperature Value) routine   (range: -99° to 999°)
 //
 //  This routine displays the temperature value -- passed here as a Fahrenheit value -- in the currently
 //  selected temperature units (Fahrenheit or Centigrade).  
 //  
 //  No check is made here for "high" or "low" values, etc.
 // 
-//  The print data always occupies four consecutive characters: XXX�  NO "F" or "C" is displayed
+//  The print data always occupies four consecutive characters: XXX°  NO "F" or "C" is displayed
 //----------------------------------------------------------------------------------------------------------
 
 void put_tmp_value_xxxd( int16_t tmp_value )   //  tmp value always passed here in deg f!
@@ -897,14 +897,14 @@ void put_tmp_value_xxxd( int16_t tmp_value )   //  tmp value always passed here 
 
 
 //-----------------------------------------------------------------------------------------------------------
-//  p u t _ t m p _ v a l u e    (Put Temperature Value) routine   (range: -99�X to 999�X)
+//  p u t _ t m p _ v a l u e    (Put Temperature Value) routine   (range: -99°X to 999°X)
 //
 //  This routine displays the temperature value -- passed here as a Fahrenheit value -- in the currently
 //  selected temperature units (Fahrenheit or Centigrade).  
 //  
 //  No check is made here for "high" or "low" values, etc.
 // 
-//  The print data always occupies five consecutive characters: XXX�F or XXX�C.
+//  The print data always occupies five consecutive characters: XXX°F or XXX°C.
 //----------------------------------------------------------------------------------------------------------
 
 void put_tmp_value( int16_t tmp_value )   //  tmp value always passed here in deg f!

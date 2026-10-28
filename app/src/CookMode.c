@@ -123,7 +123,17 @@ uint8_t  cm_any_alarm_or_eoc_right_now;  //  *any* alarm, Cook EOC, QT EOC
  *  needs to be re-evaluated: as when the user selects a new product, or changes the temperature
  *  setpoint, etc, or when a power-loss/resume occurs, etc.  */
 
-// 5/4/2018:  Changed by Eric Raderer, Max Chen and Sam Bailey
+// 5/4/2018:  Changed by Eric Raderer, Max Chen and Sam Bailey.
+// These defines are used to determine if the seconds since ready for button[x] clk is
+// allowed to increment based on the current oil temperature relative to the ready range.
+// If oil temperature is within the ready range, seconds since ready is reset to 0.
+// If oil temperature is outside the ready range, seconds since ready increments.
+// The seconds since ready clock maxes out at 0xFF.
+// -----
+// These defines are also used to set the ready_status_code values of RSC_BELOW_READY,
+// RSC_READY, and RSC_ABOVE_READY.  Ready_status_code is used as a reference for
+// clearing the auto idle clock when the vat temperature is not in the ready range.
+
 #ifdef KFC_MOV
 #define READY_RANGE_BELOW_F  2     /*  Ready range starts x deg F below setpoint  */
 #define READY_RANGE_ABOVE_F  10    /*  Ready range up to y deg F above setpoint  */
@@ -194,34 +204,34 @@ prod_type *prod_ptr;
 //  s e t p t s _ m a t c h ,   s e t p t s _ d o n t _ m a t c h
 //
 //  This routine should be called anytime we are comparing two setpoints or temperatures
-//  to see if they match.  Due to the mapping between �F and �C some quirks arise, and
+//  to see if they match.  Due to the mapping between °F and °C some quirks arise, and
 //  the easiest way to accomodate them is to allow any two setpoints that are within
-//  1�F of each other to be considered a match.
+//  1°F of each other to be considered a match.
 //
-//  Internally all setpoint temperatures are stored as �F values and all temperature
-//  regulation is performed in �F.  If a control is set to operate in �C mode, it is
-//  simply instructing the *display* routines to show �C values even though everything
-//  internally is still handled as �F.
+//  Internally all setpoint temperatures are stored as °F values and all temperature
+//  regulation is performed in °F.  If a control is set to operate in °C mode, it is
+//  simply instructing the *display* routines to show °C values even though everything
+//  internally is still handled as °F.
 //
-//  A problem arises due to the fact that �F <--> �C is not a one-to-one mapping in
-//  both directions.  If a fryer is in �F mode and a product is set to 350�F, then the 
-//  fryer is changed to �C mode, the setpoint is shown as 177�C.  However, a different
-//  product that is programmed from scratch in �C mode as 177�C is stored internally
-//  as 351�F.  So if we compare for exact setpoint match these two products -- which
-//  both show as 177�C -- would be considered mismatched.  If cooking the first
+//  A problem arises due to the fact that °F <--> °C is not a one-to-one mapping in
+//  both directions.  If a fryer is in °F mode and a product is set to 350°F, then the 
+//  fryer is changed to °C mode, the setpoint is shown as 177°C.  However, a different
+//  product that is programmed from scratch in °C mode as 177°C is stored internally
+//  as 351°F.  So if we compare for exact setpoint match these two products -- which
+//  both show as 177°C -- would be considered mismatched.  If cooking the first
 //  product, the control would not allow the user to cook the second product.
 //
-//  An easy way around this is to simply allow a +/-1�F tolerance when comparing two
-//  setpoints.  This routine would consider 350�F and 351�F to be a setpoint match.
-//  On the other hand, 176�C maps to 349�F, and it would consider a 349�F product and
-//  a 350�F product to be a match -- even though they show two different C values:
-//  176�C and 177�C.
+//  An easy way around this is to simply allow a +/-1°F tolerance when comparing two
+//  setpoints.  This routine would consider 350°F and 351°F to be a setpoint match.
+//  On the other hand, 176°C maps to 349°F, and it would consider a 349°F product and
+//  a 350°F product to be a match -- even though they show two different C values:
+//  176°C and 177°C.
 //
 // --------------------------------------------------------------------------------------
 
 // static char setpts_match( int16_t temp1f, int16_t temp2f )
 //     {
-//     //  Are the two values within 1�F of each other?
+//     //  Are the two values within 1°F of each other?
 //     if ( (temp1f >= temp2f-1) && (temp1f <= temp2f+1) )
 //          return( TRUE );
 //     else return( FALSE );          
@@ -229,7 +239,7 @@ prod_type *prod_ptr;
 
 static char setpts_dont_match( int16_t temp1f, int16_t temp2f )
      {
-     //  Are the two values more than 1�F away from each other?
+     //  Are the two values more than 1°F away from each other?
      if ( (temp1f < temp2f-1) || (temp1f > temp2f+1) )
           return( TRUE );
      else return( FALSE );          
@@ -1873,7 +1883,7 @@ void do_split_vat_cook_state_ctrl( cook_group_type *this_side )
                (*vat_ptr).low_tmp_condition = TRUE;
           else (*vat_ptr).low_tmp_condition = FALSE;
           }
-     
+
      //  1 H z :   Monitor "Ready" status, etc.
      if ( (*vat_ptr).ready_status_1hz_tick )
           {
@@ -2009,7 +2019,7 @@ void do_split_vat_cook_state_ctrl( cook_group_type *this_side )
           }
 
      //  >>> NOTE: TO ASSIST BOIL-OUT, WHICH IS JUST IMPLEMENTED AS A PRODUCT RIGHT NOW,
-     //            IF THE PROGRAMMED SETPOINT IS < 212�F, WE FORCE PC-FACTOR = 1.
+     //            IF THE PROGRAMMED SETPOINT IS < 212°F, WE FORCE PC-FACTOR = 1.
      if ( (*vat_ptr).req_oil_tmp_setpt_f < 212 )
           (*vat_ptr).req_pc_factor = 1;
      //  If any cooking, set req PC factor to average of PC factors of cooking products.

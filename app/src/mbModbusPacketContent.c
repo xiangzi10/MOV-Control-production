@@ -962,7 +962,7 @@ uint8_t getRegisterData( uint8_t * startPtr, uint16_t _reg_id, uint8_t _num_regs
 				#if ( PROD_ABBREV_NUM_CHARS == 3 )
 				  *(dataPtr+1) = ' ';
 				#else
-				  *(dataPtr) = prod[prodIndex].abbrev[3];
+				  *(dataPtr+1) = prod[prodIndex].abbrev[3];
 				#endif
 			}
 		}
@@ -1588,7 +1588,7 @@ uint8_t getVatType( void )
 //  packet.data[16] = Alarm Value Left 2
 //  packet.data[17] = Alarm Value Left 3
 //  packet.data[18] = Alarm Value Left 4
-//  packet.data[19],[20] = Vat Temp Right (ex. 0x1770 = 6000 dec., 6000/16 = 375.0�F)
+//  packet.data[19],[20] = Vat Temp Right (ex. 0x1770 = 6000 dec., 6000/16 = 375.0°F)
 //  packet.data[21],[22] = Vat Temp Left (0000 if full vat)
 //  packet.data[23] = Frying Product Right Position 1 (product index being cooked in Right 1) [range 0-39]
 //  packet.data[24] = Frying Product Right Position 2 (product index being cooked in Right 2) [range 0-39]
@@ -1702,7 +1702,7 @@ uint8_t splitVat;
 	else *(destPtr+49) = *(destPtr+50) = 0; // if full, no left count
 
 	// Last Right Vat, Left Vat Recovery Times [51-54]
-	//  NOTE: MSB = 1 ==> Recovery Test was quit early -- before we hit 300�F
+	//  NOTE: MSB = 1 ==> Recovery Test was quit early -- before we hit 300°F
 	//  We need to mask that bit off before we send the value to the gateway.
 	getRVatRecoveryTime(destPtr+51);
 	getLVatRecoveryTime(destPtr+53);
@@ -2307,7 +2307,7 @@ uint8_t RangeCheckProductValues( uint8_t * valuePtr )
 	// Cook Time (max cook time is 99:59) [16-17]
 	if (valueOutOfRange((valuePtr+16), 0)) packetError = 16;
 
-	// Vat Temp (Max of 380�F....380*16 = 6080) or if temp has a fractional part, show error [18-19]
+	// Vat Temp (Max of 380°F....380*16 = 6080) or if temp has a fractional part, show error [18-19]
 	if (tmpOutOfRange(valuePtr+18)) packetError = 18;
 
 	// Duty Time 1 (max cook time is 99:59) [20-21]

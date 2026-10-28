@@ -40,7 +40,7 @@
 *  the hardcoded (constant) message definition.  This tells the
 *  message display routine to get the corresponding ascii characters
 *  from the msg_sub_digit's array.  At run-time, then, we simply need
-*  to put the appropriate temperature ("123�F") into the 
+*  to put the appropriate temperature ("123°F") into the 
 *  msg_sub_digit[0]..[4] characters.  If we continue to update the
 *  temperature value there, it will even change appropriately as the
 *  message scrolls across the displays.
@@ -529,6 +529,11 @@ extern const char sp_polish_secs_msg[];
 extern const char sp_prog_mode_intro_msg[];
 extern const char sp_quick_config_done_msg[];
 extern const char sp_quick_config_msg[];
+
+#if LOW_TMP_LOCKOUT_FEATURE
+extern const char sp_low_tmp_lockout_enabled_msg[];
+#endif // LOW_TMP_LOCKOUT_FEATURE
+
 extern const char sp_recovery_test_limit_secs_msg[];
 //extern const char sp_rtd_delta_assert_full_msg[];
 //extern const char sp_rtd_delta_assert_low_msg[];

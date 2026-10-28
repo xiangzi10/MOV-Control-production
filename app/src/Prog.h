@@ -109,7 +109,7 @@ extern uint8_t  prog_substep;
 *   both set to YES, then we will show the user program related parameters and allow changes:
 *
 *         SP-6    IDLE MODE ENABLED ?        YES
-*         SP-6A   IDLE SETPT                 250�F
+*         SP-6A   IDLE SETPT                 250°F
 *         SP-6B   AUTO-IDLE MINUTES            5
 *         SP-6C   USE P12 FOR IDLE?          YES
 *         SP-7    FILTER TRACKING ENABLED    YES
@@ -364,12 +364,12 @@ void prog_sys_pcnt_var( uint8_t *sys_var_ptr,                  /*  Pointer to th
 *  should be indicated --  0 = "NO",  1 = "YES",   or 0 = "OFF", 1 = "ON", etc.
 *  The available list options are pretty much targetted to the various 
 *  system parameter variables -- ie normal no/yes or off/on settings, plus
-*  list of available language codes, and list allowing selection of �F/�C.
+*  list of available language codes, and list allowing selection of °F/°C.
 *-----------------------------------------------------------------------------*/
 
 //  List codes: is this a No/Yes type setting?  Off/On?  DegF/DegC?  Language?
 #define LIST_NO_YES                   0   //  0 ==> NO,  1 ==> YES
-#define LIST_F_C                      1   //  0 ==> �F,  1 ==> �C
+#define LIST_F_C                      1   //  0 ==> °F,  1 ==> °C
 #define LIST_LANGUAGES                2   //  Language Codes...
 #define LIST_MELT_OPTIONS             3   //  Melt cycle options codes...
 #define LIST_FILTER_MODES             4   //  Filter tracking modes: OFF, MIXED, GLOBAL
