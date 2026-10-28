@@ -28,6 +28,9 @@ been replaced with the GM software (173904).  Last version was C.
 [Conditional Compile Document](docs/CCFlags.md)  
 
 # Recent Changes  
+- 10/28/2026:  SRL 2.10:  Low Temperature Lockout feature with conditional compile support added.  
+  - Gives software ability to disable the feature, previously was always enabled.  
+  - KFC has its own conditional compile flag that always skipped temperature check on cook start attempt.
 - 04/09/2026:  Cook interval feature with conditional compile support added.
 - 12/16/2024:  Added ready indicator when control is ready to cook. 
 - 08/20/2024:  Added functionality to import/export setpoints via USB.
