@@ -705,7 +705,7 @@ static void add_rt_accums_to_stats_record( void )
 			stats1.day_left_auto_add_oil_cnt[stats_day_of_the_week] = 0;
 			stats1.day_right_auto_add_oil_cnt[stats_day_of_the_week] = 0;
 			
-			for ( i = 0; i <= MAX_PROD_BTN_NUM; i++ ) 
+			for ( i = 0; i <= MAX_PROD_BTN_IDX; i++ )
 			{
 				stats2.day_cook_cnt[stats_day_of_the_week][i] = 0;
 			}

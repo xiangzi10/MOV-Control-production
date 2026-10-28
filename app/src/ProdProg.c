@@ -500,7 +500,7 @@ static void do_select_prog_prod_step( void )
 
           //  Light all assigned product button LED's.  Blink if assigned to selected product.
           number_btn_leds = 0;
-          for ( i = 0; i <= MAX_PROD_BTN_NUM; i++ )
+          for ( i = 0; i <= MAX_PROD_BTN_IDX; i++ )
                {
                if ( sys3.buttonToProductIdx[i] <= MAX_PROD_INDEX )
                     {
@@ -1959,7 +1959,7 @@ static void do_assign_btn_step( void )
           memcpy( &main_disp.digit[8], &prog_prod.name, PROD_NAME_NUM_CHARS );
 
           //  Light up any prod button that is already assigned to this product
-          for ( i = 0; i <= MAX_PROD_BTN_NUM; i++ )
+          for ( i = 0; i <= MAX_PROD_BTN_IDX; i++ )
                {
                if ( sys3.buttonToProductIdx[i] == prog_prod_idx )
                     BIT_SET( number_btn_leds, prod_leds_tbl[i] );
@@ -2121,7 +2121,7 @@ static void do_qty_input_reqd_step( void )
 void remote_assign_btn_step( uint8_t prod_idx, uint8_t btn_num )
      {
 
-     if ((prod_idx > MAX_PROD_INDEX) || (btn_num > MAX_PROD_BTN_NUM))
+     if ((prod_idx > MAX_PROD_INDEX) || (btn_num > MAX_PROD_BTN_IDX))
           {
                start_song( bad_entry_song );
                return;

@@ -693,7 +693,7 @@ typedef struct
 //  left-to-right to the 10 product buttons on the front panel.
 //  That is, prod_btn_num 0..9 corresponds to buttons #1..#10 (labeled '1'..'9' and '0').
 #define NUM_PROD_BTNS  (10)
-#define MAX_PROD_BTN_NUM  (NUM_PROD_BTNS-1)  //  zero-base indices, 0..9
+#define MAX_PROD_BTN_IDX  (NUM_PROD_BTNS-1)  //  zero-base indices, 0..9
 
 
 

@@ -829,10 +829,10 @@ void show_daily_stats_info( void )      // <<< ONLY SUPPORTING HP NAVIGATION AT 
 			break;
 
 #define  PROD_BTN_0_SUBSTEP (18)
-#define  DS_MAX_PROD_SUBSTEP_12BTN  (PROD_BTN_0_SUBSTEP+MAX_PROD_BTN_NUM)
+#define  DS_MAX_PROD_SUBSTEP_12BTN  (PROD_BTN_0_SUBSTEP+MAX_PROD_BTN_IDX)
 		default:
 			//  Substeps 14..23 are cook counts for product buttons 1..10
-			if ( prog_substep <= ( PROD_BTN_0_SUBSTEP + MAX_PROD_BTN_NUM ) )  
+			if ( prog_substep <= ( PROD_BTN_0_SUBSTEP + MAX_PROD_BTN_IDX ) )
 			{
 				//  Cook count for each product
 				put_text( "COOK " );                  
@@ -966,7 +966,7 @@ void show_usage_stats_info( void )
 	//         N+2 = "Reset *Done*"
 	//         N+3 = "X Canceled X"
 
-#define  USG_MAX_DATA_SUBSTEP   (18+MAX_PROD_BTN_NUM)
+#define  USG_MAX_DATA_SUBSTEP   (18+MAX_PROD_BTN_IDX)
 #define  USG_ENTER_CODE_SUBSTEP (USG_MAX_DATA_SUBSTEP+1)
 #define  USG_DONE_SUBSTEP       (USG_MAX_DATA_SUBSTEP+2)
 #define  USG_CANCELED_SUBSTEP   (USG_MAX_DATA_SUBSTEP+3)
@@ -1174,10 +1174,10 @@ void show_usage_stats_info( void )
 				break;
 
 #define  USG_PROD_BTN_0_SUBSTEP (16)   //  Changes here? fix USG_MAX_DATA_SUBSTEP above...
-#define  USG_MAX_PROD_SUBSTEP  (USG_PROD_BTN_0_SUBSTEP+MAX_PROD_BTN_NUM)
+#define  USG_MAX_PROD_SUBSTEP  (USG_PROD_BTN_0_SUBSTEP+MAX_PROD_BTN_IDX)
 			default:
 				//  Substeps 18..27 are cook counts for products 1..10
-				if ( prog_substep <= ( USG_PROD_BTN_0_SUBSTEP + MAX_PROD_BTN_NUM ) )  
+				if ( prog_substep <= ( USG_PROD_BTN_0_SUBSTEP + MAX_PROD_BTN_IDX ) )
 				{
 					//  Cook count for each product
 					put_text( "COOK " );                  

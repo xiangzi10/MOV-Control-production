@@ -2683,7 +2683,7 @@ static void do_split_vat_cook_mode_user_io( vat_data_type *this_vat, cook_group_
                     // NOTE:  Each timer's display will be updated by do_indiv_cook_tmr_user_io() and not here.
                     if ( blink_tmr & BLINK_1HZ )
                     {
-                        for( int i = 0; i <= MAX_PROD_BTN_NUM ; ++i)
+                        for( int i = 0; i <= MAX_PROD_BTN_IDX ; ++i)
                         {
                             if (sys3.buttonToProductIdx[i] != 0xFF)
                             {
@@ -2927,7 +2927,7 @@ static void do_full_vat_cook_mode_user_io( void )
                     // NOTE:  Each timer's display will be updated by do_indiv_cook_tmr_user_io() and not here.
                     if ( blink_tmr & BLINK_1HZ )
                     {
-                        for( int i = 0; i <= MAX_PROD_BTN_NUM ; ++i)
+                        for( int i = 0; i <= MAX_PROD_BTN_IDX ; ++i)
                         {
                             if (sys3.buttonToProductIdx[i] != 0xFF)
                             {
