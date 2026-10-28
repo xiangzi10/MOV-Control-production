@@ -579,8 +579,11 @@ void show_daily_stats_info( void )      // <<< ONLY SUPPORTING HP NAVIGATION AT 
 		prog_substep = 1;
 	}
 
-	// Substep 1 = Legend, 2 = Date, 3 = Hours, 4 = Filtered Cnt, 
-	//         5 = Total Cook Cnt, 6 = Quit Ck Early Cnt, 7..7+MAX_PROD_NUM = indiv cook counts
+	// Substep 1 = Legend, 2 = Date,
+	//         3..9 = Left side (hours, filtered, bypass, add oil, dispose, recovery, total cooks),
+	//         10..16 = Right side (same items),
+	//         17 = Quit Ck Early Cnt,
+	//         18..18+MAX_PROD_BTN_IDX = indiv cook counts
 	//  D I S P L A Y S
 	if ( need_disp_update )
 	{
@@ -828,22 +831,22 @@ void show_daily_stats_info( void )      // <<< ONLY SUPPORTING HP NAVIGATION AT 
 			put_3dig( stats2.day_cook_quit_early_cnt[ds_day_index], ZBLANK_YES );
 			break;
 
-#define  PROD_BTN_0_SUBSTEP (18)
-#define  DS_MAX_PROD_SUBSTEP_12BTN  (PROD_BTN_0_SUBSTEP+MAX_PROD_BTN_IDX)
+#define  DS_PROD_BTN_0_SUBSTEP (18)
+#define  DS_MAX_PROD_SUBSTEP  (DS_PROD_BTN_0_SUBSTEP+MAX_PROD_BTN_IDX)
 		default:
-			//  Substeps 14..23 are cook counts for product buttons 1..10
-			if ( prog_substep <= ( PROD_BTN_0_SUBSTEP + MAX_PROD_BTN_IDX ) )
+			//  Substeps 18..27 are cook counts for product buttons 1..10
+			if ( prog_substep <= ( DS_PROD_BTN_0_SUBSTEP + MAX_PROD_BTN_IDX ) )
 			{
 				//  Cook count for each product
 				put_text( "COOK " );                  
-				i = prog_substep - PROD_BTN_0_SUBSTEP;
+				i = prog_substep - DS_PROD_BTN_0_SUBSTEP;
 				put_text( prod_btn_id_text3[i] );   // "-1-", etc
 				put_ptr = &main_disp.digit[13];
 				put_3dig( stats2.day_cook_cnt[ds_day_index][i], ZBLANK_YES );
 				//  Blink the one we're displaying
 				if ( blink_tmr & BLINK_2HZ ) BIT_CLEAR( number_btn_leds, prod_leds_tbl[i] );
 				//  If we're on last product, get rid of DOWN btn LED...
-				if ( prog_substep == DS_MAX_PROD_SUBSTEP_12BTN ) BIT_CLEAR( misc_leds, DOWN_ARROW_LED );
+				if ( prog_substep == DS_MAX_PROD_SUBSTEP ) BIT_CLEAR( misc_leds, DOWN_ARROW_LED );
 			}
 			else prog_substep = 0;
 		}  // end of switch
@@ -879,7 +882,7 @@ void show_daily_stats_info( void )      // <<< ONLY SUPPORTING HP NAVIGATION AT 
 		else prog_substep++;
 
 		//  "Filter Counts" available only on "Filter Lockout" fryers...
-		if ( prog_substep >= PROD_BTN_0_SUBSTEP ) prog_substep = 2;
+		if ( prog_substep >= DS_PROD_BTN_0_SUBSTEP ) prog_substep = 2;
 	}
 
 	else if ( new_key == UP_ARROW_KEY )
@@ -905,7 +908,7 @@ void show_daily_stats_info( void )      // <<< ONLY SUPPORTING HP NAVIGATION AT 
 			//  If full vat, skip over all left side stuff
 			prog_substep = DS_FIRST_RIGHT_SUBSTEP;
 		}
-		else if ( prog_substep < DS_MAX_PROD_SUBSTEP_12BTN )
+		else if ( prog_substep < DS_MAX_PROD_SUBSTEP )
 		{
 			prog_substep++;
 		}
@@ -915,7 +918,7 @@ void show_daily_stats_info( void )      // <<< ONLY SUPPORTING HP NAVIGATION AT 
 	//  Product keys select cook counts directly
 	else if ( (new_key >= first_prod_key) && (new_key <= last_prod_key) )
 	{
-		prog_substep = PROD_BTN_0_SUBSTEP + (new_key - NUMBER_1_KEY);
+		prog_substep = DS_PROD_BTN_0_SUBSTEP + (new_key - NUMBER_1_KEY);
 	}
 	
 	//  - - -  E x i t   K e y s  - - -
@@ -959,20 +962,23 @@ void show_usage_stats_info( void )
 		prog_substep = 1;
 	}
 
-	// Substep 1 = Legend, 2 = Since, 3 = Hours, 4 = Filtered Cnt, 
-	//         5 = Total Cook Cnt, 6 = Oil Use by Cooks, 7 = Oil Use by Hours
-	//         8..8+MAX_PROD_NUM = indiv cook counts
+	// Substep 1 = Legend, 2 = Since,
+	//         3..8 = Left side (hours, filtered, bypass, add oil, dispose, total cooks),
+	//         9..14 = Right side (same items),
+	//         15 = Quit Ck Early Cnt,
+	//         16..16+MAX_PROD_BTN_IDX = indiv cook counts (N = last one)
 	//         N+1 = "Reset Usage" / "Enter Code"
 	//         N+2 = "Reset *Done*"
 	//         N+3 = "X Canceled X"
 
-#define  USG_MAX_DATA_SUBSTEP   (18+MAX_PROD_BTN_IDX)
-#define  USG_ENTER_CODE_SUBSTEP (USG_MAX_DATA_SUBSTEP+1)
-#define  USG_DONE_SUBSTEP       (USG_MAX_DATA_SUBSTEP+2)
-#define  USG_CANCELED_SUBSTEP   (USG_MAX_DATA_SUBSTEP+3)
+#define  USG_PROD_BTN_0_SUBSTEP (16)
+#define  USG_MAX_PROD_SUBSTEP   (USG_PROD_BTN_0_SUBSTEP+MAX_PROD_BTN_IDX)
+#define  USG_ENTER_CODE_SUBSTEP (USG_MAX_PROD_SUBSTEP+1)
+#define  USG_DONE_SUBSTEP       (USG_MAX_PROD_SUBSTEP+2)
+#define  USG_CANCELED_SUBSTEP   (USG_MAX_PROD_SUBSTEP+3)
 
 	// ------------------- L e g e n d   a n d   D a t a   S u b s t e p s ------------------
-	if ( prog_substep <= USG_MAX_DATA_SUBSTEP )
+	if ( prog_substep <= USG_MAX_PROD_SUBSTEP )
 	{
 		//  D I S P L A Y S
 		if ( need_disp_update )
@@ -1173,10 +1179,8 @@ void show_usage_stats_info( void )
 				put_5dig( stats2.usage_cook_quit_early_cnt, ZBLANK_YES );
 				break;
 
-#define  USG_PROD_BTN_0_SUBSTEP (16)   //  Changes here? fix USG_MAX_DATA_SUBSTEP above...
-#define  USG_MAX_PROD_SUBSTEP  (USG_PROD_BTN_0_SUBSTEP+MAX_PROD_BTN_IDX)
 			default:
-				//  Substeps 18..27 are cook counts for products 1..10
+				//  Substeps 16..25 are cook counts for products 1..10
 				if ( prog_substep <= ( USG_PROD_BTN_0_SUBSTEP + MAX_PROD_BTN_IDX ) )
 				{
 					//  Cook count for each product
@@ -1214,7 +1218,10 @@ void show_usage_stats_info( void )
 			}
 
 			if ( prog_substep >= USG_PROD_BTN_0_SUBSTEP )
-			prog_substep = 2;
+			{
+				//  If past the last product substep, wrap around to the since substep.
+				prog_substep = 2;
+			}
 
 			prog_tmr = 0;
 		}
@@ -1319,8 +1326,8 @@ void show_usage_stats_info( void )
 			}
 			else if ( pw_pwd_entry_step == PWD_REJECTED )
 			{
-				//  Rejected: already got "-BAD CODE-", return to the "legend" step
-				prog_substep = USG_MAX_DATA_SUBSTEP;
+				//  Rejected: already got "-BAD CODE-", return to the last data step
+				prog_substep = USG_MAX_PROD_SUBSTEP;
 				start_song( cancel_song );
 			}
 			else 
@@ -1396,7 +1403,7 @@ void show_usage_stats_info( void )
 
 			if ( msg_is_done() )
 			{    //  Return to the last data item step
-				prog_substep = USG_MAX_DATA_SUBSTEP;
+				prog_substep = USG_MAX_PROD_SUBSTEP;
 			}
 		}
 
