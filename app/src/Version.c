@@ -27,7 +27,7 @@ const char controller_id_text8[9] = "        ";
 #endif
 
 //  S O F T W A R E   I D E N T I F I C A T I O N
-const char software_release_text8[9] = "2.10    ";
+const char software_release_text8[9] = "2.11    ";
 
 
 //  ^^^ NOTE: DO NOT USE LAST 2 CHARACTERS IN THE text8 ABOVE!!!

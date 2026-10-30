@@ -379,12 +379,12 @@ void update_vat_setpts( void )
 
 	// VALIDATION:
 	// Validate the "vat is dedicated to *button* i" value for each side.  Fix if needed.
-	if ( sys3.left_side_dedicated_prod_btn_idx > MAX_PROD_BTN_NUM )
+	if ( sys3.left_side_dedicated_prod_btn_idx > MAX_PROD_BTN_IDX )
 	{
 		sys3.left_side_dedicated_prod_btn_idx = 0;		// "finish edit and save" called below.
 	}
 
-	if ( sys3.right_side_dedicated_prod_btn_idx > MAX_PROD_BTN_NUM )
+	if ( sys3.right_side_dedicated_prod_btn_idx > MAX_PROD_BTN_IDX )
 	{
 		sys3.right_side_dedicated_prod_btn_idx = 0;		// "finish edit and save" called below.
 	}

@@ -696,8 +696,8 @@ void pu_init2_validate_cook_state_ctrl( void )
      temp_byte = FALSE;       //  We'll use temp_byte to track whether we need a reset or not
 
      if ( (left_side.tmr_mode > TM_MAX_VALUE) || (right_side.tmr_mode > TM_MAX_VALUE)
-               || (left_side.dedicated_prod_btn_idx > MAX_PROD_BTN_NUM)
-               || (right_side.dedicated_prod_btn_idx > MAX_PROD_BTN_NUM) )
+               || (left_side.dedicated_prod_btn_idx > MAX_PROD_BTN_IDX)
+               || (right_side.dedicated_prod_btn_idx > MAX_PROD_BTN_IDX) )
           temp_byte = TRUE;
 
      //  Check cook_tmr[0] (Timer1) and cook_tmr[1] (Timer2) on each side
@@ -896,7 +896,7 @@ static void update_ready_status_codes_1hz( vat_data_type *this_vat )
      //  max out the "seconds since ready" timer for each product.
      if ( (*this_vat).ready_status_code == RSC_INIT )
           {
-          for ( b = 0; b <= MAX_PROD_BTN_NUM; b++ )
+          for ( b = 0; b <= MAX_PROD_BTN_IDX; b++ )
                (*this_vat).secs_since_ready_for_btn[b] = 0xFF;
           }
 
@@ -917,7 +917,7 @@ static void update_ready_status_codes_1hz( vat_data_type *this_vat )
 
      //  O n c e   E a c h   S e c o n d  --  " S e c o n d s   s i n c e   R e a d y "
      //  Update the "Seconds since ready" variables for each product button.
-     for ( b = 0; b <= MAX_PROD_BTN_NUM; b++ )
+     for ( b = 0; b <= MAX_PROD_BTN_IDX; b++ )
           {
           uint8_t p;   //  Product index
           
