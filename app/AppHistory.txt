@@ -2236,6 +2236,23 @@ Since the degrees symbol can be represented as 0xB0 in Windows-1252 and as 0xC2B
 switching betweens IDEs messes up the encoding of the character and the � is substituted.
 A lone 0xB0 is not valid UTF8 and therefore is sometimes replaced with the Unicode replacement char.
 
+10/29/2026:  SRL 2.11, CJV.
+
+In HPInfoMode.c, MAX_PROD_BTN_NUM was renamed to MAX_PROD_BTN_IDX (MyDefs.h) since it is the last
+zero-based index (0..9), not a count.
+
+Found a bug in the review usage menu in two button info.  The usage stats substep defines were off:
+USG_MAX_DATA_SUBSTEP was hardcoded as 18+MAX_PROD_BTN_IDX, but products start at substep 16, so the range
+ran 2 past the last product step.  The code was broken because the cook steps were thought to be 18-27 but
+were actually 16-25.  Now USG_PROD_BTN_0_SUBSTEP (16) is defined up front and USG_MAX_PROD_SUBSTEP replaces
+USG_MAX_DATA_SUBSTEP.  The ENTER_CODE, DONE and CANCELED substeps which are part of the reset usage password
+step, are based on it, and a bad code or finished reset (timeout) now returns to USG_MAX_PROD_SUBSTEP.  When
+the defines were wrong, the check of 27 against 25 caused the navigation step to be reset, which restarted
+the usage menu.
+The daily stats defines were renamed to DS_PROD_BTN_0_SUBSTEP (18) and DS_MAX_PROD_SUBSTEP to avoid clashing
+with the usage defines (dropped "_12BTN").  Also corrected the substep range comments in both functions.
+
+
 // --------------------------------------------------------------------------------------------------------
 
 This is the end my friend.
