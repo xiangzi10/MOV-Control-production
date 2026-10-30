@@ -1326,13 +1326,13 @@ void show_usage_stats_info( void )
 			}
 			else if ( pw_pwd_entry_step == PWD_REJECTED )
 			{
-				//  Rejected: already got "-BAD CODE-", return to the last data step
+				//  Rejected: already got "-BAD CODE-", return to the last product step
 				prog_substep = USG_MAX_PROD_SUBSTEP;
 				start_song( cancel_song );
 			}
 			else 
 			{                   
-				//  Else Time-out...  "canceled", then back to last data step
+				//  Else Time-out...  "canceled", then back to last product step
 				prog_substep = USG_CANCELED_SUBSTEP;
 				start_song( cancel_song );
 				reset_all_msg_disp();
@@ -1402,7 +1402,7 @@ void show_usage_stats_info( void )
 			disp_msg( canceled_msg, &main_disp.digit[0], 16 );
 
 			if ( msg_is_done() )
-			{    //  Return to the last data item step
+			{    //  Return to the last product step
 				prog_substep = USG_MAX_PROD_SUBSTEP;
 			}
 		}
