@@ -2252,6 +2252,13 @@ the usage menu.
 The daily stats defines were renamed to DS_PROD_BTN_0_SUBSTEP (18) and DS_MAX_PROD_SUBSTEP to avoid clashing
 with the usage defines (dropped "_12BTN").  Also corrected the substep range comments in both functions.
 
+SRL 2.11 was given to Susie Keehner for customer field test.
+
+11/2/2026:  SRL 2.12, CJV.
+
+The report was missing several Special Program settings.
+Additionally conditional compile had not been applied.
+Added settings and CC flags where needed.
 
 // --------------------------------------------------------------------------------------------------------
 

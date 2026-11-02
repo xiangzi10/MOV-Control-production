@@ -1022,6 +1022,7 @@ static void writeNextSpecialProgramItem( void )
 			report.subState++;	
 			break;
 
+#ifndef McDONALDS_MOV
 		case 19:
 			put_text( "SP-18: Alarm Auto Cancel" );
 
@@ -1076,6 +1077,39 @@ static void writeNextSpecialProgramItem( void )
 				put_text( "No" );
 			report.subState++;
 			break;
+#endif // McDONALDS_MOV
+
+#ifdef McDONALDS_MOV
+		case 19:
+			put_text( "SP-18: Deep Clean Temp" );
+#else // not McDONALDS_MOV
+		case 24:
+			put_text( "SP-23: Deep Clean Temp" );
+#endif // McDONALDS_MOV
+
+			put_ptr = startPtr+INFO_OFFSET;
+			put_xdig( sys2.deep_clean_setpt_tmp_f );
+			put_text( " F" );
+			report.subState++;
+			break;
+
+#if LOW_TMP_LOCKOUT_FEATURE
+#ifdef McDONALDS_MOV
+		case 20:
+			put_text( "SP-19: Lo-Tmp. Lock-Out" );
+#else // not McDONALDS_MOV
+		case 25:
+			put_text( "SP-24: Lo-Tmp. Lock-Out" );
+#endif // McDONALDS_MOV
+
+			put_ptr = startPtr+INFO_OFFSET;
+			if ( sys2.misc_options & misc_LOW_TMP_LOCKOUT)
+				put_text( "Yes" );
+			else
+				put_text( "No" );
+			report.subState++;
+			break;
+#endif // LOW_TMP_LOCKOUT_FEATURE
 
 		default:		//  invalid
 			report.subState = rss_THIS_STATE_DONE;
